@@ -38,10 +38,6 @@ EXIT_CLASS = {
     "close": "FAILED-NO-CLOSED",
     "posterior": "INVALID-CLOSED-EVIDENCE",
 }
-TERM_GRACE_SECONDS = 5
-EXIT_CENSUS_GRACE_SECONDS = 0.1
-
-
 class ManagedInterruption(Exception):
     """A wrapper signal that requires terminating the owned process group."""
 
@@ -76,25 +72,23 @@ def set_limits(profile: dict[str, int]) -> None:
 
 
 def terminate_group(process: subprocess.Popen[bytes]) -> None:
+    """Immediately stop the owned group on every failure or interruption."""
     try:
-        os.killpg(process.pid, signal.SIGTERM)
+        os.killpg(process.pid, signal.SIGKILL)
     except ProcessLookupError:
         process.wait()
         return
-    deadline = time.monotonic() + TERM_GRACE_SECONDS
-    while process.poll() is None and time.monotonic() < deadline:
-        time.sleep(0.05)
-    if process.poll() is None:
-        try:
-            os.killpg(process.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
     process.wait()
     try:
         os.killpg(process.pid, 0)
     except ProcessLookupError:
         return
     fail("managed process group remains after termination")
+
+
+def kill_group_at_hard_deadline(process: subprocess.Popen[bytes]) -> None:
+    """Stop computation immediately when the absolute wall deadline arrives."""
+    terminate_group(process)
 
 
 class ProcTaskInfo(ctypes.Structure):
@@ -144,8 +138,8 @@ def wait_bounded(
     profile: dict[str, int],
     log_path: Path,
     resource_class: str,
+    hard_deadline: float,
 ) -> int:
-    deadline = time.monotonic() + profile["wall_seconds"]
     while True:
         return_code = process.poll()
         if return_code is not None:
@@ -156,10 +150,6 @@ def wait_bounded(
             return_code = process.poll()
             if return_code is not None:
                 return return_code
-            try:
-                return process.wait(timeout=EXIT_CENSUS_GRACE_SECONDS)
-            except subprocess.TimeoutExpired:
-                pass
             terminate_group(process)
             fail(f"RSS census failed; {resource_class}")
         if rss_bytes > profile["rss_bytes"]:
@@ -173,10 +163,11 @@ def wait_bounded(
         if log_bytes > profile["log_bytes"]:
             terminate_group(process)
             fail(f"log cap exceeded; {resource_class}")
-        if time.monotonic() >= deadline:
-            terminate_group(process)
+        remaining = hard_deadline - time.monotonic()
+        if remaining <= 0:
+            kill_group_at_hard_deadline(process)
             fail(f"wall timeout; {resource_class}")
-        time.sleep(0.05)
+        time.sleep(min(0.05, remaining))
 
 
 def run(
@@ -205,6 +196,7 @@ def run(
     )
     command = [str(executable), *arguments]
     start = time.monotonic()
+    hard_deadline = start + profile["wall_seconds"]
     managed_signals = (signal.SIGHUP, signal.SIGINT, signal.SIGTERM)
     previous_handlers = {
         signal_number: signal.getsignal(signal_number)
@@ -238,7 +230,8 @@ def run(
                 preexec_fn=lambda: set_limits(profile),
             )
             return_code = wait_bounded(
-                process, profile, log_path, RESOURCE_CLASS[profile_name]
+                process, profile, log_path, RESOURCE_CLASS[profile_name],
+                hard_deadline,
             )
     except ManagedInterruption as interruption:
         for signal_number in managed_signals:
