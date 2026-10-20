@@ -3,16 +3,38 @@
 The project validates one fixed-space, iterative 2D/1D + POD method on the
 repaired D4-A component case. Use these maintained entry points:
 
+From the repository root, `sh script/spot-env.sh make spot-evidence` checks and
+summarizes the retained D4 saved results. It verifies the files it consumes
+against their existing manifests; it does not compile, launch native programs
+or transport, rerun independent checkers, or verify the whole historical graph.
+Necessary inputs and final results remain in the
+[current retention scope](../INPUTS_AND_RESULTS.md). Retired intermediate fields
+mean that the old complete manifests and full-chain replay commands no longer
+all work in this workspace. The original replay PASS and CE accuracy FAIL
+remain historical results; the current saved-result check does not replace
+that full replay or weaken its gates.
+
 | Question | Authoritative document |
 | --- | --- |
-| What is running, and what has completed? | [Current handoff](iterative/d4a_final_validation_handoff.md) |
-| How is the repaired case selected and replayed? | [Current quickstart](iterative/D4A_CORRECTED_QUICKSTART.md) |
+| Which inputs and final results are retained now? | [Inputs, final results and retention scope](../INPUTS_AND_RESULTS.md) |
+| What is currently admitted on this machine? | [A1B2A3 Host admission](artifacts/a1b2a3-local-host-admission-20261020/HOST_ADMISSION.json); six-stage engineering execution and physics qualification remain separate |
+| What completed in the repaired D4 campaign? | [Historical D4 handoff](iterative/d4a_final_validation_handoff.md) |
+| How do I check saved D4 results, and which replay commands are historical? | [Saved-result checks and historical replay](iterative/D4A_CORRECTED_QUICKSTART.md) |
 | What still prevents a validated release? | [Acceptance matrix](iterative/d4a_corrected_acceptance_matrix.md) |
 | What scientific question does each next experiment answer? | [Validation plan](../SPOT_doc/validation_plan.md) |
 | What do the completed maps say about accuracy and cost? | [Saved-evidence report](d4_reference/d4a_evidence_report.md) |
 | What equations and approximations are implemented? | [Derivation](../SPOT_doc/rederivation.md) |
+
+## Earlier validation record
+
+The links and narrative below record earlier scientific and engineering
+milestones. Their status, inventory counts and replay capabilities describe
+those checkpoints; current retained paths and limitations are recorded above.
+
+| Historical question | Evidence |
+| --- | --- |
 | What is qualified, and what is next for AAA/ABA? | [2026-10-03 qualified REAL64 A snapshot](artifacts/axial-material-r64-A-qualified-20261003/REPORT.txt) |
-| What is the latest axial-material AAA/ABA progress? | [2026-10-11 current status and unresolved scientific gates](axial_material/complete_history_root_index_source_v15_20261010/CURRENT_STATUS.txt) |
+| What was the axial-material AAA/ABA status on 2026-10-11? | [2026-10-11 status and unresolved scientific gates](axial_material/complete_history_root_index_source_v15_20261010/CURRENT_STATUS.txt) |
 | Did the unused terminal cprime cache change pass its controls? | [Actual 40-stage build and three-argument input admission](axial_material/last_cprime_trim_build_review_20261008/REPORT.txt) |
 | Has the trim component been qualified in a new combined runtime? | [V7 actual preparation, four passed stages and preserved Python-audit 516.78125 MiB failure](axial_material/last_cprime_trim_combined_live_resource_v7_build_review_20261009/REPORT.txt) |
 | What is the preceding source/cache/assembly history? | [Source/cache/assembly closeout, updated 2026-10-07](artifacts/axial-material-AAA-source-factor-closeout-20261006/REPORT.txt) |
@@ -27,18 +49,18 @@ repaired D4-A component case. Use these maintained entry points:
 | Does the conditional white trace reproduce current-data native angular response? | [Same-data native odd-response comparison](artifacts/axial-material-AAA-white-trace-refined-native-odd-response-20261005/REPORT.txt) |
 | What does retaining the complete native angular-region response change? | [Complete current-data angular collision response](artifacts/axial-material-AAA-white-trace-refined-native-angular-response-20261005/REPORT.txt) |
 | Are the current inputs ready for fresh finite-height native response measurements? | [Current-data finite-height input pilot](artifacts/axial-material-AAA-white-trace-refined-layered-input-pilot-20261005/REPORT.txt) |
-| Has the current-data complete finite-height inventory started? | [Full-inventory resource admission](artifacts/axial-material-AAA-white-trace-refined-layered-full-20261005/admission.json), [actual stage receipts](artifacts/axial-material-AAA-white-trace-refined-layered-full-20261005/AAA/stages.json) |
+| What did the complete finite-height inventory record? | [Full-inventory resource admission](artifacts/axial-material-AAA-white-trace-refined-layered-full-20261005/admission.json), [retained final report](artifacts/axial-material-AAA-white-trace-refined-layered-full-20261005/REPORT.txt); the detailed `AAA/stages.json` was retired |
 
-The current axial-material sequence remains AAA before ABA. The latest A/B
-double-precision production/readback and four transport components have passed
+At the recorded 2026-10-11 checkpoint, the axial-material sequence remained
+AAA before ABA. The A/B
+double-precision production/readback and four transport components had passed
 their stated checks, and ten fresh process-observation controls reached their
 expected outcomes. The original uniform-rank2 input gate still rejects 17 of
 370 groups; the separate rank1 AAA diagnostic passes 7 of 8 accuracy gates,
 with end-cell fission-production error 3.952526% above the 3% limit. Complete
 material-context collection, the independent coupled reference and physical
-neutron balance remain incomplete. ABA has not started. See the current status
-linked above for new results; the following narrative retains earlier cache
-and build milestones.
+neutron balance remained incomplete. ABA had not started. The following
+narrative retains the earlier cache and build milestones.
 
 Both offline
 material snapshots and the cold AAA fixed point have completed, but the last
@@ -1416,7 +1438,8 @@ completed saved maps, without compiling or launching transport.
 
 The [previous validation overview](README_HISTORY.md) is archived for
 provenance. Its current-status statements and continuation commands are
-superseded. Operator commands belong only to the current quickstart.
+superseded. Use the current saved-result entry at the top of this page;
+the quickstart labels its old full-manifest commands as historical capabilities.
 
 A [eleventh storage cleanup](storage_cleanup_eleventh_20261009/REPORT.txt) retired
 15 exact old work copies: nine native replay inputs and six coarse-bootstrap

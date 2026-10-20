@@ -3,6 +3,10 @@ set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 ARCH=$(uname -s)_$(uname -m)
+case $(uname -s) in
+  Darwin) CXXLIB=-lc++ ;;
+  *) CXXLIB=-lstdc++ ;;
+esac
 GANLIB="$ROOT/Ganlib/lib/$ARCH"
 UTILIB="$ROOT/Utilib/lib/$ARCH"
 BUILD_DIR=$(mktemp -d "${TMPDIR:-/tmp}/spot-full-rank-cycle.XXXXXX")
@@ -49,7 +53,7 @@ compile_module src/SPOR64_B2W.f90 SPOR64_B2W.o
   "$BUILD_DIR/SPOR64_B2I.o" \
   "$BUILD_DIR/SPOR64_B2J.o" \
   "$BUILD_DIR/SPOR64_B2W.o" \
-  "$UTILIB/libUtilib.a" "$GANLIB/libGanlib.a" -lstdc++ \
+  "$UTILIB/libUtilib.a" "$GANLIB/libGanlib.a" "$CXXLIB" \
   -o "$BUILD_DIR/test_full_rank_picard_cycle"
 
 if ! (cd "$BUILD_DIR" && \

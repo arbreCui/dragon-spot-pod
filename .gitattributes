@@ -1,0 +1,4 @@
+# These historical Fortran overlays retain their exact SHA-pinned bytes.
+# Preserve inherited end-of-line padding without suppressing other checks.
+runtime/a1b2a3/overlay/*.f whitespace=-blank-at-eol
+runtime/a1b2a3/overlay/*.F whitespace=-blank-at-eol

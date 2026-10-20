@@ -7,6 +7,7 @@ runtime executable is used or modified. Run directly with Python unittest.
 """
 
 from pathlib import Path
+import os
 import platform
 import shutil
 import subprocess
@@ -26,7 +27,8 @@ class OneMapMeshLayout(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.started = time.monotonic()
-        compiler = shutil.which("gfortran")
+        compiler = shutil.which(os.environ.get("FC", "gfortran"))
+        cxxlib = "-lc++" if platform.system() == "Darwin" else "-lstdc++"
         ganlib = ROOT / "Ganlib/lib" / f"{platform.system()}_{platform.machine()}"
         if not compiler or not (ganlib / "libGanlib.a").is_file():
             raise unittest.SkipTest("gfortran and an existing Ganlib build are required")
@@ -39,7 +41,7 @@ class OneMapMeshLayout(unittest.TestCase):
                                ("one_map_mesh_fixture.f90", cls.fixture)):
             result = subprocess.run(
                 [compiler, *FLAGS, "-I", str(ganlib / "modules"), str(HERE / source),
-                 str(ganlib / "libGanlib.a"), "-lstdc++", "-o", str(output)],
+                 str(ganlib / "libGanlib.a"), cxxlib, "-o", str(output)],
                 cwd=cls.work, timeout=20, capture_output=True, text=True)
             if result.returncode:
                 raise RuntimeError(result.stdout + result.stderr)

@@ -5,7 +5,11 @@ SPOT implements an iterative **2D/1D + POD neutron-transport method**: online
 feedback. The target is a self-consistent, independently validated solution.
 The current release target is one D4-A component case, not an IRENA full core.
 
-Current axial-material validation status (2026-10-11):
+项目输入、最终结果和精简保留范围见
+[SPOT 输入与最终结果](INPUTS_AND_RESULTS.md)。该文档按实验主线汇总，
+无需从逐次运行和清理记录中查找最终结论。
+
+Earlier axial-material progress record (2026-10-11):
 [SPOT progress report](validation/axial_material/SPOT_CURRENT_PROGRESS_20261011_2250.txt).
 
 **Validation in progress — not a validated production release.** The repaired
@@ -14,13 +18,20 @@ old three-cell chain). The original convergence gate and final-output replay pas
 the independent CE k-accuracy comparison fails. Old maps 1–11 and their MET result
 cannot validate the repaired scattering implementation.
 
+The complete-chain replay PASS records the original verification. Following
+the documented retention cleanup, some intermediate fields required by those
+old manifests are retired. For current saved-result checks, use
+`sh script/spot-env.sh make spot-evidence`; the
+[D4 guide](validation/iterative/D4A_CORRECTED_QUICKSTART.md) separates this
+supported entry from historical full-replay commands.
+
 ## Method
 
 The [validation plan](SPOT_doc/validation_plan.md) defines a finite sequence of
 error-isolation and accuracy/cost experiments. The [saved-evidence report](validation/d4_reference/d4a_evidence_report.md)
 puts completed-map convergence, CE differences and total cost side by side;
 regenerate it with `make spot-evidence` without compilation or transport.
-Live execution status remains in the [current handoff](validation/iterative/d4a_final_validation_handoff.md).
+The original execution history remains in the [D4 handoff](validation/iterative/d4a_final_validation_handoff.md).
 
 For each energy group, form one volume-weighted radial POD basis from offline
 snapshots and keep it fixed during the convergence study:
@@ -186,14 +197,84 @@ No physical closure changed; see the
 [mesh-attempt result](validation/iterative/d4a_scattering_axial_mesh_result.md).
 
 Read the [repaired map-2 result](validation/iterative/d4a_scattering_picard_map2_result.md),
-[current handoff](validation/iterative/d4a_final_validation_handoff.md), and
+[D4 execution history](validation/iterative/d4a_final_validation_handoff.md), and
 [acceptance matrix](validation/iterative/d4a_corrected_acceptance_matrix.md).
 Nu-fission fractions are not absolute thermal power. Mesh/rank accuracy,
 multi-assembly coupling and IRENA full-core validation remain unestablished.
 
 ## Build and use
 
-Build only in a **separate, inactive checkout** while a frozen calculation runs:
+For the restored macOS workspace, use the project environment entry point.
+It selects Python 3.12 and GNU Fortran 15.2 from the sibling `_tools` directory
+(override its location with `SPOT_TOOLS_ROOT`), keeps caches local, and uses
+one thread for the software tests:
+
+```sh
+sh script/spot-env.sh python3 script/check_spot_environment.py
+sh script/spot-env.sh make spot-fast
+```
+
+The environment check imports NumPy/SciPy/h5py/OpenMC, compiles and runs a
+tiny Fortran program, checks Dragon with an ECHO-only deck, and creates a
+synthetic route contract. It performs no transport solve. `spot-fast` uses
+temporary working directories and synthetic software tests. Python 3.10 or
+newer is required by these tests. The recovered Python environment is suitable
+for software regression; it does not certify the pinned historical numerical
+replay environment.
+
+The small axial engineering host's route-completion marker is corrected in
+the [successor source package](validation/axial_material/small_axial_engineering_context_marker_fix/SOURCE_ONLY_PATCH.json).
+Its tests retain exact full-line matching. The historical failed package is
+preserved. The new machine's PACK/RCON identities, ordered A1/B2/A3 provenance,
+specialized B-plane2 runtime, Python/toolchain identities, four decks and four
+small input copies are recorded in the
+[local binding manifest](validation/artifacts/a1b2a3-local-preflight-20261020/local_bindings.json).
+The specialized runtime uses local libraries; the initial binding stage checked
+its loader, ECHO and argument parser. The prepared decks retain 48 cells, SN32,
+rank 1 and the original tolerances.
+
+Recheck the sealed local binding without starting a solver:
+
+```sh
+sh script/spot-env.sh python3 validation/axial_material/preflight_a1b2a3_local.py check \
+  --sha256 892900410f7d2661e2aecbcc5d123945ceb5ca3729bc66ffe8e95b9516d47c0c
+```
+
+This entry point supports only `prepare` and `check`. It verifies complete
+file hashes, current filesystem identities, historical absent paths and input
+roles. It does not import the old Host, create an execution claim or run any
+of the six engineering stages. Historical receipts remain unchanged. The
+[preflight result](validation/artifacts/a1b2a3-local-preflight-20261020/preflight_result.json)
+does not grant production admission or recertify the full transitive historical
+graph; a future execution still needs its own source/guard admission.
+The [independent review](validation/artifacts/a1b2a3-local-preflight-20261020/independent_preflight_review.json)
+and [resource snapshot](validation/artifacts/a1b2a3-local-preflight-20261020/resource_preflight.json)
+record the separate metadata checks. The resource snapshot retains the original
+2 GiB fresh/96 GiB history limits and cold/metadata/free-space reservations;
+it is not a replay of the historical execution guard.
+
+The new machine's [Host admission](validation/artifacts/a1b2a3-local-host-admission-20261020/HOST_ADMISSION.json)
+now binds the six Host sources, complete input hashes and current file identities,
+the specialized runtime, an independently reviewed plan, and the original guard.
+Its [short-test result](validation/artifacts/a1b2a3-local-host-admission-20261020/SMOKE_RESULT.json)
+records three successful native stages: a read-only PACK/RCON probe through
+fixed descriptors 101/102/103, white tracking on a synthetic fixture, and route
+contract creation with exact marker and binary readback checks. Each stage is
+limited to 20 seconds and the original 512 MiB child RSS limit. Separate real
+guard controls verify normal exit, timeout termination, RSS termination and
+process-group cleanup. The original resource reservations and 87 roots remain
+enforced, with the new output directory counted additionally.
+
+The entry point is `validation/axial_material/a1b2a3_local_host.py`. Its commands
+`prepare`, `source-check`, `smoke` and `admit` never start the six-stage engineering
+run; that requires the distinct `run-engineering` command and a current admission
+receipt. No train, rank, initial or axial stage was started for this admission,
+and `validation/artifacts/a1b2a3-engineering-next-local` remains absent. This
+admission does not grant physics, AAA/ABA or online BOOT qualification. Host
+regressions are included in `spot-fast`; the historical failed run is preserved.
+
+The **generic solver and software tests** can be built in a separate, inactive
+checkout. Keep builds away from a frozen calculation:
 
 ```sh
 make -C src -j2
@@ -202,13 +283,18 @@ make spot-fast
 ```
 
 `SPOT ACTIVE FAST PASS` covers software contracts and algebra, not physical
-convergence. This documentation update did not rebuild the active runtime.
+convergence. The generic `src` build does not include the dedicated
+`SPOOPP64:` implementation required by the current A1—B2—A3 initial deck.
+For that runtime, use the [dedicated source and build entry](runtime/a1b2a3/README.md).
+It builds in a fresh directory from declared sources; rebuilding does not replace
+or re-admit the currently bound runtime, and does not start engineering stages.
 
-Use the [current D4-A quickstart](validation/iterative/D4A_CORRECTED_QUICKSTART.md)
-for explicit repaired-runtime preflight and read-only postprocessing. Do not
-use the old default/series route or rebuild inside an active run. Large sealed
-inputs and the exact runtime are not supplied by a source checkout alone;
-complete clean-checkout D4 reproduction is still a delivery requirement.
+Use the [D4 saved-result and historical replay guide](validation/iterative/D4A_CORRECTED_QUICKSTART.md)
+for the current saved-evidence command and the limits of retained historical
+packages. Full old-manifest replay is unavailable where intermediate fields
+were retired; this does not change the original convergence or CE accuracy
+results. Large scientific inputs and local admission receipts still require the
+separate data backup described in [the recovery entry](REINSTALL_RESTORE.txt).
 
 The [development history](HISTORY.md) preserves the earlier experiments and
 superseded results without presenting their commands as current instructions.

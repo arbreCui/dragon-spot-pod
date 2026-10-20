@@ -2,6 +2,11 @@
 set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+# Some small Fortran tests emit .mod files into their current directory.
+# Keep all such outputs away from the restored source/runtime tree.
+FAST_WORKDIR=$(mktemp -d "${TMPDIR:-/tmp}/spot-fast.XXXXXX")
+trap 'rm -rf "$FAST_WORKDIR"' EXIT HUP INT TERM
+cd "$FAST_WORKDIR"
 
 PYTHONDONTWRITEBYTECODE=1 python3 \
   "$ROOT/validation/d4_reference/test_evidence_diagnostics.py"
@@ -41,6 +46,16 @@ PYTHONDONTWRITEBYTECODE=1 python3 \
   "$ROOT/validation/iterative/check_source_identity.py"
 PYTHONDONTWRITEBYTECODE=1 python3 \
   "$ROOT/validation/iterative/check_fixed_basis_contract.py"
+PYTHONDONTWRITEBYTECODE=1 python3 \
+  "$ROOT/validation/iterative/test_fixed_basis_contract.py"
+PYTHONDONTWRITEBYTECODE=1 python3 \
+  "$ROOT/validation/axial_material/test_small_axial_engineering_marker.py"
+PYTHONDONTWRITEBYTECODE=1 python3 \
+  "$ROOT/validation/axial_material/test_preflight_a1b2a3_local.py"
+PYTHONDONTWRITEBYTECODE=1 python3 \
+  "$ROOT/validation/axial_material/test_a1b2a3_local_host.py"
+PYTHONDONTWRITEBYTECODE=1 python3 \
+  "$ROOT/runtime/a1b2a3/test_build.py"
 PYTHONDONTWRITEBYTECODE=1 python3 \
   "$ROOT/validation/iterative/check_state_contract.py"
 PYTHONDONTWRITEBYTECODE=1 python3 \

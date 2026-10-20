@@ -3,6 +3,10 @@ set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 ARCH=$(uname -s)_$(uname -m)
+case $(uname -s) in
+  Darwin) CXXLIB=-lc++ ;;
+  *) CXXLIB=-lstdc++ ;;
+esac
 GANLIB="$ROOT/Ganlib/lib/$ARCH"
 UTILIB="$ROOT/Utilib/lib/$ARCH"
 BUILD_DIR=$(mktemp -d "${TMPDIR:-/tmp}/spot-spophys.XXXXXX")
@@ -34,7 +38,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 \
   "$ROOT/validation/iterative/test_spophys.f90" \
   "$BUILD_DIR/SPOPHYS.o" "$BUILD_DIR/SPOASM.o" \
   "$BUILD_DIR/SPOT_LEAKAGE.o" "$BUILD_DIR/SPOPOD.o" \
-  "$UTILIB/libUtilib.a" "$GANLIB/libGanlib.a" -lstdc++ \
+  "$UTILIB/libUtilib.a" "$GANLIB/libGanlib.a" "$CXXLIB" \
   -o "$BUILD_DIR/test_spophys"
 
 if ! (cd "$BUILD_DIR" && ./test_spophys > test_spophys.log 2>&1); then
@@ -52,7 +56,7 @@ rg -F -x 'SPOASM FIXB AXIAL-EXTENT REUSE PASS: 7' \
   "$BUILD_DIR/test_spophys.log" >/dev/null
 rg -F -x 'SPOASM FIXB AXIAL-EXTENT REUSE PASS: 14' \
   "$BUILD_DIR/test_spophys.log" >/dev/null
-for mode in bad-old-extent bad-group-count bad-radial-volume \
+for mode in bad-old-extent bad-group-count bad-radial-volume bad-empty-r64 \
   bad-radial-s0-length bad-radial-s0-type bad-axial-xs-length \
   bad-axial-xs-type bad-p0-total; do
   if (cd "$BUILD_DIR" && ./test_spophys "$mode" > "$mode.log" 2>&1); then
@@ -60,6 +64,7 @@ for mode in bad-old-extent bad-group-count bad-radial-volume \
     exit 1
   fi
   case "$mode" in
+    bad-empty-r64) expected='SPOASM: INVALID SPOT-R64 FLUX AUTHORITY LIST.' ;;
     bad-radial-volume) expected='SPOASM: FIXED-BASIS VOLUME MISMATCH.' ;;
     bad-radial-s0-length) expected='SPOASM: INVALID RADIAL S0XSC LENGTH.' ;;
     bad-radial-s0-type) expected='SPOASM: INVALID RADIAL S0XSC RECORD.' ;;

@@ -1,0 +1,356 @@
+# SPOT 输入与最终结果
+
+更新日期：2026 年 10 月 21 日。项目位置：`${SPOT_ROOT}`。
+
+SPOT 研究二维径向输运、一维轴向求解与 POD 降阶的耦合方法。归档以**必要代码、每个算例的一组输入、最终数据和最终结论**为单位，不再以每次尝试的完整工作目录为单位。失败或未完成也是需要保留的最终结论，但无需因此永久保留全部编译副本、逐轮中间场和调试现场。
+
+当前结论：D4-A 已数值收敛，但独立 CE 精度未通过；AAA 的端部裂变率误差仍超过原门槛；A1—B2—A3 已有完整输入包，新机 Host 准入与短测通过，完整后继输运尚未完成。
+
+当前文件规模：第六轮复查发现前几轮误删了部分必要输入和独立实验的最终状态，已补回 **18 份 GENDF、54 份 XSM 及 17 条被删输入链接**，另修复 **4 个更早就缺失的输入入口**。`validation` 由 **39.12 GiB** 回升至约 **44.39 GiB**；XSM 约 **21.00 GiB**，NPZ **5.88 GiB**，BIN **3.36 GiB**。必要数据的正确性优先于继续缩小目录。后续定向扩查仍未找到另外 4 个历史缺项的精确副本：D4 两项的诊断通量仍保存在 closed 快照中，rank2 两项的完整旧父态尚无替代来源。它们在本次清理前已缺失；其中 rank2 两项有 9 月 29 日的删除记录，D4 两项目标的确切删除日期尚未确定。当前 Host 与最终结果不受这 4 个缺项影响；本次没有新增数据恢复或删除，详见文末。
+
+## 保留什么
+
+| 类别 | 保留内容 | 精简原则 |
+| --- | --- | --- |
+| 代码与方法 | 当前源码、构建与运行入口、必要测试、方程和参数说明 | 同一版本保留一份；不为每次实验复制完整工程 |
+| 科学输入 | 几何、材料与核数据、初始快照或 PACK、边界/路由契约、求解 deck、关键参数 | 同一内容保留一个规范副本；输入清单记录来源和 SHA256 |
+| 最终科学结果 | 最后一个有效状态的通量、反应率、电流或快照，最终比较 CSV/JSON | 每个科学算例保留一组；不同物理条件和最终失败结论不能混作同一结果 |
+| 结果说明 | 本文、最终指标、原验收门槛、通过/失败/未完成状态 | 将多次尝试压缩为实验主线的结论，不继续累加流水账 |
+| 继续运行所需环境 | 一套当前运行程序及依赖、环境版本和重建说明 | 不保留每次构建产生的整套相同对象与库 |
+| 可退出长期归档的材料 | 已替代的 candidate/projected 场、临时副本、旧构建缓存、逐帧监控、重复审查与清理材料 | 先排除独有输入、最终输出与当前运行的实际依赖，再清理 |
+
+只保留文档中的数值会失去重新绘图、统计分析和检查最终场的能力，因此最终 CSV/JSON 与最后一组科学数据仍应保留。原始核数据和独立参考输入不应按“运行产物”一并删除。
+
+## 当前主线的输入
+
+### A1—B2—A3 后继流程
+
+顺序为 A、B、A，三个物理段各 50 cm，总高 150 cm。当前工程配置为每段 16 个数值单元，共 48 个单元，SN32，固定 rank 1。径向、轴向、MCCG 容差分别为 `2.5e-7`、`5e-8`、`2.5e-8`，`maxout=500`、`maxinr=740`。这套配置与 D4-A 的 12 单元、rank 2 算例不同。
+
+| 输入 | 当前规范位置 | 用途 |
+| --- | --- | --- |
+| 完整 A1—B2—A3 PACK | [initial_pack.xsm](${SPOT_ROOT}/validation/artifacts/axial-material-current-A1-B2-A3-complete18-PACK-readonly-FD-20261016-v1/pack/initial_pack.xsm) | 470,641,008 字节，含完整 18 棵树；继续运行的核心科学输入 |
+| 第一、二层路由契约 | [PACK 目录](${SPOT_ROOT}/validation/artifacts/axial-material-current-A1-B2-A3-complete18-PACK-readonly-FD-20261016-v1/pack)中的 `plane1_rcon.xsm`、`plane2_rcon.xsm` | 与真实 A1、B2 层对应 |
+| 第三层契约与三个径向输入 | [prepared_inputs](${SPOT_ROOT}/validation/artifacts/a1b2a3-local-preflight-20261020/prepared_inputs)中的 `plane3_rcon.xsm`、`radial1.bin`、`radial2.bin`、`radial3.bin` | 已在新机绑定的后继输入 |
+| 四个运行 deck | 同一 [prepared_inputs](${SPOT_ROOT}/validation/artifacts/a1b2a3-local-preflight-20261020/prepared_inputs)目录中的 `train.x2m`、`rank.x2m`、`initial.x2m`、`axial.x2m` | 训练、固定基检查、初始化和轴向阶段 |
+| 当前专用运行程序 | [runtime](${SPOT_ROOT}/validation/artifacts/a1b2a3-local-preflight-20261020/runtime) | Dragon、white_tracking、make_route_contract 及配套依赖 |
+| 专用运行时源码与构建 | [源码及构建说明](${SPOT_ROOT}/runtime/a1b2a3/README.md) | 显式源码清单、专用替换源码和独立目录构建入口；新构建不自动替换现有 Host 绑定 |
+| 输入与运行时清单 | [local_bindings.json](${SPOT_ROOT}/validation/artifacts/a1b2a3-local-preflight-20261020/local_bindings.json) | 当前文件路径、SHA256、身份和有序角色 |
+| 环境与 Host 入口 | [spot-env.sh](${SPOT_ROOT}/script/spot-env.sh)、[a1b2a3_local_host.py](${SPOT_ROOT}/validation/axial_material/a1b2a3_local_host.py) | 新机环境与显式阶段入口 |
+
+PACK 的 SHA256 为 `e2ec2a195f680d630f21aa521c142732dd178249fc32358d72d3563e80f33d09`。PACK、FD RCON、8 个 prepared inputs 与专用 runtime 的直接数值输入集合合计 51 文件、491,574,416 字节，约 468.8 MiB；另外还需 Host/读回源码、Python 环境和必要最终凭证。这是后继工程阶段的核心集合，不是现行 Host 的完整依赖包，也不包含从原始核数据重新生产全部快照的输入。
+
+上述输入路径应保持可用；若进行迁移或去重，需要更新当前入口的绑定，不能只移动文件后沿用旧准入回执。
+
+通用 `make -C src` 不包含当前 A1—B2—A3 初始化所需的专用模块，应使用上表的独立构建入口。
+
+### D4-A 与独立参考
+
+D4-A 使用 370 群、132 个径向区域、217 棒对称组件、三个各 50 cm 的物理区、12 个轴向数值单元、固定 rank 2、SN8、SCAT3，外迭代为直接 Picard，`alpha=1`。
+
+当前保存结果检查使用 `sh script/spot-env.sh make spot-evidence`。[D4 指南](${SPOT_ROOT}/validation/iterative/D4A_CORRECTED_QUICKSTART.md)已将需要已退役中间场的完整回放、提取和冻结命令标为历史流程；原历史 PASS 与独立精度 FAIL 的含义不变。
+
+| 输入或最后状态 | 当前位置 | 保留目的 |
+| --- | --- | --- |
+| 原始快照与 POD 输入来源 | [d4a-corrected-closed0-runtime-release-20260920](${SPOT_ROOT}/validation/artifacts/d4a-corrected-closed0-runtime-release-20260920) | 保存输入来源，不把旧散射运行结果当作修复后结果 |
+| 修复后的 12 单元初态 | [d4a-scattering-mesh12-bootstrap-run-20260925](${SPOT_ROOT}/validation/artifacts/d4a-scattering-mesh12-bootstrap-run-20260925) | CLOSED/0 初始状态 |
+| 对应运行时 | [d4a-scattering-mesh12-picard-runtime-20260925](${SPOT_ROOT}/validation/artifacts/d4a-scattering-mesh12-picard-runtime-20260925) | 历史结果对应的可执行程序、源码与配置 |
+| 最终状态 CLOSED/9 | [d4a-scattering-mesh12-picard-map9-20260928](${SPOT_ROOT}/validation/artifacts/d4a-scattering-mesh12-picard-map9-20260928) | 重点保留 `closed_axial.xsm`、`closed_snapshots.xsm` 与最终状态说明 |
+| 最终可观测量与比较 | [最终输出](${SPOT_ROOT}/validation/artifacts/d4a-scattering-mesh12-map9-final-observables-20260929)、[最终比较](${SPOT_ROOT}/validation/artifacts/d4a-mesh12-map9-final-comparison-20260929) | k、裂变率份额、泄漏、独立参考差异及最后结果清单 |
+| CE 参考与其输入入口 | [CE 最终结果说明](${SPOT_ROOT}/validation/d4_reference/d4a_ce_production_result_20260923.md) | 保留已有独立参考，不为文档整理重跑 CE |
+
+核数据库、外部科学数据及其恢复入口另见 [恢复说明](${SPOT_ROOT}/REINSTALL_RESTORE.txt)。这些外部依赖不包含在项目内 `validation` 的空间统计中。
+
+## 最终结果
+
+### D4-A 收敛与精度
+
+| 指标 | 最终值或判定 |
+| --- | --- |
+| 最后完成状态 | 修复后 12 单元链 CLOSED/9，历史收敛检查 `VALID_MET` |
+| 三项外迭代残差 | `Rrho=2.91194120e-8`、`Rleak=2.98318115e-7`、`Ra=3.64179298e-7`，均小于原门槛 `5e-7` |
+| SPOT k / CE k | `1.2847437576547476` / `1.3030848883933903` |
+| 独立 k 精度 | 反应性差 `−1095.56180284 pcm`，超过原允许绝对值 `558.65110508 pcm`，**FAIL** |
+| 源归一化泄漏 | SPOT `0.0772645818067`，CE `0.0623016650759`，相差 `+1.49629167308` 个百分点 |
+| 651 个棒区裂变率份额 | 最大/RMS 相对差异 `2.04726203% / 0.90509201%`，属于形状诊断，不是热功率资格 |
+| 完成九轮的累计耗时 | `37.347 h`，不含快照、初态和此前研究 |
+
+最终结论：继续增加 Picard 迭代不能据现有结果消除独立参考偏差；项目仍需数据、模型与离散误差分析。最终结果依据 [CLOSED/9 比较报告](${SPOT_ROOT}/validation/iterative/d4a_mesh12_map9_final_comparison_result.md)和[九轮指标汇总](${SPOT_ROOT}/validation/d4_reference/d4a_evidence_report.md)。
+
+### AAA 精度与网格角度研究
+
+AAA 是三个 A 材料段的 150 cm 算例。最终精细设置为 48 单元、SN32、rank 1。A/B 的 Pu/U 配比分别为 `0.21/0.79`、`0.2436/0.7564`，保持同温、同几何、370 群。
+
+| 必要输入或最终数据 | 具体位置 |
+| --- | --- |
+| A 快照输入与最终快照 | [A 输入目录](${SPOT_ROOT}/validation/artifacts/axial-material-r64-system-normalization-20261003/A)：`snapshot.x2m`、`material.xsm`、`geometry.dat`、`radial_track.bin`、`snapshot_A.xsm` |
+| B 快照输入与最终快照 | [B 输入目录](${SPOT_ROOT}/validation/artifacts/axial-material-r64-snapshot-B-dependencyfix-20261004/B)：对应输入与 `snapshot_B.xsm` |
+| AAA 物理与验收协议 | [case_spec.json](${SPOT_ROOT}/validation/artifacts/axial-material-qualified-AB-white-trace-admission-20261004/case_spec.json) |
+| 独立参考输入与统计 | [CE 参考目录](${SPOT_ROOT}/validation/artifacts/axial-material-ce-qualified-AAA-white-trace-precision-specpin-20261004/AAA)，包括 `settings.xml`、原始统计与最后参考结果 |
+| 精细耦合配置 | [prepared.json](${SPOT_ROOT}/validation/artifacts/axial-material-production-qualified-AB-white-trace-refined-envpin-20261005/prepared.json)及对应初始输入 |
+| 精细耦合最后状态 | [map012](${SPOT_ROOT}/validation/artifacts/axial-material-production-qualified-AB-white-trace-refined-envpin-20261005/AAA/map012)：`closed_axial.xsm`、`closed_snapshots.xsm` 与最终状态说明 |
+
+各初始输入保留对应径向算子、公共基底和边界设置；不能只留下 `map012` 的目录名而丢失它引用的科学数据。
+
+| 实验 | 最终结果 | 判定 |
+| --- | --- | --- |
+| A/B 双精度快照 | A、B 生产与全 370 群严格读回完成 | 输入生产检查通过，不代表 AAA/ABA 物理精度通过 |
+| 轴向网格 12→24→48 | 冷态反应性增量依次 `+8.341302`、`+2.124176 pcm` | 网格变化减小；固定径向研究，不是完整耦合精度证明 |
+| 固定 48 单元的 SN8→16→32 | 冷态反应性增量依次 `−17.380004`、`−3.388571 pcm` | 角度变化减小，但端部裂变率偏差仍在 |
+| 48 单元/SN32 完整 AAA | 12 个 map、105 个步骤完成，三项残差均小于 `5e-7`；耦合耗时 `4026.208 s` | 数值收敛通过 |
+| AAA 独立 k 精度 | `−294.072 pcm`，允许值 `507.951 pcm` | PASS |
+| AAA 通量 L2 | 点估计 `0.5854%`，95% 上界 `0.7401%`，门槛 `1%` | PASS |
+| AAA 燃料裂变率份额 | 最大偏差 `3.9525%`，区间 `[3.6802%, 4.6964%]`，门槛 `3%` | **FAIL**，八项原精度门槛为 7 PASS、1 FAIL |
+| ABA 完整物理验证 | AAA 未完整合格 | 尚未准入，没有最终 ABA 物理解 |
+
+保留的结果入口：[A 快照](${SPOT_ROOT}/validation/artifacts/axial-material-r64-A-qualified-20261003/REPORT.txt)、[B 快照](${SPOT_ROOT}/validation/artifacts/axial-material-r64-B-qualified-20261004/REPORT.txt)、[网格研究](${SPOT_ROOT}/validation/artifacts/axial-material-AAA-white-trace-mesh-closeout-20261005/result.json)、[角度研究](${SPOT_ROOT}/validation/artifacts/axial-material-AAA-white-trace-angular-closeout-20261005/result.json)、[精细耦合最终结果](${SPOT_ROOT}/validation/artifacts/axial-material-AAA-white-trace-refined-closeout-20261005/result.json)、[96 单元比较 CSV](${SPOT_ROOT}/validation/artifacts/axial-material-AAA-white-trace-refined-closeout-20261005/region_cell_differences.csv)。
+
+### 材料数据与基底质量
+
+原始材料输入保留 [DLIB_ACTUAL](${SPOT_ROOT}/validation/artifacts/axial-material-inputs-20261003/A/DLIB_ACTUAL)、[DLIB8R1_370](${SPOT_ROOT}/validation/artifacts/axial-material-inputs-20261003/A/DLIB8R1_370)，以及各最终生产计划对应的原 ASCII/压缩核数据和温度、稀释路由。
+
+| 研究 | 最后结果 | 最终记录 |
+| --- | --- | --- |
+| 全 34 核素无限稀释 P0 | 234 个温度、702 条记录、10,741,939 个原字零差异；便利索引列表仍有元数据限制 | [全 34 核结果](${SPOT_ROOT}/validation/axial_material/root64_epoch_recovery_20261011/current_all34_original_ASCII_infinite_SCAT_producer_source_v1_20261015/SPOT_ALL34_INFINITE_SCAT_RESULT_20261015.txt) |
+| 八燃料有限 18 点 P0 | 1,152 个节点、3,456 条记录、4,368,102 个字零差异 | [八燃料结果](${SPOT_ROOT}/validation/axial_material/root64_epoch_recovery_20261011/current_eight_fuel_finite18_SCAT_producer_source_v1_20261015/SPOT_EIGHT_FUEL_FINITE18_P0_RESULT_20261015.txt) |
+| Cr52/Fe56 有限 9 点 P0 | 126 个节点、378 条记录、471,655 个字零差异 | [结构核素结果](${SPOT_ROOT}/validation/axial_material/root64_epoch_recovery_20261011/current_eight_fuel_finite18_SCAT_producer_source_v1_20261015/SPOT_CR52_FE56_FINITE9_P0_VERIFIED_RESULT_20261015.txt) |
+| A/B 当前材料六阶段构造 | 每种材料 55 个上下文、19,249 个字段、1,829,421 个已知元素，差异为 0；evidence-only 子程序原退出码 2 和 runner FAILED 保持 | [A 最终汇总](${SPOT_ROOT}/validation/artifacts/axial-material-current-A-full-aggregate-after-actual-OVERV-control-20261015-v2/Root_actual_current_A_aggregate_after_OVERV_control_summary.json)、[B 最终汇总](${SPOT_ROOT}/validation/artifacts/axial-material-current-B-complete-sixphase-aggregate-after-B55-and-exactB4-retirement-20261015-v1/Root_actual_current_B_complete_aggregate_summary.json) |
+| 统一 rank 2 / ROOT64 | 原门槛下 353/370 群通过，前 17 群未准入；接通双精度没有消除第二方向质量缺口 | [弱方向最终报告](${SPOT_ROOT}/validation/artifacts/axial-material-real64-rank2-saved-weak-direction-diagnostic-20261011-a3cdi73t/REPORT.txt) |
+
+这些结果分别说明生产数据一致性、字段构造和输入质量；不覆盖完整反应、多重性、温度插值与独立耦合精度。后继 rank 1 工程准入不覆盖原 rank 2 的失败结论。
+
+### A1—B2—A3 数据与新机运行准备
+
+| 项目 | 最后状态 |
+| --- | --- |
+| 真实 A1—B2—A3 输入包 | 完整 18 棵树、三份 RCON 与双精度科学读回通过；中层为规范 B 快照 |
+| 2026-10-16 小工程尝试 | train、rank、white_tracking 通过；路由工具返回 0，但 Host 日志标记检查失败；initial、axial 未运行。该尝试整体仍为失败 |
+| 新机环境与标记/固定基修复 | 环境恢复，精确完整行标记和固定基检查已修复；相关检查通过 |
+| 新机 Host 准入 | 输入、运行时身份、只读 FD 和原监督器已绑定；`PASS_LOCAL_ENGINEERING_HOST_ADMISSION` |
+| 新机短测与回归 | 59 项相关回归、3 项真实短测、3 项监督器控制通过；三项真实短测合计约 19.13 秒 |
+| 专用运行时源码重建（2026-10-21） | 1,474 个唯一源码输入、67 个历史替换对象和四个从源码重建的基础库；从 Git 暂存内容导出的最小源码树构建成功，14 项构建入口回归和 6 步非输运短检查通过 |
+| 完整后继输运 | 本次未启动；`a1b2a3-engineering-next-local` 不存在。没有新的最终输运解或物理资格 |
+
+专用源码、构建入口、新机脚本及 Host 必要代码已纳入本地版本管理，二进制、科学输入和大型历史台账仍按原保留方案管理。上述最小源码导出不含旧 `.o`、`.a` 或实验数据；通过新机环境入口完成四库及专用程序的全量构建约用 89 秒。`spot-fast`、D4 保存结果及其测试、当前 Host 只读准入均通过，D4 保存结果报告的 SHA256 未变。新构建独立保存在外部目录，未替换现行 Host 绑定；四个基础库使用当前清单固定的源码，短检查不证明与旧运行程序数值等价，也不改变原物理精度结论。
+
+最后的小工程输出可在[历史 context](${SPOT_ROOT}/validation/artifacts/axial-material-current-A1-B2-A3-small-axial-engineering-context-20261016-v1/context)找到，包括共享基底 `basis.xsm`、宏观库 `axial_macro.xsm` 和轨迹文件；它们是已完成阶段的产物，不能写作完整输运成功。
+
+新机的最终运行准备结果以 [HOST_ADMISSION.json](${SPOT_ROOT}/validation/artifacts/a1b2a3-local-host-admission-20261020/HOST_ADMISSION.json)、[SMOKE_RESULT.json](${SPOT_ROOT}/validation/artifacts/a1b2a3-local-host-admission-20261020/SMOKE_RESULT.json)和[独立最终核验](${SPOT_ROOT}/validation/artifacts/a1b2a3-local-host-admission-20261020/FINAL_INDEPENDENT_CHECK.json)为准。软件准入和短测不改变上面的科学精度结论。
+
+## 第一轮文件精简
+
+2026-10-20 已按“保留输入、最终结果和必要代码”实际删除 **4,726 个中间文件、47 条过时父状态链接**。删除文件合计 **33,821,248,745 字节，约 31.50 GiB**；`validation` 的表观大小从 **141.98 GiB** 降至约 **110.49 GiB**，含新增的一份清理台账。执行结束时系统可用空间较执行前增加约 26.70 GiB；APFS 实际释放量与文件表观大小不同。
+
+| 实际删除内容 | 文件数 | 字节数 | 保留内容 |
+| --- | ---: | ---: | --- |
+| 三组 AAA 早期轮次及 D4 map6–8 的中间工作场 | 136 | 14,004,405,880 | 三组完整 `map012`、所需 `map011` closed 父态；D4 最终状态及 map6 的 radial/system 研究输入 |
+| 三组 AAA 更早的 closed 中间状态 | 47 | 4,391,700,904 | 最终状态与直接父输入；同时移除只为这些退役状态服务的 47 条链接 |
+| 斜向实验汇总前的逐轨迹 NPZ | 4,416 | 11,701,027,955 | 全部最终 Green 矩阵、固定场、white 场、552 份批次结果 JSON、最坏案例明细、输入与代码 |
+| 旧 PENDF/GROUPR 材料中间恢复包 | 89 | 2,546,524,057 | 原材料输入、53 份最终 DRAGR、28 份最终源及最终 merged/private 核数据库 |
+| D4 map1–5 的旧中间文件恢复包 | 30 | 1,155,035,285 | 输入、closed 状态、最终比较、逐轮数值汇总和原失败结论 |
+| 旧目录身份与 SHA 清单恢复包 | 8 | 22,554,664 | 最终清理结论及当前输入/结果清单 |
+
+**第一轮没有删除分段算子实验的 2,897 个 analysis 文件（约 2.44 GiB）**：它们是最终端点和矩阵响应。当前 Host、运行环境、必要代码及当时明确保护的输入和最终状态均保留；材料原始输入的保留判断有下述第五、六轮更正。第一轮删除前后对照确认，其余 225,390 个既有普通文件的大小和文件身份未变，保留链接没有新增断链。第二轮对其中完全相同的数据按下文方式共享，最终路径与内容仍保留。
+
+第五轮更正：上表被清理的材料中间恢复包中，有 **31 份原始 GENDF gzip** 实际仍是后续材料生产研究的必要输入，不能由最终 DRAGR 替代。第一轮将它们列为可退役中间物的判断不正确；第五轮已从本地 Git 精确恢复，并核对压缩文件及原 ASCII 的完整 SHA。第六轮另恢复 18 份不同 control/expanded、low/high 条件的原 GENDF，合计 49 份，不用最终 DRAGR 替代原 GENDF。
+
+斜向实验的最终结论仍为三群制造零梯度作用检查通过，完整原坐标算子最大相对差异约 `8.35e-15`；这不是物理轴向边界资格。分段算子实验的最终结论仍为严格等价检查失败，最大相对变化 `2.96177e-5`，超过原 `5e-12` 门槛。结果分别见[斜向最终报告](${SPOT_ROOT}/validation/artifacts/native-oblique-full-response-20260930/report.md)和[分段最终报告](${SPOT_ROOT}/validation/artifacts/native-segment-composition-compact-20260929/report.md)。
+
+### 保留范围与重放边界
+
+当前 A1—B2—A3 绑定所需的历史文件、原 87 个资源目录、运行时、源码和 guard/短测凭证均未删除或迁移。本次采用精确删除清单，没有改写旧准入或科学判定。
+
+清理后原 Host 的 `admit` 只读复验正常退出，状态仍为 `PASS_LOCAL_ENGINEERING_HOST_ADMISSION`；完整输入哈希、当前身份、原短测凭证与资源检查继续通过。复验没有重新执行短测或输运阶段。
+
+旧逐轮中间链、逐轨迹原始重审，以及被删除恢复包对应的中间字节恢复已退出保留范围。历史 `OVERALL PASS` 记录保留其原时点含义，不能再用于声称这些旧完整文件清单此刻仍可全部重放。D4 九轮指标所用的 91 个小文件仍保留，清理后已用原只读汇总程序重新生成九轮指标并正常退出；这项保存态诊断不代表原全链验收重放。
+
+精确删除路径、原 SHA256、分类和保留核验统一记录在 [RETENTION.json](${SPOT_ROOT}/validation/RETENTION.json)，不新增逐实验审查目录。日后继续以每个算例的一组输入和最终结果为归档单位，必要代码和共享数据库集中保留。本次没有启动输运计算。
+
+## 第二轮文件精简与剩余空间
+
+同日继续核查了剩余的 110.49 GiB。第二轮实际删除 **8,086 个中间文件、24 条过时父状态链接**；另将 **2,022 个完全相同的科学数据副本**改为相对链接，共享 705 个保留实体。删除文件为 **17,861,161,420 字节（16.63 GiB）**，重复实体减少 **32,421,348,644 字节（30.19 GiB）**，合计 **46.83 GiB**。加入更新台账后，`validation` 约 **63.67 GiB**；两轮累计减少的文件实体为 **78.33 GiB**。
+
+| 第二轮精简内容 | 文件数 | 减少的 GiB | 保留内容 |
+| --- | ---: | ---: | --- |
+| 相同 XSM、轨迹、NPZ 和核数据副本共享 | 2,022 | 30.19 | 每组一份完整 SHA256 一致的实体及原读取路径；不同内容不合并 |
+| AAA/D4 已完成 bootstrap 及更早轮次工作场 | 74 | 5.26 | 各独立算例最后状态、直接父输入、底部角度研究和 map6 研究输入 |
+| NJOY 临时 tape 与冗长阶段输出 | 386 | 4.69 | 原始核数据、生成 deck、最终 DRAGR、现存 ASCII GENDF、最终合并库及结论 |
+| 历史完整审计图、原始监控、反汇编和旧库存记录 | 181 | 3.85 | 必要源码、当前 Host 证据、历史最终报告和判定 |
+| 两组分层实验汇总前的批次 NPZ | 4,680 | 2.63 | 全部最终 verification 矩阵、独立 trace、white 结果及后继角度研究输入 |
+| 历史编译对象、模块和静态构建库 | 2,765 | 0.19 | 源码、构建入口、运行程序、当前环境与必要测试输入 |
+
+第二轮前后的空间构成如下。统计普通文件的表观字节，链接指向的内容只在实体位置计一次；不同文件类型仅用于解释空间，不能据此批量判断是否可删。
+
+| 类型 | 第二轮前 GiB | 第二轮后 GiB | 主要保留用途 |
+| --- | ---: | ---: | --- |
+| XSM 状态与快照 | 63.52 | 34.58 | 独立算例的输入、最终状态、必要父态和研究场 |
+| 核数据与材料文件 | 12.06 | 7.22 | 原始输入、最终生产库和必要科学参考 |
+| NPZ 矩阵与数组 | 9.82 | 6.35 | 最终算子、端点、响应与诊断数组 |
+| JSON 配置、结果与保留记录 | 9.49 | 6.15 | 输入契约、最终指标、当前准入和必要溯源 |
+| BIN 轨迹与采样数组 | 8.25 | 5.38 | 几何轨迹、角度捕获和后继研究直接输入 |
+| 代码、运行程序与构建依赖 | 2.29 | 2.09 | 代码、可执行程序、当前库及测试所需依赖 |
+| 其他输入、输出、日志与文档 | 5.06 | 1.90 | 其余格式的科学数据、输入说明和结果文档 |
+
+这次只共享静态科学数据，没有将运行程序、源码脚本、JSON 描述文件或 HDF5 文件通用改成链接。共享路径应按**只读历史数据**使用；未来重跑需先复制必要输入到新的工作目录，再写入，避免通过一个别名修改多个实验共同引用的内容。当前 2,109 个受保护文件、当前两个 Host/预检包及外部环境均未改变文件身份。
+
+清理前，用保存的 1,260 批数据按原顺序求和，确认与 28 个最终分层矩阵逐元素完全相同，再删除已汇总批次。清理后，原 Host `admit` 实际退出 0，仍为 `PASS_LOCAL_ENGINEERING_HOST_ADMISSION`；独立核验确认 4,050 个重要最终路径、705 个实体与 2,022 个相对链接可用，D4 最终清单和 28 个分层最终矩阵的完整 SHA 校验通过。D4 九轮保存态指标也重新汇总成功。没有启动 native solver、短测或长时间输运。
+
+本轮进一步退出旧全量审计图、逐批原始数据、编译目录封存身份及已共享文件旧 inode 的重放范围；不改变历史科学结论。剩余大文件中仍有不同物理条件、不同独立研究和失败分支的最终状态，不能因文件名相似继续合并。精确删除项、共享实体映射、SHA256 及验证结果继续保存在同一份 `RETENTION.json` 的 `rounds` 记录中。
+
+## 第三轮：XSM 状态与快照
+
+**第六轮更正：本节记录当时的删除动作，其中“历史中间状态”的范围过宽。已恢复本轮误删的 51 个 XSM、第二轮误删的 3 个 XSM，以及 17 条输入链接。独立停止实验的返回状态、仍被诊断读取的场，以及最终 map 的直接输入不能仅因有后续算法而退役。当前保留范围以第六轮为准。**
+
+同日重点核查剩余的 911 个普通 XSM。按生成代码、最终结论、当前入口和研究消费者逐组核对后，实际删除 **226 个单链接 XSM、68 条旧工作场链接**，共 **20,063,935,548 字节（18.69 GiB）**。剩余 **685 个普通 XSM，17,065,555,692 字节（15.89 GiB）**；`validation` 连同台账约 **44.98 GiB**。三轮累计减少的文件实体约 **97.01 GiB**。
+
+| 第三轮清理范围 | XSM 数 | 减少的 GiB | 保留边界 |
+| --- | ---: | ---: | --- |
+| 旧 rank1/rank2 迭代与修复前调试链 | 93 | 8.36 | 原始 seed/basis/track、rank1 的 x7/x8、独立 rank2 敏感性结果及 staging、修复后的 gate/fixedpoint、原结论与方法勘误 |
+| AAA 已提交的 PROJECT/RETURNED 工作场、旧父态及未完成资源失败档 | 43 | 5.87 | 各保留主线最终 CLOSED、真实 A/B 输入、研究所用径向场与系统、捕获结果；当前 Host 完整输入不变 |
+| D4 早期 closed 链、已闭合候选镜像和投影/检查工作场 | 87 | 4.01 | 各主线最终 closed 对、map9 独有最终径向场及可观测量、map6 研究输入、必要初始包和独立网格研究输入 |
+| strict-LEAK1D64 clean replay 的三个未闭合工作场 | 3 | 0.44 | 接受的 CLOSED/69 最终对、实际 projected/parent 初始输入、系统与参考比较、源码和原记录 |
+
+这轮按科学主线保留最终结果，不再为每次旧尝试保留整个状态目录。旧 rank1 的前六轮、被后续数值修复替代的 rank2 调试链，以及已提交 CLOSED 的临时场退出长期保存；原日志、最终数值和失败结论继续保留，不将旧失败改写为成功。
+
+`CLOSED` 提交会复制通量、材料库、轨迹及系统载荷；候选 axial 则先整体复制再改闭合标记。因此部分临时场不必与最终闭合场长期并存。不过，闭合会移除 transition-only `QFISS` 和误差记录，退役候选场**不是宣称两个 XSM 逐字节相同**，也不再支持该过渡阶段的全部原始审计。D4 map9 的最终径向原场保留，用于仍需这些信息的科学结果检查。
+
+两个容易误删的消费者已特别保留：D4 map6 的完整 closed 对及 radial/system 研究输入；AAA refined `map012/candidate_axial.xsm` 及它的两个共享别名，仍供独立源项相位诊断读取。当前 `current_parent.tsv` 绑定的 x7 也保留。旧 v16/v18 的 PROJECT 场已退出，但 v18 的已提交 CLOSED/0、真实输入、源码和原工程结论仍在；这不增加任何物理资格声明。
+
+剩余 XSM 的用途分布如下；按普通文件表观大小统计，共享软链接不重复计量，少量既有硬链接仍保留原路径。
+
+| 剩余用途 | 普通 XSM 数 | GiB |
+| --- | ---: | ---: |
+| 材料、AAA 输入与最终状态、必要研究场 | 377 | 5.63 |
+| D4 输入、各主线最终状态与研究场 | 148 | 5.44 |
+| 旧 rank1/rank2 最终对照与必要输入 | 64 | 2.29 |
+| 当前明确保护的科学输入（含 Host 与研究输入） | 32 | 1.60 |
+| 其他独立输入与最终结果 | 64 | 0.94 |
+
+清理前读取了全部 911 个 XSM 的完整 SHA256；清理后再次读取并核对全部 685 个保留 XSM，内容完全不变。其余保留文件的身份、保留链接的文本与存活状态均一致，没有新增断链。本轮不新增共享链接，只删除精确列出的工作场及相应旧别名。前两轮记录保留各自执行时的含义，其中 24 个共享实体及其 30 条旧工作别名在本轮经重新审查后退役，当前范围以 `RETENTION.json` 最新轮次为准。
+
+清理后原 Host `admit` 再次实际退出 0，状态为 `PASS_LOCAL_ENGINEERING_HOST_ADMISSION`；D4 九轮保存态指标汇总也实际退出 0。没有重新执行短测、native solver 或输运。
+
+额外核查发现，旧 `run_d4a_axial_mesh_probe.py` 所指 map-003 的 `candidate_radial.xsm` 在第二轮和第三轮开始前的库存中就已缺失；该路径不在本次各轮删除项中。研究自己的 [radial.xsm](${SPOT_ROOT}/validation/artifacts/d4a-frozen-radial-axial-mesh-probe-20260923/inputs/radial.xsm) 仍完整保留，其 SHA256 为 `0416c7449fa3c75430542c7573f8123870798cdfe1b928415430d63cc22c06b4`，与原 map-003 结果清单精确一致。科学输入仍在，该旧脚本的直接重放仍受既有源路径缺失限制。
+
+本轮原先关于必要输入与最终数据均已保留的判断并不完整，已按第六轮更正。恢复必要直接输入后，更早完整迭代链的逐轮字节重放和已退役过程审查仍不属于归档能力。重跑旧算例应从原始输入在新目录重建初态；当前已绑定的 A1—B2—A3 后继入口不受这些旧链退役影响。本轮没有启动输运计算。
+
+## 第四轮：JSON、日志与历史审查
+
+同日继续核查剩余的配置、结果、日志和旧审查记录。实际删除 **7,287 个普通文件，2,316,518,423 字节（2.16 GiB）**，不删除或新增链接。计入更新后的同一份台账，`validation` 从 **44.98 GiB** 降至 **42.84 GiB**；四轮累计删除或共享的文件实体约 **99.17 GiB**。这里统计文件表观字节，不将系统可用空间波动等同于本轮 APFS 实际释放量。
+
+| 第四轮精简范围 | 文件数 | 减少的 GiB | 保留内容 |
+| --- | ---: | ---: | --- |
+| 实验目录中的阶段清单、旧机器身份图、发布前记录、准入 stdout 和临时释放回执 | 1,642 | 1.261 | 正式输入配置、最终结果与失败结论、科学求解日志、独立源码和当前 Host 证据 |
+| 历史源码审查与索引目录中的相同元数据副本、旧全量库存和原始审查输出 | 4,893 | 0.686 | 每组相同内容的一份完整文件、唯一源码逆变换记录、必要索引、独立科学比较与最终报告 |
+| 旧空间清理目录中的重复审查、逐文件库存、过程日志及过时文档快照 | 752 | 0.210 | 最终清理结论、全部源码、当前生产程序仍读取的两份 R9 索引和独有恢复材料 |
+
+按格式计，本轮删除 6,901 个 JSON、14 个 JSONL、365 个日志/stdout/stderr 和 7 个压缩审查明细。JSON/JSONL 合计由 **6.15 GiB** 降至 **4.12 GiB**；常规日志及文本（`.log/.txt/.stdout/.stderr/.out`）由 **0.43 GiB** 降至 **0.31 GiB**。没有按扩展名批量清空文件。
+
+剩余 JSON 包含 `input_specs`、`case_spec` 等正式输入描述，最终数值与材料比较、失败结果、当前 Host 绑定与准入，以及必要的来源契约。部分输入描述虽然字节相同，但读取程序对路径及绑定有要求，因此继续保留原文件，不通用改为链接。原始求解日志和未被最终结果覆盖的独有证据保留。相同历史元数据删去的是重复位置；每组至少保留一份完整内容，任何内嵌源码也有保留副本或经 SHA 核实的独立源码。
+
+清理前观察原 Host 的实际只读准入：读取 **2,027 个项目文件，其中 1,087 个 JSON/JSONL**，全部位于保护范围。删除前后核对 **2,219 个明确保护文件、24,888 个代码文件和 2,127 个保留证据锚点**；锚点完整 SHA 一致。独立后验确认其余 **207,769 个普通文件**的身份、大小和修改时间完全不变（台账自身单独计），**2,616 条链接**的身份、文本、解析结果与存活状态一致，既有悬空链接未增加。全部 **685 个 XSM**、BIN、NPZ、HDF5 等科学数据未改动。
+
+清理后，原 Host `admit` 实际退出 0，仍为 `PASS_LOCAL_ENGINEERING_HOST_ADMISSION`；D4 九轮保存态汇总实际退出 0，完整输出与第三轮后的汇总一致，91 个读取文件的 SHA 均保持一致。这些检查只读既有结果，没有重新运行短测、native solver 或输运计算。
+
+本轮进一步退出被删位置的完整历史审查、旧机器封存身份、发布前逐阶段记录及原始监控重放。最终报告保留原时点含义，不能据此声称旧完整审计链现在仍能重放；第三轮记载的既有 map-003 源路径缺失已于第六轮用精确同 SHA 的现存副本修复；其他历史缺项见第六轮。精确删除路径、原 SHA、保留锚点及核验结论已追加到同一份 [RETENTION.json](${SPOT_ROOT}/validation/RETENTION.json)，本轮未增加实验审查目录。
+
+## 第五轮：NPZ、BIN 与核数据
+
+同日继续核查剩余的 42.84 GiB，实际删除 **14,057 个普通文件，4,338,369,753 字节（4.04 GiB）**，不删除或新增链接。同时恢复前轮误删的 31 份必要 GENDF 压缩输入，共 **304,751,812 字节（0.28 GiB）**。计入恢复输入与同一份台账的更新，`validation` 降至 **39.12 GiB**，本轮目录表观大小净减少约 **3.72 GiB**。没有改写科学结果或源码。
+
+| 第五轮精简内容 | 文件数 | 减少的 GiB | 保留依据 |
+| --- | ---: | ---: | --- |
+| 同一算例的重复 NPZ 重放副本 | 8,675 | 0.133 | 每份与保留 primary 的完整 SHA、大小一致，独立物理条件与完整数组仍在 |
+| 早期内存超限尝试的 group51 NPZ 分块 | 61 | 0.330 | 3,416 个数组的 dtype、shape 和原始字节逐项等于保留 compact 最终分块的对应数据；原失败状态保留 |
+| 七组 cache/sender 控制的 dense/decoded BIN 展开副本 | 5,292 | 2.014 | 从保留 packed 和 original 字段独立重建全部 2,646 对文件，包含文件头和计数，逐字节完全一致 |
+| 最终私有核数据库的合并 ASCII 与回读 ASCII 副本 | 29 | 1.563 | 保留各核素源 DRAGR、最终二进制库、输入 deck 和完整 roundtrip 结果；源文件与收据 SHA、逐核素 typed 摘要匹配 |
+
+NPZ 现保留 **55,056 个普通文件、5.88 GiB**。其中 compact 分段端点与矩阵约 2.39 GiB、独立角度/分层算例的完整响应、失败校准和材料检查数组继续保留，不能用报告中的几个指标替代。61 个旧分块保留的是全部数组内容及分块对应关系，不宣称重新打包后的 NPZ ZIP 容器必然具有原文件 SHA。
+
+BIN 现保留 **57,029 个普通文件、3.36 GiB**。当前 Host 的径向输入、几何轨迹、AAA 全 370 群原始角度捕获、源项相位研究输入、材料 typed/原始值载荷及最终字段不变。被删控制展开副本的 packed 行图、块字典、original 字段、数学输入和生成代码都保留；按 Fortran 顺序展开并重建文件头即可恢复其完整字节。逐对输入映射、头部公式和原 SHA 已写入台账。v13 原构建仍为失败，本轮字节等价核对不把它改成通过。
+
+核数据方面，保留所有现存原 ENDF/PENDF/GENDF、DRAGR、必要压缩原件、最终生产库，以及仍被 `material_audit.py` 完整读取的 A/B `microlib.ascii`。12 份 MODER 二进制曾进入审查，但 high/low 分支的原 PENDF 并不全部相同，不能证明都被现存 ASCII 覆盖，因此全部保留。最终库合并/回读副本的退役不代表原 GENDF 可以由 DRAGR 逆向恢复。
+
+### 必要原始输入的恢复更正
+
+检查 all34 infinite-SCAT、eight-fuel finite18 和 Cr52/Fe56 finite9 三个历史生产计划时，发现它们共引用 **42 个不同原输入路径**：11 个原本存在且 SHA 匹配，另 31 份 GENDF gzip 已在第一轮清理中被删除。这 31 份输入对应 **1,270,806,570 字节原 ASCII GENDF**；最终 DRAGR 和 typed 结果不能代替完整原字节。
+
+本轮从**本地已存在的 Git blob**找回这 31 个压缩文件，逐一核对 gzip 文件 SHA/大小，以及完整解压后的原 ASCII SHA/大小，再补回原项目路径。恢复后重新检查，按新机路径映射的 42 个原输入均有字节完全匹配的文件；没有联网、触发云下载或解包整套实验备份。精确恢复路径、Git 对象编号与双 SHA 记录在同一份 `RETENTION.json` 的 `input_recovery_events` 中。
+
+这次恢复的是必要科学输入字节，没有恢复旧 inode，也没有重新绑定或执行那些历史生产程序。旧机器路径、完整旧审计链和第三轮记录的 map-003 缺失入口仍各有原来的重放边界，不能因为补回 GENDF 就声称所有旧入口已重新准入。
+
+### 清理后的核验
+
+删除前后完整核对 **2,250 个保护文件（含恢复的 31 份 GENDF）、24,888 个代码文件和 17,453 个保留锚点**。独立后验确认 **193,743 个保留普通文件**身份不变（台账自身除外），**2,616 条链接**的身份、目标文本、解析结果和存活状态不变，没有新增断链。全部 685 个 XSM、未选 NPZ/BIN、HDF5、核数据和其余结果保持原样；保留锚点 SHA 及 31 份恢复输入的双 SHA 再次通过。
+
+原 Host `admit` 实际退出 0，状态仍为 `PASS_LOCAL_ENGINEERING_HOST_ADMISSION`。D4 九轮保存态汇总也实际退出 0，完整输出与第四轮后相同，91 个读取文件的 SHA 不变。上述检查及 NPZ/BIN 的等价核对只读取保存数据；**本轮没有重新运行短测、NJOY、native solver 或输运计算**。精确删除项、数组对应关系、BIN 无损展开方法、恢复记录和核验结果均追加到同一份 `RETENTION.json`，没有新增实验审查目录。
+
+## 第六轮：全面复查与误删恢复
+
+本轮复查前五轮 **34,382 条普通文件删除记录、139 条链接退役记录，以及 2,022 条共享路径**，按原输入、独立实验的最终状态和实际读取代码重新判断。发现误删后先恢复，不继续扩大删除范围。原删除台账保留事实，另追加恢复事件，不把误删记录抹去。
+
+| 本轮实际恢复 | 数量 | 表观字节 | 来源与原因 |
+| --- | ---: | ---: | --- |
+| 原始 GENDF gzip | 18 | 175,471,270 | 本地 Git；压缩文件与原 ASCII 双 SHA 完全一致，保留不同 control/expanded、low/high 条件 |
+| 独立最终状态与必要直接输入 XSM | 54 | 5,482,822,964 | 已在本机的重装备份；原路径和完整 SHA 匹配，包括 rank1/rank2 独立实验、精度诊断、AAA 最后 map 的父态和 D4 读取输入 |
+| 前轮被删的输入链接 | 17 | 不重复计载荷 | 恢复原目标；包括已有共享实体的入口 |
+| 更早就缺失的 D4 输入入口 | 4 | 不增加载荷 | 用已验证同 SHA 的现存数据建立相对链接；不归因于这五轮清理 |
+
+本轮合计补回 **72 个普通文件、21 条链接，5,658,294,234 字节（5.27 GiB）**。加上第五轮恢复的 31 份 GENDF，第一轮误删的原 GENDF 已恢复 **49 份**。恢复后的文件具有新文件身份；这不重签旧机器准入，也不改变原科学结论。
+
+核数据再审还确认：40 份归档 PENDF 与 4 份原始 PENDF 均有对应的原 ENDF、各自完整参数 deck、原成功收据及原 NJOY 程序/库。它们继续作为可再生中间件退役，**没有为本次检查重算，也没有声称已复现其字节**。其中 40 份归档仍有本地 Git 精确恢复证明。原 ENDF、各核最终 DRAGR 和必要最终库未发现误删。
+
+### 复核结果与剩余空间
+
+- 21,889 条保留记录、4,855 份重复元数据的保留副本、17 份源码反向恢复依据均通过核对；24,888 份代码身份不变。31 份已删声明的实际原文已重新检查，关键科学参数、输入副本和生成源码仍完整保留。
+- 数组复核覆盖 23,660 个保留路径。8,675 份 replay NPZ 有同实验、同 SHA 的保留副本；61 个早期 NPZ 分块的 3,416 个数组仍由最终分块覆盖；5,292 份 BIN 从保留的 packed/original 数据重新展开后，包含文件头的完整 SHA 全部一致。不同精度、失败分支及其最终结果继续保留。
+- 恢复后，既有 193,743 个普通文件（不含本次更新的台账）、2,616 条既有链接、2,250 个受保护文件均未发生意外变化。全部新恢复文件和链接通过完整 SHA 检查。
+- 原 Host 的只读 `admit` 实际退出 0，仍为 `PASS_LOCAL_ENGINEERING_HOST_ADMISSION`；D4 九轮保存态汇总实际退出 0，输出与第五轮后完全相同。当前后继计算输出目录仍不存在。
+
+目前 `validation` 约 **44.39 GiB**，其中 XSM **739 个、21.00 GiB**，NPZ **5.88 GiB**，BIN **3.36 GiB**，其余约 **14.14 GiB** 包括核数据、最终 JSON/CSV/HDF5、必要代码与运行程序。现有大项仍承载输入、独立结果或当前依赖；本轮未找到新的可安全删除大项，因此**新增项目删除为 0**。临时提取的备份副本在核验后清除，原本机重装备份保留。
+
+### 仍存在的历史缺项
+
+还有 **4 个输入在这五轮清理前就已缺失**：D4 旧 offspace 诊断的 epoch6/7 两个 `candidate_radial.xsm`，以及 qv 实验直接父态的 `candidate_axial.xsm`、`candidate_snapshots.xsm`。后两项有 2026-09-29 的明确删除记录；前两项的确切删除日期尚未定位，9 月 26 日记录只证明同内容的 `.raw` 副本已删、当时 `.portable` 仍保留。现存 XSM、本地完整备份内容索引，以及本地 Git 的 **19,040 个数据对象和 118 个 gzip 解码内容**均未找到它们的精确 SHA 副本。具体原路径、SHA 和引用依据已写入同一份台账；没有用近似或不同条件的数据代替。缺失原文件不等于其中全部科学字段都已丢失，具体区分见下面的定向复查。
+
+因此，已修复本次审计确认的前五轮必要文件误删，但不能声称所有历史实验和旧完整审计链都可重放。当前 A1—B2—A3 Host 准入、D4/AAA 最终保存结果及原失败/未完成结论不变。**本轮没有运行短测、NJOY、native solver 或长时间输运计算。**
+
+## 四个历史缺项的定向复查
+
+2026-10-20 扩查其他本地工程、恢复目录、补充归档、独立 Git 历史和已落地的云备份清单后，**仍未找到这 4 个原文件的精确 SHA256 副本，新增恢复为 0**。原文件身份如下；完整路径及 64 位 SHA 保存在同一份 [RETENTION.json](${SPOT_ROOT}/validation/RETENTION.json) 的 `historical_input_followup_audits` 中。
+
+| 缺失原文件（相对 `validation/artifacts`） | 原字节数 | SHA256 前 12 位 | 原删除日期或证据边界 |
+| --- | ---: | --- | --- |
+| `d4a-corrected-material-rank2-series-from-map5-20260922/map-001.portable/candidate_radial.xsm` | 146,714,248 | `1f05ec6d5dd8` | 日期未确定；9 月 26 日仍有保留校验记录 |
+| 同一系列 `map-002.portable/candidate_radial.xsm` | 146,714,248 | `5ba84e649812` | 日期未确定；9 月 26 日仍有保留校验记录 |
+| `iterative-rank2-latest-modal-aa1-recovery-map/candidate_axial.xsm` | 6,539,012 | `0842ea931a0b` | 2026-09-29 |
+| 同一目录 `candidate_snapshots.xsm` | 228,676,500 | `a701f41dfc42` | 2026-09-29 |
+
+大小与历史事件来自原 [9 月 26 日清理记录](${SPOT_ROOT}/validation/artifacts/disk-cleanup-approved-20260926/spot-raw-cleanup.json)和 [9 月 29 日清理清单](${SPOT_ROOT}/validation/artifacts/disk-cleanup-20260929T204515/manifest.json)，与原结果 SHA 清单交叉核对。9 月 26 日事件删的是 `.raw` 重复目录，不能当作 `.portable` 的删除时间。结合本次清理前库存，这 4 项均不是本次各轮精简造成的新缺失。
+
+### 扩查了哪些来源
+
+- 其他工程、恢复工作副本及本项目 `validation` 之外共检查 339,714 个普通文件；按原精确大小、文件头和内容寻找，不只依赖名称或 `.xsm` 后缀。150 个实际 XSM 全量 SHA 均不匹配；223 个 gzip/tgz 的文件头及相关归档目录、181 个 ZIP 目录也未提供恢复源。
+- 本机备份目录检查 18,177 份元数据，并完整校验 6 份补充归档中的 40,604 个文件成员，以及 1,837 个内嵌解码成员。Dragon、OpenMC、NJOY 和最终输入的大型数据归档按其逐文件完整 SHA 清单排除，没有为此重复解包全部核数据。
+- SPOT 的两个独立恢复 Git 历史及补充对象没有超出此前已查对象；Dragon 历史另外提供 2,804 个 blob，完整 SHA 仍无匹配。raw lost-found 中两份外观接近的 XSM 因大小和 SHA 不同被排除。
+- iCloud SPOT 的 28 个分片与本机 411 个分片对应同一份归档，内容清单完全一致；iCloud Dragon 清单也与本机一致，均不构成更早的独立数据版本。未触发云占位文件下载。
+
+本机没有可用的 Time Machine 本地快照；已挂载的 `Recovery` 是系统恢复内容，没有发现项目备份。结论限于已访问来源：废纸篓受系统隐私权限限制，GitHub CLI 未登录，无法据此排除废纸篓、尚未挂载的磁盘或其他远端版本中仍有副本。原备份保持不变，本次临时导入的 Git 库已清除。
+
+### 对历史重放与最终结果的影响
+
+| 范围 | 当前保留情况 | 受限能力 |
+| --- | --- | --- |
+| D4 旧 epoch6/7 offspace 诊断 | 两组 `closed_axial.xsm`、`closed_snapshots.xsm`、各 1,110 行诊断 CSV 和汇总均在；当前 closed 完整 SHA 与原清单一致 | 两个原 candidate 容器缺失，原脚本的 candidate/closed 双源校验不能原样重跑 |
+| rank2 旧父态 v 与 qv/AA1 历史 | 旧结果报告、输入描述、已恢复的 qv/vwx 最后状态及相关已生成候选仍在 | 未发现完整 v 场的等价载荷，依赖 v 的 qv 直接父态重放、历史残差与 qv/qsvw/vwx AA1 候选重新生成受限 |
+| 当前 A1—B2—A3 与 AAA/D4 最终结果 | 当前输入绑定和读取入口不依赖这 4 个原文件；保留的最终数据与报告未变 | 这些历史缺项不增加当前主线的运行障碍，也不改变已有精度失败或未完成结论 |
+
+D4 的“诊断通量仍在”有明确依据：[map6 汇总](${SPOT_ROOT}/validation/artifacts/d4a-radial-offspace-diagnostic-20260923/map6_summary.txt)和 [map7 汇总](${SPOT_ROOT}/validation/artifacts/d4a-radial-offspace-diagnostic-20260923/map7_summary.txt)记录原 candidate 与 closed 的 REAL64 通量逐位一致、REAL32 镜像一致；对应读取源码确实比较每个平面、每群的所有通量字。当前保留载荷与当时清单的完整 SHA 一致，支持这些诊断字段仍完整保留。此次还用纯 Python 复算两份 CSV 的比值，全部一致；**没有重跑原双源 native 比较，也不宣称 closed 文件等于缺失 candidate 的完整容器字节**。这组旧 epoch6/7 不同于修复后 12 单元链的最终 CLOSED/9。
+
+rank2 的情况更严格：曾复制完整 v 场的旧 qv proposal 也已在 9 月 29 日退役，不能用其历史存在来证明场仍在。当前可保留和分析已有下游最终状态，但无法从报告中的系数或汇总反推出缺失的完整父场。
+
+### 本次核验
+
+原 Host 只读 `admit` 再次实际退出 0，保持 `PASS_LOCAL_ENGINEERING_HOST_ADMISSION`；D4 九轮保存态汇总实际退出 0，输出 SHA 与上一轮完全一致。完整保留检查通过：193,743 个既有普通文件、2,616 条既有链接、24,888 份代码及 2,250 个保护文件未发生意外变化；此前恢复的 72 个文件和 21 条链接再次通过完整 SHA 核对。另核实 21 个 AAA/D4 最终结果入口身份未变，8 个相关下游状态或候选的完整 SHA 正确。
+
+本次只更新本文与同一份台账，**科学数据恢复 0、删除 0**，`validation` 仍约 **44.39 GiB**。没有启动短测、NJOY、native solver 或长时间输运计算，没有生成新的最终输运解。

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Analytic XSM checks for the saved axial comparator; no transport solver."""
 import math
+import os
 from pathlib import Path
+import platform
 import subprocess
 import tempfile
 import unittest
@@ -66,14 +68,16 @@ class AnalyticAxialComparison(unittest.TestCase):
     def setUpClass(cls):
         cls.temporary = tempfile.TemporaryDirectory(prefix="spot-axial-compare-")
         cls.work = Path(cls.temporary.name)
-        gan = ROOT / "Ganlib/lib/Darwin_arm64"
-        flags = ["gfortran", "-O0", "-g", "-fcheck=all", "-ffp-contract=off",
+        gan = ROOT / "Ganlib/lib" / f"{platform.system()}_{platform.machine()}"
+        cxxlib = "-lc++" if platform.system() == "Darwin" else "-lstdc++"
+        flags = [os.environ.get("FC", "gfortran"), "-O0", "-g", "-fcheck=all", "-ffp-contract=off",
                  "-I" + str(gan / "modules")]
         (cls.work / "fixture.f90").write_text(FIXTURE)
         for source, name in ((cls.work / "fixture.f90", "fixture"),
                              (Path(__file__).with_name("compare_saved_axial.f90"), "compare")):
-            subprocess.run(flags + [str(source), str(gan / "libGanlib.a"), "-lstdc++",
-                                    "-o", str(cls.work / name)], check=True, capture_output=True, timeout=30)
+            subprocess.run(flags + [str(source), str(gan / "libGanlib.a"), cxxlib,
+                                    "-o", str(cls.work / name)], cwd=cls.work,
+                           check=True, stdout=subprocess.PIPE, timeout=30)
         subprocess.run([str(cls.work / "fixture")], cwd=cls.work, check=True, capture_output=True, timeout=10)
 
     @classmethod

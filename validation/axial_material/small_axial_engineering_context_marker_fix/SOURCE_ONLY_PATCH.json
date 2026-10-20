@@ -1,0 +1,57 @@
+{
+  "schema": "SMALL_AXIAL_ENGINEERING_EXACT_ROUTE_MARKER_SOURCE_FIX_V1",
+  "status": "SOURCE_ONLY_NOT_BOUND_FOR_EXECUTION",
+  "host": "run_current_B_small_axial_engineering_context_Root_only.UNREADY.py",
+  "change": {
+    "old_call": "stage('make_route_contract',[toolpins['make_route_contract']['path'],*args],'ROUTE CONTRACT SEALED:')",
+    "new_call": "stage('make_route_contract',[toolpins['make_route_contract']['path'],*args],'ROUTE CONTRACT SEALED: global_rcon.xsm')",
+    "reason": "SerialExecutor requires an exact full output line; make_route_contract includes the output filename."
+  },
+  "files": [
+    {
+      "name": "complete_B_engineering_context_readback.UNREADY.py",
+      "historical_path": "validation/axial_material/root64_epoch_recovery_20261011/current_full370_real_operator_control_source_v1_20261015/current_A1_B2_A3_small_axial_engineering_context_source_v1_UNREADY/complete_B_engineering_context_readback.UNREADY.py",
+      "historical_sha256": "607a2fda830598d26f9c8dca4002daa8a5fa8bd8ee7259784bed67cee6666549",
+      "successor_sha256": "607a2fda830598d26f9c8dca4002daa8a5fa8bd8ee7259784bed67cee6666549",
+      "historical_size_bytes": 16815,
+      "successor_size_bytes": 16815
+    },
+    {
+      "name": "open_exact_PACK_and_RCONs_then_same_PID_exec.UNREADY.py",
+      "historical_path": "validation/axial_material/root64_epoch_recovery_20261011/current_full370_real_operator_control_source_v1_20261015/current_A1_B2_A3_small_axial_engineering_context_source_v1_UNREADY/open_exact_PACK_and_RCONs_then_same_PID_exec.UNREADY.py",
+      "historical_sha256": "0d90a74331fe2d589a48d343501d7b6ebb92c61d3470137c46ee8a04f0601ede",
+      "successor_sha256": "0d90a74331fe2d589a48d343501d7b6ebb92c61d3470137c46ee8a04f0601ede",
+      "historical_size_bytes": 5657,
+      "successor_size_bytes": 5657
+    },
+    {
+      "name": "run_current_B_small_axial_engineering_context_Root_only.UNREADY.py",
+      "historical_path": "validation/axial_material/root64_epoch_recovery_20261011/current_full370_real_operator_control_source_v1_20261015/current_A1_B2_A3_small_axial_engineering_context_source_v1_UNREADY/run_current_B_small_axial_engineering_context_Root_only.UNREADY.py",
+      "historical_sha256": "f2c38b39fa1e72bca60082242aaabaae9416c2beec54a9a7f92009884ad7e9aa",
+      "successor_sha256": "525ba2fbf74cb6edb45066daf1a702bbe38f9afa080aff95b4905005ccdf74b3",
+      "historical_size_bytes": 18693,
+      "successor_size_bytes": 18709
+    },
+    {
+      "name": "small_B_engineering_context_contract.UNREADY.py",
+      "historical_path": "validation/axial_material/root64_epoch_recovery_20261011/current_full370_real_operator_control_source_v1_20261015/current_A1_B2_A3_small_axial_engineering_context_source_v1_UNREADY/small_B_engineering_context_contract.UNREADY.py",
+      "historical_sha256": "10f02fd5b7f87d7f77ac1f81f6a43de8b33075e980f7b0e902a73bee5578209a",
+      "successor_sha256": "10f02fd5b7f87d7f77ac1f81f6a43de8b33075e980f7b0e902a73bee5578209a",
+      "historical_size_bytes": 8552,
+      "successor_size_bytes": 8552
+    },
+    {
+      "name": "small_B_engineering_decks.UNREADY.py",
+      "historical_path": "validation/axial_material/root64_epoch_recovery_20261011/current_full370_real_operator_control_source_v1_20261015/current_A1_B2_A3_small_axial_engineering_context_source_v1_UNREADY/small_B_engineering_decks.UNREADY.py",
+      "historical_sha256": "2b787845deffce00c8ee1bdb8afb8ddb2a651ff08c954a2a458e64ab470485fe",
+      "successor_sha256": "2b787845deffce00c8ee1bdb8afb8ddb2a651ff08c954a2a458e64ab470485fe",
+      "historical_size_bytes": 10602,
+      "successor_size_bytes": 10602
+    }
+  ],
+  "historical_execution_status_preserved": "FAILED_CURRENT_B_SMALL_AXIAL_ENGINEERING_CONTEXT_NO_RETRY",
+  "execution_started": false,
+  "plan_or_pass_receipts_copied": false,
+  "solver_math_or_exact_line_matcher_changed": false,
+  "remaining_binding": "The four unchanged companion sources retain historical paths and file identities. A fresh output, current input/runtime identities, a new complete plan and its source review must be bound before any execution. This source patch does not authorize or attest a scientific run."
+}

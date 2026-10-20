@@ -1,4 +1,34 @@
-# Repaired D4-A: current minimal path
+# Repaired D4-A: saved-result checks and historical replay
+
+## Current read-only entry
+
+From the repository root, inspect the retained results with:
+
+```sh
+sh script/spot-env.sh make spot-evidence
+```
+
+This checks the saved files it consumes against their existing manifests and
+summarizes the nine completed D4-A maps, convergence, CE comparison and cost.
+It does not compile, launch native programs or transport, rerun the independent
+checkers, or verify the complete historical provenance graph. See the
+[saved-evidence report](../d4_reference/d4a_evidence_report.md) and the
+[current inputs, final results and retention scope](../../INPUTS_AND_RESULTS.md).
+
+The original nine-map acceptance and final-output replay passed in September
+2026; the independent CE accuracy comparison failed. Those historical results
+are unchanged. The compacted workspace retains necessary inputs, independent
+final states and saved results, but some old candidate, parent-checker and
+other intermediate files have been retired. Consequently, complete old
+`result.sha256`/input/output manifests cannot all verify here.
+
+The commands below document the original workflow. They are **historical
+capabilities, not current replay instructions**: their full-manifest preflight,
+acceptance, extraction and freeze requirements are no longer all satisfied by
+the retained workspace. Keep their strict checks and original thresholds;
+the saved-result command above does not confer a new full-replay PASS.
+
+## Historical implementation and completed run
 
 This guide selects the repaired scattering implementation explicitly. It is
 not permission to start another calculation. The new 12-cell route has a verified
@@ -24,20 +54,21 @@ The user subsequently approved one ninth map with the same caps, started Sep 28
 21:23:56 and completed Sep 29 01:33:41 Asia/Shanghai in 14984.975 seconds.
 Independently reviewed CLOSED/9 / VALID_MET is the latest completed state:
 Rrho/Rleak/Ra=2.91194120e-8/2.98318115e-7/3.64179298e-7, all <=5e-7.
-Monitoring is paused. Final saved-output replay now passes; the independent
+Monitoring is paused. The original final saved-output replay passed; the independent
 CE k comparison fails its original criterion. Physical validation remains incomplete.
 No retry or automatic tenth map is authorized. The preserved
 3-cell chain has CLOSED/2 / NOT_MET. This guide never grants compute permission. See the
-[current status and handoff](d4a_final_validation_handoff.md).
+[historical D4 status and handoff](d4a_final_validation_handoff.md).
 
 Do not rebuild, replace executables, or change an active deck, contract or
 parent state. Build/fast tests belong in a separate, inactive checkout.
 The large sealed artifacts below are local release inputs, not files restored
 by cloning Git. A complete distribution remains to be delivered.
 
-## 1. Select the repaired inputs
+## Historical 1. Select the repaired inputs
 
-From the repository root, set the existing local artifact paths:
+The original workflow selected these local artifact paths. A retained directory
+does not imply that every member of its original manifest remains available:
 
 ```sh
 A="$PWD/validation/artifacts"
@@ -58,7 +89,7 @@ FINAL_OBSERVABLES="$A/d4a-scattering-mesh12-map9-final-observables-20260929"
 
 The original build is snapshot/POD provenance only, **not the new parent**.
 The repaired bootstrap and each repaired map have their own sealed lineage.
-Expected identities are:
+The original sealed identities were:
 
 | File | SHA-256 |
 | --- | --- |
@@ -80,14 +111,16 @@ tested mesh-aware checker. Dragon, all physics decks and all thresholds are
 unchanged. The two registered runtime/bootstrap pairs are not interchangeable;
 the runner also checks the exact axial TRACK and continuation-runtime identity.
 
-## 2. Safe preflight, without transport
+## Historical 2. Preflight, without transport
 
-The destination must not exist. This command validates the selected runtime
-and completed parent, then exits without creating it or invoking a solver:
+The destination had to be absent. This command required the selected runtime
+and the completed parent's full manifest to verify, then exited without
+creating the destination or invoking a solver. It is not a current preflight
+for the compacted map-8 directory:
 
-Use historical NOT_MET map 8 for this optional preflight diagnostic. The latest
-map 9 already meets the iteration gate; proceed to saved-output validation, not
-automatic map 10. This example is not new compute authorization.
+The original diagnostic selected NOT_MET map 8. Map 9 already meets the iteration
+gate; the current entry is the saved-result check above. This example is not
+new compute authorization.
 
 ```sh
 sh validation/iterative/run_d4a_rank2_picard_map.sh \
@@ -95,7 +128,7 @@ sh validation/iterative/run_d4a_rank2_picard_map.sh \
   "$REPAIRED_MAP8" "$A/mesh12-preflight-no-output"
 ```
 
-Expected: `D4A PICARD PREFLIGHT PASS NO-TRANSPORT NO-OUTPUT`.
+Original successful result: `D4A PICARD PREFLIGHT PASS NO-TRANSPORT NO-OUTPUT`.
 Do not remove `--preflight-only` to start a duplicate run. Real transport needs
 a fresh directory, explicit radial/axial/total budgets and its bounded
 one-attempt supervisor. The seventh 12-cell map completed in
@@ -109,11 +142,13 @@ The separately approved caps remain radial 32400 s, axial 600 s, post-check
 120 s, total 33120 s. The old 180-second axial cap is not reused.
 Do not invoke old default or series commands for the repaired chain.
 
-## 3. Independently check a completed chain
+## Historical 3. Independently check a completed chain
 
-Supply **every completed repaired map in epoch order**. Do not include an
-unfinished map. The new 12-cell route has eight NOT_MET maps followed by MET map 9.
-The following checks provenance, residuals and the separately sealed final observables:
+The original checker required **every completed repaired map in epoch order**,
+including the candidate and parent-checker fields declared by each manifest.
+The 12-cell route had eight NOT_MET maps followed by MET map 9. The following
+command checked provenance, residuals and the separately sealed final observables;
+it cannot complete against the retired intermediate fields:
 
 ```sh
 set -- "$REPAIRED_MAP1" "$REPAIRED_MAP2" "$REPAIRED_MAP3" "$REPAIRED_MAP4" "$REPAIRED_MAP5" "$REPAIRED_MAP6" "$REPAIRED_MAP7" "$REPAIRED_MAP8" "$REPAIRED_MAP9"
@@ -123,7 +158,8 @@ D4A_OBSERVABLES_DIR="$FINAL_OBSERVABLES" sh validation/iterative/check_d4a_corre
   "$ORIGINAL_SNAPSHOT_BUILD" "$@"
 ```
 
-For this completed nine-map chain, the result is `D4A-CORRECTED-ACCEPT OVERALL PASS`.
+For the original complete nine-map package, the recorded result was
+`D4A-CORRECTED-ACCEPT OVERALL PASS`.
 Without the separately sealed observables, final acceptance still refuses. Never bypass a refusal.
 The original AND gate remains `Rrho, Rleak, Ra <= 5e-7`.
 
@@ -134,19 +170,20 @@ saved angular/boundary-sign warning remain separate requirements. Do not call a
 converged export a fully validated release; see the
 [current acceptance matrix](d4a_corrected_acceptance_matrix.md).
 
-To replay the old 3-cell evidence instead, use the preserved matching paths
+The separate old 3-cell replay used the matching paths
 `d4a-scattering-picard-runtime-20260924`, `d4a-scattering-bootstrap-run-20260924`,
 and maps `d4a-scattering-picard-map1-20260924` followed by
 `d4a-scattering-picard-map2-20260924`. Both maps remain NOT_MET; never append them
-to the 12-cell chain or pass the old runtime with the new bootstrap.
+to the 12-cell chain or pass the old runtime with the new bootstrap. This is
+also a historical route, subject to its original complete-input requirements.
 
-## 4. Only after the first independently verified repaired MET
+## Historical 4. Extract final observables after repaired MET
 
-The map-9 extraction has already completed; use its sealed outputs for replay.
-The command below documents that operation, not a request to repeat it.
-For a separately authorized extraction, set `FINAL` to that completed map and
-`FRESH_OBSERVABLES` to a new directory.
-The extractor reads saved fields only; it does not perform transport:
+The map-9 extraction completed and its saved outputs remain available to the
+current evidence report. The command below documents that operation. It required
+`FINAL` to identify the complete manifested map and `FRESH_OBSERVABLES` to be a
+new directory. Although it performs no transport, it invokes native readback
+and requires full manifests that no longer all verify in this workspace:
 
 ```sh
 TIMEOUT_SECONDS=10 sh validation/iterative/run_d4a_corrected_final_observables.sh \
@@ -154,7 +191,7 @@ TIMEOUT_SECONDS=10 sh validation/iterative/run_d4a_corrected_final_observables.s
   "$REPAIRED_BOOTSTRAP" "$FINAL" "$FRESH_OBSERVABLES"
 ```
 
-Then repeat the complete lineage acceptance above with
+The original workflow then repeated complete lineage acceptance with
 `D4A_OBSERVABLES_DIR="$FRESH_OBSERVABLES"` set for that command. The existing
 CE comparator takes the same repaired-runtime/bootstrap flags, the original
 snapshot build via `--corrected-build`, and every map via repeated `--spot-map`.
@@ -162,15 +199,16 @@ Read the already completed [CE reference](../d4_reference/d4a_ce_production_resu
 **do not launch CE again**. The independent k criterion remains the previously
 declared `500 + 3*sigma_pcm` budget; pin/floor nu-fission differences are
 REPORTED_ONLY, not thermal-power qualification or IRENA full-core validation.
-Real MET and final observable replay pass. The completed CE comparison fails:
+Real MET and the original final observable replay passed. The completed CE comparison failed:
 absolute reactivity difference 1095.56180 pcm exceeds 558.65111 pcm. Same-state
 pin/leakage diagnostics and evidence identities are in the
 [final comparison result](d4a_mesh12_map9_final_comparison_result.md).
 
-## 5. Copy a completed map without live parent links
+## Historical 5. Copy a completed map without live parent links
 
-After the original completed map's manifest verifies, set `COMPLETED_MAP` and
-a nonexisting `FRESH_PORTABLE_MAP`:
+The original copy workflow required the completed map's full manifest to verify,
+then selected `COMPLETED_MAP` and a nonexisting `FRESH_PORTABLE_MAP`. Retained
+final states alone do not satisfy this freeze command's complete-map requirement:
 
 ```sh
 sh validation/iterative/freeze_d4a_corrected_map.sh \

@@ -225,7 +225,7 @@ program test_spophys
     volume(1)=volume(1)*2.0_real32
     call LCMPUT(group,'VOL2D',nreg,2,volume)
   case('','bad-radial-s0-length','bad-radial-s0-type', &
-       'bad-axial-xs-length','bad-axial-xs-type','bad-p0-total')
+       'bad-axial-xs-length','bad-axial-xs-type','bad-p0-total','bad-empty-r64')
     continue
   case default
     error stop 'UNKNOWN NEGATIVE TEST CASE'
@@ -368,11 +368,15 @@ contains
       source_list=LCMLID(flux_item,'SOUR',ngrp)
       qfiss_outer=LCMLID(flux_item,'SPOT-QFISS',1)
       qfiss_inner=LCMLIL(qfiss_outer,1,ngrp)
-      r64_empty=LCMDID(flux_item,'SPOT-R64')
       call assert_true(c_associated(flux_list).and.c_associated(source_list) &
-        .and.c_associated(qfiss_outer).and.c_associated(qfiss_inner).and. &
-        c_associated(r64_empty), &
+        .and.c_associated(qfiss_outer).and.c_associated(qfiss_inner), &
         'SPOASM ROUND-TRIP FLUX LISTS')
+      ! These snapshots contain only REAL32 fields. A SPOT-R64 directory
+      ! declares complete REAL64 authority and must not be an empty placeholder.
+      if (negative_case == 'bad-empty-r64') then
+        r64_empty=LCMDID(flux_item,'SPOT-R64')
+        call assert_true(c_associated(r64_empty),'SPOASM EMPTY R64 NEGATIVE FIXTURE')
+      endif
       marker=1
       call LCMPUT(flux_item,'SPOT-FS-EQN',1,1,marker)
       call LCMPUT(flux_item,'SPOT-FS-K',1,2,1.0_real32)

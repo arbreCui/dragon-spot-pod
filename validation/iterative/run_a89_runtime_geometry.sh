@@ -3,6 +3,10 @@ set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 ARCH=$(uname -s)_$(uname -m)
+case $(uname -s) in
+  Darwin) CXXLIB=-lc++ ;;
+  *) CXXLIB=-lstdc++ ;;
+esac
 DRAGON="$ROOT/lib/$ARCH"
 TRIVAC="$ROOT/Trivac/lib/$ARCH"
 UTILIB="$ROOT/Utilib/lib/$ARCH"
@@ -23,7 +27,7 @@ FFLAGS='-std=f2008 -O0 -g -pedantic -Wall -Wextra -Werror -Wno-compare-reals -fc
   "$ROOT/validation/iterative/test_a89_runtime_geometry.f90" \
   "$TMP/SPOR64_A9.o" "$TMP/SPOR64_A8.o" "$TMP/SPOR64_A8_ACA.o" \
   "$DRAGON/libDragon.a" "$TRIVAC/libTrivac.a" \
-  "$UTILIB/libUtilib.a" "$GANLIB/libGanlib.a" -lstdc++ \
+  "$UTILIB/libUtilib.a" "$GANLIB/libGanlib.a" "$CXXLIB" \
   -o "$TMP/test_a89_runtime_geometry"
 
 "$TMP/test_a89_runtime_geometry"

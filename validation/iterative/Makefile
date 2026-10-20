@@ -18,11 +18,14 @@ ROOT    := ../..
 DRAGON  := $(ROOT)/lib/$(ARCH)
 GANLIB  := $(ROOT)/Ganlib/lib/$(ARCH)
 
+ifeq ($(origin FC),default)
 FC      := gfortran
+endif
+CXXLIB  := $(if $(filter Darwin,$(shell uname -s)),-lc++,-lstdc++)
 FFLAGS  := -std=f2008 -O0 -g -pedantic -Wall -Wextra -Werror \
            -Wno-compare-reals -fcheck=all -ffp-contract=off -fno-fast-math
 INCLUDE := -I $(DRAGON)/modules -I $(GANLIB)/modules
-LIBS    := $(DRAGON)/libDragon.a $(GANLIB)/libGanlib.a -lstdc++
+LIBS    := $(DRAGON)/libDragon.a $(GANLIB)/libGanlib.a $(CXXLIB)
 
 TOOLS   := admit_candidate_radial b2i_seal_bootstrap close_r64_returned \
            make_route_contract \
@@ -48,10 +51,10 @@ $(TOOLS): %: %.f90 $(DRAGON)/libDragon.a
 # SPORATE keeps the CLE module signature, including the unused hentry dummy.
 export_d4a_region_rates: export_d4a_region_rates.f90 $(ROOT)/src/SPORATE.f90 $(GANLIB)/libGanlib.a
 	$(FC) $(FFLAGS) -Wno-unused-dummy-argument -I $(GANLIB)/modules $< $(ROOT)/src/SPORATE.f90 \
-	$(GANLIB)/libGanlib.a -lstdc++ -o $@
+	$(GANLIB)/libGanlib.a $(CXXLIB) -o $@
 
 export_d4a_pin_geometry: export_d4a_pin_geometry.f90 $(GANLIB)/libGanlib.a
-	$(FC) $(FFLAGS) -I $(GANLIB)/modules $< $(GANLIB)/libGanlib.a -lstdc++ -o $@
+	$(FC) $(FFLAGS) -I $(GANLIB)/modules $< $(GANLIB)/libGanlib.a $(CXXLIB) -o $@
 
 clean:
 	rm -f $(TOOLS) $(PIN_TOOLS)
