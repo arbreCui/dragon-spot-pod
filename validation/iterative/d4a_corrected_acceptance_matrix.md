@@ -1,5 +1,15 @@
 # Repaired D4-A delivery acceptance — 2026-09-29
 
+> Current retention scope (2026-10-21): run
+> `sh script/spot-env.sh make spot-evidence` from the repository root to check
+> the retained saved results without compilation, native execution or transport.
+> The complete acceptance/freeze commands and PASS records below describe their
+> original checkpoints. Retired intermediate fields mean that old full manifests
+> are no longer guaranteed to replay. Necessary inputs and final results follow
+> the [current retention scope](../../INPUTS_AND_RESULTS.md); historical PASS,
+> CE accuracy FAIL and all thresholds remain unchanged. See the
+> [D4 guide](D4A_CORRECTED_QUICKSTART.md) for current versus historical commands.
+
 The target is a physically consistent, reproducible **D4 component** calculation,
 not an IRENA full-core release. Numerical convergence, physical/discretization
 accuracy and reproducibility are separate requirements. No empirical coefficient

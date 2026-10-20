@@ -26,6 +26,7 @@ def main() -> None:
                                          root / "release/Dragon") if p.exists()]
     before = {p: digest(p) for p in protected}
     compiler = os.environ.get("FC", "gfortran")
+    cxxlib = "-lc++" if platform.system() == "Darwin" else "-lstdc++"
     flags = ["-O0", "-g", "-fcheck=all", "-ffp-contract=off", "-fno-fast-math"]
     includes = ["-I" + str(ganlib / "modules"), "-I" + str(dragon / "modules")]
     try:
@@ -41,7 +42,7 @@ def main() -> None:
             exe = work / "source_moments"
             subprocess.run([compiler, *flags, *includes, "-J" + tmp,
                             str(root / "validation/level2/test_spot_source_moments.f90"),
-                            *map(str, objects), *map(str, libraries), "-lstdc++",
+                            *map(str, objects), *map(str, libraries), cxxlib,
                             "-o", str(exe)], cwd=work, check=True, timeout=10)
             for precision, door in (("32", "SPOT"), ("64", "SPOT"), ("32", "MCCG")):
                 for path in ("scalar", "vector"):

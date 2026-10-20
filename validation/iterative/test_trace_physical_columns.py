@@ -1,6 +1,8 @@
 """Analytic checks for passive column diagnostics; no transport solve."""
 from pathlib import Path
 import math
+import os
+import platform
 import subprocess
 import tempfile
 import unittest
@@ -36,12 +38,13 @@ class ColumnTrace(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory(prefix="spot-column-trace-")
         cls.work = Path(cls.tmp.name)
         (cls.work / "fixture.f90").write_text(FIXTURE)
-        gan = ROOT / "Ganlib/lib/Darwin_arm64"
-        subprocess.run(["gfortran", "-O0", "-fcheck=all", "-ffp-contract=off",
+        gan = ROOT / "Ganlib/lib" / f"{platform.system()}_{platform.machine()}"
+        cxxlib = "-lc++" if platform.system() == "Darwin" else "-lstdc++"
+        subprocess.run([os.environ.get("FC", "gfortran"), "-O0", "-fcheck=all", "-ffp-contract=off",
                         "-I" + str(gan / "modules"), str(cls.work / "fixture.f90"),
                         str(Path(__file__).with_name("trace_physical_columns.f90")),
-                        str(gan / "libGanlib.a"), "-lstdc++", "-o", str(cls.work / "test")],
-                       check=True, capture_output=True, timeout=30)
+                        str(gan / "libGanlib.a"), cxxlib, "-o", str(cls.work / "test")],
+                       cwd=cls.work, check=True, stdout=subprocess.PIPE, timeout=30)
         cls.output = subprocess.run([str(cls.work / "test")], cwd=cls.work,
                                     check=True, capture_output=True, text=True, timeout=10).stdout
         cls.summary = list(map(float, next(line for line in cls.output.splitlines()

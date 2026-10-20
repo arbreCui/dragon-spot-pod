@@ -1,5 +1,13 @@
 # Corrected D4-A：当前状态与最短交接
 
+> 当前保留范围（2026-10-21）：从项目根目录执行
+> `sh script/spot-env.sh make spot-evidence`，可只读核验并汇总保留的 D4 保存结果，
+> 不编译、不运行 native 或输运，也不重放完整历史输入图。
+> 下文的状态、完整 acceptance/freeze 命令及 PASS 均属于记录时点；精简后部分中间场
+> 已退役，旧全量 manifest 不再保证可完整重放。必要输入和最终结果仍按
+> [当前保留说明](../../INPUTS_AND_RESULTS.md) 保存；原历史 PASS、CE 精度 FAIL 和
+> 验收门槛不变。当前与历史命令的区别见 [D4 指南](D4A_CORRECTED_QUICKSTART.md)。
+
 ## 当前：三个实际温度材料态及独立数据复核通过（2026-10-03）
 
 最终状态`PASS_THREE_MATERIAL_DATA_CHECKS_ONLY`。北京时间2026-10-03
