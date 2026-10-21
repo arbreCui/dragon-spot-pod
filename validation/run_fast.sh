@@ -65,6 +65,8 @@ PYTHONDONTWRITEBYTECODE=1 python3 \
 PYTHONDONTWRITEBYTECODE=1 python3 \
   "$ROOT/validation/axial_material/test_a1b2a3_bounded_engineering.py"
 PYTHONDONTWRITEBYTECODE=1 python3 \
+  "$ROOT/validation/axial_material/test_a1b2a3_axial_alias.py"
+PYTHONDONTWRITEBYTECODE=1 python3 \
   "$ROOT/validation/iterative/check_state_contract.py"
 PYTHONDONTWRITEBYTECODE=1 python3 \
   "$ROOT/validation/iterative/test_state_math.py"

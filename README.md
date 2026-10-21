@@ -275,6 +275,18 @@ See [inputs and results](INPUTS_AND_RESULTS.md) and the
 limitations and read-only verification. The dated trial directory cannot be
 reused; any correction requires a new binding and must preserve this failure.
 
+The [alias-corrected successor](validation/artifacts/a1b2a3-axial-alias-plan-20261021/PLAN.json)
+now changes only eight identifier tokens and checks the initial producer, saved
+system links and all three axial consumers before execution. It reuses verified
+copies of the ten successful inputs without rerunning the first five stages.
+Its one axial trial reached the original 20-second wall budget: actual child
+time 19.998 s, SIGTERM return −15, sampled peak RSS 181.984 MiB under the unchanged
+512 MiB rule. The [saved result](validation/artifacts/a1b2a3-axial-alias-test-20261021/RESULT.json)
+remains `STOPPED_NO_RETRY`; no axial result file or terminal convergence evidence
+was produced. No retry, added time or long transport was started. The guide
+provides read-only verification of this outcome; the new output path is also
+consumed and must not be reused.
+
 The 2026-10-20 [binding manifest](validation/artifacts/a1b2a3-local-preflight-20261020/local_bindings.json),
 [Host admission](validation/artifacts/a1b2a3-local-host-admission-20261020/HOST_ADMISSION.json)
 and [three-stage short-test result](validation/artifacts/a1b2a3-local-host-admission-20261020/SMOKE_RESULT.json)
