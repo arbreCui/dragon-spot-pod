@@ -296,3 +296,86 @@ PY
 inputs; `execution_status=STOPPED_NO_RETRY` remains the engineering outcome.
 Twenty-seven new pure regressions, the full `spot-fast` suite and D4 saved-result
 checks passed. No long transport or physics qualification was performed.
+
+## Solver progress diagnostics, 2026-10-22
+
+`progress_build.py` derives an independent diagnostic runtime from the original
+source manifest. It inserts 26 calls into four solver sources and adds
+`progress_logger.f90`; removing those calls recovers every original byte.
+The logger only updates private diagnostic counters, writes a fixed record and
+flushes unit 6. Mathematical statements, numerical inputs, convergence tests,
+the 67 overlays and the link order are unchanged. A fresh source build is
+required; the previously admitted runtime is preserved.
+
+The deployed candidate is
+`validation/artifacts/a1b2a3-axial-progress-runtime-20261022/`.
+Its manifest, derived sources, complete build report and logs permit pure
+verification after deleting the temporary build trees. Three runtime dylibs
+match the previous build by SHA; fresh executable bytes differ, including
+debug paths and signatures. Source-only insertion proof does not establish
+complete numerical or physical equivalence.
+
+These commands only check sources, tests or the saved candidate:
+
+```sh
+sh script/spot-env.sh python3 -B runtime/a1b2a3/progress_build.py check
+sh script/spot-env.sh python3 -B runtime/a1b2a3/test_progress_build.py
+sh script/spot-env.sh python3 -B runtime/a1b2a3/progress_build.py verify \
+  ${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-progress-runtime-20261022
+sh script/spot-env.sh python3 -B validation/axial_material/test_a1b2a3_axial_progress.py
+```
+
+For a fresh rebuild, `progress_build.py build` takes three distinct fresh paths:
+`--export` for the source export, `--output` for compiler scratch (both absolute
+and outside the checkout), and `--candidate` for the deployed artifact. It uses
+the unchanged base builder with a bounded build deadline and runs no transport.
+Building a candidate does not admit or launch it.
+
+`a1b2a3_axial_progress.py` binds the candidate separately from the original
+scientific bindings and reuses the ten successful initialization inputs.
+`a1b2a3_axial_progress_readback.py` validates ordered, flushed native markers.
+Markers are sampled at fixed iteration/group positions; counts are observed
+lower bounds, and gaps are reported explicitly. The old uninstrumented log
+cannot establish its internal stop point. Diagnostic progress never grants a
+scientific checkpoint or convergence, and a failure during final validation
+clears all scientific-success fields while preserving raw execution evidence.
+
+The single 2026-10-22 trial saved 37 valid records. It reached `FLU2DR64`,
+outer iteration 1 and inner iteration 25's completion marker. Only five inner
+completion samples (1, 2, 3, 10, 25) were logged; 26–49 remain unsampled.
+No inner-50 entry, outer completion, terminal gate or `ax_current.xsm` was
+observed. This does not recover the previous uninstrumented trial's stop point.
+
+The original 20 s stage/CPU, 300 s Host, single-thread, 512 MiB sampled RSS and
+128 MiB output limits were retained. After setup, the watchdog wall cap was
+19.882307 s. Observed child duration was 20.014213 s and stage duration was
+20.136990 s, including monitoring and termination latency; this is not a strict
+wall-clock ceiling of 20 s. Child peak sampled RSS was 183.484 MiB, Host peak
+176.594 MiB, with no memory limit event. Host duration was 35.229529 s.
+The child returned −15 after the wall-cap stop; Host exit was 2, status
+`STOPPED_NO_RETRY`. No retry, extension or predecessor-stage rerun occurred.
+Both the diagnostic plan and output directories are consumed one-use locations.
+
+Recheck the saved evidence without running native code:
+
+```sh
+sh script/spot-env.sh python3 -B - <<'PY'
+import json
+import sys
+sys.path.insert(0, 'validation/axial_material')
+import a1b2a3_axial_progress as host
+plan = host.pf.stable_pin(host.PLAN_PATH)
+result = host.pf.stable_pin(host.RESULT)
+if plan['sha256'] != '7e99cc0f3f225311bd64a9e2543dead1e45763e84de0027439ccc6c2b6173e2f':
+    raise RuntimeError('progress plan changed')
+if result['sha256'] != 'fb80412d531cdcc52e86f29825a1d3ddca285c65839b47e1c4bc311737124f50':
+    raise RuntimeError('progress result changed')
+print(json.dumps(host.verify(plan, result)))
+PY
+```
+
+`PASS_SAVED_PROGRESS_EVIDENCE` validates the saved stopped trial, progress
+records and inputs. It preserves `execution_status=STOPPED_NO_RETRY` and
+grants no scientific acceptance. The 24 new parser/Host/FD tests, seven new
+build tests, full fast suite and D4 saved-result checks passed. No long
+transport was started.
