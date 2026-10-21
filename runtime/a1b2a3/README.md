@@ -186,3 +186,58 @@ short probes and guard-control evidence. It does not call the execution entry.
 Keep both predecessor and successor sealed sources and evidence while these
 checks reference them. The build entry remains independent: future builds
 still do not replace either bound runtime automatically.
+
+## Bounded engineering trial, 2026-10-21
+
+The separate `a1b2a3_bounded_engineering.py` entry preserves the admitted runtime,
+scientific inputs and original guard classes. Its fixed stage limits are train
+60 s, rank 20 s, white tracking 20 s, route construction 20 s, initialization
+60 s and axial 20 s, with 300 s for the owning Host. The original 512 MiB sampled
+own-child RSS limit, single thread and 128 MiB output limit remain in force;
+the four Dragon stages also have fixed CPU limits. Full historical resource
+scans occur at stage boundaries; live checks cover owner RSS/time, input/source
+identities and owned output growth. Sampling does not prove an instantaneous
+hard memory ceiling. Workload expiry retains the original five-second process
+group cleanup grace, without extending the workload or retrying it.
+
+The one actual trial completed train, rank, white tracking, route construction
+and initialization, with full readbacks. Axial exited 1 in 0.386 s at the strict
+FLU object-name check: the saved system links are `MACRO`/`AXTRACK`, but the axial
+deck passes `MACROLIB3`/`TRACK_AX`. The macro mismatch was observed; the tracking
+mismatch was identified by inspecting the saved links and source. No FLU2DR
+iteration ran and `ax_current.xsm` does not exist. Overall status is
+`STOPPED_NO_RETRY`, actual Host exit 2, total 30.142 s. No timeout or RSS failure
+occurred. The largest sampled child RSS was 90.25 MiB; the two roughly 0.116 s
+tools had no effective RSS sample, so their zero records are not zero memory.
+
+The retained initialization and necessary inputs are in
+`validation/artifacts/a1b2a3-bounded-engineering-20261021/context/`; its
+`RESULT.json` binds every output and completed-stage readback. The separate
+`validation/artifacts/a1b2a3-bounded-plan-20261021/` contains the fixed plan,
+independent source review and actual tool receipts. `prepare` and `run` are
+already consumed: do not delete or overwrite either directory to retry.
+Only the following saved-evidence check is appropriate for these paths:
+
+```sh
+sh script/spot-env.sh python3 -B - <<'PY'
+import json
+import sys
+sys.path.insert(0, 'validation/axial_material')
+import a1b2a3_bounded_engineering as host
+plan = host.pf.stable_pin(host.PLAN_PATH)
+result = host.pf.stable_pin(host.RESULT)
+if plan['sha256'] != '14b4652fe673dd88d0052933b551e55796abb51c2c13cf7934fa87fbd966492b':
+    raise RuntimeError('bounded plan changed')
+if result['sha256'] != 'af5c475796991876a61680bcb5a5caabf93621982716d6295229333479d84476':
+    raise RuntimeError('bounded result changed')
+print(json.dumps(host.verify(plan, result)))
+PY
+```
+
+`PASS_SAVED_BOUNDED_EVIDENCE` validates the saved outcome; its accompanying
+`execution_status=STOPPED_NO_RETRY` still records the failed engineering chain.
+It does not start native code or grant physics/AAA/ABA/online BOOT qualification.
+The next correction needs both axial object aliases unified with the saved
+initial system, a cross-stage name precheck, and a fresh deck/output binding.
+The successful five-stage outputs can be reused after validation; no runtime
+rebuild or relaxed numerical tolerance is needed to address this name mismatch.

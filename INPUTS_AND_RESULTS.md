@@ -4,7 +4,7 @@
 
 SPOT 研究二维径向输运、一维轴向求解与 POD 降阶的耦合方法。归档以**必要代码、每个算例的一组输入、最终数据和最终结论**为单位，不再以每次尝试的完整工作目录为单位。失败或未完成也是需要保留的最终结论，但无需因此永久保留全部编译副本、逐轮中间场和调试现场。
 
-当前结论：D4-A 已数值收敛，但独立 CE 精度未通过；AAA 的端部裂变率误差仍超过原门槛；A1—B2—A3 已有完整输入包，新机 Host 准入与短测通过，完整后继输运尚未完成。
+当前结论：D4-A 已数值收敛，但独立 CE 精度未通过；AAA 的端部裂变率误差仍超过原门槛；A1—B2—A3 新机 Host 已完成 train、rank、轨迹、路由和初始化，轴向短测在迭代前因对象别名不一致退出，完整后继输运尚未完成。
 
 当前文件规模：第六轮复查发现前几轮误删了部分必要输入和独立实验的最终状态，已补回 **18 份 GENDF、54 份 XSM 及 17 条被删输入链接**，另修复 **4 个更早就缺失的输入入口**。`validation` 由 **39.12 GiB** 回升至约 **44.39 GiB**；XSM 约 **21.00 GiB**，NPZ **5.88 GiB**，BIN **3.36 GiB**。必要数据的正确性优先于继续缩小目录。后续定向扩查仍未找到另外 4 个历史缺项的精确副本：D4 两项的诊断通量仍保存在 closed 快照中，rank2 两项的完整旧父态尚无替代来源。它们在本次清理前已缺失；其中 rank2 两项有 9 月 29 日的删除记录，D4 两项目标的确切删除日期尚未确定。当前 Host 与最终结果不受这 4 个缺项影响；本次没有新增数据恢复或删除，详见文末。
 
@@ -37,6 +37,7 @@ SPOT 研究二维径向输运、一维轴向求解与 POD 降阶的耦合方法�
 | 专用运行时源码与构建 | [源码及构建说明](${SPOT_ROOT}/runtime/a1b2a3/README.md) | 显式源码清单、专用替换源码和独立目录构建入口；新构建不自动替换现有 Host 绑定 |
 | 输入与运行时清单 | [重建后绑定](${SPOT_ROOT}/validation/artifacts/a1b2a3-rebuilt-preflight-20261021/local_bindings.json) | 当前文件路径、SHA256、身份、有序角色与新旧运行时比较依据；科学输入沿用原规范路径 |
 | 环境与 Host 入口 | [spot-env.sh](${SPOT_ROOT}/script/spot-env.sh)、[a1b2a3_rebuilt_host.py](${SPOT_ROOT}/validation/axial_material/a1b2a3_rebuilt_host.py) | 新机环境与重建运行时的独立 Host 入口 |
+| 受限工程验证 | [受限入口](${SPOT_ROOT}/validation/axial_material/a1b2a3_bounded_engineering.py)、[本次固定计划](${SPOT_ROOT}/validation/artifacts/a1b2a3-bounded-plan-20261021/PLAN.json) | 一次性六阶段尝试、300 秒总限；原目录已使用，后续仅可只读复核 |
 
 PACK 的 SHA256 为 `e2ec2a195f680d630f21aa521c142732dd178249fc32358d72d3563e80f33d09`。PACK、FD RCON、8 个 prepared inputs 与新专用 runtime 及其三份部署/构建清单合计 21 文件、491,718,146 字节，约 468.9 MiB；其中运行载荷为 7 文件、14,091,152 字节。另外还需 Host/读回源码、Python 环境、原绑定证据和必要最终凭证。这是后继工程阶段的核心集合，不是现行 Host 的完整依赖包，也不包含从原始核数据重新生产全部快照的输入。
 
@@ -129,11 +130,12 @@ AAA 是三个 A 材料段的 150 cm 算例。最终精细设置为 48 单元、S
 | 新机 Host 准入 | 输入、运行时身份、只读 FD 和原监督器已绑定；`PASS_LOCAL_ENGINEERING_HOST_ADMISSION` |
 | 新机短测与回归 | 59 项相关回归、3 项真实短测、3 项监督器控制通过；三项真实短测合计约 19.13 秒 |
 | 专用运行时源码重建（2026-10-21） | 1,474 个唯一源码输入、67 个历史替换对象和四个从源码重建的基础库；从 Git 暂存内容导出的最小源码树构建成功，14 项构建入口回归和 6 步非输运短检查通过 |
-| 完整后继输运 | 本次未启动；`a1b2a3-engineering-next-local` 不存在。没有新的最终输运解或物理资格 |
+| 新 Host 受限工程链（2026-10-21） | 五阶段及完整读回通过；轴向因宏截面对象名不匹配退出，整体 `STOPPED_NO_RETRY`，详见下节 |
+| 完整后继输运 | 未启动；两份原计划的工程输出目录仍不存在。本次独立受限目录没有轴向最终解或物理资格 |
 
 专用源码、构建入口、新机脚本及 Host 必要代码已纳入本地版本管理，二进制、科学输入和大型历史台账仍按原保留方案管理。上述最小源码导出不含旧 `.o`、`.a` 或实验数据；通过新机环境入口完成四库及专用程序的全量构建约用 89 秒。`spot-fast`、D4 保存结果及其测试、当前 Host 只读准入均通过，D4 保存结果报告的 SHA256 未变。该轮新构建独立保存在外部目录，当时尚未替换 Host 绑定；四个基础库使用当前清单固定的源码。下一轮有限一致性验证及独立 Host 重新绑定见下文；这些短检查不证明完整输运数值等价，也不改变原物理精度结论。
 
-最后的小工程输出可在[历史 context](${SPOT_ROOT}/validation/artifacts/axial-material-current-A1-B2-A3-small-axial-engineering-context-20261016-v1/context)找到，包括共享基底 `basis.xsm`、宏观库 `axial_macro.xsm` 和轨迹文件；它们是已完成阶段的产物，不能写作完整输运成功。
+10 月 16 日的小工程输出仍在[历史 context](${SPOT_ROOT}/validation/artifacts/axial-material-current-A1-B2-A3-small-axial-engineering-context-20261016-v1/context)，包括共享基底 `basis.xsm`、宏观库 `axial_macro.xsm` 和轨迹文件；该次失败结论保留。当前新机五阶段产物见下面的受限工程目录，两次均不能写作完整输运成功。
 
 10 月 20 日的 [Host 准入](${SPOT_ROOT}/validation/artifacts/a1b2a3-local-host-admission-20261020/HOST_ADMISSION.json)、[短测](${SPOT_ROOT}/validation/artifacts/a1b2a3-local-host-admission-20261020/SMOKE_RESULT.json)和[独立核验](${SPOT_ROOT}/validation/artifacts/a1b2a3-local-host-admission-20261020/FINAL_INDEPENDENT_CHECK.json)作为原运行时的前任凭证保留。当前重建运行时使用下面的独立绑定和准入。软件准入和短测不改变上面的科学精度结论。
 
@@ -158,7 +160,32 @@ AAA 是三个 A 材料段的 150 cm 算例。最终精细设置为 48 单元、S
 
 [最终独立核验](${SPOT_ROOT}/validation/artifacts/a1b2a3-rebuilt-host-admission-20261021/FINAL_INDEPENDENT_CHECK.json)通过：2,565 条基线记录没有意外变化，2,250 个保护文件身份全部不变；原 365 项完整 SHA 中，363 个非文档文件（合计 1,365,621,948 字节）重新哈希通过，另两项为本轮授权更新的文档。旧两份绑定/Host 目录清单原样保留，新旧 Host 的只读准入复验均正常退出。38 次比较、3 项 Host 短测及3项已通过的监督器控制的进程组均已消失。比较及 Host 依赖的 1,503 个源码路径已全部纳入本地 Git；新增代码、测试和三份说明文档一并版本管理。
 
-**这不是完整输运或物理数值等价证明。** 未执行生产 train、rank、initial、axial，也未计算新基底或最终输运解；POD、完整物理等价及 AAA/ABA 等资格保持未通过/未授予。原 `a1b2a3-engineering-next-local` 与新 `a1b2a3-engineering-rebuilt-next-local` 均不存在，准入不会自动启动后继计算。本轮没有启动长时间输运计算，也没有删除科学输入或最终结果。
+**上述运行时一致性与重新准入阶段不证明完整输运或物理数值等价。** 当时未执行生产 train、rank、initial、axial，也未计算新基底或最终输运解；POD、完整物理等价及 AAA/ABA 等资格保持未通过/未授予。原 `a1b2a3-engineering-next-local` 与新 `a1b2a3-engineering-rebuilt-next-local` 均不存在，准入不会自动启动后继计算。随后独立授权的受限工程尝试及失败边界如下；两阶段均未启动长时间输运计算或删除科学输入、最终结果。
+
+### 新 Host 受限工程链验证（2026-10-21）
+
+**train、rank、轨迹、路由和初始化通过；轴向短测实际失败，整体为 `STOPPED_NO_RETRY`。** 本次仅执行一次，Host 实际退出 2，总用时 **30.142 秒**，六个子步骤累计 **3.824 秒**。最终依据为 [RESULT.json](${SPOT_ROOT}/validation/artifacts/a1b2a3-bounded-engineering-20261021/RESULT.json)和[原始工具回执](${SPOT_ROOT}/validation/artifacts/a1b2a3-bounded-plan-20261021/RUN_TOOLS.json)，结果 SHA256 为 `af5c475796991876a61680bcb5a5caabf93621982716d6295229333479d84476`。
+
+| 阶段 | wall 上限（秒） | 实际耗时（秒） | 实际退出码 | 采样峰值 RSS（MiB） | 结果 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| train | 60 | 1.035 | 0 | 90.250 | 370 群 rank 1 基底、宏观库、48 单元轨迹完整读回通过 |
+| rank | 20 | 0.444 | 0 | 49.516 | 全 370 群 `VALID_RANK_INPUT_PRECISION` |
+| white_tracking | 20 | 0.116 | 0 | 未采到有效样本 | 仅新增两项 white 标记，18 项继承记录不变 |
+| make_route_contract | 20 | 0.116 | 0 | 未采到有效样本 | 原容差、CAPS 500/740 和路由字段通过 |
+| initial | 60 | 1.727 | 0 | 48.641 | 固定基与初始系统完整读回通过 |
+| axial | 20 | 0.386 | 1 | 44.109 | FLU 对象名契约拒绝；未进入轴向迭代 |
+
+采用独立受限入口和输出目录，原两份计划及其尚不存在的未来输出路径未动。固定总限 **300 秒**、单线程、原 **512 MiB 自有子进程 RSS 采样停止规则**及 **128 MiB 输出上限**，四项 Dragon 执行另有同值 CPU 硬限。48 单元、SN32、rank 1、全部数学输入和原容差不变。原监督器类没有改写；每阶段前后完整检查资源，运行中检查当前输入身份和输出增长，避免大目录扫描阻塞短进程采样。18 次完整资源检查、27 次轻量检查通过，Host 自身峰值 **168.641 MiB**。RSS 是周期采样值，两个极短工具记录的 0 不代表实际零内存，也不能证明瞬时硬内存上界。没有限额触发，六个自有进程组均已消失，清理错误为 0。
+
+初始化的 `initial_system.xsm` 已完整保存：370 群固定基与训练输出逐字节一致，370 群 REAL64 径向算子镜像通过，含 371 个目录、4,826 个叶记录；`SPOT-RBAL=1.2062138374702498e-13`、`SPOT-Q-L2=1.3399796897804591e-12`、`SPOT-Q-MAX=3.673062587336705e-12`。这些是初始化一致性诊断，不能当作耦合收敛或独立物理精度指标。宏观库与原 PACK 的 6,791,326 个原始字、三段材料映射也完整核对通过。
+
+轴向失败定位到既有 deck 的跨阶段对象别名：初始化使用 `MACRO`、`AXTRACK`，[SPOOPP64](${SPOT_ROOT}/runtime/a1b2a3/overlay/SPOOPP64.f90:68)将它们写入 `LINK.MACRO`、`LINK.TRACK`；[轴向 deck](${SPOT_ROOT}/validation/artifacts/a1b2a3-local-preflight-20261020/prepared_inputs/axial.x2m)却使用 `MACROLIB3`、`TRACK_AX`。[FLU 的严格名称检查](${SPOT_ROOT}/src/FLU.f:251)因此立即报告 `INVALID MACROLIB OBJECT NAME`。第二项 tracking 名称也不一致，是源码及保存态核查发现的后续问题，本次尚未执行到该检查。没有进入 FLU2DR 求解、没有收敛终止门，也没有生成 `ax_current.xsm`；这次不是收敛失败或时间、内存超限。
+
+必要产物保存在[本次 context](${SPOT_ROOT}/validation/artifacts/a1b2a3-bounded-engineering-20261021/context)：`basis.xsm`、`axial_macro.xsm`、`axial_track.xsm`、`global_rcon.xsm`、`initial_system.xsm`，以及所绑定的局部输入和小型日志。输出目录含结果回执共 **37,914,189 字节，约 36.16 MiB**。当前最终状态是成功初始化及轴向拒绝，没有新的轴向通量、k 或完整耦合结果。无需为该错误重建 runtime；后续应在新后继版本中同时统一两个名称，增加跨阶段名称预检，重新绑定新 deck 和本次成功产物，保持原数学参数与 Fortran 检查。**本次未改写封存输入、未重试、未加时。**
+
+新增 33 项无 native 的回归通过，完整 `spot-fast`、`spot-evidence` 及其 8 项测试通过。独立源码审查通过后才实际执行；保存结果的 [只读复验](${SPOT_ROOT}/validation/artifacts/a1b2a3-bounded-plan-20261021/VERIFICATION.json)实际退出 0、状态 `PASS_SAVED_BOUNDED_EVIDENCE`，并明确保留 `execution_status=STOPPED_NO_RETRY`，不能把它改写为六阶段成功。独立复核再次逐项重读五阶段科学内容，38 个输出与 10 个成功输入/产物的完整 SHA 和当前文件身份均通过。文档中的只读复验命令也已实际通过。
+
+[独立保护复核](${SPOT_ROOT}/validation/artifacts/a1b2a3-bounded-plan-20261021/FINAL_INDEPENDENT_CHECK.json)实际退出 0：4,390 个非文档路径身份、2,096 个定向文件的完整 SHA（合计 1,401,493,087 字节）、2,250 个原保护文件及四份原绑定/Host 目录清单均无意外变化；这不是对全部约 44 GiB 文件的逐字节重哈希。本轮入口、只读 FD 启动器、科学读回、回归测试与说明纳入本地版本管理。完整输运、AAA/ABA、物理等价与在线 BOOT 资格均未授予；没有启动长时间输运计算。
 
 ## 第一轮文件精简
 

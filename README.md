@@ -258,8 +258,22 @@ claim or start engineering stages. The dated candidate/comparison paths are
 already used evidence locations; do not delete them to repeat preparation or
 comparison. The prepared decks retain 48 cells, SN32, rank 1 and the original
 tolerances. Both `validation/artifacts/a1b2a3-engineering-next-local` and
-`validation/artifacts/a1b2a3-engineering-rebuilt-next-local` remain absent: no
-train, rank, initial or axial stage was started for this successor work.
+`validation/artifacts/a1b2a3-engineering-rebuilt-next-local` remain absent.
+
+A subsequent, separately bounded engineering trial used
+[its own plan](validation/artifacts/a1b2a3-bounded-plan-20261021/PLAN.json) and
+[output directory](validation/artifacts/a1b2a3-bounded-engineering-20261021/RESULT.json).
+Train, rank, white tracking, route construction and initialization passed,
+including complete scientific readback. Axial exited 1 before iteration because
+the initialization stored `MACRO`/`AXTRACK` while the axial deck uses
+`MACROLIB3`/`TRACK_AX`. The overall result is `STOPPED_NO_RETRY`; no axial output
+or full coupled solution was produced. The run took 30.142 seconds under a
+300-second total limit, 20/60-second stage limits and the original 512 MiB
+sampled RSS guard. No cap was relaxed and no retry or long transport was started.
+See [inputs and results](INPUTS_AND_RESULTS.md) and the
+[runtime guide](runtime/a1b2a3/README.md) for the retained initial state,
+limitations and read-only verification. The dated trial directory cannot be
+reused; any correction requires a new binding and must preserve this failure.
 
 The 2026-10-20 [binding manifest](validation/artifacts/a1b2a3-local-preflight-20261020/local_bindings.json),
 [Host admission](validation/artifacts/a1b2a3-local-host-admission-20261020/HOST_ADMISSION.json)
