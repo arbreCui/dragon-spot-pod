@@ -2,6 +2,8 @@
 
 更新日期：2026 年 10 月 22 日。项目位置：`${SPOT_ROOT}`。
 
+当前环境、快速测试、保存结果与 Host 只读核验统一见[验证入口表](${SPOT_ROOT}/validation/README.md#current-entry-points)；最新补充备份与恢复入口见[恢复说明](${SPOT_ROOT}/REINSTALL_RESTORE.txt)。
+
 SPOT 研究二维径向输运、一维轴向求解与 POD 降阶的耦合方法。归档以**必要代码、每个算例的一组输入、最终数据和最终结论**为单位，不再以每次尝试的完整工作目录为单位。失败或未完成也是需要保留的最终结论，但无需因此永久保留全部编译副本、逐轮中间场和调试现场。
 
 当前结论：D4-A 已数值收敛，但独立 CE 精度未通过；AAA 的端部裂变率误差仍超过原门槛；A1—B2—A3 已完成前五阶段及别名修复。本轮诊断短测复用初始化，实际记录到 `FLU2DR64` 第 1 外循环的第 25 内迭代完成边界，随后因原 20 秒预算停止；未观察到外循环结束，尚无轴向最终解或完整后继输运结果。未采样区间与停止延迟见下文。
@@ -465,3 +467,30 @@ rank2 的情况更严格：曾复制完整 v 场的旧 qv proposal 也已在 9 �
 原 Host 只读 `admit` 再次实际退出 0，保持 `PASS_LOCAL_ENGINEERING_HOST_ADMISSION`；D4 九轮保存态汇总实际退出 0，输出 SHA 与上一轮完全一致。完整保留检查通过：193,743 个既有普通文件、2,616 条既有链接、24,888 份代码及 2,250 个保护文件未发生意外变化；此前恢复的 72 个文件和 21 条链接再次通过完整 SHA 核对。另核实 21 个 AAA/D4 最终结果入口身份未变，8 个相关下游状态或候选的完整 SHA 正确。
 
 本次只更新本文与同一份台账，**科学数据恢复 0、删除 0**，`validation` 仍约 **44.39 GiB**。没有启动短测、NJOY、native solver 或长时间输运计算，没有生成新的最终输运解。
+
+## 当前入口统一与补充备份（2026-10-22）
+
+已修正两处过时说明：[validation 导航](${SPOT_ROOT}/validation/README.md)的当前 Host 改指 10 月 21 日 rebuilt 准入，并单列 10 月 22 日轴向进度结果；10 月 20 日记录保留为前代。[D4 参考说明](${SPOT_ROOT}/validation/d4_reference/README.md)更新为修复后 `CLOSED/9 / VALID_MET`、原最终输出回放 PASS、独立 CE 精度 FAIL，原 CLOSED/0、早期 CE 与完整旧回放命令明确标为历史。
+
+当前命令统一索引在 `validation/README.md`，根 README 和专用运行时指南互相指向该表。环境检查和 `spot-fast` 包含短程 native 组件；`spot-evidence`、专用 `build.py check` 及保存 Host/进度结果的核验不启动输运。已使用的 `prepare/run/smoke` 目录不能原地重跑，普通 Dragon 构建也不能代替 A1—B2—A3 专用运行时。本轮源码闭包检查、D4 保存结果检查和最新进度结果只读复验均实际退出 0，后者仍为 `STOPPED_NO_RETRY`，没有改写科学结论。
+
+新增独立补充备份，原 10 月 16 日基线、科学输入和所有封存结果均保持原样：
+
+| 内容 | 备份范围 |
+| --- | --- |
+| 本地补充包 | `${HOME}/Projects/_recovery/backups/SPOTSupplement-20261022` |
+| 第二份副本 | `iCloud Drive / SPOTSupplement-20261022`；本机读回与系统上传状态分别记录于数据压缩归档之外的 `DELIVERY.json` |
+| 统一保留台账 | `validation/RETENTION.json`，74,387,316 字节，完整原文；SHA256 `2f2781d5c83f09668b18618690f74bf436e7279ac15aa7409d4414fd18f6882f` |
+| 最近输入与结果 | 11 个完整 `validation/artifacts/a1b2a3-*` 目录，636 文件、174,196,287 字节；包括输入、三轮 context、成功初始化、两套 preflight/binding、Host 比较与准入、诊断 runtime、PLAN/RESULT、构建日志和真实工具回执 |
+| 数据归档 | 合计 637 文件、248,583,603 字节；压缩包 `payload.tar.gz` 为 42,819,016 字节（约 40.84 MiB），SHA256 `1da20eb5600a0b4e480a212ce1232a6eb33ecc5582c9d610ca113c0f80ded158` |
+| 逐文件清单 | `MANIFEST.json`，SHA256 `3b8d61183dfdd1aafb09dc2819ab757d7280dbf303e1c5e29dbc59bb0d3feafd`；记录全部相对路径、大小、完整 SHA、权限及修改时间 |
+| 当前代码与文档 | `code.bundle` 含从 `3ebafd653ea42ba11341107ecff7d69643aff765` 到本次文档提交的实际 Git 增量对象；目标提交、tree 和包 SHA 见 `CODE_BUNDLE.json`，不是只记录提交号 |
+| 恢复工具与证据 | `verify_restore.py`、`RESTORE.md`、`SHA256SUMS`、完整数据恢复核验和代码恢复核验回执；最终交付状态以 `DELIVERY.json` 为准 |
+
+范围复核覆盖当前计划与两份 binding 的 3,906 个项目内完整 pin 引用：470 个在新目录，1,866 个由当前 Git 源码提供，其余 1,570 个在原备份索引中有精确内容。此前恢复的 49 份 GENDF 与 54 份 XSM 均有原备份同 SHA/大小记录；对象去重不丢失原路径，因此未重复新增约 5.6 GiB 载荷。`SCOPE_REVIEW.json` 保存这次比对。上述范围判断不是再次逐字节读取旧备份全部 51.7 GB。
+
+本包是**原完整备份加当前补充内容**的恢复方案，不是独立全项目镜像，也不自动执行 RETENTION 中的删除记录。本机原基线为 `_recovery/backups/GitHub/SPOT-GitHub`：411 片均存在且大小匹配；其 `BACKUP_MANIFEST.json` SHA256 为 `84b91547cd291c743ab07ab3c0a1e718c120d08fb36e5a4f01be129f66bbf62d`。旧 iCloud 28 片与 GitHub 411 片不可混用。本轮没有新增 GitHub 发布；新补充包的第二份副本使用 iCloud。
+
+数据归档按成员完整 SHA 核验，并实际恢复到新的临时目录后再次核对；工具拒绝路径穿越、链接成员、重复成员、内容不符及已有目标目录。代码包从只含基线分支的独立浅克隆中实际导入，并核对恢复提交、tree 和当前源码。验证记录随补充包保存。`RETENTION.json` 保留原文件身份与字节，仓库内通过本文和恢复说明固定其完整 SHA，没有将大型私有清理台账推送到公开仓库。
+
+恢复后的路径、inode 和 ctime 不等于原运行身份；外部核数据及 Python/Fortran 环境仍需原恢复流程，后续执行必须重新绑定、准入并使用新输出目录。此次没有删除科学数据、重算初始化、重建求解运行时或启动任何输运计算。

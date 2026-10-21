@@ -2,9 +2,20 @@
 
 ## Current decision
 
-For current execution and repaired-runtime selection, use the
-[handoff](../iterative/d4a_final_validation_handoff.md) and
-[quickstart](../iterative/D4A_CORRECTED_QUICKSTART.md). The
+The repaired 12-cell D4-A campaign reached `CLOSED/9 / VALID_MET` on
+2026-09-29. Its original complete final-output replay passed; the independent
+CE k-accuracy comparison failed. Numerical convergence therefore does not
+qualify the physical result. See the
+[acceptance matrix](../iterative/d4a_corrected_acceptance_matrix.md).
+
+For current checks, use the [validation entry table](../README.md#current-entry-points)
+and `sh script/spot-env.sh make spot-evidence` from the repository root. This
+reads retained saved results without compilation, native execution or transport.
+The [quickstart](../iterative/D4A_CORRECTED_QUICKSTART.md) separates that entry
+from historical full-replay commands, whose complete intermediate manifests
+are no longer all available after retention cleanup. The original PASS and
+CE FAIL remain unchanged; the saved-result check does not grant a new full-replay PASS.
+The [handoff](../iterative/d4a_final_validation_handoff.md) preserves the run history. The
 [saved-evidence report](d4a_evidence_report.md) compares the explicitly selected
 completed repaired maps; the [research plan](../../SPOT_doc/validation_plan.md)
 defines the remaining error-isolation work.
@@ -14,15 +25,21 @@ matched-MG-reference obstacle to saved microscopic Fe56 data in steel mixtures
 near 1 MeV. This is a data-path finding, not a k-error attribution or a repaired
 reference. The historical export measurements below remain historical.
 
-The converged map-8 state is not an accuracy parent.  It used the legacy
+## Earlier reference-route checkpoints
+
+The following design and command records describe the early reference route.
+They are not the current execution entry or permission to start another run.
+For completed repaired-map results and present replay limits, use the links above.
+
+The legacy converged map-8 state is not an accuracy parent. It used the legacy
 material procedures and is retained only as a numerical SPOD/Picard
-regression.  The corrected physical epoch has now admitted its three radial
-snapshots, fixed rank-two basis and `CLOSED/0` bootstrap, but it has not yet
-published a corrected fixed point.
+regression. At that early checkpoint, the corrected physical epoch had admitted
+its three radial snapshots, fixed rank-two basis and `CLOSED/0` bootstrap;
+the corrected fixed point was completed later, as recorded above.
 The separately approved early CE run completed on 2026-09-23 in 111.22 s,
-and its CE-only replay now passes after the specifically approved format
-compatibility correction for the frozen OpenMC build. No transport rerun or
-SPOT--CE comparison has occurred; see the
+and its CE-only replay passed after the specifically approved format
+compatibility correction for the frozen OpenMC build. That early record did
+not rerun transport or compare against a corrected SPOT fixed point; see the
 [production result and replay record](d4a_ce_production_result_20260923.md).
 
 The direct `MGXEXP` route is also fail-closed for the present D4-A MACROLIB.
@@ -46,7 +63,7 @@ and reports SPOT REAL32 printed values against CE binary64 formulas without
 adding a fitted agreement threshold. It needs the existing OpenMC Python
 package for material construction only; it does not launch OpenMC transport.
 
-## Shortest admissible reference after the rebuild
+## Historical reference design after the rebuild
 
 Use a continuous-energy OpenMC model of the equivalent complete assembly:
 
@@ -60,12 +77,12 @@ Use a continuous-energy OpenMC model of the equivalent complete assembly:
 - fuel temperatures 650/750/850 C and clad/sodium temperatures 620/475 C;
 - exactly the corrected SPOT material composition, with no fitted parameter.
 
-The first reference smoke will prove geometry construction, particle
-tracking and tally readability only.  It will not be reported as an accuracy
-result.  A statistical `k` and globally normalized floor/radial nu-fission
-comparison is authorized only after the corrected SPOT fixed point exists.
+The first reference smoke was designed to prove geometry construction,
+particle tracking and tally readability only, without an accuracy result.
+The protocol required a corrected SPOT fixed point before a statistical `k`
+and globally normalized floor/radial nu-fission comparison.
 
-## Repo-local corrected CE driver
+## Repo-local corrected CE driver: historical protocol
 
 The reference path is deliberately limited to four source files:
 
@@ -103,15 +120,16 @@ data installation with
 
 The supplied index and every model HDF5 must match the original hashes.
 
-Production execution is intentionally separate. The only authorized
-production entry is [run_d4a_ce_production.py](run_d4a_ce_production.py), as
+Production execution was separate in the original protocol. Its frozen
+production entry was [run_d4a_ce_production.py](run_d4a_ce_production.py), as
 documented in
 [d4a_ce_production_protocol.md](d4a_ce_production_protocol.md). Its CLI accepts
 only a fresh output directory, the nuclear-data index and the OpenMC
 executable. It fixes the statistical protocol and 900-second process-group
 wall cap internally, so production users do not invoke the builder's `--run`
-mode directly. The single 2026-09-23 production result has passed CE-only
-replay; the full comparison still awaits corrected SPOD convergence.
+mode directly. The single 2026-09-23 production result passed CE-only replay.
+The later CLOSED/9 comparison is recorded in the current decision above;
+the old full-lineage replay commands below retain their original requirements.
 
 Before transport starts, the driver resolves the real OpenMC executable and
 seals its resolved path identifier, file SHA-256, exact `--version` text and
@@ -137,7 +155,7 @@ two eigenvalues in reactivity using the frozen criterion
 The CE floor and pin nu-fission tallies remain globally normalized
 observables; they are not fitted to the SPOT result.
 
-### Read-only pin-rate readiness
+### Historical read-only pin-rate diagnostic
 
 The final SPOT state already contains reconstructed physical-region flux.
 `SPORATE` integrates `VOLUME * FLUX[KEYFLX] * NUSIGF` before combining regions
@@ -188,11 +206,15 @@ joins the nonconverged map-8 diagnostic with the accepted CE-only production
 result: maximum relative pin-fraction difference is 1.8599%, and unweighted
 relative RMS is 0.8752%. These differences include CE sampling noise and have
 no accuracy verdict. See [the result](d4a_pin_diagnostic_result.md).
-Extraction/comparison on the first accepted SPOT fixed point remains pending.
+Extraction/comparison on the first accepted SPOT fixed point was still pending
+at this map-8 checkpoint. The later CLOSED/9 results are recorded in the
+[final comparison record](../iterative/d4a_mesh12_map9_final_comparison_result.md).
 
-Once both production receipts exist, perform the sealed, read-only comparison
-with the full corrected SPOT lineage and an explicit local location for the
-same hash-sealed CE nuclear-data index.  Repeat `--spot-map` in epoch order:
+The original sealed comparison required both production receipts, the full
+corrected SPOT lineage and an explicit local location for the same hash-sealed
+CE nuclear-data index. This is a historical replay command, not the current
+saved-result entry; retired intermediate fields prevent complete replay in
+the retained workspace. It repeated `--spot-map` in epoch order:
 
 ```sh
 /path/to/openmc-python validation/d4_reference/check_d4a_spot_ce_receipts.py \

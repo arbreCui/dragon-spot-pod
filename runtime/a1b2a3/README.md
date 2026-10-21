@@ -5,11 +5,29 @@ new `Dragon`, `white_tracking`, and `make_route_contract` executables in a fresh
 external directory. It never replaces the binaries bound by the current Host,
 rewrites a historical seal, or grants the new binaries Host admission.
 
-The default action only verifies sources. On the restored macOS arm64 machine:
+The [current validation entry table](../../validation/README.md#current-entry-points)
+is the project-wide command index. For existing evidence, use the
+[read-only successor checks](#read-only-successor-checks) or the
+[latest saved progress verification](#solver-progress-diagnostics-2026-10-22).
+The latter verifies a stopped diagnostic trial, not a completed axial solution.
+
+The default action only verifies sources. From the repository root on the
+restored macOS arm64 machine:
 
 ```sh
 sh script/spot-env.sh python3 -B runtime/a1b2a3/build.py check
+```
+
+The builder's pure regressions are a separate check:
+
+```sh
 sh script/spot-env.sh python3 -B runtime/a1b2a3/test_build.py
+```
+
+For an explicitly requested fresh build, compilation and short native probes
+are separate actions:
+
+```sh
 sh script/spot-env.sh python3 -B runtime/a1b2a3/build.py build \
   --output /private/tmp/spot-a1b2a3-fresh-build --jobs 4
 sh script/spot-env.sh python3 -B runtime/a1b2a3/build.py smoke \

@@ -1,4 +1,35 @@
-SPOT 重装备份入口 — 2026-10-16
+SPOT 恢复入口 — 更新于 2026-10-22
+
+最新补充备份（与下面的 10/16 完整基线配套使用）：
+  本地：${HOME}/Projects/_recovery/backups/SPOTSupplement-20261022
+  第二份：iCloud Drive / SPOTSupplement-20261022
+
+补充包包含完整 RETENTION.json，以及 10/20—10/22 的 11 个 A1—B2—A3
+输入、运行时、初始化、计划、结果和审查/工具回执目录，共 637 个数据文件，
+248,583,603 字节；payload.tar.gz 为 42,819,016 字节。
+  payload SHA256：1da20eb5600a0b4e480a212ce1232a6eb33ecc5582c9d610ca113c0f80ded158
+  MANIFEST SHA256：3b8d61183dfdd1aafb09dc2819ab757d7280dbf303e1c5e29dbc59bb0d3feafd
+  RETENTION SHA256：2f2781d5c83f09668b18618690f74bf436e7279ac15aa7409d4414fd18f6882f
+
+code.bundle 保存当前源码和本文等说明文件的实际 Git 增量对象，前置提交为
+3ebafd653ea42ba11341107ecff7d69643aff765；目标提交、tree 和 bundle SHA
+见 CODE_BUNDLE.json。先读包内 RESTORE.md，再用 verify_restore.py 验证
+SHA256SUMS、全部归档成员，并恢复到一个不存在的新目录；不要覆盖现行项目。
+数据完整恢复记录见 LOCAL_VERIFICATION.json，代码恢复记录见
+CODE_RESTORE_VERIFICATION.json，最终副本及 iCloud 状态见 DELIVERY.json。
+本机复制与云端上传分开核对；这些回执不等于另一台机器的完整项目恢复。
+本轮未创建新的 GitHub release，下面旧发布仍是完整基线，不含本补充包。
+
+最新科研停点：前五工程阶段及初始化已完成；别名已修复。进度诊断在原
+20 秒预算下停止，记录到 FLU2DR64 第 1 外循环的 inner 25 完成边界，
+26—49 未采样，仍无轴向最终解或完整后继耦合结果。D4 为 CLOSED/9
+数值收敛、独立 CE 精度 FAIL；AAA 原精度门槛仍未通过。
+
+统一的当前运行与检查入口：validation/README.md 的 Current entry points。
+输入、最终结果和本轮备份范围：INPUTS_AND_RESULTS.md。
+恢复不保留旧 inode/ctime；后续执行前必须重新绑定身份和准入，不自动续跑。
+
+以下为 2026-10-16 完整备份入口和当时的科研停点：
 
 代码与结果文档：
   https://github.com/arbreCui/dragon-spot-pod/tree/codex/reinstall-backup-20261016
@@ -26,8 +57,8 @@ SPOT 新增补备的 7 份 Mo 原 GENDF 在本次 SPOT 备份中单独列出。
 恢复时结合 SPOT 的 EXTERNAL_DEPENDENCIES.txt 及旧备份各自的恢复说明。
 Python/Fortran/OpenMC 环境按保存的版本清单重新安装。
 
-科研停点：
-当前 A1—B2—A3 完整数据包已生成并通过完整读回；新的共享基底及部分
+10/16 历史科研停点（最新进展见本文开头）：
+当时 A1—B2—A3 完整数据包已生成并通过完整读回；新的共享基底及部分
 工程输入已生成。后续初始化、轴向求解与完整在线链尚未完成。
 此前 AAA 的 ν 裂变误差约 3.95%，仍超过 3% 门槛；没有最终物理验收。
 历史成功、失败及未完成证据均保留，不因重装或备份改变判定。

@@ -1,12 +1,34 @@
 # SPOT validation
 
-The project validates one fixed-space, iterative 2D/1D + POD method on the
-repaired D4-A component case. Use these maintained entry points:
+The project validates a fixed-space, iterative 2D/1D + POD method on the
+repaired D4-A component case and records the separate A1/B2/A3 engineering
+trials. Passing software or Host checks does not establish physical accuracy.
 
-From the repository root, `sh script/spot-env.sh make spot-evidence` checks and
-summarizes the retained D4 saved results. It verifies the files it consumes
-against their existing manifests; it does not compile, launch native programs
-or transport, rerun independent checkers, or verify the whole historical graph.
+## Current entry points
+
+Use this table from the repository root. It distinguishes saved-evidence
+checks from commands that compile or execute short native programs.
+
+| Purpose | Entry | Execution and evidence scope |
+| --- | --- | --- |
+| Check the restored environment | `sh script/spot-env.sh python3 -B script/check_spot_environment.py` | Imports Python dependencies; compiles/runs a tiny Fortran program, Dragon ECHO and a synthetic route contract in temporary storage. No transport solve. |
+| Run active software regressions | `sh script/spot-env.sh make spot-fast` | Python tests plus short compiled/native component tests in temporary working directories. Requires the component build dependencies; not a read-only command or a physical-convergence test. |
+| Inspect retained D4 results | `sh script/spot-env.sh make spot-evidence` | Reads saved evidence and its consumed-file hashes; no compilation, native execution or transport. |
+| Check the dedicated A1/B2/A3 build inputs | `sh script/spot-env.sh python3 -B runtime/a1b2a3/build.py check` | Verifies the declared source closure; does not build or execute a solver. See the [source build guide](../runtime/a1b2a3/README.md). |
+| Revalidate the rebuilt runtime, bindings and Host admission | [Read-only successor checks](../runtime/a1b2a3/README.md#read-only-successor-checks) | Rechecks the 2026-10-21 comparison, sealed binding and saved independent Host admission; no execution claim or native stage. |
+| Revalidate the latest axial progress trial | [Saved progress verification](../runtime/a1b2a3/README.md#solver-progress-diagnostics-2026-10-22) | Checks the diagnostic candidate and saved 2026-10-22 result. A verification PASS preserves `STOPPED_NO_RETRY`; it is not axial convergence or scientific acceptance. |
+
+The dated candidate, plan and trial directories have already been used.
+Their `prepare`, `run` and `smoke` commands are not replay instructions. A later
+execution needs a separately reviewed binding and fresh output paths; preserve
+the existing evidence. The generic `make -C src` build does not include the
+dedicated `SPOOPP64:` implementation required by A1/B2/A3 initialization. Use
+the dedicated build guide; rebuilding does not replace an admitted runtime.
+
+The repaired D4 campaign reached `CLOSED/9 / VALID_MET`. Its original final-output
+replay passed; the independent CE k-accuracy comparison failed. The current
+saved-result command verifies only the files it consumes against their existing
+manifests; it does not rerun independent checkers or verify the whole historical graph.
 Necessary inputs and final results remain in the
 [current retention scope](../INPUTS_AND_RESULTS.md). Retired intermediate fields
 mean that the old complete manifests and full-chain replay commands no longer
@@ -17,7 +39,9 @@ that full replay or weaken its gates.
 | Question | Authoritative document |
 | --- | --- |
 | Which inputs and final results are retained now? | [Inputs, final results and retention scope](../INPUTS_AND_RESULTS.md) |
-| What is currently admitted on this machine? | [A1B2A3 Host admission](artifacts/a1b2a3-local-host-admission-20261020/HOST_ADMISSION.json); six-stage engineering execution and physics qualification remain separate |
+| What is currently admitted on this machine? | [2026-10-21 rebuilt A1B2A3 Host admission](artifacts/a1b2a3-rebuilt-host-admission-20261021/HOST_ADMISSION.json); admission, actual engineering execution and physics qualification remain separate |
+| What did the latest bounded axial trial establish? | [2026-10-22 progress result](artifacts/a1b2a3-axial-progress-test-20261022/RESULT.json): 37 sampled markers through inner-25 completion; `STOPPED_NO_RETRY`, no final axial solution |
+| Where is the preceding Host record? | [2026-10-20 predecessor admission](artifacts/a1b2a3-local-host-admission-20261020/HOST_ADMISSION.json); retained with its original runtime and evidence |
 | What completed in the repaired D4 campaign? | [Historical D4 handoff](iterative/d4a_final_validation_handoff.md) |
 | How do I check saved D4 results, and which replay commands are historical? | [Saved-result checks and historical replay](iterative/D4A_CORRECTED_QUICKSTART.md) |
 | What still prevents a validated release? | [Acceptance matrix](iterative/d4a_corrected_acceptance_matrix.md) |
