@@ -8,8 +8,10 @@ rewrites a historical seal, or grants the new binaries Host admission.
 The [current validation entry table](../../validation/README.md#current-entry-points)
 is the project-wide command index. For existing evidence, use the
 [read-only successor checks](#read-only-successor-checks) or the
-[latest saved source-term verification](#source-term-and-leakage-diagnostics-2026-10-22).
+[latest executed source-term verification](#source-term-and-leakage-diagnostics-2026-10-22).
 The latter verifies a stopped diagnostic trial, not a completed axial solution.
+The [next donor-flow profile](#donor-flow-diagnostics-and-pending-disk-admission-2026-10-22)
+has passed its build and tests but has not passed disk admission or run transport.
 
 The default action only verifies sources. From the repository root on the
 restored macOS arm64 machine:
@@ -702,3 +704,51 @@ stopped execution status. The same [result document](../../INPUTS_AND_RESULTS.md
 contains signed source tables, donor contributions, leakage terms, observed
 progress and preservation audit. The earlier supplemental backup excludes
 this profile and remains unchanged.
+
+## Donor-flow diagnostics and pending disk admission, 2026-10-22
+
+`donorflow_build.py` adds an independent fourth stream for groups 310, 311,
+312 and 313 at IR58 / axial cell 10. It captures the actual previous-inner
+flux multiplied by the fixed macroscopic scattering coefficient, post-sweep
+flux, internal and external source splits, signed modal projections and the
+original discrete operator terms. A predicted next contribution is confirmed
+only by the following actual source capture. The initial flat P0 flux need
+not lie in the rank-one basis; its fit error remains explicit.
+
+The 57 inserted input-only CALLs can be erased to recover all five original
+sources byte for byte. The preceding three-stream logger is an exact prefix.
+All 117 build commands passed in 89.4063 seconds; the 133-file candidate is
+15,527,336 bytes. Fourteen builder tests, 27 parser/Host/FD tests, the full fast
+suite and saved D4 checks passed. Logger-only synthetic tests cover 740 first
+outer-loop iterations, all four caps and frozen groups; the 27,329,986-byte
+combined log remains below the unchanged 32 MiB cap. Independent angular
+reductions retain their actual rounding differences as comparison records,
+without claiming a tight unavailable error bound or scientific acceptance.
+
+Read-only and software checks, without launching engineering transport:
+
+```sh
+sh script/spot-env.sh python3 -B runtime/a1b2a3/donorflow_build.py check
+sh script/spot-env.sh python3 -B runtime/a1b2a3/donorflow_build.py verify \
+  ${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-donorflow-runtime-20261022
+sh script/spot-env.sh python3 -B runtime/a1b2a3/test_donorflow_build.py
+sh script/spot-env.sh python3 -B validation/axial_material/test_a1b2a3_axial_donorflow.py
+```
+
+The first `prepare` exited 1 / `REFUSED`: the actual fresh disk account was
+2,151,278,207 bytes against the original strict 2,147,483,648-byte limit.
+There is no duplicate-root or open-unlinked-file charge to remove. Copying
+the ten successful inputs would add another 36,524,992 bytes. The failed
+preparation receipt is preserved in
+`validation/artifacts/a1b2a3-axial-donorflow-plan-20261022/PREPARE_FIRST_TOOLS.json`.
+It produced no PLAN, SOURCE_REVIEW or engineering output directory and did
+not consume the single axial attempt. No new trial was started.
+
+A disk-only change to 2.125 GiB has been requested and is not yet applied.
+The 20-second wall/CPU, 512 MiB sampled RSS, 300-second Host, single-thread,
+128 MiB output and no-retry constraints remain unchanged. Do not run the
+profile before the resource contract is explicitly resolved, a new plan is
+prepared and independent source review closes. The dated candidate is
+preserved; it is not an admitted or reusable execution destination.
+See [INPUTS_AND_RESULTS.md](../../INPUTS_AND_RESULTS.md) for prior-log numerical
+inference, static saved-input evidence and the unchanged historical outcomes.

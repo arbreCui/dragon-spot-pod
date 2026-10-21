@@ -323,7 +323,7 @@ full fast suite and saved-result verification passed. See the
 and [same result document](INPUTS_AND_RESULTS.md) for evidence and limitations.
 No retry, extended budget or long transport was started.
 
-The latest [source-term diagnostic](validation/artifacts/a1b2a3-axial-sourceterm-test-20261022/RESULT.json)
+The latest executed [source-term diagnostic](validation/artifacts/a1b2a3-axial-sourceterm-test-20261022/RESULT.json)
 reuses initialization and completes inner iterations 1–40 within the original
 20-second trial, then stops during inner 41. At group 313 / A1 cell 10,
 the iteration-38 local scattering source falls 32.82% from iteration 37,
@@ -339,6 +339,15 @@ fast suite and saved-evidence verification pass; execution remains
 [source-term guide](runtime/a1b2a3/README.md#source-term-and-leakage-diagnostics-2026-10-22)
 and [same result document](INPUTS_AND_RESULTS.md). No retry or long transport
 was started.
+
+The next [donor-flow diagnostic](runtime/a1b2a3/README.md#donor-flow-diagnostics-and-pending-disk-admission-2026-10-22)
+adds direct old/new flux and source-transfer observations for groups 310–313.
+Its source build, 41 new tests and full fast suite pass. Preparation was refused
+by the existing 2 GiB disk working-set gate; no new axial trial has started.
+The requested disk-only allowance is pending confirmation, and the original
+20-second and 512 MiB RSS limits remain unchanged. See the
+[same result document](INPUTS_AND_RESULTS.md) for the exact resource account
+and the distinction between prior-log inference and new native observations.
 
 The 2026-10-20 [binding manifest](validation/artifacts/a1b2a3-local-preflight-20261020/local_bindings.json),
 [Host admission](validation/artifacts/a1b2a3-local-host-admission-20261020/HOST_ADMISSION.json)
