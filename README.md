@@ -323,7 +323,7 @@ full fast suite and saved-result verification passed. See the
 and [same result document](INPUTS_AND_RESULTS.md) for evidence and limitations.
 No retry, extended budget or long transport was started.
 
-The latest executed [source-term diagnostic](validation/artifacts/a1b2a3-axial-sourceterm-test-20261022/RESULT.json)
+The preceding [source-term diagnostic](validation/artifacts/a1b2a3-axial-sourceterm-test-20261022/RESULT.json)
 reuses initialization and completes inner iterations 1–40 within the original
 20-second trial, then stops during inner 41. At group 313 / A1 cell 10,
 the iteration-38 local scattering source falls 32.82% from iteration 37,
@@ -340,14 +340,19 @@ fast suite and saved-evidence verification pass; execution remains
 and [same result document](INPUTS_AND_RESULTS.md). No retry or long transport
 was started.
 
-The next [donor-flow diagnostic](runtime/a1b2a3/README.md#donor-flow-diagnostics-and-pending-disk-admission-2026-10-22)
-adds direct old/new flux and source-transfer observations for groups 310–313.
-Its source build, 41 new tests and full fast suite pass. Preparation was refused
-by the existing 2 GiB disk working-set gate; no new axial trial has started.
-The requested disk-only allowance is pending confirmation, and the original
-20-second and 512 MiB RSS limits remain unchanged. See the
-[same result document](INPUTS_AND_RESULTS.md) for the exact resource account
-and the distinction between prior-log inference and new native observations.
+The latest [donor-flow trial](validation/artifacts/a1b2a3-axial-donorflow-test-20261022/RESULT.json)
+completed 40 inner iterations and entered the inner-41 sweep before the original
+20-second wall limit stopped its sole attempt. The user approved a 2.125 GiB
+disk working-set allowance for this profile only; the 512 MiB sampled RSS,
+single-thread and 300-second Host limits stayed unchanged. Between iterations
+37 and 38, the measured flux decreases in groups 311, 312 and 310 account for
+70.03% of group 313's local scattering-source decrease. Their own external
+supplies also fall; this is observed numerical propagation, not a complete
+physical explanation or convergence result. The full fast suite and 46 pure
+source-review tests passed. Execution remains `STOPPED_NO_RETRY`, without a
+final axial solution, retry or long transport. See the
+[donor-flow guide](runtime/a1b2a3/README.md#donor-flow-diagnostics-2026-10-22)
+and [same result document](INPUTS_AND_RESULTS.md) for evidence and limits.
 
 The 2026-10-20 [binding manifest](validation/artifacts/a1b2a3-local-preflight-20261020/local_bindings.json),
 [Host admission](validation/artifacts/a1b2a3-local-host-admission-20261020/HOST_ADMISSION.json)

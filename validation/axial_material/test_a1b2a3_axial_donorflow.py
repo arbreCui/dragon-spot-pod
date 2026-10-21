@@ -208,7 +208,7 @@ def policy():
     runtime = {'Dragon': pin(driver.DIAGNOSTIC_RUNTIME/'Dragon', 2),
                'candidate_manifest.json': pin(driver.DIAGNOSTIC_RUNTIME/'candidate_manifest.json', 3)}
     plan = dict(schema=driver.SCHEMA, bundle=str(driver.BUNDLE), engineering_output=str(driver.OUT),
-        engineering_stages=['axial'], stage_caps={'axial': 20}, whole_seconds=300, no_retry=True,
+        engineering_stages=['axial'], stage_caps={'axial': 20}, whole_seconds=300, fresh_budget_bytes=driver.FRESH_BUDGET_BYTES, no_retry=True,
         run_automatically=False, workload_budget=1, caps=copy.deepcopy(driver.pf.CAPS),
         production_config=copy.deepcopy(driver.pf.CONFIG), qualification=dict(driver.QUALIFICATION),
         resource_policy=dict(driver.RESOURCE_POLICY), diagnostic_runtime_pins=runtime,
@@ -237,7 +237,7 @@ def result_fixture(success=False):
     axial = pin(driver.CONTEXT/'ax_current.xsm', 50)
     if success: outputs[axial['path']] = axial
     result = dict(schema=driver.RESULT_SCHEMA, status='PASS_BOUNDED_AXIAL_DONORFLOW_READBACK' if success else 'STOPPED_NO_RETRY',
-        completed_stages=['axial'] if success else [], no_retry=True, stage_caps={'axial': 20}, whole_seconds=300,
+        completed_stages=['axial'] if success else [], no_retry=True, stage_caps={'axial': 20}, whole_seconds=300, fresh_budget_bytes=driver.FRESH_BUDGET_BYTES,
         elapsed_seconds=21., actual_stages=[{'label': 'context/axial'}],
         partial_outputs_are_not_scientific_checkpoints=not success, failure=None if success else 'wall cap', cleanup_errors=[],
         stage_evidence={} if success else None, scientific_readback={} if success else None,
@@ -409,7 +409,7 @@ class FDTests(NoExecution):
         reviewpin, reviewtoolpin = pin(fd.BUNDLE/'SOURCE_REVIEW.json'), pin(fd.BUNDLE/'SOURCE_REVIEW_TOOLS.json')
         self.review = dict(schema='A1B2A3_AXIAL_DONORFLOW_SOURCE_REVIEW_V1', status='PASS_SOURCE_ONLY', source_only=True,
             native_started=False, failure=None, plan_pin=planpin,
-            **{key: copy.deepcopy(self.plan[key]) for key in ('source_pins','caps','resource_policy','qualification')})
+            **{key: copy.deepcopy(self.plan[key]) for key in ('source_pins','caps','resource_policy','qualification','fresh_budget_bytes')})
         self.reviewtools = dict(schema='A1B2A3_AXIAL_DONORFLOW_SOURCE_REVIEW_TOOLS_V1', observed_closed=True, original_integer_exit_code=0,
             actual_terminal_return={'exit_code': 0, 'output': json.dumps({'review_pin': reviewpin})})
         self.reviewtools['actual_tool_returns'] = [copy.deepcopy(self.reviewtools['actual_terminal_return'])]
@@ -480,6 +480,97 @@ class FDTests(NoExecution):
         with self.assertRaises(fd.FDRefusal): self.check()
         self.copied['initial_system.xsm']['sha256'] = self.plan['input_pins']['initial_system.xsm']['sha256']
         with mock.patch.dict(os.environ, {'DYLD_INSERT_LIBRARIES': '/unbound.dylib'}), self.assertRaises(fd.FDRefusal): self.check()
+
+
+class FreshBudgetTests(NoExecution):
+    def test_explicit_budget_required_and_old_caps_unchanged(self):
+        plan,bindings=policy();old=copy.deepcopy(driver.pf.CAPS)
+        driver.validate_policy(plan,bindings)
+        self.assertEqual(driver.FRESH_BUDGET_BYTES,2281701376)
+        self.assertEqual(driver.pf.CAPS['fresh_bytes'],2147483648)
+        for value in (True,2281701376.,2147483648,2281701377,None):
+            bad=copy.deepcopy(plan);bad['fresh_budget_bytes']=value
+            with self.subTest(value=value),self.assertRaises(driver.pf.Refusal):driver.validate_policy(bad,bindings)
+        self.assertEqual(driver.pf.CAPS,old)
+
+    def full_fixture(self,fresh,*,output=0,source_bytes=0,free_delta=0,history=0,peak=0,elapsed=0):
+        temporary=self.stack.enter_context(tempfile.TemporaryDirectory(prefix='donorflow-budget-'))
+        root=Path(temporary).resolve();(root/'validation/artifacts').mkdir(parents=True)
+        binding=root/'binding.json';binding.write_text('{}');bp=driver.pf.stable_pin(binding)
+        old,bundle,future=root/'old',root/'control',root/'out'
+        base=types.SimpleNamespace(started=0.,whole_seconds=300,plan={'fresh_budget_bytes':driver.FRESH_BUDGET_BYTES,
+             'source_pins':{},'binding_manifest_pin':bp},dependencies=[],bindings={'history':[],'runtime':{'files':{}}},
+             roots=[root/'joint'],extra_roots=[old,bundle,future],external=set(),old_bundle=old,bundle=bundle,future=future,work=future,sources=set())
+        reserve=driver.OUTPUT_BOUND+driver.SOURCE_BOUND+driver.RECEIPT_RESERVE
+        def scan(roots,**kwargs):
+            paths=list(roots)
+            value=0
+            if paths==base.roots:value=fresh-reserve
+            elif paths==[future]:value=output
+            elif paths==[old,bundle]:value=source_bytes
+            elif isinstance(roots,set) and paths:value=history
+            return {'bytes':value,'regular_files':0,'ignored_symlinks':0}
+        self.stack.enter_context(mock.patch.object(driver,'scan',side_effect=scan))
+        self.stack.enter_context(mock.patch.object(driver.pf,'ROOT',root))
+        self.stack.enter_context(mock.patch.object(driver.time,'monotonic',return_value=elapsed))
+        self.stack.enter_context(mock.patch.object(driver.resource,'getrusage',return_value=types.SimpleNamespace(ru_maxrss=peak)))
+        self.stack.enter_context(mock.patch.object(driver.os,'listdir',return_value=[]))
+        free=driver.pf.CAPS['cold_reserve_bytes']+driver.FRESH_BUDGET_BYTES+driver.RECEIPT_RESERVE+driver.pf.CAPS['free_floor_bytes']+free_delta
+        self.stack.enter_context(mock.patch.object(driver.shutil,'disk_usage',return_value=types.SimpleNamespace(free=free)))
+        return base
+
+    def test_full_fresh_exact_boundary_and_explicit_reserves(self):
+        for offset in (-1,0):
+            with self.subTest(offset=offset),contextlib.ExitStack() as scope:
+                original_stack=self.stack;self.stack=scope
+                try:
+                    base=self.full_fixture(driver.FRESH_BUDGET_BYTES+offset)
+                    if offset==0:
+                        with self.assertRaises(driver.pf.Refusal):driver.profile_resource_snapshot(base)
+                    else:
+                        snap=driver.profile_resource_snapshot(base)
+                        self.assertEqual(snap['values']['fresh_reserved_bytes'],driver.FRESH_BUDGET_BYTES-1)
+                        self.assertEqual(snap['values']['free_after_reserves_bytes'],driver.pf.CAPS['free_floor_bytes'])
+                        self.assertEqual(snap['fresh_budget_bytes'],driver.FRESH_BUDGET_BYTES)
+                        self.assertEqual(snap['original_fresh_budget_bytes'],2**31)
+                finally:self.stack=original_stack
+
+    def test_unrelated_full_resource_failures_are_never_caught_or_waived(self):
+        failures=[{'output':driver.OUTPUT_BOUND},{'source_bytes':driver.SOURCE_BOUND-driver.RECEIPT_RESERVE},
+                  {'free_delta':-1},{'history':driver.pf.CAPS['history_bytes']},{'peak':512*2**20},{'elapsed':300}]
+        for values in failures:
+            with self.subTest(values=values),contextlib.ExitStack() as scope:
+                original_stack=self.stack;self.stack=scope
+                try:
+                    base=self.full_fixture(driver.FRESH_BUDGET_BYTES-1,**values)
+                    with self.assertRaises(driver.pf.Refusal):driver.profile_resource_snapshot(base)
+                finally:self.stack=original_stack
+
+    def test_fd_rejects_missing_old_or_boolean_disk_budget(self):
+        # Reuse exact synthetic FD contracts with every process launch prohibited.
+        case=FDTests(methodName='test_exact_diagnostic_runtime_preserves_original_binding_and_copies')
+        case.setUp()
+        try:
+            for value in (None,True,2**31,driver.FRESH_BUDGET_BYTES+1):
+                case.plan['fresh_budget_bytes']=value
+                with self.subTest(value=value),self.assertRaises(fd.FDRefusal):case.check()
+        finally:case.doCleanups()
+
+    def test_live_growth_reaches_budget_and_identity_still_refuses(self):
+        base=self.full_fixture(driver.FRESH_BUDGET_BYTES-1)
+        base.bindings['runtime']['seal']=base.plan['binding_manifest_pin']
+        snapshot=driver.profile_resource_snapshot(base)
+        self.stack.enter_context(mock.patch.object(driver,'owner_budget',return_value=(0.,0)))
+        self.stack.enter_context(mock.patch.object(driver,'future_absent'))
+        entries={}
+        self.stack.enter_context(mock.patch.object(driver,'inventory',side_effect=lambda p:entries if p==driver.OUT else {}))
+        live=driver.LiveResources(base);live.last_full=snapshot
+        self.assertTrue(live.check()['checks']['fresh'])
+        entries['synthetic-output']=[0,0,0,0,1,0,0]
+        with self.assertRaises(driver.pf.Refusal):live.check()
+        entries.clear()
+        Path(base.plan['binding_manifest_pin']['path']).write_text('[]')
+        with self.assertRaises(driver.pf.Refusal):live.check()
 
 
 if __name__ == '__main__':

@@ -8,10 +8,10 @@ rewrites a historical seal, or grants the new binaries Host admission.
 The [current validation entry table](../../validation/README.md#current-entry-points)
 is the project-wide command index. For existing evidence, use the
 [read-only successor checks](#read-only-successor-checks) or the
-[latest executed source-term verification](#source-term-and-leakage-diagnostics-2026-10-22).
+[latest executed donor-flow verification](#donor-flow-diagnostics-2026-10-22).
 The latter verifies a stopped diagnostic trial, not a completed axial solution.
-The [next donor-flow profile](#donor-flow-diagnostics-and-pending-disk-admission-2026-10-22)
-has passed its build and tests but has not passed disk admission or run transport.
+The donor-flow profile used a separately approved 2.125 GiB disk working-set
+limit for its sole short trial; its original time and memory limits remained.
 
 The default action only verifies sources. From the repository root on the
 restored macOS arm64 machine:
@@ -705,7 +705,7 @@ contains signed source tables, donor contributions, leakage terms, observed
 progress and preservation audit. The earlier supplemental backup excludes
 this profile and remains unchanged.
 
-## Donor-flow diagnostics and pending disk admission, 2026-10-22
+## Donor-flow diagnostics, 2026-10-22
 
 `donorflow_build.py` adds an independent fourth stream for groups 310, 311,
 312 and 313 at IR58 / axial cell 10. It captures the actual previous-inner
@@ -718,7 +718,7 @@ not lie in the rank-one basis; its fit error remains explicit.
 The 57 inserted input-only CALLs can be erased to recover all five original
 sources byte for byte. The preceding three-stream logger is an exact prefix.
 All 117 build commands passed in 89.4063 seconds; the 133-file candidate is
-15,527,336 bytes. Fourteen builder tests, 27 parser/Host/FD tests, the full fast
+15,527,336 bytes. Fourteen builder tests, 32 parser/Host/FD tests, the full fast
 suite and saved D4 checks passed. Logger-only synthetic tests cover 740 first
 outer-loop iterations, all four caps and frozen groups; the 27,329,986-byte
 combined log remains below the unchanged 32 MiB cap. Independent angular
@@ -741,14 +741,48 @@ There is no duplicate-root or open-unlinked-file charge to remove. Copying
 the ten successful inputs would add another 36,524,992 bytes. The failed
 preparation receipt is preserved in
 `validation/artifacts/a1b2a3-axial-donorflow-plan-20261022/PREPARE_FIRST_TOOLS.json`.
-It produced no PLAN, SOURCE_REVIEW or engineering output directory and did
-not consume the single axial attempt. No new trial was started.
+That refused preparation produced no PLAN, SOURCE_REVIEW or engineering output
+directory and did not consume the single axial attempt.
 
-A disk-only change to 2.125 GiB has been requested and is not yet applied.
-The 20-second wall/CPU, 512 MiB sampled RSS, 300-second Host, single-thread,
-128 MiB output and no-retry constraints remain unchanged. Do not run the
-profile before the resource contract is explicitly resolved, a new plan is
-prepared and independent source review closes. The dated candidate is
-preserved; it is not an admitted or reusable execution destination.
-See [INPUTS_AND_RESULTS.md](../../INPUTS_AND_RESULTS.md) for prior-log numerical
-inference, static saved-input evidence and the unchanged historical outcomes.
+The user subsequently approved **2.125 GiB (2,281,701,376 bytes) for this
+profile's disk working set only**. The revised resource contract preserves
+the original accounting scope and all reservations; it does not change older
+profiles. The 20-second wall/CPU, 512 MiB sampled RSS, 300-second Host,
+single-thread, 128 MiB output and no-retry constraints remain unchanged.
+The new plan is `28c8fb9cadfcfff15bb835d29fac892180266390f3ff67e740ed44f598c7b898`.
+The full fast suite and 46 pure tests in independent source review passed
+before the single trial.
+
+The [saved result](../../validation/artifacts/a1b2a3-axial-donorflow-test-20261022/RESULT.json)
+is `STOPPED_NO_RETRY`: 40 inner iterations completed, 720 donor-flow records
+were saved, and inner 41 entered its sweep. The watchdog stopped the child at
+its original wall budget; Host exit was 2 and child exit was -15. Stage time
+was 20.119647 seconds including monitor/stop latency, observed own-child time
+19.983893 seconds and Host time 36.640996 seconds. Sampled child RSS peaked at
+193.125 MiB. Diagnostic parsing reported no error, cleanup reported no error,
+and no final `ax_current.xsm` was produced. No retry or long transport ran.
+
+All non-clock tokens of the preceding phase/group/source streams match the
+source-term trial. At the same IR58 point, groups 311, 312 and 310 decrease
+33.1271%, 33.4499% and 32.9259% from inner 37 to 38; their measured transfers
+explain 70.0253% of group 313's local scattering-source decrease, leaving
+29.9747% from other groups. External donors account for 81.1624% of group
+310's own source decrease (led by 309/308/307), 47.9119% for group 311 (the
+same three), and 28.9473% for group 312 (309/314/308). These are bounded
+observations of numerical source propagation. Local shares and signed modal
+projections do not establish a complete physical cause, convergence or
+scientific acceptance.
+
+To recheck the saved evidence without executing a native stage:
+
+```sh
+sh script/spot-env.sh python3 -B \
+  validation/artifacts/a1b2a3-axial-donorflow-plan-20261022/VERIFY_SAVED_COMPACT.py
+```
+
+This helper runs the full read-only Host verifier with fixed PLAN and RESULT
+hashes, and prints a compact receipt; it does not omit diagnostic checks.
+A verification PASS preserves the stopped execution status. The dated
+candidate, plan and output are evidence, not reusable execution destinations.
+See [INPUTS_AND_RESULTS.md](../../INPUTS_AND_RESULTS.md) for the full analysis,
+verification records and unchanged historical outcomes.

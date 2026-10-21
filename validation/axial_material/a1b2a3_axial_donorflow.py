@@ -11,6 +11,9 @@ import json
 import os
 from pathlib import Path
 import pwd
+import resource
+import shutil
+import stat
 import sys
 import time
 
@@ -22,7 +25,7 @@ import a1b2a3_axial_alias_contract as contract
 import a1b2a3_axial_donorflow_readback as donorflow
 import a1b2a3_axial_donorflow_fd as donorflow_fd
 import a1b2a3_local_guard as guard
-from a1b2a3_local_resources import within, OUTPUT_BOUND, SOURCE_BOUND
+from a1b2a3_local_resources import within, scan, OUTPUT_BOUND, SOURCE_BOUND, RECEIPT_RESERVE
 
 ROOT = pf.ROOT
 BUNDLE = ROOT / 'validation/artifacts/a1b2a3-axial-donorflow-plan-20261022'
@@ -37,6 +40,9 @@ PREDECESSOR_RESULT_SHA = 'af5c475796991876a61680bcb5a5caabf93621982716d629522933
 SCHEMA = 'A1B2A3_AXIAL_DONORFLOW_PLAN_V1'
 RESULT_SCHEMA = 'A1B2A3_AXIAL_DONORFLOW_RESULT_V1'
 STAGES, STAGE_CAPS, WHOLE_SECONDS = ['axial'], {'axial': 20}, 300
+# Effective only after explicit user approval and a newly sealed source review.
+# No predecessor CAPS dictionary or historical receipt is modified.
+FRESH_BUDGET_BYTES = 17 * 2**27  # 2.125 GiB; original 2 GiB refusal is retained.
 SOURCE_FILES = dict(driver=Path(__file__).resolve(),
     fd=ROOT / 'validation/axial_material/a1b2a3_axial_donorflow_fd.py',
     contract=ROOT / 'validation/axial_material/a1b2a3_axial_alias_contract.py',
@@ -77,6 +83,9 @@ INPUT_NAMES = ('plane3_rcon.xsm', 'radial1.bin', 'radial2.bin', 'radial3.bin',
     'global_rcon.xsm', 'initial_system.xsm')
 QUALIFICATION = dict(bounded.QUALIFICATION)
 RESOURCE_POLICY = dict(bounded.RESOURCE_POLICY,
+    fresh_budget_bytes=FRESH_BUDGET_BYTES,
+    original_fresh_budget_bytes=pf.CAPS['fresh_bytes'],
+    fresh_scope='All 87 original roots, retained successor roots, external dependencies, open-unlinked files and complete reserves remain charged. Only this explicit profile fresh cap changes; history/free fresh reservations use the same new amount.',
     reuse='All ten saved input files are copied to fresh context with full SHA and live source current7; no predecessor stage is executed.',
     correction='The same alias-corrected deck is reused byte for byte. Only the independent runtime adds bounded, flushed diagnostic markers; no numerical input changes.',
     diagnostics='An independent donor-flow stream observes actual old-inner flux times macroscopic P0 scattering coefficients, four-group and external source splits, and post-sweep flux at fixed IR58 and floor10. Initial old flux need not lie in the rank-one basis: fitted-modal comparisons retain their explicit reconstruction error. The three preceding streams retain their sealed parsers. Predicted next contributions become actual only when a consecutive active iteration confirms the input; neither these local observations nor source shares qualify a global causal explanation or scientific convergence. The 32 MiB log limit is checked before log reads and on every guard resource poll; total output remains below 128 MiB. Timeout remains STOPPED_NO_RETRY; incomplete records grant no scientific acceptance.')
@@ -205,6 +214,8 @@ def expected_stage(bindings, deck_pin, runtime_pin):
 def validate_policy(plan, bindings):
     pf.need(plan['schema'] == SCHEMA and plan['bundle'] == str(BUNDLE) and plan['engineering_output'] == str(OUT),
             'fixed donorflow profile')
+    pf.need(type(plan.get('fresh_budget_bytes')) is int and plan['fresh_budget_bytes'] == FRESH_BUDGET_BYTES,
+            'exact explicit donorflow fresh disk budget')
     pf.need(plan['engineering_stages'] == STAGES and pf.same_json(plan['stage_caps'], STAGE_CAPS) and
         type(plan['whole_seconds']) is int and plan['whole_seconds'] == 300 and
         plan['no_retry'] is True and plan['run_automatically'] is False and type(plan['workload_budget']) is int and
@@ -308,7 +319,7 @@ def prepare():
         guard_dependency_pins=proof['local_import_dependencies'], guard_evidence_pins=proof['historical_live_guard_evidence'],
         guard_controls_pin=old['guard_controls_pin'], white_fixture_pin=old['white_fixture_pin'],
         caps=pf.CAPS, production_config=pf.CONFIG, engineering_stages=STAGES, stage_caps=STAGE_CAPS,
-        whole_seconds=300, fd_stages={'axial': expected_stage(bindings, corrected, runtime_pins['Dragon'])},
+        whole_seconds=300, fresh_budget_bytes=FRESH_BUDGET_BYTES, fd_stages={'axial': expected_stage(bindings, corrected, runtime_pins['Dragon'])},
         qualification=QUALIFICATION, resource_policy=RESOURCE_POLICY, no_retry=True,
         run_automatically=False, workload_budget=1)
     validate_policy(plan, bindings)
@@ -390,7 +401,7 @@ def source_review(plan_pin, plan):
     pf.need(review['schema'] == 'A1B2A3_AXIAL_DONORFLOW_SOURCE_REVIEW_V1' and review['status'] == 'PASS_SOURCE_ONLY' and
         review['source_only'] is True and review['native_started'] is False and review['failure'] is None and
         pf.same_json(review['plan_pin'], plan_pin), 'independent alias source-only review')
-    for key in ('source_pins', 'caps', 'resource_policy', 'qualification'):
+    for key in ('source_pins', 'caps', 'resource_policy', 'qualification', 'fresh_budget_bytes'):
         pf.need(pf.same_json(review[key], plan[key]), 'review scope changed')
     actual = tools['actual_terminal_return']
     pf.need(tools['schema'] == 'A1B2A3_AXIAL_DONORFLOW_SOURCE_REVIEW_TOOLS_V1' and tools['observed_closed'] is True and
@@ -568,7 +579,7 @@ def run(plan_pin):
             axial_output_pin=axial_pin, stage_evidence=proof, scientific_readback=scientific,
             donorflow_diagnostic=diagnostic, diagnostic_error=diagnostic_error,
             donorflow_is_not_scientific_acceptance=True,
-            alias_contract=plan['alias_contract'], output_pins=outputs, no_retry=True, stage_caps=STAGE_CAPS, whole_seconds=300,
+            alias_contract=plan['alias_contract'], output_pins=outputs, no_retry=True, stage_caps=STAGE_CAPS, whole_seconds=300, fresh_budget_bytes=FRESH_BUDGET_BYTES,
             elapsed_seconds=time.monotonic()-started, cleanup_errors=cleanup_errors,
             partial_outputs_are_not_scientific_checkpoints=error is not None,
             guard_proof=None if runner is None else guard.runner_proof(runner), resource_policy=RESOURCE_POLICY,
@@ -579,6 +590,8 @@ def run(plan_pin):
 
 
 def validate_result(result, plan, entries):
+    pf.need(type(result.get('fresh_budget_bytes')) is int and result['fresh_budget_bytes'] == FRESH_BUDGET_BYTES,
+            'saved explicit donorflow fresh budget')
     pf.need(result['schema'] == RESULT_SCHEMA and result['completed_stages'] in ([], ['axial']) and
         result['no_retry'] is True and pf.same_json(result['stage_caps'], STAGE_CAPS) and
         type(result['whole_seconds']) is int and result['whole_seconds'] == 300 and
@@ -661,7 +674,7 @@ def verify(plan_pin, result_pin):
     owner_budget(started)
     pf.stable_pin(result_pin['path'], expected=result_pin)
     return dict(schema='A1B2A3_AXIAL_DONORFLOW_VERIFICATION_V1', status='PASS_SAVED_DONORFLOW_EVIDENCE',
-        execution_status=result['status'], plan_pin=plan_pin, result_pin=result_pin,
+        execution_status=result['status'], plan_pin=plan_pin, result_pin=result_pin, fresh_budget_bytes=FRESH_BUDGET_BYTES,
         completed_stages=result['completed_stages'], donorflow_diagnostic=result['donorflow_diagnostic'],
         diagnostic_error=result['diagnostic_error'], native_started=False, **QUALIFICATION)
 
@@ -690,6 +703,76 @@ def main(argv=None):
 # LiveResources is the explicit profile-local facade below. The original
 # HostResources instance and guard classes/methods remain unmodified.
 
+def profile_resource_snapshot(base):
+    """Original full accounting and gates, with one explicit profile disk budget.
+
+    This is deliberately an auditable local copy of HostResources.check. The
+    original resource class, all path occurrences, all other thresholds, and
+    the original failed 2 GiB admission remain unchanged.
+    """
+    pf.need(type(base.plan.get('fresh_budget_bytes')) is int and base.plan['fresh_budget_bytes'] == FRESH_BUDGET_BYTES,
+            'resource contract explicit fresh budget')
+    elapsed = time.monotonic() - base.started
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * (1 if sys.platform == 'darwin' else 1024)
+    pf.need(elapsed < base.whole_seconds and peak < pf.CAPS['rss_mib'] * 2**20,
+            'Host elapsed/RSS cap exceeded')
+    # Runtime checks use current7, after initial complete hashes have been admitted.
+    for row in base.bindings['history']:
+        path = Path(row['current_path'])
+        pf.no_symlinks(path)
+        if row['current'] is None:
+            pf.need(not os.path.lexists(path), 'historical absent path reappeared')
+        else:
+            pf.need(pf.identity(path.lstat()) == row['current']['identity'], f'bound input changed: {path}')
+    for pin in [*base.plan['source_pins'].values(), *base.dependencies, base.plan['binding_manifest_pin']]:
+        pf.no_symlinks(Path(pin['path']))
+        pf.need(pf.identity(Path(pin['path']).lstat()) == pin['identity'], 'Host source current7 changed')
+    for pin in base.bindings['runtime']['files'].values():
+        pf.need(pf.identity(Path(pin['path']).lstat()) == pin['identity'], 'runtime current7 changed')
+    joint = scan(base.roots)
+    extras = scan(base.extra_roots, allowed_missing=[base.future])
+    external = scan(base.external)
+    art = pf.ROOT / 'validation/artifacts'
+    history_roots = set(art.glob('axial-material-*')) | set(base.extra_roots)
+    history = scan(history_roots, allowed_missing=[base.future])
+    pf.need(history_roots == set(art.glob('axial-material-*')) | set(base.extra_roots),
+            'dynamic history roots changed during scan')
+    output = scan([base.work], allowed_missing=[base.work])
+    # Inputs and runtime remain charged in fresh/history but are not Host source.
+    source = scan([base.old_bundle, base.bundle], exclude=[base.old_bundle / 'runtime',
+        base.old_bundle / 'prepared_inputs', base.bundle / 'smoke', base.bundle / 'smoke_guard_controls'])
+    outside_sources = scan(p for p in base.sources if not within(p, [base.old_bundle, base.bundle]))
+    unlinked = {}
+    for name in os.listdir('/dev/fd'):
+        try:
+            st = os.fstat(int(name))
+        except (ValueError, OSError):
+            continue
+        if stat.S_ISREG(st.st_mode) and st.st_nlink == 0:
+            unlinked[st.st_dev, st.st_ino] = st.st_size
+    fresh = joint['bytes'] + extras['bytes'] + external['bytes'] + sum(unlinked.values())
+    free = shutil.disk_usage(art).free
+    values = dict(fresh_reserved_bytes=fresh + OUTPUT_BOUND + SOURCE_BOUND + RECEIPT_RESERVE,
+        history_reserved_bytes=history['bytes'] + pf.CAPS['cold_reserve_bytes'] +
+            pf.CAPS['metadata_reserve_bytes'] + FRESH_BUDGET_BYTES + RECEIPT_RESERVE,
+        own_source_reserved_bytes=source['bytes'] + outside_sources['bytes'] + RECEIPT_RESERVE,
+        own_output_bytes=output['bytes'], open_unlinked_bytes=sum(unlinked.values()),
+        free_after_reserves_bytes=free - pf.CAPS['cold_reserve_bytes'] - FRESH_BUDGET_BYTES - RECEIPT_RESERVE)
+    checks = dict(fresh=values['fresh_reserved_bytes'] < FRESH_BUDGET_BYTES,
+        history=values['history_reserved_bytes'] < pf.CAPS['history_bytes'],
+        source=values['own_source_reserved_bytes'] < SOURCE_BOUND,
+        output=values['own_output_bytes'] < OUTPUT_BOUND,
+        free=values['free_after_reserves_bytes'] >= pf.CAPS['free_floor_bytes'])
+    base.latest = dict(fresh_budget_bytes=FRESH_BUDGET_BYTES, original_fresh_budget_bytes=pf.CAPS['fresh_bytes'],
+            owner_pid=os.getpid(), elapsed_seconds=elapsed, peak_rss_bytes=peak,
+        retained_joint_roots=87, new_engineering_root_additional=True,
+        history_roots=len(history_roots), joint=joint, extras=extras, external=external,
+        history=history, values=values, checks=checks)
+    pf.need(all(checks.values()), f'Host resource admission failed: {base.latest}')
+    pf.need(time.monotonic() - base.started < base.whole_seconds, 'Host whole cap after scan')
+    return base.latest
+
+
 class LiveResources:
     """Explicit two-rate accounting; never presents a cached full scan as live."""
     def __init__(self, base):
@@ -704,12 +787,12 @@ class LiveResources:
         future_absent()
         if (CONTEXT / 'axial.log').exists(): donorflow.log_size(CONTEXT / 'axial.log')
         pf.need(inventory(BUNDLE) == self.control, 'sealed control source tree changed before full check')
-        snapshot = self.base.check()
+        snapshot = profile_resource_snapshot(self.base)
         pf.need(inventory(BUNDLE) == self.control, 'sealed control source tree changed during full check')
         self.last_full = snapshot
         self.baseline_output = snapshot['values']['own_output_bytes']
         self.full_records.append(dict(boundary=label, snapshot=snapshot))
-        self.latest = dict(mode='full_original_resource_scan', boundary=label, snapshot=snapshot)
+        self.latest = dict(mode='full_profile_resource_scan_explicit_fresh_budget', boundary=label, snapshot=snapshot)
         return self.latest
 
     def check(self):
@@ -748,7 +831,7 @@ class LiveResources:
         growth = max(0, output_bytes - self.baseline_output)
         values = self.last_full['values']
         checks = dict(output=output_bytes < OUTPUT_BOUND,
-            fresh=values['fresh_reserved_bytes'] + growth < pf.CAPS['fresh_bytes'],
+            fresh=values['fresh_reserved_bytes'] + growth < FRESH_BUDGET_BYTES,
             history=values['history_reserved_bytes'] + growth < pf.CAPS['history_bytes'],
             source=values['own_source_reserved_bytes'] < SOURCE_BOUND,
             free=values['free_after_reserves_bytes'] - growth >= pf.CAPS['free_floor_bytes'])
