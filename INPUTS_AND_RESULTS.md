@@ -33,12 +33,12 @@ SPOT 研究二维径向输运、一维轴向求解与 POD 降阶的耦合方法�
 | 第一、二层路由契约 | [PACK 目录](${SPOT_ROOT}/validation/artifacts/axial-material-current-A1-B2-A3-complete18-PACK-readonly-FD-20261016-v1/pack)中的 `plane1_rcon.xsm`、`plane2_rcon.xsm` | 与真实 A1、B2 层对应 |
 | 第三层契约与三个径向输入 | [prepared_inputs](${SPOT_ROOT}/validation/artifacts/a1b2a3-local-preflight-20261020/prepared_inputs)中的 `plane3_rcon.xsm`、`radial1.bin`、`radial2.bin`、`radial3.bin` | 已在新机绑定的后继输入 |
 | 四个运行 deck | 同一 [prepared_inputs](${SPOT_ROOT}/validation/artifacts/a1b2a3-local-preflight-20261020/prepared_inputs)目录中的 `train.x2m`、`rank.x2m`、`initial.x2m`、`axial.x2m` | 训练、固定基检查、初始化和轴向阶段 |
-| 当前专用运行程序 | [runtime](${SPOT_ROOT}/validation/artifacts/a1b2a3-local-preflight-20261020/runtime) | Dragon、white_tracking、make_route_contract 及配套依赖 |
+| 当前专用运行程序 | [重建 runtime](${SPOT_ROOT}/validation/artifacts/a1b2a3-rebuilt-preflight-20261021/runtime) | 从固定源码构建的 Dragon、white_tracking、make_route_contract、微型测试工具及三份依赖库 |
 | 专用运行时源码与构建 | [源码及构建说明](${SPOT_ROOT}/runtime/a1b2a3/README.md) | 显式源码清单、专用替换源码和独立目录构建入口；新构建不自动替换现有 Host 绑定 |
-| 输入与运行时清单 | [local_bindings.json](${SPOT_ROOT}/validation/artifacts/a1b2a3-local-preflight-20261020/local_bindings.json) | 当前文件路径、SHA256、身份和有序角色 |
-| 环境与 Host 入口 | [spot-env.sh](${SPOT_ROOT}/script/spot-env.sh)、[a1b2a3_local_host.py](${SPOT_ROOT}/validation/axial_material/a1b2a3_local_host.py) | 新机环境与显式阶段入口 |
+| 输入与运行时清单 | [重建后绑定](${SPOT_ROOT}/validation/artifacts/a1b2a3-rebuilt-preflight-20261021/local_bindings.json) | 当前文件路径、SHA256、身份、有序角色与新旧运行时比较依据；科学输入沿用原规范路径 |
+| 环境与 Host 入口 | [spot-env.sh](${SPOT_ROOT}/script/spot-env.sh)、[a1b2a3_rebuilt_host.py](${SPOT_ROOT}/validation/axial_material/a1b2a3_rebuilt_host.py) | 新机环境与重建运行时的独立 Host 入口 |
 
-PACK 的 SHA256 为 `e2ec2a195f680d630f21aa521c142732dd178249fc32358d72d3563e80f33d09`。PACK、FD RCON、8 个 prepared inputs 与专用 runtime 的直接数值输入集合合计 51 文件、491,574,416 字节，约 468.8 MiB；另外还需 Host/读回源码、Python 环境和必要最终凭证。这是后继工程阶段的核心集合，不是现行 Host 的完整依赖包，也不包含从原始核数据重新生产全部快照的输入。
+PACK 的 SHA256 为 `e2ec2a195f680d630f21aa521c142732dd178249fc32358d72d3563e80f33d09`。PACK、FD RCON、8 个 prepared inputs 与新专用 runtime 及其三份部署/构建清单合计 21 文件、491,718,146 字节，约 468.9 MiB；其中运行载荷为 7 文件、14,091,152 字节。另外还需 Host/读回源码、Python 环境、原绑定证据和必要最终凭证。这是后继工程阶段的核心集合，不是现行 Host 的完整依赖包，也不包含从原始核数据重新生产全部快照的输入。
 
 上述输入路径应保持可用；若进行迁移或去重，需要更新当前入口的绑定，不能只移动文件后沿用旧准入回执。
 
@@ -131,11 +131,34 @@ AAA 是三个 A 材料段的 150 cm 算例。最终精细设置为 48 单元、S
 | 专用运行时源码重建（2026-10-21） | 1,474 个唯一源码输入、67 个历史替换对象和四个从源码重建的基础库；从 Git 暂存内容导出的最小源码树构建成功，14 项构建入口回归和 6 步非输运短检查通过 |
 | 完整后继输运 | 本次未启动；`a1b2a3-engineering-next-local` 不存在。没有新的最终输运解或物理资格 |
 
-专用源码、构建入口、新机脚本及 Host 必要代码已纳入本地版本管理，二进制、科学输入和大型历史台账仍按原保留方案管理。上述最小源码导出不含旧 `.o`、`.a` 或实验数据；通过新机环境入口完成四库及专用程序的全量构建约用 89 秒。`spot-fast`、D4 保存结果及其测试、当前 Host 只读准入均通过，D4 保存结果报告的 SHA256 未变。新构建独立保存在外部目录，未替换现行 Host 绑定；四个基础库使用当前清单固定的源码，短检查不证明与旧运行程序数值等价，也不改变原物理精度结论。
+专用源码、构建入口、新机脚本及 Host 必要代码已纳入本地版本管理，二进制、科学输入和大型历史台账仍按原保留方案管理。上述最小源码导出不含旧 `.o`、`.a` 或实验数据；通过新机环境入口完成四库及专用程序的全量构建约用 89 秒。`spot-fast`、D4 保存结果及其测试、当前 Host 只读准入均通过，D4 保存结果报告的 SHA256 未变。该轮新构建独立保存在外部目录，当时尚未替换 Host 绑定；四个基础库使用当前清单固定的源码。下一轮有限一致性验证及独立 Host 重新绑定见下文；这些短检查不证明完整输运数值等价，也不改变原物理精度结论。
 
 最后的小工程输出可在[历史 context](${SPOT_ROOT}/validation/artifacts/axial-material-current-A1-B2-A3-small-axial-engineering-context-20261016-v1/context)找到，包括共享基底 `basis.xsm`、宏观库 `axial_macro.xsm` 和轨迹文件；它们是已完成阶段的产物，不能写作完整输运成功。
 
-新机的最终运行准备结果以 [HOST_ADMISSION.json](${SPOT_ROOT}/validation/artifacts/a1b2a3-local-host-admission-20261020/HOST_ADMISSION.json)、[SMOKE_RESULT.json](${SPOT_ROOT}/validation/artifacts/a1b2a3-local-host-admission-20261020/SMOKE_RESULT.json)和[独立最终核验](${SPOT_ROOT}/validation/artifacts/a1b2a3-local-host-admission-20261020/FINAL_INDEPENDENT_CHECK.json)为准。软件准入和短测不改变上面的科学精度结论。
+10 月 20 日的 [Host 准入](${SPOT_ROOT}/validation/artifacts/a1b2a3-local-host-admission-20261020/HOST_ADMISSION.json)、[短测](${SPOT_ROOT}/validation/artifacts/a1b2a3-local-host-admission-20261020/SMOKE_RESULT.json)和[独立核验](${SPOT_ROOT}/validation/artifacts/a1b2a3-local-host-admission-20261020/FINAL_INDEPENDENT_CHECK.json)作为原运行时的前任凭证保留。当前重建运行时使用下面的独立绑定和准入。软件准入和短测不改变上面的科学精度结论。
+
+
+### 重建运行时一致性与 Host 重新绑定（2026-10-21）
+
+新运行时的有限一致性验证及 Host 重新绑定已完成。当前依据为[比较报告](${SPOT_ROOT}/validation/artifacts/a1b2a3-rebuilt-host-admission-20261021/runtime_comparison/COMPARISON.json)、[新绑定](${SPOT_ROOT}/validation/artifacts/a1b2a3-rebuilt-preflight-20261021/local_bindings.json)、[Host 短测](${SPOT_ROOT}/validation/artifacts/a1b2a3-rebuilt-host-admission-20261021/SMOKE_RESULT.json)和[最终准入](${SPOT_ROOT}/validation/artifacts/a1b2a3-rebuilt-host-admission-20261021/HOST_ADMISSION.json)。旧目录、运行时及原失败记录继续保留，没有改签为新构建的证据。
+
+| 检查 | 实际结果与边界 |
+| --- | --- |
+| 新旧程序比较 | 19 对、38 次固定短执行全部符合预期，状态 `PASS_BOUNDED_INTERFACE_COMPATIBILITY`；30 次退出 0，8 次为预期拒绝、实际退出 1。总耗时 14.724 秒，最长单例 1.333 秒 |
+| 接口和加载依赖 | Dragon、white_tracking、make_route_contract 的全部导出符号及类型集合分别为 2,339、208、215 项，无增删；仅保留执行前声明的 Dragon/white 系统库 current version `1356.0.0 → 1359.0.0` 差异，路径与 compatibility version 一致 |
+| 实际输入与微型数值检查 | 原 PACK/RCON 通过完整 SHA、固定只读 FD 101/102/103 与同 PID 执行核验；REAL64 小算术、LCM 全树持久化、三组路由以及 12/24/48 层 white 输出的全部 typed 记录逐项一致；非法参数真实拒绝 |
+| 新 Host 源码与输入绑定 | 独立源码审查及预检通过；输入、48 单元/SN32/rank 1、容差和原资源上限不变，新运行时及完整来源单独绑定。新旧证据目录均计入资源检查 |
+| 新 Host 真实短测 | 只读 PACK/RCON、white_tracking、make_route_contract 三项均退出 0；包含预检和资源核验的流程共 23.884 秒，每项 wall 上限 20 秒，RSS 上限 512 MiB，单线程 |
+| 监督器与最终准入 | 原监督器的正向、超时、内存上限三项控制通过；子进程组清理已核验。最终状态 `PASS_LOCAL_ENGINEERING_HOST_ADMISSION`，五项资源检查全部通过 |
+| 软件与保存结果检查 | 新增 62 项回归（部署 5、比较 17、Host 40）通过；完整 `spot-fast` 通过，最后的审查路径修正后 40 项 Host 回归再次通过；`spot-evidence` 与其测试通过 |
+
+新绑定 SHA256 为 `c0075e482b0f9d12bda566b797167aecbd0fe60c1ac284710b6ea86d5e608e58`；比较报告 SHA256 为 `59557997583d9c60ae3109acff3e7f4a27b37f0b6a1867c29f2478bfe4358b96`；最终 Host 准入 SHA256 为 `d85f2c0d47da5492262796cb0ecb1e5e9cda3fa254435ea524ac28fea4a73205`。只读复核命令见[专用运行时说明](${SPOT_ROOT}/runtime/a1b2a3/README.md)，不需要再次生成短测产物。
+
+本轮保留两次基础设施检查的原拒绝事实：最初监督器控制因沙箱禁止 `ps` 而失败，随后在允许监控自有子进程的独立目录中通过；Host 首版源码审查因实际解析器路径与历史路径不同而拒绝。后者只对已固定的两份解析器进行完整身份、相同 SHA/大小验证，再明确记录这一处导入路径变化；其他依赖仍要求精确一致，首版未准入计划和源码已保存。独立 source-check 的诊断收据另用 `SOURCE_CHECK_ONLY.json` 保留，以避开本机大小写不敏感文件系统上的短测收据同名冲突；它不替代短测自己生成的源准入凭证。
+
+[最终独立核验](${SPOT_ROOT}/validation/artifacts/a1b2a3-rebuilt-host-admission-20261021/FINAL_INDEPENDENT_CHECK.json)通过：2,565 条基线记录没有意外变化，2,250 个保护文件身份全部不变；原 365 项完整 SHA 中，363 个非文档文件（合计 1,365,621,948 字节）重新哈希通过，另两项为本轮授权更新的文档。旧两份绑定/Host 目录清单原样保留，新旧 Host 的只读准入复验均正常退出。38 次比较、3 项 Host 短测及3项已通过的监督器控制的进程组均已消失。比较及 Host 依赖的 1,503 个源码路径已全部纳入本地 Git；新增代码、测试和三份说明文档一并版本管理。
+
+**这不是完整输运或物理数值等价证明。** 未执行生产 train、rank、initial、axial，也未计算新基底或最终输运解；POD、完整物理等价及 AAA/ABA 等资格保持未通过/未授予。原 `a1b2a3-engineering-next-local` 与新 `a1b2a3-engineering-rebuilt-next-local` 均不存在，准入不会自动启动后继计算。本轮没有启动长时间输运计算，也没有删除科学输入或最终结果。
 
 ## 第一轮文件精简
 

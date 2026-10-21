@@ -65,7 +65,8 @@ and loader paths can also differ from the original Homebrew build. Therefore
 source closure and successful reconstruction do not mean byte-identical or
 numerically equivalent historical binaries. Short probes do not establish
 physics validity. The existing Host continues to accept only its own sealed
-runtime; using this new build there requires a separate review and binding.
+runtime. The source-built successor uses the separate binding and Host described
+below; building or staging it does not change the predecessor's admission.
 
 `build_report.json` records source-manifest SHA, toolchain executable hashes,
 versions, SDK settings, compiler runtime libraries, every real command/exit/log,
@@ -80,3 +81,108 @@ from the manifest into a new source tree, preserving relative paths. Run
 This export needs no historical artifacts, binary archives, Git object store,
 or material libraries. The output directory contains a staged source copy,
 objects, logs, and build results; it may be removed when no longer needed.
+
+## Source-built successor and bounded comparison
+
+The 2026-10-21 successor has its own runtime directory:
+`validation/artifacts/a1b2a3-rebuilt-preflight-20261021/runtime/`.
+`stage_runtime.py` copied seven files from the successful minimal-source export
+build: the three runtime programs, `white_fixture`, and three runtime dylibs.
+Its `candidate_manifest.json`, copied `build_report.json`, and `runtime.sha256`
+bind the copied bytes to that build. Staging grants neither Host admission nor
+physics qualification and does not replace the predecessor runtime.
+
+`compare_runtime.py` then compared the **deployed** successor against the
+2026-10-20 bound runtime. The fixed report is
+`validation/artifacts/a1b2a3-rebuilt-host-admission-20261021/runtime_comparison/COMPARISON.json`.
+Its status is `PASS_BOUNDED_INTERFACE_COMPATIBILITY`: 19 paired cases, 38 actual
+serial child executions, with 30 successful exits and eight expected native
+rejections. Total elapsed time was 14.724 seconds; the longest child took
+1.333 seconds and the largest sampled child RSS was 49.328 MiB. Each child had
+a 20-second wall/CPU limit, a 512 MiB RSS limit and one thread; the complete
+comparison had a 300-second limit. The original guard and actual process-group
+closure observations are preserved in the evidence.
+
+The cases cover:
+
+- Complete exported symbol/type sets for the three programs, and loader records.
+- Executed ECHO and the genuine `SPOOPP64:` operand-count rejection.
+- The original PACK/RCON inputs through fully hashed, read-only FDs 101–103,
+  followed by same-PID execution of each Dragon binary.
+- A small REAL64 read/arithmetic check and a complete typed-record LCM copy.
+- Three route contracts, three white-tracking fixtures with 12/24/48 floors,
+  complete typed-record comparisons, and invalid tolerance/cap/scope rejections.
+
+Two loader differences were declared before execution and remain explicit in
+the report: Dragon and white-tracking record system `libSystem.B.dylib` current
+version 1359.0.0 instead of 1356.0.0. Its system path and compatibility version
+are unchanged. No other loader or tested-result differences are allowed.
+Symbol agreement is not an exhaustive argument-ABI test. These checks do not
+establish POD, production train/initial/axial, transport, or complete physical
+numerical equivalence. All physics qualification and engineering-execution
+flags remain false.
+
+The successor workflow keeps distinct steps: stage the candidate, compare it,
+prepare new bindings, independently review the new Host sources and plan,
+exercise the original guard controls and the Host's short probes, then admit
+that Host. `a1b2a3_rebuilt_preflight.py` and `a1b2a3_rebuilt_host.py` own this
+separate lineage. The Host admission receipt is
+`validation/artifacts/a1b2a3-rebuilt-host-admission-20261021/HOST_ADMISSION.json`;
+its presence alone is insufficient—the read-only checks below must still pass.
+The three Host probes passed in 23.884 seconds including preflight/resource checks,
+and the receipt records `PASS_LOCAL_ENGINEERING_HOST_ADMISSION`. The original
+positive, timeout and RSS guard controls also passed. Admission does not start
+engineering work and does not authorize long transport.
+
+The dated candidate, comparison and Host paths are one-use evidence locations
+for this successor. Do not repeat `stage`, comparison `run`, preflight/Host
+`prepare`, or Host `smoke` against them. Existing outputs are refused. A later
+candidate needs a separately reviewed successor with new bindings and output
+paths; deleting these directories to reuse their names would destroy evidence.
+
+## Read-only successor checks
+
+Run from the project root using the same pinned environment. These commands
+validate existing evidence; they do not start Dragon, repeat short probes,
+create execution claims, or write new admission receipts:
+
+```sh
+sh script/spot-env.sh python3 -B runtime/a1b2a3/compare_runtime.py verify
+sh script/spot-env.sh python3 -B validation/axial_material/a1b2a3_rebuilt_preflight.py check \
+  --manifest-sha256 c0075e482b0f9d12bda566b797167aecbd0fe60c1ac284710b6ea86d5e608e58
+```
+
+Comparison verification rechecks full SHA-256/current file identities, actual
+commands, watchdogs, executed log markers, read-only FD proofs, logical XSM
+records and the paired conclusions. It also probes process-group liveness with
+signal zero; a live group or unavailable liveness observation fails closed.
+Preflight checks the successor manifest against the declared SHA and its
+predecessor, candidate and comparison evidence, without executing a stage.
+Use the recorded expected SHA; hashing a changed manifest and supplying its
+new hash is not a substitute for the sealed declaration.
+
+Revalidate the saved independent Host admission receipt in memory using its
+complete pins. Python preserves the large integer identity
+fields without JSON-number rounding:
+
+```sh
+sh script/spot-env.sh python3 -B - <<'PY'
+import json
+import sys
+sys.path.insert(0, 'validation/axial_material')
+import a1b2a3_rebuilt_host as host
+receipt = host.pf.read_json(host.pf.stable_pin(host.BUNDLE / 'HOST_ADMISSION.json'))
+result = host.final_admit(*(receipt[key] for key in
+    ('plan_pin', 'review_pin', 'review_tools_pin', 'smoke_pin')))
+if result['status'] != receipt['status']:
+    raise RuntimeError('saved and current Host admission differ')
+print(json.dumps({'status': result['status'],
+                  'engineering_run_started': result['engineering_run_started']}))
+PY
+```
+
+`final_admit` revalidates the saved review, input/runtime identities, comparison,
+short probes and guard-control evidence. It does not call the execution entry.
+Keep both predecessor and successor sealed sources and evidence while these
+checks reference them. The build entry remains independent: future builds
+still do not replace either bound runtime automatically.

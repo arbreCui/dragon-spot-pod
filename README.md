@@ -222,56 +222,54 @@ newer is required by these tests. The recovered Python environment is suitable
 for software regression; it does not certify the pinned historical numerical
 replay environment.
 
-The small axial engineering host's route-completion marker is corrected in
-the [successor source package](validation/axial_material/small_axial_engineering_context_marker_fix/SOURCE_ONLY_PATCH.json).
-Its tests retain exact full-line matching. The historical failed package is
-preserved. The new machine's PACK/RCON identities, ordered A1/B2/A3 provenance,
-specialized B-plane2 runtime, Python/toolchain identities, four decks and four
-small input copies are recorded in the
-[local binding manifest](validation/artifacts/a1b2a3-local-preflight-20261020/local_bindings.json).
-The specialized runtime uses local libraries; the initial binding stage checked
-its loader, ECHO and argument parser. The prepared decks retain 48 cells, SN32,
-rank 1 and the original tolerances.
+The current A1/B2/A3 source-built successor uses the
+[2026-10-21 rebuilt binding](validation/artifacts/a1b2a3-rebuilt-preflight-20261021/local_bindings.json)
+and the separate [rebuilt Host entry](validation/axial_material/a1b2a3_rebuilt_host.py).
+See the [dedicated runtime guide](runtime/a1b2a3/README.md) for its complete
+source build, candidate staging, independent Host admission and read-only checks.
+Building or staging a candidate does not replace the predecessor runtime or
+grant the successor Host admission.
 
-Recheck the sealed local binding without starting a solver:
+The deployed candidate passed
+[19 paired runtime comparisons](validation/artifacts/a1b2a3-rebuilt-host-admission-20261021/runtime_comparison/COMPARISON.json)
+(38 bounded child executions). These cover exported symbol/type sets, loader
+records, actual module registration, the original PACK/RCON inputs through
+read-only descriptors 101/102/103, a small REAL64/LCM persistence check, and
+complete route/white records with rejection controls. Only the declared system
+SDK current-version difference is permitted. This is limited interface and
+fixed-input compatibility, not proof of complete physical numerical equivalence
+or of the production train/initial/axial stages. The successor's separate
+[Host admission](validation/artifacts/a1b2a3-rebuilt-host-admission-20261021/HOST_ADMISSION.json)
+and [three short probes](validation/artifacts/a1b2a3-rebuilt-host-admission-20261021/SMOKE_RESULT.json)
+have also passed. Read-only revalidation remains required before any later use;
+admission does not start engineering work.
+
+Recheck the comparison and new binding without starting a solver:
 
 ```sh
-sh script/spot-env.sh python3 validation/axial_material/preflight_a1b2a3_local.py check \
-  --sha256 892900410f7d2661e2aecbcc5d123945ceb5ca3729bc66ffe8e95b9516d47c0c
+sh script/spot-env.sh python3 -B runtime/a1b2a3/compare_runtime.py verify
+sh script/spot-env.sh python3 -B validation/axial_material/a1b2a3_rebuilt_preflight.py check \
+  --manifest-sha256 c0075e482b0f9d12bda566b797167aecbd0fe60c1ac284710b6ea86d5e608e58
 ```
 
-This entry point supports only `prepare` and `check`. It verifies complete
-file hashes, current filesystem identities, historical absent paths and input
-roles. It does not import the old Host, create an execution claim or run any
-of the six engineering stages. Historical receipts remain unchanged. The
-[preflight result](validation/artifacts/a1b2a3-local-preflight-20261020/preflight_result.json)
-does not grant production admission or recertify the full transitive historical
-graph; a future execution still needs its own source/guard admission.
-The [independent review](validation/artifacts/a1b2a3-local-preflight-20261020/independent_preflight_review.json)
-and [resource snapshot](validation/artifacts/a1b2a3-local-preflight-20261020/resource_preflight.json)
-record the separate metadata checks. The resource snapshot retains the original
-2 GiB fresh/96 GiB history limits and cold/metadata/free-space reservations;
-it is not a replay of the historical execution guard.
+These checks verify full hashes, current filesystem identities, ordered input
+roles and saved bounded-execution evidence. They do not create an execution
+claim or start engineering stages. The dated candidate/comparison paths are
+already used evidence locations; do not delete them to repeat preparation or
+comparison. The prepared decks retain 48 cells, SN32, rank 1 and the original
+tolerances. Both `validation/artifacts/a1b2a3-engineering-next-local` and
+`validation/artifacts/a1b2a3-engineering-rebuilt-next-local` remain absent: no
+train, rank, initial or axial stage was started for this successor work.
 
-The new machine's [Host admission](validation/artifacts/a1b2a3-local-host-admission-20261020/HOST_ADMISSION.json)
-now binds the six Host sources, complete input hashes and current file identities,
-the specialized runtime, an independently reviewed plan, and the original guard.
-Its [short-test result](validation/artifacts/a1b2a3-local-host-admission-20261020/SMOKE_RESULT.json)
-records three successful native stages: a read-only PACK/RCON probe through
-fixed descriptors 101/102/103, white tracking on a synthetic fixture, and route
-contract creation with exact marker and binary readback checks. Each stage is
-limited to 20 seconds and the original 512 MiB child RSS limit. Separate real
-guard controls verify normal exit, timeout termination, RSS termination and
-process-group cleanup. The original resource reservations and 87 roots remain
-enforced, with the new output directory counted additionally.
-
-The entry point is `validation/axial_material/a1b2a3_local_host.py`. Its commands
-`prepare`, `source-check`, `smoke` and `admit` never start the six-stage engineering
-run; that requires the distinct `run-engineering` command and a current admission
-receipt. No train, rank, initial or axial stage was started for this admission,
-and `validation/artifacts/a1b2a3-engineering-next-local` remains absent. This
-admission does not grant physics, AAA/ABA or online BOOT qualification. Host
-regressions are included in `spot-fast`; the historical failed run is preserved.
+The 2026-10-20 [binding manifest](validation/artifacts/a1b2a3-local-preflight-20261020/local_bindings.json),
+[Host admission](validation/artifacts/a1b2a3-local-host-admission-20261020/HOST_ADMISSION.json)
+and [three-stage short-test result](validation/artifacts/a1b2a3-local-host-admission-20261020/SMOKE_RESULT.json)
+are retained **predecessor records**. Their runtime, sources, seals and historical
+failed run remain unchanged. The route-completion marker correction remains in
+the [source package](validation/axial_material/small_axial_engineering_context_marker_fix/SOURCE_ONLY_PATCH.json),
+with exact executed-marker matching. Neither predecessor nor successor admission
+grants physics, AAA/ABA or online BOOT qualification. Host regressions remain
+part of `spot-fast`.
 
 The **generic solver and software tests** can be built in a separate, inactive
 checkout. Keep builds away from a frozen calculation:
