@@ -298,6 +298,17 @@ Thirty-one new pure tests and the full fast suite passed. No retry or long
 transport was started. See [the updated report](INPUTS_AND_RESULTS.md) and
 [runtime guide](runtime/a1b2a3/README.md) for limits and read-only verification.
 
+The subsequent [continuous residual diagnostic](validation/artifacts/a1b2a3-axial-residual-test-20261022/RESULT.json)
+reused those inputs under the same limits. Its 286 records show inner iterations
+1–38 completing and iteration 39 entering its sweep before the wall-cap stop.
+The actual inner flux-update norm at iteration 38 was 0.4745036879, about
+9.49 million times the original tolerance. No outer iteration or final axial
+solution completed; the result remains `STOPPED_NO_RETRY`. The 37 new pure
+tests, full fast suite and saved-evidence verification passed. See the
+[residual guide](runtime/a1b2a3/README.md#inner-iteration-and-residual-diagnostics-2026-10-22)
+for the quantity's meaning and read-only checks. No retry or long transport
+was started.
+
 The 2026-10-20 [binding manifest](validation/artifacts/a1b2a3-local-preflight-20261020/local_bindings.json),
 [Host admission](validation/artifacts/a1b2a3-local-host-admission-20261020/HOST_ADMISSION.json)
 and [three-stage short-test result](validation/artifacts/a1b2a3-local-host-admission-20261020/SMOKE_RESULT.json)

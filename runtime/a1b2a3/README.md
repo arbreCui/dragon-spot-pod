@@ -8,7 +8,7 @@ rewrites a historical seal, or grants the new binaries Host admission.
 The [current validation entry table](../../validation/README.md#current-entry-points)
 is the project-wide command index. For existing evidence, use the
 [read-only successor checks](#read-only-successor-checks) or the
-[latest saved progress verification](#solver-progress-diagnostics-2026-10-22).
+[latest saved residual verification](#inner-iteration-and-residual-diagnostics-2026-10-22).
 The latter verifies a stopped diagnostic trial, not a completed axial solution.
 
 The default action only verifies sources. From the repository root on the
@@ -397,3 +397,106 @@ records and inputs. It preserves `execution_status=STOPPED_NO_RETRY` and
 grants no scientific acceptance. The 24 new parser/Host/FD tests, seven new
 build tests, full fast suite and D4 saved-result checks passed. No long
 transport was started.
+
+## Inner-iteration and residual diagnostics, 2026-10-22
+
+`residual_build.py` creates a separate candidate from the original source
+manifest. It inserts 37 complete CALL statements into four base sources and
+adds `residual_logger.f90`. Removing those CALL blocks recovers every original
+byte. Mathematical statements, 67 overlays, link order, inputs and convergence
+criteria remain unchanged. The earlier progress runtime and evidence remain
+sealed. The fresh build completed 117 commands in 107.0442 seconds; the retained
+candidate includes its derived sources and logs and verifies without the
+temporary build trees. This source proof is not a numerical-equivalence claim.
+
+Every inner iteration now emits entry, sweep entry/exit, check entry, the
+measured update norm, its actual PASS/CONTINUE branch and completion. The
+8192-record cap covers all 740 inner iterations of the first outer loop; its
+last slot is reserved for `TRACE_LIMIT`, which grants no convergence. Each
+record is flushed and carries wall time relative to the first record, measured
+by a logger-local `SYSTEM_CLOCK`. These timestamps are not CPU time or the
+watchdog's authoritative duration.
+
+The inner value is the solver's existing maximum normalized scalar-flux
+update: for each active group, maximum absolute old/new difference over valid
+regions divided by maximum absolute new flux, then maximum over groups.
+`igbeg` is the check's first group; `igdeb` is the next iteration's first group
+after any prefix satisfying the original inner criterion is skipped. It is not
+an equation residual or coupled 2D/1D defect. The actual REAL32 threshold is
+logged after conversion to REAL64; comparison remains strictly `<`.
+Outer k-change and raw Picard flux-change diagnostics carry `iunk_eval` so an
+unmeasured default zero cannot pass as an observation. The original terminal
+conjunction still requires all three tolerances, strict inner success and at
+least two outer iterations.
+
+The independent Host and FD entry bind the same ten successful initialization
+inputs and byte-identical alias-corrected deck. They retain the 20-second
+stage wall/CPU, 300-second Host, single-thread, 512 MiB sampled RSS and 128 MiB
+output limits, with one attempt and no predecessor-stage rerun. Readback checks
+continuous inner numbering, phase ordering, finite values, exact thresholds,
+branch consistency and nondecreasing timestamps. Diagnostics never grant a
+scientific result by themselves.
+
+Source, pure regression and saved-candidate checks:
+
+```sh
+sh script/spot-env.sh python3 -B runtime/a1b2a3/residual_build.py check
+sh script/spot-env.sh python3 -B runtime/a1b2a3/test_residual_build.py
+sh script/spot-env.sh python3 -B runtime/a1b2a3/residual_build.py verify \
+  ${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-residual-runtime-20261022
+sh script/spot-env.sh python3 -B validation/axial_material/test_a1b2a3_axial_residual.py
+```
+
+For another source build, use `residual_build.py build` with three distinct
+fresh absolute paths: `--export`, `--output` (both outside the checkout) and
+`--candidate`. Building does not admit or launch the solver. The dated runtime,
+plan and trial locations below are single-use evidence, not replay destinations.
+
+The single trial saved 286 complete records: inner iterations 1–38 completed,
+all taking `INNER_CONTINUE`; iteration 39 reached `SWEEP_BEGIN`, without a
+matching completion. Iteration 25's measured update norm was 0.8088286537404298;
+iteration 38's was 0.4745036878554243, still about 9.49 million times the actual
+threshold `5.000000058430487e-8`. The active-group start advanced from 32 at
+iteration 25 to 56 at iteration 38 and 58 at iteration 39. This changing scope
+and short observation cannot predict convergence time or final k. No outer
+check, completed outer iteration, terminal pass or `ax_current.xsm` was observed.
+
+The last logger timestamp was 17.843004 seconds after its first record. The
+watchdog measured child duration 19.997543 seconds against a 19.882276-second
+wall cap after setup; stage duration was 20.120317 seconds including stop
+latency, and Host duration was 35.450210 seconds. Sampled child RSS peaked at
+180.422 MiB and the Host's recorded peak was 187.547 MiB. The original wall cap
+stopped the child with −15; Host exit 2 and `STOPPED_NO_RETRY` remain the final
+execution status. There was no retry, extension, initialization rerun or long
+transport. RSS monitoring remains a sampled stopping rule, not an instantaneous
+hard memory ceiling.
+
+The nine build tests and 28 parser/Host/FD tests passed, as did the full fast
+suite and D4 saved-result checks. A compiled logger-only fixture exercised all
+740 inner iterations in the first outer loop and the 8192-record trace cap;
+it was not a transport solve. Recheck the saved stopped trial without native
+execution:
+
+```sh
+sh script/spot-env.sh python3 -B - <<'PY'
+import json
+import sys
+sys.path.insert(0, 'validation/axial_material')
+import a1b2a3_axial_residual as host
+plan = host.pf.stable_pin(host.PLAN_PATH)
+result = host.pf.stable_pin(host.RESULT)
+if plan['sha256'] != 'e4db1393c24c43ec0fc5ad343cc9ea031fa5d100782ed79c70fcb8fa9c29d89d':
+    raise RuntimeError('residual plan changed')
+if result['sha256'] != '839455a27838ec91165e1b04b286d29e7da54bf9b09b08c8e6df7668ca296936':
+    raise RuntimeError('residual result changed')
+checked = host.verify(plan, result)
+print(json.dumps({key: checked[key] for key in
+    ('status', 'execution_status', 'completed_stages', 'native_started')}))
+PY
+```
+
+`PASS_SAVED_RESIDUAL_EVIDENCE` checks the saved records, input identities and
+diagnostic consistency; it preserves `execution_status=STOPPED_NO_RETRY` and
+grants no scientific acceptance. The latest observations are summarized in
+[INPUTS_AND_RESULTS.md](../../INPUTS_AND_RESULTS.md), alongside the unchanged
+historical outcomes and the earlier backup's explicit scope.

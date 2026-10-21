@@ -1,0 +1,254 @@
+#!/usr/bin/env python3
+"""Fixed diagnostic successor: exact reused inputs, readonly FDs, same PID."""
+from __future__ import annotations
+import argparse
+import errno
+import fcntl
+import importlib.util
+import json
+import os
+from pathlib import Path
+import pwd
+import resource
+import stat
+import sys
+import time
+
+import a1b2a3_bounded_fd as pins
+import a1b2a3_rebuilt_preflight as pf
+import a1b2a3_axial_alias_contract as contract
+
+ROOT = pf.ROOT
+BUNDLE = ROOT / 'validation/artifacts/a1b2a3-axial-residual-plan-20261022'
+PLAN_PATH = BUNDLE / 'PLAN.json'
+OUT = ROOT / 'validation/artifacts/a1b2a3-axial-residual-test-20261022'
+CONTEXT = OUT / 'context'
+RUNTIME = ROOT / 'validation/artifacts/a1b2a3-axial-residual-runtime-20261022'
+BUILDER = ROOT / 'runtime/a1b2a3/residual_build.py'
+PREDECESSOR_CONTROL = ROOT / 'validation/artifacts/a1b2a3-bounded-plan-20261021'
+PREDECESSOR_OUTPUT = ROOT / 'validation/artifacts/a1b2a3-bounded-engineering-20261021'
+PREDECESSOR_PLAN_SHA = '14b4652fe673dd88d0052933b551e55796abb51c2c13cf7934fa87fbd966492b'
+PREDECESSOR_RESULT_SHA = 'af5c475796991876a61680bcb5a5caabf93621982716d6295229333479d84476'
+PROGRESS_CONTROL = ROOT / 'validation/artifacts/a1b2a3-axial-progress-plan-20261022'
+PROGRESS_OUTPUT = ROOT / 'validation/artifacts/a1b2a3-axial-progress-test-20261022'
+PROGRESS_PLAN_SHA = '7e99cc0f3f225311bd64a9e2543dead1e45763e84de0027439ccc6c2b6173e2f'
+PROGRESS_RESULT_SHA = 'fb80412d531cdcc52e86f29825a1d3ddca285c65839b47e1c4bc311737124f50'
+STAGE_CAPS = {'axial': 20}
+INPUT_NAMES = ('plane3_rcon.xsm', 'radial1.bin', 'radial2.bin', 'radial3.bin',
+    'basis.xsm', 'axial_track_unmarked.xsm', 'axial_macro.xsm', 'axial_track.xsm', 'global_rcon.xsm', 'initial_system.xsm')
+ENVIRONMENT, FD_ROLES, STAGE_KEYS = pins.ENVIRONMENT, pins.FD_ROLES, pins.STAGE_KEYS
+FDRefusal, need, same = pins.FDRefusal, pins.need, pins.same
+clean_path, check_current, open_verified = pins.clean_path, pins.check_current, pins.open_verified
+verify, read_metadata, identity, json_object = pins.verify, pins.read_metadata, pins.identity, pins.json_object
+
+
+def runtime_evidence():
+    """Admit only the independently derived diagnostic build, without execution."""
+    before = pf.stable_pin(BUILDER)
+    spec = importlib.util.spec_from_file_location('a1b2a3_residual_runtime_builder', BUILDER)
+    builder = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = builder
+    spec.loader.exec_module(builder)
+    builder.validate_candidate(RUNTIME)
+    pf.stable_pin(BUILDER, expected=before)
+    paths = sorted(path for path in RUNTIME.rglob('*') if path.is_file())
+    need(paths and not any(path.is_symlink() for path in RUNTIME.rglob('*')), 'ORDINARY_DIAGNOSTIC_RUNTIME')
+    result = {str(path.relative_to(RUNTIME)): pf.stable_pin(path) for path in paths}
+    need('Dragon' in result and 'candidate_manifest.json' in result, 'DIAGNOSTIC_RUNTIME_ROLES')
+    return result
+
+
+def validate_stage(manifest_pin, checkpoint=lambda: None):
+    manifest = read_metadata(manifest_pin)
+    need(set(manifest) == {'schema', 'stage_label', 'residual_plan_pin', 'predecessor_result_pin', 'stage', 'copied_input_pins'} and
+         manifest['schema'] == 'A1B2A3_AXIAL_RESIDUAL_FD_STAGE_V1' and manifest['stage_label'] == 'axial', 'EXACT_ALIAS_MANIFEST')
+    need(manifest_pin['path'] == str(CONTEXT / 'axial.FD_manifest.json'), 'FIXED_MANIFEST_PATH')
+    plan_pin = manifest['residual_plan_pin']
+    need(plan_pin['path'] == str(PLAN_PATH), 'FIXED_ALIAS_PLAN')
+    plan = read_metadata(plan_pin)
+    need(plan['schema'] == 'A1B2A3_AXIAL_RESIDUAL_PLAN_V1' and plan['engineering_stages'] == ['axial'] and
+         same(plan['stage_caps'], STAGE_CAPS) and type(plan['whole_seconds']) is int and plan['whole_seconds'] == 300 and
+         plan['no_retry'] is True and plan['run_automatically'] is False and type(plan['workload_budget']) is int and
+         plan['workload_budget'] == 1, 'EXACT_SINGLE_AXIAL_POLICY')
+    need(plan['bundle'] == str(BUNDLE) and plan['engineering_output'] == str(OUT) and
+         same(plan['caps'], pf.CAPS) and same(plan['production_config'], pf.CONFIG) and
+         plan['qualification'] and all(value is False for value in plan['qualification'].values()), 'EXACT_UNQUALIFIED_POLICY')
+    paths = dict(driver=str(ROOT / 'validation/axial_material/a1b2a3_axial_residual.py'),
+        fd=str(Path(__file__).resolve()),
+        contract=str(ROOT / 'validation/axial_material/a1b2a3_axial_alias_contract.py'),
+        residual=str(ROOT / 'validation/axial_material/a1b2a3_axial_residual_readback.py'),
+        runtime_builder=str(BUILDER), runtime_logger=str(ROOT / 'runtime/a1b2a3/residual_logger.f90'))
+    need(set(plan['source_pins']) == set(paths) and all(plan['source_pins'][k]['path'] == v for k, v in paths.items()), 'EXACT_SOURCE_ROLES')
+    progress_plan, progress_result = plan['prior_progress_plan_pin'], plan['prior_progress_result_pin']
+    need(progress_plan['path'] == str(PROGRESS_CONTROL / 'PLAN.json') and progress_plan['sha256'] == PROGRESS_PLAN_SHA and
+         progress_result['path'] == str(PROGRESS_OUTPUT / 'RESULT.json') and progress_result['sha256'] == PROGRESS_RESULT_SHA,
+         'EXACT_PRIOR_PROGRESS_PINS')
+    verify(progress_plan); verify(progress_result)
+    for pin in [*plan['source_pins'].values(), *plan['support_pins'].values()]:
+        verify(pin)
+        checkpoint()
+    pp, rp = plan['predecessor_plan_pin'], plan['predecessor_result_pin']
+    need(pp['path'] == str(PREDECESSOR_CONTROL / 'PLAN.json') and pp['sha256'] == PREDECESSOR_PLAN_SHA and
+         rp['path'] == str(PREDECESSOR_OUTPUT / 'RESULT.json') and rp['sha256'] == PREDECESSOR_RESULT_SHA and
+         same(manifest['predecessor_result_pin'], rp), 'EXACT_PREDECESSOR_PLAN_AND_RESULT')
+    old, result = read_metadata(pp), read_metadata(rp)
+    need(result['status'] == 'STOPPED_NO_RETRY' and result['completed_stages'] ==
+        ['train', 'rank', 'white_tracking', 'make_route_contract', 'initial'] and result['stopped_stage'] == 'axial' and
+        same(result['plan_pin'], pp) and same(result['successful_output_pins'], plan['input_pins']), 'REUSE_EXACT_FIVE_SUCCESSFUL_STAGES')
+    vp, tp = plan['predecessor_verification_pin'], plan['predecessor_verification_tools_pin']
+    need(vp['path'] == str(BUNDLE / 'PREDECESSOR_VERIFICATION.json') and
+         tp['path'] == str(BUNDLE / 'PREDECESSOR_VERIFICATION_TOOLS.json'), 'FIXED_PREDECESSOR_VERIFICATION')
+    checked, tools = read_metadata(vp), read_metadata(tp)
+    need(checked['schema'] == 'A1B2A3_BOUNDED_ENGINEERING_VERIFICATION_V1' and checked['status'] == 'PASS_SAVED_BOUNDED_EVIDENCE' and
+         same(checked['plan_pin'], pp) and same(checked['result_pin'], rp) and checked['completed_stages'] == result['completed_stages'] and
+         checked['execution_status'] == 'STOPPED_NO_RETRY' and checked['new_native_process_started'] is False, 'PREDECESSOR_VERIFICATION_SCOPE')
+    actual = tools['actual_terminal_return']
+    need(tools['schema'] == 'A1B2A3_AXIAL_RESIDUAL_PREDECESSOR_VERIFICATION_TOOLS_V1' and tools['observed_closed'] is True and
+         type(tools['original_integer_exit_code']) is int and tools['original_integer_exit_code'] == 0 and
+         type(actual['exit_code']) is int and actual['exit_code'] == 0 and actual.get('session_id') is None and
+         same(json.loads(actual['output'].strip().splitlines()[-1]), checked), 'CLOSED_PREDECESSOR_TOOL')
+    need(same(tools['actual_tool_returns'][-1], actual), 'PREDECESSOR_TERMINAL_SEQUENCE')
+    binding_pin = plan['binding_manifest_pin']
+    need(binding_pin['path'] == str(pins.BINDINGS) and binding_pin['sha256'] == pins.BINDING_SHA and
+         same(binding_pin, old['binding_manifest_pin']), 'SEALED_BINDING')
+    bindings = read_metadata(binding_pin)
+    expected_argv = [bindings['environment']['python']['path'], '-B', old['source_pins']['driver']['path'], 'verify',
+        '--plan-pin', json.dumps(pp, sort_keys=True, separators=(',', ':')),
+        '--result-pin', json.dumps(rp, sort_keys=True, separators=(',', ':'))]
+    need(tools['argv'] == expected_argv, 'EXACT_PREDECESSOR_VERIFY_ARGV')
+    review_pin, review_tools_pin = pf.stable_pin(BUNDLE / 'SOURCE_REVIEW.json'), pf.stable_pin(BUNDLE / 'SOURCE_REVIEW_TOOLS.json')
+    review, review_tools = read_metadata(review_pin), read_metadata(review_tools_pin)
+    need(review['schema'] == 'A1B2A3_AXIAL_RESIDUAL_SOURCE_REVIEW_V1' and review['status'] == 'PASS_SOURCE_ONLY' and
+         review['source_only'] is True and review['native_started'] is False and review['failure'] is None and
+         same(review['plan_pin'], plan_pin) and all(same(review[k], plan[k]) for k in ('source_pins', 'caps', 'resource_policy', 'qualification')),
+         'INDEPENDENT_ALIAS_SOURCE_REVIEW')
+    actual_review = review_tools['actual_terminal_return']
+    need(review_tools['schema'] == 'A1B2A3_AXIAL_RESIDUAL_SOURCE_REVIEW_TOOLS_V1' and review_tools['observed_closed'] is True and
+         type(review_tools['original_integer_exit_code']) is int and review_tools['original_integer_exit_code'] == 0 and
+         type(actual_review['exit_code']) is int and actual_review['exit_code'] == 0 and actual_review.get('session_id') is None and
+         same(json.loads(actual_review['output'].strip().splitlines()[-1])['review_pin'], review_pin), 'CLOSED_ALIAS_SOURCE_REVIEW_TOOL')
+    need(same(review_tools['actual_tool_returns'][-1], actual_review), 'SOURCE_REVIEW_TERMINAL_SEQUENCE')
+    python_pin = bindings['environment']['python']
+    need(Path(sys.executable).resolve() == Path(python_pin['path']) and sys.flags.optimize == 0 and sys.dont_write_bytecode and
+         sys.getprofile() is None, 'BOUND_UNOPTIMIZED_PYTHON')
+    verify(python_pin, allow_tool_hardlink=True)
+    stage = manifest['stage']
+    need(set(plan['fd_stages']) == {'axial'} and set(stage) == STAGE_KEYS and same(stage, plan['fd_stages']['axial']) and
+         stage['purpose'] == 'axial_residual_bounded' and type(stage['cpu_seconds']) is int and stage['cpu_seconds'] == 20,
+         'EXACT_SINGLE_STAGE_AND_CPU')
+    need(stage['cwd'] == str(CONTEXT) and stage['receipt_path'] == str(CONTEXT / 'axial.FD_before_exec.json') and
+         not os.path.lexists(stage['receipt_path']), 'FRESH_FIXED_CONTEXT_RECEIPT')
+    info = clean_path(stage['cwd']).lstat()
+    need(stat.S_ISDIR(info.st_mode) and info.st_uid == os.getuid(), 'OWNED_CONTEXT')
+    need(same(runtime_evidence(), plan['diagnostic_runtime_pins']), 'EXACT_DIAGNOSTIC_RUNTIME')
+    need(same(stage['runtime_pin'], plan['diagnostic_runtime_pins']['Dragon']) and
+         same(stage['readonly_fd_inputs'], bindings['inputs']['readonly_fd_inputs']) and
+         same(stage['deck_pin'], plan['corrected_deck_pin']) and plan['corrected_deck_pin']['path'] == str(BUNDLE / 'decks/axial.x2m') and
+         same(plan['original_deck_pin'], bindings['prepared_inputs']['axial.x2m']['prepared']), 'EXACT_RUNTIME_INPUTS_ALIAS_DECK')
+    need([(x['fd'], x['role']) for x in stage['readonly_fd_inputs']] == list(FD_ROLES) and
+         all(set(x) == {'fd', 'role', 'pin'} and type(x['fd']) is int for x in stage['readonly_fd_inputs']), 'EXACT_FD_ROLES')
+    copied = manifest['copied_input_pins']
+    need(set(copied) == set(plan['input_pins']) == set(INPUT_NAMES), 'TEN_COPIED_INPUTS')
+    for name in INPUT_NAMES:
+        src, dst = plan['input_pins'][name], copied[name]
+        need(src['path'] == str(PREDECESSOR_OUTPUT / 'context' / name) and dst['path'] == str(CONTEXT / name) and
+             src['size_bytes'] == dst['size_bytes'] and src['sha256'] == dst['sha256'], 'EXACT_SAVED_INPUT_COPY')
+        verify(src); verify(dst); checkpoint()
+    facts = contract.validate(plan['original_deck_pin'], stage['deck_pin'], copied['initial_system.xsm'],
+                              checkpoint=checkpoint, bindings=bindings)
+    need(same(facts, plan['alias_contract']), 'ALIAS_CROSS_STAGE_CONTRACT')
+    need(same(stage['exact_environment'], ENVIRONMENT) and all(os.environ.get(k) == v for k, v in ENVIRONMENT.items()) and
+         not any(k.startswith(('DYLD_', 'LD_')) and v for k, v in os.environ.items()) and
+         not any(os.environ.get(k) for k in ('PYTHONPATH', 'PYTHONHOME', 'PYTHONSTARTUP', 'PYTHONOPTIMIZE')), 'EXACT_ENVIRONMENT')
+    for pin in [*bindings['runtime']['files'].values(), bindings['runtime']['seal']]: verify(pin)
+    for path in (pf.OLD_OUT, pf.OUT): need(not os.path.lexists(path), 'PREDECESSOR_FUTURE_OUTPUT_MUST_REMAIN_ABSENT')
+    check_current(review_pin); check_current(review_tools_pin)
+    checkpoint()
+    return manifest, plan, bindings
+
+
+def launch(manifest_pin):
+    need(os.getpid() == os.getpgrp(), 'ISOLATED_CHILD_PROCESS_GROUP_REQUIRED')
+    started = time.monotonic()
+    def checkpoint():
+        peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * (1 if sys.platform == 'darwin' else 1024)
+        need(time.monotonic() - started < 20 and peak < 512 * 2**20, 'ALIAS_LAUNCH_WALL_RSS_CAP')
+    review_pins = [pf.stable_pin(BUNDLE / name) for name in ('SOURCE_REVIEW.json', 'SOURCE_REVIEW_TOOLS.json')]
+    manifest, plan, bindings = validate_stage(manifest_pin, checkpoint)
+    for pin in review_pins: check_current(pin)
+    stage = manifest['stage']
+    descriptors, targets, proof = [], [], []
+    try:
+        for target, _ in FD_ROLES:
+            try: os.fstat(target)
+            except OSError as error: need(error.errno == errno.EBADF, 'FD_SLOT_INSPECTION_ERROR')
+            else: raise FDRefusal('FD_SLOT_ALREADY_OCCUPIED')
+        seen = set()
+        for row in stage['readonly_fd_inputs']:
+            fd = open_verified(row['pin'])
+            if fd in (101, 102, 103):
+                moved = fcntl.fcntl(fd, fcntl.F_DUPFD_CLOEXEC, 104); os.close(fd); fd = moved
+            descriptors.append(fd)
+            inode = tuple(row['pin']['identity'][:2])
+            need(inode not in seen, 'DUPLICATE_DEVICE_INODE'); seen.add(inode)
+            os.dup2(fd, row['fd'], inheritable=True); targets.append(row['fd'])
+            check_current(row['pin'], row['fd']); need(os.get_inheritable(row['fd']), 'FD_NOT_INHERITABLE')
+            proof.append(dict(fd=row['fd'], role=row['role'], pin=row['pin'], readonly=True, complete_SHA_verified=True,
+                              inheritable=True, observed_identity=identity(os.fstat(row['fd']))))
+            checkpoint()
+        deck = open_verified(stage['deck_pin']); descriptors.append(deck)
+        runtime = open_verified(stage['runtime_pin']); descriptors.append(runtime)
+        need(bool(os.fstat(runtime).st_mode & 0o111), 'RUNTIME_NOT_EXECUTABLE')
+        cwd = clean_path(stage['cwd']); directory = cwd.stat(); os.chdir(cwd)
+        need((os.stat('.').st_dev, os.stat('.').st_ino) == (directory.st_dev, directory.st_ino), 'CWD_CHANGED')
+        hard = resource.getrlimit(resource.RLIMIT_CPU)[1]
+        cpu = 20 if hard == resource.RLIM_INFINITY else min(20, hard)
+        resource.setrlimit(resource.RLIMIT_CPU, (cpu, cpu)); resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+        environment = dict(ENVIRONMENT, PATH='/usr/bin:/bin', HOME=pwd.getpwuid(os.getuid()).pw_dir, LANG='C', LC_ALL='C')
+        os.dup2(deck, 0, inheritable=True); check_current(stage['deck_pin'], 0)
+        facts = contract.validate(plan['original_deck_pin'], stage['deck_pin'], manifest['copied_input_pins']['initial_system.xsm'],
+                                  checkpoint=checkpoint, bindings=bindings)
+        need(same(facts, plan['alias_contract']), 'LAST_BEFORE_EXEC_ALIAS_CONTRACT')
+        receipt = dict(schema='A1B2A3_AXIAL_RESIDUAL_FD_BEFORE_EXEC_V1', stage_label='axial', purpose=stage['purpose'],
+            manifest_pin=manifest_pin, residual_plan_pin=manifest['residual_plan_pin'], predecessor_result_pin=manifest['predecessor_result_pin'],
+            PID=os.getpid(), process_group=os.getpgrp(), cwd=str(cwd), runtime_pin=stage['runtime_pin'],
+            stdin_deck_pin=stage['deck_pin'], stdin_readonly_fd=0, stdin_observed_identity=identity(os.fstat(0)),
+            fixed_fd_proofs=proof, copied_input_pins=manifest['copied_input_pins'], alias_contract=facts,
+            exact_native_exec_argv=[stage['runtime_pin']['path']], native_environment=environment,
+            cpu_soft_hard_seconds=[cpu, cpu], new_child_spawned=False, native_exec_observed=False,
+            receipt_scope='before same-PID exec only; original parent watchdog observes actual exit')
+        destination = clean_path(stage['receipt_path'])
+        with os.fdopen(os.open(destination, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600), 'w') as stream:
+            json.dump(receipt, stream, sort_keys=True, allow_nan=False); stream.write('\n'); stream.flush(); os.fsync(stream.fileno())
+        for row in stage['readonly_fd_inputs']: check_current(row['pin'], row['fd'])
+        for pin in [manifest_pin, manifest['residual_plan_pin'], manifest['predecessor_result_pin'], plan['predecessor_plan_pin'],
+                    plan['predecessor_verification_pin'], plan['predecessor_verification_tools_pin'], plan['binding_manifest_pin'],
+                    plan['prior_progress_plan_pin'], plan['prior_progress_result_pin'],
+                    plan['original_deck_pin'], *plan['input_pins'].values(), *manifest['copied_input_pins'].values(),
+                    *plan['source_pins'].values(), *plan['support_pins'].values(), *plan['diagnostic_runtime_pins'].values(),
+                    *bindings['runtime']['files'].values(), bindings['runtime']['seal']]:
+            check_current(pin)
+        for pin in review_pins: check_current(pin)
+        check_current(bindings['environment']['python'], allow_tool_hardlink=True)
+        check_current(stage['deck_pin'], deck); check_current(stage['deck_pin'], 0); check_current(stage['runtime_pin'], runtime)
+        checkpoint()
+        for fd in descriptors: os.close(fd)
+        descriptors.clear()
+        os.execve(stage['runtime_pin']['path'], [stage['runtime_pin']['path']], environment)
+        raise FDRefusal('EXEC_RETURNED_UNEXPECTEDLY')
+    finally:
+        for fd in descriptors + targets: os.close(fd)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument('--manifest-pin', required=True)
+    args = parser.parse_args(argv)
+    try: launch(json.loads(args.manifest_pin, object_pairs_hook=json_object))
+    except (FDRefusal, OSError, ValueError, KeyError, TypeError) as error:
+        print(json.dumps(dict(status='FD_REFUSED', reason=str(error))), file=sys.stderr); return 1
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
