@@ -8,7 +8,7 @@ rewrites a historical seal, or grants the new binaries Host admission.
 The [current validation entry table](../../validation/README.md#current-entry-points)
 is the project-wide command index. For existing evidence, use the
 [read-only successor checks](#read-only-successor-checks) or the
-[latest saved grouped verification](#grouped-residual-and-region-diagnostics-2026-10-22).
+[latest saved source-term verification](#source-term-and-leakage-diagnostics-2026-10-22).
 The latter verifies a stopped diagnostic trial, not a completed axial solution.
 
 The default action only verifies sources. From the repository root on the
@@ -611,5 +611,94 @@ PY
 `PASS_SAVED_GROUPED_EVIDENCE` verifies the recorded diagnostics and identities
 while preserving the stopped status. See [INPUTS_AND_RESULTS.md](../../INPUTS_AND_RESULTS.md)
 for exact mapped extrema, same-group comparisons, the original result and
-independent audit. The earlier supplemental backup excludes both the later
-residual and grouped profiles; its archived contents were not changed here.
+independent audit. The earlier supplemental backup excludes the later
+residual, grouped and source-term profiles; its archived contents were not changed here.
+
+## Source term and leakage diagnostics, 2026-10-22
+
+`sourceterm_build.py` derives four base sources and the actual
+`overlay/SPOT1P64.f90`, inserting 49 read-only CALLs. Erasing the complete
+insertions recovers every original byte. The other 66 overlays, mathematical
+statements and link order remain unchanged. The separate source logger
+preserves the sealed phase/group protocols and their readers. All 117 build
+commands passed in 88.3464 seconds; the candidate contains 133 files totaling
+15,486,527 bytes. Building does not execute transport.
+
+The new `SPOT_SOURCETERM_V1` stream observes the actual outer fission source,
+pre/post-scatter RHS, SIGS-corrected door input, all three raw moments and their
+signed rank-one projections. P0 donor records exclude self-scattering and give
+lower/higher group-number totals and the three largest absolute contributions.
+The real reduced angular operator supplies collision, within-group scattering,
+radial action and axial face-current differences, using its actual angular
+weights. Original coefficients, scalar flux and reconstruction discrepancies
+are retained. Region IR58/floor10 is always sampled alongside a distinct
+current argmax. Group 313 is observed every inner check; reference groups
+95/312/314/370 are observed at outer-1 inner 1/25/38 while active.
+
+The source cap is 16384 records; each old stream retains its 8192 cap.
+A compiled logger-only fixture emits 11,512,312 bytes and covers all 740
+first-outer core checks before eventual capping. Readback enforces 32 MiB
+before reading the log; stripped grouped/phase streams retain their original
+16/8 MiB limits. The Host output cap remains 128 MiB. Thirteen builder tests,
+27 parser/Host/FD tests, full `spot-fast`, D4 saved checks and independent
+source review passed. Pure source/candidate checks:
+
+```sh
+sh script/spot-env.sh python3 -B runtime/a1b2a3/sourceterm_build.py check
+sh script/spot-env.sh python3 -B runtime/a1b2a3/test_sourceterm_build.py
+sh script/spot-env.sh python3 -B runtime/a1b2a3/sourceterm_build.py verify \
+  ${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-sourceterm-runtime-20261022
+sh script/spot-env.sh python3 -B validation/axial_material/test_a1b2a3_axial_sourceterm.py
+```
+
+The dated plan and output have been consumed. Another build requires fresh
+`--export`, `--output` and `--candidate` paths; another execution requires
+a separately reviewed binding. Do not replay `prepare` or `run` into them.
+
+The single trial reused all ten saved inputs and the exact alias-corrected
+deck, without retraining or initialization. It completed inner 1–40 and
+stopped during inner-41 sweep entry under the original 20-second wall/CPU,
+512 MiB sampled child RSS, single-thread and 300-second Host limits. Peak
+child RSS was 191.516 MiB; the child returned −15 and Host returned 2 with
+`STOPPED_NO_RETRY`. Stage time 20.118751 seconds includes stop/monitor latency.
+No retry, extension, final axial result or long transport occurred.
+
+At group313/IR58 in iteration38, the raw P0 RHS is entirely intergroup
+scattering, 3.6055168848e-9. It fell 32.82% from iteration37; the same point's
+flux fell 32.18%. Donors311/312/310 supply 32.2864%/18.6937%/17.9635% of that
+raw source. Local fission is zero, but its radial projection is nonzero and
+fixed: −3.2752360674e-13, or 0.01991% of projected total source at iteration38.
+The negative modal sign follows the basis sign. Actual B² is zero, so SIGS
+adds no RHS correction; radial and axial operator actions remain nonzero.
+Five selected groups' observed floor10 operator coefficients exactly match
+independent typed saved-input projection and remain constant across their
+observed iterations. All first-38 checks and 1129 overlapping grouped rows
+match the preceding trial. These local source and equation observations do
+not prove a unique physical cause, spectral convergence rate or global
+physical balance. The original update criterion remains unchanged.
+
+Revalidate saved evidence without native execution:
+
+```sh
+sh script/spot-env.sh python3 -B - <<'PY'
+import json
+import sys
+sys.path.insert(0, 'validation/axial_material')
+import a1b2a3_axial_sourceterm as host
+plan = host.pf.stable_pin(host.PLAN_PATH)
+result = host.pf.stable_pin(host.RESULT)
+if plan['sha256'] != '4a91bc7077c68860e9419216fd071a9e2298b6f36b057b375a356bce04039ad6':
+    raise RuntimeError('source-term plan changed')
+if result['sha256'] != 'a022026a210e2a03301acf02f4b29d70ccb0fdd7fde91484c2b2047ff561b370':
+    raise RuntimeError('source-term result changed')
+checked = host.verify(plan, result)
+print(json.dumps({key: checked[key] for key in
+    ('status', 'execution_status', 'completed_stages', 'native_started')}))
+PY
+```
+
+`PASS_SAVED_SOURCETERM_EVIDENCE` validates recorded evidence and preserves the
+stopped execution status. The same [result document](../../INPUTS_AND_RESULTS.md)
+contains signed source tables, donor contributions, leakage terms, observed
+progress and preservation audit. The earlier supplemental backup excludes
+this profile and remains unchanged.
