@@ -237,7 +237,62 @@ PY
 `PASS_SAVED_BOUNDED_EVIDENCE` validates the saved outcome; its accompanying
 `execution_status=STOPPED_NO_RETRY` still records the failed engineering chain.
 It does not start native code or grant physics/AAA/ABA/online BOOT qualification.
-The next correction needs both axial object aliases unified with the saved
-initial system, a cross-stage name precheck, and a fresh deck/output binding.
-The successful five-stage outputs can be reused after validation; no runtime
-rebuild or relaxed numerical tolerance is needed to address this name mismatch.
+The independently bound correction below unifies both aliases with the saved
+initial system and adds a cross-stage name precheck. The original failed trial
+and its successful five-stage outputs remain unchanged.
+
+## Alias correction and initialization reuse, 2026-10-21
+
+`a1b2a3_axial_alias.py` and its dedicated FD launcher only allow one axial stage.
+`a1b2a3_axial_alias_contract.py` derives a new deck from the sealed predecessor:
+four `MACROLIB3` identifiers become `MACRO`, and four `TRACK_AX` identifiers become
+`AXTRACK`. All other bytes, numerical inputs and paths are unchanged. The new
+648-byte deck is in `validation/artifacts/a1b2a3-axial-alias-plan-20261021/decks/`.
+The checker compares the original SPOOPP64 operands, typed saved system links,
+XSM declarations and FLU/SPOGBAL/SPOSTATE operands. It rejects partial corrections,
+quoted imitations of calls, changed paths or numerical settings.
+
+The plan binds ten successful predecessor files by full hashes, including the
+original `initial_system.xsm`; execution copies and verifies them in a fresh
+context. Neither initialization nor the other four completed stages is rerun.
+The same checks apply before the FD launcher executes Dragon and during saved
+evidence verification. The runtime and original Fortran checks remain intact.
+
+The one actual axial trial hit the original 20 s wall budget. Its watchdog cap
+after setup was 19.886092 s; observed child duration including stop was
+19.998043 s, return −15 (SIGTERM), sampled peak RSS 181.984 MiB. The owning Host
+took 34.339916 s with a peak of 160.953 MiB, below its 300 s/512 MiB limits.
+CPU limit 20 s, single thread, 512 MiB sampled own-child RSS and 128 MiB output
+limits were retained. The group is gone and cleanup recorded no error.
+No retry or time extension occurred. Sampling is not proof of a hard
+instantaneous memory ceiling.
+
+The result is `STOPPED_NO_RETRY`, actual Host exit 2. `ax_current.xsm` was not
+created and no terminal gate or scientific readback was accepted. The log no
+longer contains the old name rejection, but it only records input through the
+FLU call; it does not establish an iteration count or convergence. Previous
+successful inputs remain valid. The new result and control directories are
+one-use locations; do not delete them, rerun `prepare`/`run`, or resume the trial.
+
+Recheck the saved outcome without native execution:
+
+```sh
+sh script/spot-env.sh python3 -B - <<'PY'
+import json
+import sys
+sys.path.insert(0, 'validation/axial_material')
+import a1b2a3_axial_alias as host
+plan = host.pf.stable_pin(host.PLAN_PATH)
+result = host.pf.stable_pin(host.RESULT)
+if plan['sha256'] != '005c4572af38d8e67f1bf3ed7d77fb9eeadefb564d2fef676ee68afeeaeee84b':
+    raise RuntimeError('alias plan changed')
+if result['sha256'] != 'abe6e78586be21259c262aeca5d52edf100cc304707479405ceedc4f76660d01':
+    raise RuntimeError('alias result changed')
+print(json.dumps(host.verify(plan, result)))
+PY
+```
+
+`PASS_SAVED_ALIAS_EVIDENCE` confirms the saved timeout evidence and unchanged
+inputs; `execution_status=STOPPED_NO_RETRY` remains the engineering outcome.
+Twenty-seven new pure regressions, the full `spot-fast` suite and D4 saved-result
+checks passed. No long transport or physics qualification was performed.
