@@ -53,6 +53,7 @@ SOURCETERM_PLAN_SHA = '4a91bc7077c68860e9419216fd071a9e2298b6f36b057b375a356bce0
 SOURCETERM_RESULT_SHA = 'a022026a210e2a03301acf02f4b29d70ccb0fdd7fde91484c2b2047ff561b370'
 SOURCETERM_READBACK = ROOT / 'validation/axial_material/a1b2a3_axial_sourceterm_readback.py'
 SOURCETERM_READBACK_SHA = '3dbe1bb6c4a08710f9ca8f34844feb7c681bbe4d89487613fee6842b110edad7'
+FRESH_BUDGET_BYTES = 17 * 2**27
 STAGE_CAPS = {'axial': 20}
 INPUT_NAMES = ('plane3_rcon.xsm', 'radial1.bin', 'radial2.bin', 'radial3.bin',
     'basis.xsm', 'axial_track_unmarked.xsm', 'axial_macro.xsm', 'axial_track.xsm', 'global_rcon.xsm', 'initial_system.xsm')
@@ -86,6 +87,7 @@ def validate_stage(manifest_pin, checkpoint=lambda: None):
     plan_pin = manifest['donorflow_plan_pin']
     need(plan_pin['path'] == str(PLAN_PATH), 'FIXED_ALIAS_PLAN')
     plan = read_metadata(plan_pin)
+    need(type(plan.get('fresh_budget_bytes')) is int and plan['fresh_budget_bytes'] == FRESH_BUDGET_BYTES, 'EXPLICIT_FRESH_DISK_BUDGET')
     need(plan['schema'] == 'A1B2A3_AXIAL_DONORFLOW_PLAN_V1' and plan['engineering_stages'] == ['axial'] and
          same(plan['stage_caps'], STAGE_CAPS) and type(plan['whole_seconds']) is int and plan['whole_seconds'] == 300 and
          plan['no_retry'] is True and plan['run_automatically'] is False and type(plan['workload_budget']) is int and
@@ -161,7 +163,7 @@ def validate_stage(manifest_pin, checkpoint=lambda: None):
     review, review_tools = read_metadata(review_pin), read_metadata(review_tools_pin)
     need(review['schema'] == 'A1B2A3_AXIAL_DONORFLOW_SOURCE_REVIEW_V1' and review['status'] == 'PASS_SOURCE_ONLY' and
          review['source_only'] is True and review['native_started'] is False and review['failure'] is None and
-         same(review['plan_pin'], plan_pin) and all(same(review[k], plan[k]) for k in ('source_pins', 'caps', 'resource_policy', 'qualification')),
+         same(review['plan_pin'], plan_pin) and all(same(review[k], plan[k]) for k in ('source_pins', 'caps', 'resource_policy', 'qualification', 'fresh_budget_bytes')),
          'INDEPENDENT_ALIAS_SOURCE_REVIEW')
     actual_review = review_tools['actual_terminal_return']
     need(review_tools['schema'] == 'A1B2A3_AXIAL_DONORFLOW_SOURCE_REVIEW_TOOLS_V1' and review_tools['observed_closed'] is True and
