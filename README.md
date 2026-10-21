@@ -309,6 +309,20 @@ tests, full fast suite and saved-evidence verification passed. See the
 for the quantity's meaning and read-only checks. No retry or long transport
 was started.
 
+The latest [grouped diagnostic](validation/artifacts/a1b2a3-axial-grouped-test-20261022/RESULT.json)
+resolves that value to group 313 (1.381–1.410 eV): its maximum update is
+1.2524603023e-9 divided by maximum new flux 2.6395164767e-9, both at
+A1 axial cell 10/radial region 2. The same group's absolute update and flux
+scale both fell strongly since iteration 25, while their ratio remains large;
+neighboring groups also exceed 0.47. This is not a zero-denominator error or
+proof of a local physical hotspot. All 38 measured norms match the preceding
+trial exactly. The unchanged wall cap stopped this trial at inner-39 entry,
+without a sweep-entry marker or final axial solution. The 37 new pure tests,
+full fast suite and saved-result verification passed. See the
+[grouped guide](runtime/a1b2a3/README.md#grouped-residual-and-region-diagnostics-2026-10-22)
+and [same result document](INPUTS_AND_RESULTS.md) for evidence and limitations.
+No retry, extended budget or long transport was started.
+
 The 2026-10-20 [binding manifest](validation/artifacts/a1b2a3-local-preflight-20261020/local_bindings.json),
 [Host admission](validation/artifacts/a1b2a3-local-host-admission-20261020/HOST_ADMISSION.json)
 and [three-stage short-test result](validation/artifacts/a1b2a3-local-host-admission-20261020/SMOKE_RESULT.json)

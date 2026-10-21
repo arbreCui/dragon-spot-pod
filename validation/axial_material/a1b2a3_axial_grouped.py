@@ -1,0 +1,687 @@
+#!/usr/bin/env python3
+"""A separate, single twenty-second axial trial with flushed solver diagnostics.
+
+All five completed predecessor stages are reused by verified copies. Nothing
+runs on import, preparation, or verification. A failed trial cannot be resumed.
+"""
+from __future__ import annotations
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import pwd
+import sys
+import time
+
+import a1b2a3_rebuilt_preflight as pf
+import a1b2a3_rebuilt_host as previous
+import a1b2a3_bounded_engineering as bounded
+import a1b2a3_bounded_readback as readback
+import a1b2a3_axial_alias_contract as contract
+import a1b2a3_axial_grouped_readback as grouped
+import a1b2a3_axial_grouped_fd as grouped_fd
+import a1b2a3_local_guard as guard
+from a1b2a3_local_resources import within, OUTPUT_BOUND, SOURCE_BOUND
+
+ROOT = pf.ROOT
+BUNDLE = ROOT / 'validation/artifacts/a1b2a3-axial-grouped-plan-20261022'
+PLAN_PATH = BUNDLE / 'PLAN.json'
+OUT = ROOT / 'validation/artifacts/a1b2a3-axial-grouped-test-20261022'
+CONTEXT = OUT / 'context'
+RESULT = OUT / 'RESULT.json'
+PREDECESSOR_CONTROL = bounded.BUNDLE
+PREDECESSOR_OUTPUT = bounded.OUT
+PREDECESSOR_PLAN_SHA = '14b4652fe673dd88d0052933b551e55796abb51c2c13cf7934fa87fbd966492b'
+PREDECESSOR_RESULT_SHA = 'af5c475796991876a61680bcb5a5caabf93621982716d6295229333479d84476'
+SCHEMA = 'A1B2A3_AXIAL_GROUPED_PLAN_V1'
+RESULT_SCHEMA = 'A1B2A3_AXIAL_GROUPED_RESULT_V1'
+STAGES, STAGE_CAPS, WHOLE_SECONDS = ['axial'], {'axial': 20}, 300
+SOURCE_FILES = dict(driver=Path(__file__).resolve(),
+    fd=ROOT / 'validation/axial_material/a1b2a3_axial_grouped_fd.py',
+    contract=ROOT / 'validation/axial_material/a1b2a3_axial_alias_contract.py',
+    grouped=ROOT / 'validation/axial_material/a1b2a3_axial_grouped_readback.py',
+    runtime_builder=ROOT / 'runtime/a1b2a3/grouped_build.py',
+    runtime_logger=ROOT / 'runtime/a1b2a3/grouped_logger.f90')
+DIAGNOSTIC_RUNTIME = ROOT / 'validation/artifacts/a1b2a3-axial-grouped-runtime-20261022'
+ALIAS_CONTROL = ROOT / 'validation/artifacts/a1b2a3-axial-alias-plan-20261021'
+ALIAS_OUTPUT = ROOT / 'validation/artifacts/a1b2a3-axial-alias-test-20261021'
+PROGRESS_CONTROL = ROOT / 'validation/artifacts/a1b2a3-axial-progress-plan-20261022'
+PROGRESS_OUTPUT = ROOT / 'validation/artifacts/a1b2a3-axial-progress-test-20261022'
+PROGRESS_RUNTIME = ROOT / 'validation/artifacts/a1b2a3-axial-progress-runtime-20261022'
+PROGRESS_PLAN_SHA = '7e99cc0f3f225311bd64a9e2543dead1e45763e84de0027439ccc6c2b6173e2f'
+PROGRESS_RESULT_SHA = 'fb80412d531cdcc52e86f29825a1d3ddca285c65839b47e1c4bc311737124f50'
+RESIDUAL_CONTROL = ROOT / 'validation/artifacts/a1b2a3-axial-residual-plan-20261022'
+RESIDUAL_OUTPUT = ROOT / 'validation/artifacts/a1b2a3-axial-residual-test-20261022'
+RESIDUAL_RUNTIME = ROOT / 'validation/artifacts/a1b2a3-axial-residual-runtime-20261022'
+RESIDUAL_PLAN_SHA = 'e4db1393c24c43ec0fc5ad343cc9ea031fa5d100782ed79c70fcb8fa9c29d89d'
+RESIDUAL_RESULT_SHA = '839455a27838ec91165e1b04b286d29e7da54bf9b09b08c8e6df7668ca296936'
+RESIDUAL_READBACK = ROOT / 'validation/axial_material/a1b2a3_axial_residual_readback.py'
+RESIDUAL_READBACK_SHA = '4caa3c773d6eb2f5c265fdd1ec72dd7ca55df714fd082f3c269ad0be1c2e2860'
+INPUT_NAMES = ('plane3_rcon.xsm', 'radial1.bin', 'radial2.bin', 'radial3.bin',
+    'basis.xsm', 'axial_track_unmarked.xsm', 'axial_macro.xsm', 'axial_track.xsm',
+    'global_rcon.xsm', 'initial_system.xsm')
+QUALIFICATION = dict(bounded.QUALIFICATION)
+RESOURCE_POLICY = dict(bounded.RESOURCE_POLICY,
+    reuse='All ten saved input files are copied to fresh context with full SHA and live source current7; no predecessor stage is executed.',
+    correction='The same alias-corrected deck is reused byte for byte. Only the independent runtime adds bounded, flushed diagnostic markers; no numerical input changes.',
+    diagnostics='All inner phase markers are retained. Group updates expose original numerators, denominators, ratios and region witnesses; selected full snapshots and other top-three summaries are checked exactly. These are active-group update norms, not equation residuals or scientific acceptance. Timeout remains STOPPED_NO_RETRY; incomplete records grant no completed phase.')
+compact, inventory, current = bounded.compact, bounded.inventory, bounded.current
+owner_budget, number, group_absent, preserved = bounded.owner_budget, bounded.number, bounded.group_absent, bounded.preserved
+future_absent = bounded.future_absent
+
+
+def prior_progress_pins():
+    """Bind the unchanged earlier diagnostic without executing its verifier."""
+    pp = pf.stable_pin(PROGRESS_CONTROL / 'PLAN.json')
+    rp = pf.stable_pin(PROGRESS_OUTPUT / 'RESULT.json')
+    pf.need(pp['sha256'] == PROGRESS_PLAN_SHA and rp['sha256'] == PROGRESS_RESULT_SHA,
+            'exact sealed prior progress plan/result')
+    result = pf.read_json(rp)
+    pf.need(pf.same_json(result['plan_pin'], pp) and result['status'] == 'STOPPED_NO_RETRY' and
+        result['completed_stages'] == [] and result['scientific_readback'] is None and
+        result['axial_output_pin'] is None, 'prior progress remains stopped without science')
+    prior_plan = pf.read_json(pp)
+    roots = (PROGRESS_CONTROL, PROGRESS_OUTPUT, PROGRESS_RUNTIME)
+    selected = {pin['path']: pin for pin in pf.full_pins(prior_plan) + pf.full_pins(result)
+                if within(Path(pin['path']), roots)}
+    selected.update({pp['path']: pp, rp['path']: rp})
+    pf.verify_pins(list(selected.values()))
+    return pp, rp, {'prior_progress_' + str(index): selected[path]
+                    for index, path in enumerate(sorted(selected))}
+
+
+def prior_residual_pins():
+    pp, rp = pf.stable_pin(RESIDUAL_CONTROL / 'PLAN.json'), pf.stable_pin(RESIDUAL_OUTPUT / 'RESULT.json')
+    pf.need(pp['sha256'] == RESIDUAL_PLAN_SHA and rp['sha256'] == RESIDUAL_RESULT_SHA,
+            'exact sealed preceding residual plan/result')
+    result, prior_plan = pf.read_json(rp), pf.read_json(pp)
+    pf.need(pf.same_json(result['plan_pin'], pp) and result['status'] == 'STOPPED_NO_RETRY' and
+        result['completed_stages'] == [] and result['scientific_readback'] is None and
+        result['axial_output_pin'] is None, 'prior residual remains stopped without science')
+    roots = (RESIDUAL_CONTROL, RESIDUAL_OUTPUT, RESIDUAL_RUNTIME)
+    selected = {pin['path']: pin for pin in pf.full_pins(prior_plan) + pf.full_pins(result)
+                if within(Path(pin['path']), roots)}
+    selected.update({pp['path']: pp, rp['path']: rp})
+    pf.verify_pins(list(selected.values()))
+    return pp, rp, {'prior_residual_' + str(index): selected[path]
+                    for index, path in enumerate(sorted(selected))}
+
+
+def predecessor_evidence():
+    future_absent()
+    plan_pin, result_pin = pf.stable_pin(PREDECESSOR_CONTROL / 'PLAN.json'), pf.stable_pin(PREDECESSOR_OUTPUT / 'RESULT.json')
+    pf.need(plan_pin['sha256'] == PREDECESSOR_PLAN_SHA and result_pin['sha256'] == PREDECESSOR_RESULT_SHA,
+            'exact completed-five-stage predecessor required')
+    old, result = pf.read_json(plan_pin), pf.read_json(result_pin)
+    bounded.validate_completed_prefix(result)
+    pf.need(result['status'] == 'STOPPED_NO_RETRY' and result['completed_stages'] == bounded.STAGES[:5] and
+        result['stopped_stage'] == 'axial' and pf.same_json(result['plan_pin'], plan_pin) and
+        len(result['actual_stages']) == 6 and result['actual_stages'][-1]['status'] == 'FAILED',
+        'predecessor five successful stages and stopped axial scope')
+    entries = inventory(PREDECESSOR_OUTPUT, exclude=(PREDECESSOR_OUTPUT / 'RESULT.json',))
+    bounded.validate_outputs(result, entries)
+    pf.verify_pins(pf.full_pins(old))
+    pf.verify_pins(list(result['output_pins'].values()))
+    pf.verify_pins(pf.full_pins(result))
+    pf.need(set(result['successful_output_pins']) == set(INPUT_NAMES), 'ten complete reusable predecessor inputs')
+    check_pin = pf.stable_pin(BUNDLE / 'PREDECESSOR_VERIFICATION.json')
+    tools_pin = pf.stable_pin(BUNDLE / 'PREDECESSOR_VERIFICATION_TOOLS.json')
+    checked, tools = pf.read_json(check_pin), pf.read_json(tools_pin)
+    pf.need(checked['schema'] == 'A1B2A3_BOUNDED_ENGINEERING_VERIFICATION_V1' and
+        checked['status'] == 'PASS_SAVED_BOUNDED_EVIDENCE' and checked['execution_status'] == 'STOPPED_NO_RETRY' and
+        checked['completed_stages'] == bounded.STAGES[:5] and checked['stopped_stage'] == 'axial' and
+        checked['verified_watchdogs'] == bounded.STAGES and checked['new_native_process_started'] is False and
+        pf.same_json(checked['plan_pin'], plan_pin) and pf.same_json(checked['result_pin'], result_pin) and
+        all(checked[key] is value for key, value in QUALIFICATION.items()), 'independent predecessor verification')
+    bindings = pf.read_json(old['binding_manifest_pin'])
+    argv = [bindings['environment']['python']['path'], '-B', old['source_pins']['driver']['path'], 'verify',
+            '--plan-pin', compact(plan_pin), '--result-pin', compact(result_pin)]
+    actual = tools['actual_terminal_return']
+    pf.need(tools['schema'] == 'A1B2A3_AXIAL_GROUPED_PREDECESSOR_VERIFICATION_TOOLS_V1' and tools['argv'] == argv and
+        tools['observed_closed'] is True and type(tools['original_integer_exit_code']) is int and
+        tools['original_integer_exit_code'] == 0 and type(actual['exit_code']) is int and actual['exit_code'] == 0 and
+        actual.get('session_id') is None and pf.same_json(json.loads(actual['output'].strip().splitlines()[-1]), checked),
+        'actual closed independent predecessor verify tool required')
+    pf.need(pf.same_json(tools['actual_tool_returns'][-1], actual), 'terminal tool return sequence mismatch')
+    return old, result, bindings, plan_pin, result_pin, check_pin, tools_pin
+
+
+def expected_stage(bindings, deck_pin, runtime_pin):
+    return dict(purpose='axial_grouped_bounded', cwd=str(CONTEXT), deck_pin=deck_pin,
+        runtime_pin=runtime_pin,
+        readonly_fd_inputs=bindings['inputs']['readonly_fd_inputs'], exact_environment=previous.ENV,
+        receipt_path=str(CONTEXT / 'axial.FD_before_exec.json'), cpu_seconds=20)
+
+
+def validate_policy(plan, bindings):
+    pf.need(plan['schema'] == SCHEMA and plan['bundle'] == str(BUNDLE) and plan['engineering_output'] == str(OUT),
+            'fixed grouped profile')
+    pf.need(plan['engineering_stages'] == STAGES and pf.same_json(plan['stage_caps'], STAGE_CAPS) and
+        type(plan['whole_seconds']) is int and plan['whole_seconds'] == 300 and
+        plan['no_retry'] is True and plan['run_automatically'] is False and type(plan['workload_budget']) is int and
+        plan['workload_budget'] == 1, 'one axial twenty-second attempt only')
+    pf.need(pf.same_json(plan['caps'], pf.CAPS) and pf.same_json(plan['production_config'], pf.CONFIG) and
+        pf.same_json(plan['qualification'], QUALIFICATION) and pf.same_json(plan['resource_policy'], RESOURCE_POLICY),
+        'original numerical/resource limits remain unchanged')
+    pf.need(set(plan['source_pins']) == set(SOURCE_FILES) and
+        all(plan['source_pins'][role]['path'] == str(path) for role, path in SOURCE_FILES.items()), 'exact grouped sources')
+    pf.need(plan['prior_progress_plan_pin']['path'] == str(PROGRESS_CONTROL / 'PLAN.json') and
+        plan['prior_progress_plan_pin']['sha256'] == PROGRESS_PLAN_SHA and
+        plan['prior_progress_result_pin']['path'] == str(PROGRESS_OUTPUT / 'RESULT.json') and
+        plan['prior_progress_result_pin']['sha256'] == PROGRESS_RESULT_SHA, 'sealed preceding diagnostic identity')
+    pf.need(plan['prior_residual_plan_pin']['path'] == str(RESIDUAL_CONTROL / 'PLAN.json') and
+        plan['prior_residual_plan_pin']['sha256'] == RESIDUAL_PLAN_SHA and
+        plan['prior_residual_result_pin']['path'] == str(RESIDUAL_OUTPUT / 'RESULT.json') and
+        plan['prior_residual_result_pin']['sha256'] == RESIDUAL_RESULT_SHA,
+        'sealed preceding residual identity')
+    pf.need(plan['support_pins']['residual_readback']['path'] == str(RESIDUAL_READBACK) and
+        plan['support_pins']['residual_readback']['sha256'] == RESIDUAL_READBACK_SHA,
+        'exact unchanged residual parser dependency')
+    pf.need(set(plan['input_pins']) == set(INPUT_NAMES) and all(
+        pin['path'] == str(PREDECESSOR_OUTPUT / 'context' / name) for name, pin in plan['input_pins'].items()),
+        'only the ten saved predecessor inputs')
+    pf.need(plan['corrected_deck_pin']['path'] == str(BUNDLE / 'decks/axial.x2m') and
+        pf.same_json(plan['original_deck_pin'], bindings['prepared_inputs']['axial.x2m']['prepared']) and
+        pf.same_json(plan['fd_stages'], {'axial': expected_stage(bindings, plan['corrected_deck_pin'], plan['diagnostic_runtime_pins']['Dragon'])}),
+        'exact corrected axial FD stage')
+
+
+def prepare():
+    started = time.monotonic()
+    pf.need(not os.path.lexists(PLAN_PATH) and not os.path.lexists(OUT), 'fresh grouped plan/output required')
+    old, result, bindings, pp, rp, vp, tp = predecessor_evidence()
+    progress_plan, progress_result, progress_pins = prior_progress_pins()
+    residual_plan, residual_result, residual_pins = prior_residual_pins()
+    runtime_pins = grouped_fd.runtime_evidence()
+    checked = pf.check_manifest(pf.BUNDLE / 'local_bindings.json', previous.BINDING_PIN_SHA)
+    original = bindings['prepared_inputs']['axial.x2m']['prepared']
+    deck = contract.derive_deck(original)
+    directory = BUNDLE / 'decks'
+    directory.mkdir()
+    with (directory / 'axial.x2m').open('xb') as stream:
+        stream.write(deck)
+    corrected = pf.stable_pin(directory / 'axial.x2m')
+    facts = contract.validate(original, corrected, result['successful_output_pins']['initial_system.xsm'],
+                              checkpoint=lambda: owner_budget(started), bindings=bindings)
+    support = dict(old['support_pins'])
+    support.update({'bounded_' + role: pin for role, pin in old['source_pins'].items()})
+    support.update(predecessor_plan=pp, predecessor_result=rp, predecessor_verification=vp,
+                   predecessor_verification_tools=tp)
+    support.update({'predecessor_output_' + str(i): pin for i, pin in enumerate(result['output_pins'].values())})
+    support['bounded_readback'] = pf.stable_pin(Path(readback.__file__).resolve())
+    support.update({'diagnostic_runtime_' + name: pin for name, pin in runtime_pins.items()})
+    support.update(progress_pins)
+    support.update(residual_pins)
+    support['residual_readback'] = pf.stable_pin(RESIDUAL_READBACK)
+    support['runtime_base_builder'] = pf.stable_pin(ROOT / 'runtime/a1b2a3/build.py')
+    support['runtime_base_manifest'] = pf.stable_pin(ROOT / 'runtime/a1b2a3/source_manifest.json')
+    support['alias_plan'] = pf.stable_pin(ALIAS_CONTROL / 'PLAN.json')
+    support['alias_result'] = pf.stable_pin(ALIAS_OUTPUT / 'RESULT.json')
+    pf.need(support['alias_plan']['sha256'] == '005c4572af38d8e67f1bf3ed7d77fb9eeadefb564d2fef676ee68afeeaeee84b' and
+        support['alias_result']['sha256'] == 'abe6e78586be21259c262aeca5d52edf100cc304707479405ceedc4f76660d01', 'sealed preceding timeout')
+    previous.source_module(support['parser'], 'snapshot_control_preflight')
+    readback.module(bindings, readback.READBACK)
+    readback.module(bindings, readback.DECKS)
+    _, _, proof = guard.load_guards()
+    plan = dict(schema=SCHEMA, bundle=str(BUNDLE), engineering_output=str(OUT),
+        predecessor_plan_pin=pp, predecessor_result_pin=rp,
+        predecessor_verification_pin=vp, predecessor_verification_tools_pin=tp,
+        prior_progress_plan_pin=progress_plan, prior_progress_result_pin=progress_result,
+        prior_residual_plan_pin=residual_plan, prior_residual_result_pin=residual_result,
+        binding_manifest_pin=checked['manifest_pin'], input_pins=result['successful_output_pins'],
+        original_deck_pin=original, corrected_deck_pin=corrected, alias_contract=facts,
+        diagnostic_runtime_pins=runtime_pins,
+        source_pins={role: pf.stable_pin(path) for role, path in SOURCE_FILES.items()}, support_pins=support,
+        guard_dependency_pins=proof['local_import_dependencies'], guard_evidence_pins=proof['historical_live_guard_evidence'],
+        guard_controls_pin=old['guard_controls_pin'], white_fixture_pin=old['white_fixture_pin'],
+        caps=pf.CAPS, production_config=pf.CONFIG, engineering_stages=STAGES, stage_caps=STAGE_CAPS,
+        whole_seconds=300, fd_stages={'axial': expected_stage(bindings, corrected, runtime_pins['Dragon'])},
+        qualification=QUALIFICATION, resource_policy=RESOURCE_POLICY, no_retry=True,
+        run_automatically=False, workload_budget=1)
+    validate_policy(plan, bindings)
+    pf.need(pf.same_json(grouped_fd.runtime_evidence(), plan['diagnostic_runtime_pins']), 'diagnostic runtime binding changed')
+    resources = make_resources(plan, bindings, started)
+    resources.full('prepare')
+    pf.write_new_json(PLAN_PATH, plan)
+    return pf.stable_pin(PLAN_PATH)
+
+
+def validate_plan(plan_pin, *, fresh=False, started=None):
+    started = time.monotonic() if started is None else started
+    pf.need(plan_pin['path'] == str(PLAN_PATH), 'fixed grouped plan required')
+    plan = pf.read_json(plan_pin)
+    old, result, bindings, pp, rp, vp, tp = predecessor_evidence()
+    progress_plan, progress_result, progress_pins = prior_progress_pins()
+    residual_plan, residual_result, residual_pins = prior_residual_pins()
+    for key, expected in dict(predecessor_plan_pin=pp, predecessor_result_pin=rp,
+        predecessor_verification_pin=vp, predecessor_verification_tools_pin=tp,
+        binding_manifest_pin=old['binding_manifest_pin'], input_pins=result['successful_output_pins'],
+        guard_controls_pin=old['guard_controls_pin'], white_fixture_pin=old['white_fixture_pin']).items():
+        pf.need(pf.same_json(plan[key], expected), 'predecessor role changed: ' + key)
+    pf.need(pf.same_json(plan['prior_progress_plan_pin'], progress_plan) and
+        pf.same_json(plan['prior_progress_result_pin'], progress_result) and
+        all(pf.same_json(plan['support_pins'].get(key), pin) for key, pin in progress_pins.items()),
+        'prior progress support identities changed')
+    pf.need(pf.same_json(plan['prior_residual_plan_pin'], residual_plan) and
+        pf.same_json(plan['prior_residual_result_pin'], residual_result) and
+        all(pf.same_json(plan['support_pins'].get(key), pin) for key, pin in residual_pins.items()),
+        'prior residual support identities changed')
+    validate_policy(plan, bindings)
+    pf.verify_pins(pf.full_pins(plan))
+    pf.need(pf.same_json(grouped_fd.runtime_evidence(), plan['diagnostic_runtime_pins']), 'diagnostic runtime binding changed')
+    checked = pf.check_manifest(pf.BUNDLE / 'local_bindings.json', previous.BINDING_PIN_SHA)
+    pf.need(pf.same_json(checked['manifest_pin'], plan['binding_manifest_pin']), 'sealed binding changed')
+    facts = contract.validate(plan['original_deck_pin'], plan['corrected_deck_pin'],
+                              plan['input_pins']['initial_system.xsm'], checkpoint=lambda: owner_budget(started), bindings=bindings)
+    pf.need(pf.same_json(facts, plan['alias_contract']), 'exact cross-stage alias contract')
+    previous.source_module(plan['support_pins']['parser'], 'snapshot_control_preflight')
+    readback.module(bindings, readback.READBACK)
+    readback.module(bindings, readback.DECKS)
+    _, _, proof = guard.load_guards()
+    declared = {pin['path']: pin for pin in pf.full_pins(plan)}
+    for pin in proof['local_import_dependencies']:
+        pf.need(pin['path'] in declared and pf.same_json(pin, declared[pin['path']]), 'undeclared local import')
+    pf.need(pf.same_json(proof['historical_live_guard_evidence'], plan['guard_evidence_pins']), 'guard evidence changed')
+    if fresh:
+        pf.need(not os.path.lexists(OUT), 'one fresh trial, no retry or resume')
+    return plan, bindings
+
+
+def make_resources(plan, bindings, started):
+    base = previous.resource_contract(plan, bindings, pf.read_json(bindings['historical_plan']),
+                                     work=OUT, started=started, whole_seconds=300)
+    base.extra_roots.extend([previous.BUNDLE, PREDECESSOR_CONTROL, PREDECESSOR_OUTPUT,
+                             ALIAS_CONTROL, ALIAS_OUTPUT, PROGRESS_CONTROL, PROGRESS_OUTPUT,
+                             PROGRESS_RUNTIME, RESIDUAL_CONTROL, RESIDUAL_OUTPUT, RESIDUAL_RUNTIME, DIAGNOSTIC_RUNTIME])
+    base.all_roots = base.roots + base.extra_roots
+    pf.need(len(base.roots) == 87 and len(base.all_roots) == len(set(base.all_roots)) and
+        not any(a != b and a in b.parents for a in base.all_roots for b in base.all_roots), 'nonoverlapping charged roots')
+    base.external = {path for path in base.external if not within(path, base.all_roots)}
+    return LiveResources(base)
+
+
+def source_review(plan_pin, plan):
+    rp, tp = pf.stable_pin(BUNDLE / 'SOURCE_REVIEW.json'), pf.stable_pin(BUNDLE / 'SOURCE_REVIEW_TOOLS.json')
+    review, tools = pf.read_json(rp), pf.read_json(tp)
+    pf.need(review['schema'] == 'A1B2A3_AXIAL_GROUPED_SOURCE_REVIEW_V1' and review['status'] == 'PASS_SOURCE_ONLY' and
+        review['source_only'] is True and review['native_started'] is False and review['failure'] is None and
+        pf.same_json(review['plan_pin'], plan_pin), 'independent alias source-only review')
+    for key in ('source_pins', 'caps', 'resource_policy', 'qualification'):
+        pf.need(pf.same_json(review[key], plan[key]), 'review scope changed')
+    actual = tools['actual_terminal_return']
+    pf.need(tools['schema'] == 'A1B2A3_AXIAL_GROUPED_SOURCE_REVIEW_TOOLS_V1' and tools['observed_closed'] is True and
+        type(tools['original_integer_exit_code']) is int and tools['original_integer_exit_code'] == 0 and
+        type(actual['exit_code']) is int and actual['exit_code'] == 0 and actual.get('session_id') is None and
+        pf.same_json(json.loads(actual['output'].strip().splitlines()[-1])['review_pin'], rp), 'closed source review tools')
+    pf.need(pf.same_json(tools['actual_tool_returns'][-1], actual), 'source review terminal tool sequence')
+    return rp, tp
+
+
+def copy_verified(pin, destination, checkpoint):
+    """Copy only a planned saved input, hashing the same open FD through EOF."""
+    pf.stable_pin(pin['path'], expected=pin)
+    pf.need(pin['size_bytes'] < OUTPUT_BOUND and destination.parent == CONTEXT, 'bounded planned copy')
+    pf.no_symlinks(destination)
+    digest, count = hashlib.sha256(), 0
+    with os.fdopen(os.open(pin['path'], os.O_RDONLY | os.O_NOFOLLOW), 'rb') as src:
+        pf.need(pf.identity(os.fstat(src.fileno())) == pin['identity'], 'copy open current7')
+        with destination.open('xb') as dst:
+            while block := src.read(2**20):
+                checkpoint()
+                dst.write(block)
+                digest.update(block)
+                count += len(block)
+            dst.flush()
+            os.fsync(dst.fileno())
+        pf.need(pf.identity(os.fstat(src.fileno())) == pin['identity'], 'copy EOF current7')
+    current(pin)
+    pf.need(count == pin['size_bytes'] and digest.hexdigest() == pin['sha256'], 'copy full SHA mismatch')
+    copied = pf.stable_pin(destination)
+    pf.need(copied['size_bytes'] == count and copied['sha256'] == pin['sha256'], 'destination exact copy')
+    return copied
+
+
+def stage_command(plan, bindings, plan_pin, *, create=False):
+    copied = {name: pf.stable_pin(CONTEXT / name) for name in INPUT_NAMES}
+    for name, pin in copied.items():
+        original = plan['input_pins'][name]
+        pf.need(pin['size_bytes'] == original['size_bytes'] and pin['sha256'] == original['sha256'], 'manifest input exact copy')
+    manifest = dict(schema='A1B2A3_AXIAL_GROUPED_FD_STAGE_V1', stage_label='axial', grouped_plan_pin=plan_pin,
+        predecessor_result_pin=plan['predecessor_result_pin'], stage=plan['fd_stages']['axial'],
+        copied_input_pins=copied)
+    destination = CONTEXT / 'axial.FD_manifest.json'
+    if create:
+        previous.copy_small(plan['corrected_deck_pin'], CONTEXT / 'axial.x2m')
+        pf.write_new_json(destination, manifest)
+    pin = pf.stable_pin(destination)
+    pf.need(pf.same_json(pf.read_json(pin), manifest), 'fixed alias FD manifest')
+    return [bindings['environment']['python']['path'], '-B', plan['source_pins']['fd']['path'], '--manifest-pin', compact(pin)]
+
+
+def stage_evidence(plan, bindings, plan_pin, record, *, success):
+    command = stage_command(plan, bindings, plan_pin)
+    wp = pf.stable_pin(CONTEXT / 'axial.watchdog.json')
+    watch = pf.read_json(wp)
+    pf.need(all(number(watch[key], positive=key != 'sampled_peak_rss_mib')
+        for key in ('wall_cap_seconds', 'elapsed_seconds', 'sampled_peak_rss_mib')) and
+        number(record['wall_cap_seconds'], positive=True), 'finite watchdog values')
+    pf.need(record['label'] == 'context/axial' and record['command'] == watch['command'] == command and
+        type(watch['returncode']) is int and watch['rss_cap_mib'] == 512 and watch['own_child_only'] is True and
+        watch['liveness_group_cleanup'] is True and 0 < watch['wall_cap_seconds'] <= record['wall_cap_seconds'] <= 20 and
+        group_absent(watch['pid']), 'original guard / owned group proof')
+    text = (CONTEXT / 'axial.log').read_text(errors='strict')
+    if success:
+        pf.need(record['status'] == 'PASS' and watch['returncode'] == 0 and watch['limit_failure'] is None and
+            watch['sampled_peak_rss_mib'] < 512 and watch['elapsed_seconds'] < watch['wall_cap_seconds'], 'completed short axial')
+        _, production, _ = guard.load_guards()
+        production.check_dragon_log(text, previous.MARKERS['axial'])
+    proof = dict(watch_pin=wp, watch=watch, own_process_group_absent=True,
+        sampling_observed=watch['sampled_peak_rss_mib'] > 0, hard_memory_ceiling_proven=False)
+    path = CONTEXT / 'axial.FD_before_exec.json'
+    if success or path.exists():
+        rp = pf.stable_pin(path)
+        r, stage = pf.read_json(rp), plan['fd_stages']['axial']
+        manifest = pf.read_json(pf.stable_pin(CONTEXT / 'axial.FD_manifest.json'))
+        env = dict(previous.ENV, PATH='/usr/bin:/bin', HOME=pwd.getpwuid(os.getuid()).pw_dir, LANG='C', LC_ALL='C')
+        pf.need(r['schema'] == 'A1B2A3_AXIAL_GROUPED_FD_BEFORE_EXEC_V1' and r['stage_label'] == 'axial' and
+            all(type(r[key]) is int for key in ('PID', 'process_group', 'stdin_readonly_fd')) and
+            r['PID'] == r['process_group'] == watch['pid'] and r['new_child_spawned'] is False and
+            pf.same_json(r['grouped_plan_pin'], plan_pin) and pf.same_json(r['predecessor_result_pin'], plan['predecessor_result_pin']) and
+            pf.same_json(r['manifest_pin'], pf.stable_pin(CONTEXT / 'axial.FD_manifest.json')) and
+            pf.same_json(r['copied_input_pins'], manifest['copied_input_pins']) and
+            pf.same_json(r['alias_contract'], plan['alias_contract']) and
+            pf.same_json(r['runtime_pin'], stage['runtime_pin']) and pf.same_json(r['stdin_deck_pin'], stage['deck_pin']) and
+            r['stdin_readonly_fd'] == 0 and pf.same_json(r['stdin_observed_identity'], stage['deck_pin']['identity']) and
+            pf.same_json(r['cpu_soft_hard_seconds'], [20, 20]) and r['cwd'] == str(CONTEXT) and
+            r['exact_native_exec_argv'] == [stage['runtime_pin']['path']] and pf.same_json(r['native_environment'], env), 'same PID full-FD proof')
+        pf.need([(x['fd'], x['role'], x['pin']) for x in r['fixed_fd_proofs']] ==
+            [(x['fd'], x['role'], x['pin']) for x in stage['readonly_fd_inputs']] and
+            all(type(x['fd']) is int and x['readonly'] is True and x['complete_SHA_verified'] is True and
+                x['inheritable'] is True and pf.same_json(x['observed_identity'], x['pin']['identity']) for x in r['fixed_fd_proofs']),
+            'three exact read-only descriptors')
+        proof['fd_receipt_pin'] = rp
+    return proof, text
+
+
+def run(plan_pin):
+    started = time.monotonic()
+    plan, bindings = validate_plan(plan_pin, fresh=True, started=started)
+    review_pin, tools_pin = source_review(plan_pin, plan)
+    owner_budget(started)
+    OUT.mkdir()
+    runner = resources = None
+    error, proof, scientific, axial_pin = None, None, None, None
+    diagnostic, diagnostic_error = None, None
+    copied, completed, cleanup_errors = {}, [], []
+    try:
+        pf.write_new_json(OUT / 'EXECUTION_CLAIM.json', dict(plan_pin=plan_pin, predecessor_result_pin=plan['predecessor_result_pin'],
+            PID=os.getpid(), no_retry=True, single_stage='axial', stage_cap_seconds=20, whole_seconds=300, started_unix=time.time()))
+        CONTEXT.mkdir()
+        resources = make_resources(plan, bindings, started)
+        resources.full('before_copies')
+        for name in INPUT_NAMES:
+            copied[name] = copy_verified(plan['input_pins'][name], CONTEXT / name, resources.checkpoint)
+        facts = contract.validate(plan['original_deck_pin'], plan['corrected_deck_pin'], copied['initial_system.xsm'],
+                                  checkpoint=resources.checkpoint, bindings=bindings)
+        pf.need(pf.same_json(facts, plan['alias_contract']), 'copied initial cross-stage contract')
+        resources.full('before_runner')
+        runner = guard.create_runner(OUT, 'AXIAL_GROUPED_ONLY', resources, total_seconds=300-(time.monotonic()-started))
+        resources.full('before_axial')
+        preserved(copied)
+        command = stage_command(plan, bindings, plan_pin, create=True)
+        try:
+            text = runner.execute(CONTEXT, 'axial', command, 20, marker=previous.MARKERS['axial'], deck='axial.x2m')
+        finally:
+            if (CONTEXT / 'axial.watchdog.json').exists():
+                watch = pf.read_json(pf.stable_pin(CONTEXT / 'axial.watchdog.json'))
+                if not group_absent(watch['pid']):
+                    runner.bounded.terminate_process_group(watch['pid'], runner.bounded.TERM_GRACE_SECONDS)
+                pf.need(group_absent(watch['pid']), 'owned child group remains')
+            resources.full('after_axial')
+        preserved(copied)
+        candidate_proof, text = stage_evidence(plan, bindings, plan_pin, runner.records[0], success=True)
+        candidate_diagnostic = grouped.parse(text)
+        pf.need(candidate_diagnostic['status'] == 'OBSERVED_SOLVER_RETURN', 'diagnostic solver return required')
+        candidate_scientific = readback.verify_stage('axial', CONTEXT, bindings, text, resources.checkpoint)
+        preserved(copied)
+        candidate_pin = pf.stable_pin(CONTEXT / 'ax_current.xsm')
+        resources.full('after_readback_axial')
+        proof, scientific, axial_pin, completed = candidate_proof, candidate_scientific, candidate_pin, ['axial']
+    except BaseException as exc:
+        error = exc
+    finally:
+        if runner and (CONTEXT / 'axial.watchdog.json').exists():
+            try:
+                watch = pf.read_json(pf.stable_pin(CONTEXT / 'axial.watchdog.json'))
+                if not group_absent(watch['pid']):
+                    runner.bounded.terminate_process_group(watch['pid'], runner.bounded.TERM_GRACE_SECONDS)
+                pf.need(group_absent(watch['pid']), 'owned group survived cleanup')
+            except BaseException as exc:
+                cleanup_errors.append(repr(exc)); error = error or exc
+        try:
+            if (CONTEXT / 'axial.log').exists():
+                diagnostic = grouped.parse((CONTEXT / 'axial.log').read_text(errors='strict'))
+        except BaseException as exc:
+            diagnostic_error = repr(exc)
+            error = error or exc
+        try:
+            preserved(copied)
+            preserved(plan['input_pins'])
+            entries = inventory(OUT, exclude=(RESULT,))
+            pf.need(sum(x[4] for x in entries.values()) < OUTPUT_BOUND, 'final output cap')
+            outputs = {path: pf.stable_pin(path) for path in sorted(entries)}
+            owner_budget(started)
+        except BaseException as exc:
+            error = error or exc; outputs = {}; cleanup_errors.append('final inventory: ' + repr(exc))
+        if error is not None:
+            # Diagnostics and original runner records survive a stop, but an
+            # interrupted or failed final validation cannot grant science.
+            completed, proof, scientific, axial_pin = [], None, None, None
+        report = dict(schema=RESULT_SCHEMA, status='PASS_BOUNDED_AXIAL_GROUPED_READBACK' if error is None else 'STOPPED_NO_RETRY',
+            failure=None if error is None else repr(error), plan_pin=plan_pin, predecessor_result_pin=plan['predecessor_result_pin'],
+            source_review_pin=review_pin, source_review_tools_pin=tools_pin, completed_stages=completed,
+            actual_stages=[] if runner is None else runner.records, copied_input_pins=copied,
+            axial_output_pin=axial_pin, stage_evidence=proof, scientific_readback=scientific,
+            grouped_diagnostic=diagnostic, diagnostic_error=diagnostic_error,
+            grouped_is_not_scientific_acceptance=True,
+            alias_contract=plan['alias_contract'], output_pins=outputs, no_retry=True, stage_caps=STAGE_CAPS, whole_seconds=300,
+            elapsed_seconds=time.monotonic()-started, cleanup_errors=cleanup_errors,
+            partial_outputs_are_not_scientific_checkpoints=error is not None,
+            guard_proof=None if runner is None else guard.runner_proof(runner), resource_policy=RESOURCE_POLICY,
+            full_resource_checks=[] if resources is None else resources.full_records,
+            light_resource_check_count=0 if resources is None else resources.light_count, **QUALIFICATION)
+        pf.write_new_json(RESULT, report)
+    return pf.stable_pin(RESULT)
+
+
+def validate_result(result, plan, entries):
+    pf.need(result['schema'] == RESULT_SCHEMA and result['completed_stages'] in ([], ['axial']) and
+        result['no_retry'] is True and pf.same_json(result['stage_caps'], STAGE_CAPS) and
+        type(result['whole_seconds']) is int and result['whole_seconds'] == 300 and
+        number(result['elapsed_seconds']) and all(result[key] is value for key, value in QUALIFICATION.items()) and
+        result['grouped_is_not_scientific_acceptance'] is True, 'bounded result scope')
+    records = result['actual_stages']
+    pf.need(len(records) <= 1 and (not records or records[0]['label'] == 'context/axial'), 'single axial attempt only')
+    success = result['status'] == 'PASS_BOUNDED_AXIAL_GROUPED_READBACK'
+    pf.need(result['status'] in ('PASS_BOUNDED_AXIAL_GROUPED_READBACK', 'STOPPED_NO_RETRY') and
+        result['partial_outputs_are_not_scientific_checkpoints'] is (not success), 'partial result scope')
+    if success:
+        pf.need(result['completed_stages'] == ['axial'] and len(records) == 1 and result['failure'] is None and
+            result['elapsed_seconds'] < 300 and not result['cleanup_errors'] and result['diagnostic_error'] is None and
+            result['grouped_diagnostic'] is not None and
+            result['grouped_diagnostic']['status'] == 'OBSERVED_SOLVER_RETURN', 'closed successful trial')
+    else:
+        pf.need(bool(result['failure']) and result['completed_stages'] == [] and
+            result['stage_evidence'] is None and result['scientific_readback'] is None and
+            result['axial_output_pin'] is None, 'stopped diagnostic trial never grants science')
+    completed = bool(result['completed_stages'])
+    pf.need(not completed or len(records) == 1, 'completed axial requires its actual runner record')
+    pf.need((result['stage_evidence'] is not None) == completed and (result['scientific_readback'] is not None) == completed and
+        (result['axial_output_pin'] is not None) == completed, 'scientific claims only for completed axial')
+    pf.need(set(entries) == set(result['output_pins']), 'complete output inventory')
+    for path, pin in result['output_pins'].items():
+        pf.need(pin['path'] == path and pf.same_json(pin['identity'], entries[path]), 'output key/current7')
+    copied = result['copied_input_pins']
+    pf.need(set(copied) == set(INPUT_NAMES[:len(copied)]) and (not records or set(copied) == set(INPUT_NAMES)), 'complete copied input prefix')
+    for name, pin in copied.items():
+        old = plan['input_pins'][name]
+        pf.need(pin['path'] == str(CONTEXT / name) and pin['sha256'] == old['sha256'] and pin['size_bytes'] == old['size_bytes'] and
+            pf.same_json(pin, result['output_pins'][pin['path']]), 'unchanged reused input')
+    if completed:
+        pin = result['axial_output_pin']
+        pf.need(pin['path'] == str(CONTEXT / 'ax_current.xsm') and pf.same_json(pin, result['output_pins'][pin['path']]), 'axial output role')
+
+
+def verify(plan_pin, result_pin):
+    started = time.monotonic()
+    plan, bindings = validate_plan(plan_pin, started=started)
+    rp, tp = source_review(plan_pin, plan)
+    pf.need(result_pin['path'] == str(RESULT), 'fixed result path')
+    result = pf.read_json(result_pin)
+    pf.need(pf.same_json(result['plan_pin'], plan_pin) and pf.same_json(result['predecessor_result_pin'], plan['predecessor_result_pin']) and
+        pf.same_json(result['source_review_pin'], rp) and pf.same_json(result['source_review_tools_pin'], tp) and
+        pf.same_json(result['resource_policy'], RESOURCE_POLICY) and pf.same_json(result['alias_contract'], plan['alias_contract']), 'result provenance')
+    validate_result(result, plan, inventory(OUT, exclude=(RESULT,)))
+    pf.verify_pins(list(result['output_pins'].values()))
+    log_path = CONTEXT / 'axial.log'
+    if log_path.exists():
+        try:
+            diagnostic = grouped.parse(log_path.read_text(errors='strict'))
+        except Exception as exc:
+            pf.need(result['diagnostic_error'] == repr(exc) and result['grouped_diagnostic'] is None and
+                    result['status'] == 'STOPPED_NO_RETRY', 'honest diagnostic parsing failure')
+        else:
+            pf.need(result['diagnostic_error'] is None and pf.same_json(diagnostic, result['grouped_diagnostic']),
+                    'saved grouped diagnostics changed')
+    else:
+        pf.need(result['grouped_diagnostic'] is None and result['diagnostic_error'] is None, 'no grouped without a log')
+    preserved(plan['input_pins']); preserved(result['copied_input_pins'])
+    resources = make_resources(plan, bindings, started)
+    resources.full('readonly_verification')
+    if 'initial_system.xsm' in result['copied_input_pins']:
+        facts = contract.validate(plan['original_deck_pin'], plan['corrected_deck_pin'], result['copied_input_pins']['initial_system.xsm'],
+                                  checkpoint=resources.checkpoint, bindings=bindings)
+        pf.need(pf.same_json(facts, plan['alias_contract']), 'copied input alias contract')
+    if result['actual_stages']:
+        path = str(OUT / 'AXIAL_GROUPED_ONLY/stages.json')
+        pf.need(pf.same_json(pf.read_json(result['output_pins'][path])['stages'], result['actual_stages']), 'original runner records')
+        if (CONTEXT / 'axial.watchdog.json').exists():
+            proof, text = stage_evidence(plan, bindings, plan_pin, result['actual_stages'][0], success=bool(result['completed_stages']))
+            if result['completed_stages']:
+                pf.need(pf.same_json(proof, result['stage_evidence']), 'actual stage proof changed')
+                actual = readback.verify_stage('axial', CONTEXT, bindings, text, resources.checkpoint)
+                pf.need(pf.same_json(actual, result['scientific_readback']), 'scientific readback changed')
+        else:
+            pf.need(not result['completed_stages'] and result['actual_stages'][0]['status'] != 'PASS', 'completed stage lacks watchdog')
+    resources.full('after_readonly_verification')
+    owner_budget(started)
+    pf.stable_pin(result_pin['path'], expected=result_pin)
+    return dict(schema='A1B2A3_AXIAL_GROUPED_VERIFICATION_V1', status='PASS_SAVED_GROUPED_EVIDENCE',
+        execution_status=result['status'], plan_pin=plan_pin, result_pin=result_pin,
+        completed_stages=result['completed_stages'], grouped_diagnostic=result['grouped_diagnostic'],
+        diagnostic_error=result['diagnostic_error'], native_started=False, **QUALIFICATION)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    commands = parser.add_subparsers(dest='command', required=True)
+    commands.add_parser('prepare', allow_abbrev=False)
+    for name in ('run', 'verify'):
+        command = commands.add_parser(name, allow_abbrev=False)
+        command.add_argument('--plan-pin', required=True)
+        if name == 'verify': command.add_argument('--result-pin', required=True)
+    args = parser.parse_args(argv)
+    try:
+        if args.command == 'prepare': value = dict(status='PASS_PREPARED_ONLY', plan_pin=prepare(), native_started=False)
+        elif args.command == 'run':
+            pin = run(json.loads(args.plan_pin)); result = pf.read_json(pin)
+            print(json.dumps(dict(status=result['status'], result_pin=pin, completed_stages=result['completed_stages'])))
+            return 0 if result['status'] == 'PASS_BOUNDED_AXIAL_GROUPED_READBACK' else 2
+        else: value = verify(json.loads(args.plan_pin), json.loads(args.result_pin))
+        print(json.dumps(value, allow_nan=False)); return 0
+    except (Exception, KeyboardInterrupt) as error:
+        print(json.dumps(dict(status='REFUSED', reason=repr(error))), file=sys.stderr); return 1
+
+
+# LiveResources is the explicit profile-local facade below. The original
+# HostResources instance and guard classes/methods remain unmodified.
+
+class LiveResources:
+    """Explicit two-rate accounting; never presents a cached full scan as live."""
+    def __init__(self, base):
+        self.base, self.started = base, base.started
+        self.full_records, self.light_count, self.latest = [], 0, None
+        self.control = inventory(BUNDLE)
+        self.baseline_output = 0
+        self.last_full = None
+        self.last_read_check = 0.0
+
+    def full(self, label):
+        future_absent()
+        pf.need(inventory(BUNDLE) == self.control, 'sealed control source tree changed before full check')
+        snapshot = self.base.check()
+        pf.need(inventory(BUNDLE) == self.control, 'sealed control source tree changed during full check')
+        self.last_full = snapshot
+        self.baseline_output = snapshot['values']['own_output_bytes']
+        self.full_records.append(dict(boundary=label, snapshot=snapshot))
+        self.latest = dict(mode='full_original_resource_scan', boundary=label, snapshot=snapshot)
+        return self.latest
+
+    def check(self):
+        elapsed, peak = owner_budget(self.started)
+        future_absent()
+        pf.need(self.last_full is not None, 'actual full boundary check required')
+        pf.need(inventory(BUNDLE) == self.control, 'sealed control source tree changed during a stage')
+        checked_paths = set()
+        live_pins = {}
+        def no_links_once(path):
+            for part in (path, *path.parents):
+                if part not in checked_paths:
+                    pf.need(not part.is_symlink(), 'symlink in live pinned path')
+                    checked_paths.add(part)
+        for row in self.base.bindings['history']:
+            path = Path(row['current_path'])
+            no_links_once(path)
+            if row['current'] is None:
+                pf.need(not os.path.lexists(path), 'historical absent input appeared')
+            else:
+                live_pins[row['current']['path']] = row['current']
+        pins = [*self.base.plan['source_pins'].values(), *self.base.dependencies,
+                self.base.plan['binding_manifest_pin'], *self.base.bindings['runtime']['files'].values(),
+                self.base.bindings['runtime']['seal']]
+        for pin in pins:
+            prior = live_pins.get(pin['path'])
+            pf.need(prior is None or pf.same_json(prior, pin), 'conflicting live pin')
+            live_pins[pin['path']] = pin
+        for pin in live_pins.values():
+            path = Path(pin['path'])
+            no_links_once(path)
+            pf.need(pf.identity(path.lstat()) == pin['identity'], 'live input/source current7 changed')
+        entries = inventory(OUT)
+        output_bytes = sum(row[4] for row in entries.values())
+        growth = max(0, output_bytes - self.baseline_output)
+        values = self.last_full['values']
+        checks = dict(output=output_bytes < OUTPUT_BOUND,
+            fresh=values['fresh_reserved_bytes'] + growth < pf.CAPS['fresh_bytes'],
+            history=values['history_reserved_bytes'] + growth < pf.CAPS['history_bytes'],
+            source=values['own_source_reserved_bytes'] < SOURCE_BOUND,
+            free=values['free_after_reserves_bytes'] - growth >= pf.CAPS['free_floor_bytes'])
+        pf.need(all(checks.values()), 'live own-output growth exceeded resource reserve')
+        owner_budget(self.started)
+        self.light_count += 1
+        self.latest = dict(mode='live_owner_current7_and_output_growth_only', elapsed_seconds=elapsed,
+            owner_peak_rss_bytes=peak, own_output_bytes=output_bytes, growth_since_full_bytes=growth,
+            full_boundary_index=len(self.full_records)-1, checks=checks,
+            historical_trees_rescanned=False, hard_memory_ceiling_proven=False)
+        return self.latest
+
+    def checkpoint(self):
+        owner_budget(self.started)
+        if time.monotonic() - self.last_read_check >= 0.5:
+            self.check()
+            self.last_read_check = time.monotonic()
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
