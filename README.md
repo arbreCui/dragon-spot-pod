@@ -8,6 +8,8 @@ The current release target is one D4-A component case, not an IRENA full core.
 项目输入、最终结果和精简保留范围见
 [SPOT 输入与最终结果](INPUTS_AND_RESULTS.md)。该文档按实验主线汇总，
 无需从逐次运行和清理记录中查找最终结论。
+当前环境、快速测试、保存证据和 Host 只读核验入口统一列在
+[验证入口表](validation/README.md#current-entry-points)。
 
 Earlier axial-material progress record (2026-10-11):
 [SPOT progress report](validation/axial_material/SPOT_CURRENT_PROGRESS_20261011_2250.txt).
@@ -30,7 +32,7 @@ supported entry from historical full-replay commands.
 The [validation plan](SPOT_doc/validation_plan.md) defines a finite sequence of
 error-isolation and accuracy/cost experiments. The [saved-evidence report](validation/d4_reference/d4a_evidence_report.md)
 puts completed-map convergence, CE differences and total cost side by side;
-regenerate it with `make spot-evidence` without compilation or transport.
+inspect it with `sh script/spot-env.sh make spot-evidence` without compilation or transport.
 The original execution history remains in the [D4 handoff](validation/iterative/d4a_final_validation_handoff.md).
 
 For each energy group, form one volume-weighted radial POD basis from offline
@@ -204,20 +206,23 @@ multi-assembly coupling and IRENA full-core validation remain unestablished.
 
 ## Build and use
 
+Use the [current validation entry table](validation/README.md#current-entry-points)
+to choose between saved-evidence checks and short execution tests.
 For the restored macOS workspace, use the project environment entry point.
 It selects Python 3.12 and GNU Fortran 15.2 from the sibling `_tools` directory
 (override its location with `SPOT_TOOLS_ROOT`), keeps caches local, and uses
 one thread for the software tests:
 
 ```sh
-sh script/spot-env.sh python3 script/check_spot_environment.py
+sh script/spot-env.sh python3 -B script/check_spot_environment.py
 sh script/spot-env.sh make spot-fast
 ```
 
 The environment check imports NumPy/SciPy/h5py/OpenMC, compiles and runs a
 tiny Fortran program, checks Dragon with an ECHO-only deck, and creates a
 synthetic route contract. It performs no transport solve. `spot-fast` uses
-temporary working directories and synthetic software tests. Python 3.10 or
+temporary working directories for Python regressions and short compiled/native
+component tests; it is not a read-only command. Python 3.10 or
 newer is required by these tests. The recovered Python environment is suitable
 for software regression; it does not certify the pinned historical numerical
 replay environment.
@@ -244,15 +249,9 @@ and [three short probes](validation/artifacts/a1b2a3-rebuilt-host-admission-2026
 have also passed. Read-only revalidation remains required before any later use;
 admission does not start engineering work.
 
-Recheck the comparison and new binding without starting a solver:
-
-```sh
-sh script/spot-env.sh python3 -B runtime/a1b2a3/compare_runtime.py verify
-sh script/spot-env.sh python3 -B validation/axial_material/a1b2a3_rebuilt_preflight.py check \
-  --manifest-sha256 c0075e482b0f9d12bda566b797167aecbd0fe60c1ac284710b6ea86d5e608e58
-```
-
-These checks verify full hashes, current filesystem identities, ordered input
+The [read-only successor checks](runtime/a1b2a3/README.md#read-only-successor-checks)
+give the exact comparison, sealed-binding and saved Host-admission commands.
+They verify full hashes, current filesystem identities, ordered input
 roles and saved bounded-execution evidence. They do not create an execution
 claim or start engineering stages. The dated candidate/comparison paths are
 already used evidence locations; do not delete them to repeat preparation or
@@ -313,9 +312,9 @@ The **generic solver and software tests** can be built in a separate, inactive
 checkout. Keep builds away from a frozen calculation:
 
 ```sh
-make -C src -j2
-make -C validation/iterative -j2
-make spot-fast
+sh script/spot-env.sh make -C src -j2
+sh script/spot-env.sh make -C validation/iterative -j2
+sh script/spot-env.sh make spot-fast
 ```
 
 `SPOT ACTIVE FAST PASS` covers software contracts and algebra, not physical
