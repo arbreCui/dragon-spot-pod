@@ -309,7 +309,7 @@ tests, full fast suite and saved-evidence verification passed. See the
 for the quantity's meaning and read-only checks. No retry or long transport
 was started.
 
-The latest [grouped diagnostic](validation/artifacts/a1b2a3-axial-grouped-test-20261022/RESULT.json)
+The preceding [grouped diagnostic](validation/artifacts/a1b2a3-axial-grouped-test-20261022/RESULT.json)
 resolves that value to group 313 (1.381–1.410 eV): its maximum update is
 1.2524603023e-9 divided by maximum new flux 2.6395164767e-9, both at
 A1 axial cell 10/radial region 2. The same group's absolute update and flux
@@ -322,6 +322,23 @@ full fast suite and saved-result verification passed. See the
 [grouped guide](runtime/a1b2a3/README.md#grouped-residual-and-region-diagnostics-2026-10-22)
 and [same result document](INPUTS_AND_RESULTS.md) for evidence and limitations.
 No retry, extended budget or long transport was started.
+
+The latest [source-term diagnostic](validation/artifacts/a1b2a3-axial-sourceterm-test-20261022/RESULT.json)
+reuses initialization and completes inner iterations 1–40 within the original
+20-second trial, then stops during inner 41. At group 313 / A1 cell 10,
+the iteration-38 local scattering source falls 32.82% from iteration 37,
+while flux falls 32.18%. The fixed projected fission source contributes about
+0.0199% of that iteration's projected total source; measured B² is zero, so
+the SIGS RHS correction is zero. Radial and axial leakage actions are recorded
+separately in the actual reduced angular equation. The original operator
+coefficients and all overlapping first-38 observations match saved evidence.
+These observations locate the changing source without establishing a unique
+physical cause or a convergence-time estimate. Forty new pure tests, the full
+fast suite and saved-evidence verification pass; execution remains
+`STOPPED_NO_RETRY`, with no final axial solution. See the
+[source-term guide](runtime/a1b2a3/README.md#source-term-and-leakage-diagnostics-2026-10-22)
+and [same result document](INPUTS_AND_RESULTS.md). No retry or long transport
+was started.
 
 The 2026-10-20 [binding manifest](validation/artifacts/a1b2a3-local-preflight-20261020/local_bindings.json),
 [Host admission](validation/artifacts/a1b2a3-local-host-admission-20261020/HOST_ADMISSION.json)
