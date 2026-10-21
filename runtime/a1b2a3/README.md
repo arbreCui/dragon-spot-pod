@@ -8,7 +8,7 @@ rewrites a historical seal, or grants the new binaries Host admission.
 The [current validation entry table](../../validation/README.md#current-entry-points)
 is the project-wide command index. For existing evidence, use the
 [read-only successor checks](#read-only-successor-checks) or the
-[latest saved residual verification](#inner-iteration-and-residual-diagnostics-2026-10-22).
+[latest saved grouped verification](#grouped-residual-and-region-diagnostics-2026-10-22).
 The latter verifies a stopped diagnostic trial, not a completed axial solution.
 
 The default action only verifies sources. From the repository root on the
@@ -500,3 +500,116 @@ diagnostic consistency; it preserves `execution_status=STOPPED_NO_RETRY` and
 grants no scientific acceptance. The latest observations are summarized in
 [INPUTS_AND_RESULTS.md](../../INPUTS_AND_RESULTS.md), alongside the unchanged
 historical outcomes and the earlier backup's explicit scope.
+
+## Grouped residual and region diagnostics, 2026-10-22
+
+`grouped_build.py` derives a separate runtime with 41 input-only diagnostic
+CALLs in four base sources and `grouped_logger.f90`. Erasing the added blocks
+recovers the original bytes; the 67 overlays, mathematics and link order are
+unchanged. The fresh build passed all 117 commands in 89.6964 seconds. Its
+132-file candidate (15,412,246 bytes) includes the derived source and build
+logs, and verifies after removing 150,070,242 bytes of temporary build/export
+trees. Building does not run transport or grant numerical equivalence.
+
+The phase stream retains `SPOT_RESIDUAL_V1` and its unchanged, pinned parser.
+An independent `SPOT_GROUPED_V1` stream captures the original numerator and
+denominator before the old flux is overwritten, the actual post-division
+ratio, both extrema's region/index and old/new values, negative-value counts,
+finite/zero-denominator checks and the actual acceleration branch. Each stream
+has an 8192-record ceiling. Every active group participates in native capture
+and maximum checks; outer-1 inner iterations 1, 25 and 38 print all active
+groups, while other checks print the top three (lowest group wins a tie).
+Readback recomputes each printed difference and ratio exactly, validates
+KEYFLX and cross-checks the maximum against the original `INNER_CHECK`.
+FULL samples also support independent reduction over every active group.
+Truncation or invalid diagnostics never grant convergence or scientific success.
+
+The complete synthetic logger-only run emits two 8192-record streams totaling
+5,475,412 bytes and covers all 740 inner iterations of outer 1. The grouped
+parser caps the combined log at 16 MiB; stripping the separate group records
+preserves line numbers for the original phase parser and its 8 MiB cap. The
+Host output cap remains 128 MiB. Eleven new builder tests, 26 parser/Host/FD
+tests, the full fast suite, D4 saved-result checks and independent source
+review passed. Pure checks and saved-candidate verification:
+
+```sh
+sh script/spot-env.sh python3 -B runtime/a1b2a3/grouped_build.py check
+sh script/spot-env.sh python3 -B runtime/a1b2a3/test_grouped_build.py
+sh script/spot-env.sh python3 -B runtime/a1b2a3/grouped_build.py verify \
+  ${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-grouped-runtime-20261022
+sh script/spot-env.sh python3 -B validation/axial_material/test_a1b2a3_axial_grouped.py
+```
+
+Another build uses `grouped_build.py build` with fresh `--export`, `--output`
+(both outside the checkout) and `--candidate` paths. The dated candidate,
+plan and output below are consumed evidence, not reusable execution targets.
+
+The single bounded trial reused the exact ten original initialization inputs
+and alias-corrected deck. It saved 285 phase records and 1205 group records,
+completing inner 1–38 with FULL samples of 370, 339 and 315 active groups.
+All first-38 measured norms, active-group transitions and inner states match
+the preceding residual trial exactly; this does not prove full-field numerical
+equivalence. This trial's final marker is only inner-39 `INNER_BEGIN`, at
+17.851440 seconds relative to its first marker; no sweep entry was observed.
+The preceding trial's later marker cannot be borrowed to extend this boundary.
+
+At iteration 38, group 313 (1.380980968–1.410007000 eV) has the largest update:
+1.252460302347841e-9 / 2.6395164766969123e-9 = 0.4745036878554243.
+Both extrema are IR58 / scalar KEYFLX172: A1 cell 10, radial local region 2,
+z=28.125–31.25 cm. The old value is 3.891976779044753e-9, so the point falls
+32.18% relative to its old value; the original criterion divides by the new
+value. Neighboring groups 312 and 314 also exceed 0.47. For group 313 alone,
+iteration 25→38 reduces the numerator about 1070.55-fold and denominator
+628.42-fold; the ratio decreases 41.30%. The numerator's argmax moves from
+IR87 to IR58, so this is a group-norm comparison, not one point's trajectory.
+The smallest denominator belongs to group 370 but its ratio is only 0.06933;
+315 active groups are finite/nonzero, and 313 still fail the original tolerance.
+Group 95 has denominator 0.02136 and ratio 0.40035, so low flux magnitude
+does not explain every large update in the active spectrum.
+
+The typed saved track has 384 regions (8 radial × 48 axial), NUNKNO1800 and
+scalar KEYFLX(IR)=3IR−2. Region ordering is radial-major. The energy grid is
+read from the actual macro and matches all three PACK macros. Current axial
+`ACCE 3 0` gives NCPTM4/NCTOT3, and every observed check reports accel0/ZMU1.
+INSB1 selects the vector source-update branch. These source facts do not
+identify a particular scattering term as the cause of slow convergence.
+With fixed rank 1, physical flux is a radial basis times an axial coefficient;
+an extrema location can reflect the basis amplitude and is not evidence of a
+material-specific physical hotspot. This remains a flux-update norm, not an
+equation residual, coupled defect or qualified physical error.
+
+The original 20-second stage wall/CPU, 300-second Host, single-thread and
+512 MiB sampled RSS limits were retained. Watchdog wall cap after setup was
+19.871173 seconds, child duration 19.987627 seconds and stage duration
+20.121533 seconds including stop latency; Host duration was 36.469505 seconds.
+Sampled child RSS peaked at 169.125 MiB; the Host's recorded peak was
+185.531 MiB. The wall cap stopped the child with −15 and the Host exited 2.
+`STOPPED_NO_RETRY`, empty completed/scientific fields and no `ax_current.xsm`
+remain the outcome. There was no retry, extra time, initialization rerun or
+long transport. Sampled RSS does not establish an instantaneous hard ceiling.
+
+Recheck the saved outcome without native execution (compact output):
+
+```sh
+sh script/spot-env.sh python3 -B - <<'PY'
+import json
+import sys
+sys.path.insert(0, 'validation/axial_material')
+import a1b2a3_axial_grouped as host
+plan = host.pf.stable_pin(host.PLAN_PATH)
+result = host.pf.stable_pin(host.RESULT)
+if plan['sha256'] != '04e1abd7324b72635407afb7be8d7b8b9ece7b3448370202d9411d567eb0c52a':
+    raise RuntimeError('grouped plan changed')
+if result['sha256'] != 'b42ca3d48ab8f0b3555a2b57229ceffce439aa4fb5bb8cab584a1ea9aca094eb':
+    raise RuntimeError('grouped result changed')
+checked = host.verify(plan, result)
+print(json.dumps({key: checked[key] for key in
+    ('status', 'execution_status', 'completed_stages', 'native_started')}))
+PY
+```
+
+`PASS_SAVED_GROUPED_EVIDENCE` verifies the recorded diagnostics and identities
+while preserving the stopped status. See [INPUTS_AND_RESULTS.md](../../INPUTS_AND_RESULTS.md)
+for exact mapped extrema, same-group comparisons, the original result and
+independent audit. The earlier supplemental backup excludes both the later
+residual and grouped profiles; its archived contents were not changed here.
