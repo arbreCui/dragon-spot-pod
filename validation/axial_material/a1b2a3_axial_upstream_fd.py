@@ -53,7 +53,7 @@ SOURCETERM_PLAN_SHA = '4a91bc7077c68860e9419216fd071a9e2298b6f36b057b375a356bce0
 SOURCETERM_RESULT_SHA = 'a022026a210e2a03301acf02f4b29d70ccb0fdd7fde91484c2b2047ff561b370'
 SOURCETERM_READBACK = ROOT / 'validation/axial_material/a1b2a3_axial_sourceterm_readback.py'
 SOURCETERM_READBACK_SHA = '3dbe1bb6c4a08710f9ca8f34844feb7c681bbe4d89487613fee6842b110edad7'
-FRESH_BUDGET_BYTES = 2**31
+FRESH_BUDGET_BYTES = 18 * 2**27
 STAGE_CAPS = {'axial': 20}
 INPUT_NAMES = ('plane3_rcon.xsm', 'radial1.bin', 'radial2.bin', 'radial3.bin',
     'basis.xsm', 'axial_track_unmarked.xsm', 'axial_macro.xsm', 'axial_track.xsm', 'global_rcon.xsm', 'initial_system.xsm')

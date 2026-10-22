@@ -787,7 +787,7 @@ candidate, plan and output are evidence, not reusable execution destinations.
 See [INPUTS_AND_RESULTS.md](../../INPUTS_AND_RESULTS.md) for the full analysis,
 verification records and unchanged historical outcomes.
 
-## Upstream diagnostics prepared, 2026-10-22
+## Upstream diagnostics, 2026-10-22
 
 `upstream_build.py` adds a fifth independent stream for 307/308/309 and their
 nine scattering transfers to 310/311/312. It records each upstream group's
@@ -803,21 +803,33 @@ fast suite passed. The synthetic five-stream log is 31,088,005 bytes, below
 the original 32 MiB limit; the fifth stream also has its own 4 MiB/4096-event
 cap. These checks did not execute engineering transport.
 
-This profile is **prepared, not admitted or executed**. Its original 2 GiB disk
-limit remains in code while the proposed profile-only 2.25 GiB allowance awaits
-confirmation. The earlier 2.125 GiB approval applied only to the preceding
-trial. No new PLAN, source-review admission or output directory exists. The
-20-second wall/CPU, 512 MiB sampled RSS, 300-second Host, single-thread,
-128 MiB output and no-retry limits remain unchanged.
+The user approved a **profile-only 2.25 GiB disk allowance**, followed by a
+new PLAN and independent source review. One axial trial reused the ten saved
+inputs without rerunning initialization. It recorded 40 complete upstream
+blocks (680 events), then ended `STOPPED_NO_RETRY` at the wall-time limit.
+The watchdog observed 19.993251 seconds and a sampled peak of 189.40625 MiB;
+the Host took 37.179085 seconds. No `ax_current.xsm`, final axial solution or
+convergence claim was produced, and no diagnostic or cleanup error occurred.
 
-Read-only candidate checks:
+All 3,077 non-time records from the preceding four streams matched the
+donor-flow trial exactly. This supports comparison of the observed numerical
+updates; it does not establish a complete physical cause or convergence.
+The configured 20-second wall/CPU, 512 MiB sampled RSS, 300-second Host,
+single-thread, 128 MiB output and no-retry limits remained unchanged. Sampled
+RSS is not a proof of an instantaneous hard memory ceiling.
+
+The complete read-only verifier returned `PASS_SAVED_UPSTREAM_EVIDENCE` with
+execution status still `STOPPED_NO_RETRY`. To recheck the saved evidence from
+the repository root, without executing a native stage:
 
 ```sh
-sh script/spot-env.sh python3 -B runtime/a1b2a3/upstream_build.py check
-sh script/spot-env.sh python3 -B runtime/a1b2a3/upstream_build.py verify \
-  ${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-upstream-runtime-20261022
+sh script/spot-env.sh python3 -B \
+  validation/artifacts/a1b2a3-axial-upstream-plan-20261022/VERIFY_SAVED_COMPACT.py
 ```
 
+The helper runs the full pinned Host verifier and prints a compact receipt;
+all diagnostic checks still run. Its PLAN and RESULT hashes are fixed, and
+the full diagnostic remains in `RESULT.json`. The dated candidate, plan and
+output are retained evidence, not reusable execution destinations.
 See [INPUTS_AND_RESULTS.md](../../INPUTS_AND_RESULTS.md) for the coefficient
-readback, budget calculation and pending execution boundary. Static inputs
-and synthetic logger fixtures do not establish new dynamic scientific results.
+readback, upstream analysis and actual execution and verification receipts.
