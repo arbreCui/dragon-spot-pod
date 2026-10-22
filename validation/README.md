@@ -21,6 +21,7 @@ checks from commands that compile or execute short native programs.
 | Revalidate the preceding upstream306 trial | [Saved upstream306 verification](../runtime/a1b2a3/README.md#upstream306-diagnostics-2026-10-22) | One trial with a profile-only 2.375 GiB disk allowance recorded 32 complete blocks/736 events and stopped at the wall-time limit. It observes 304/305/306 supply and 310/311 feedback; attribution uses inner 31→32. The complete saved verifier returned `PASS_SAVED_UPSTREAM306_EVIDENCE`, preserving `STOPPED_NO_RETRY` and no final axial solution. Original time/memory and one-attempt limits remain unchanged. |
 | Revalidate the preceding upstream303 trial | [Saved-only upstream303 recovery verification](../runtime/a1b2a3/README.md#upstream303-diagnostics-2026-10-22) | One trial with its own approved 2.375 GiB disk allowance recorded 40 blocks/920 events; attribution uses inner 39→40. The result is `STOPPED_NO_RETRY`, without a final axial solution. The original Host CLI exited 1 after saving the result because its generic 16 MiB metadata reader rejected it. A separate exact-file bounded loader preserves all original saved-verification checks and returned `PASS_SAVED_UPSTREAM303_EVIDENCE_RECOVERY`. Use the documented temporary-copy entry; do not replay the used run. |
 | Revalidate the preceding upstream300 trial | [Upstream300 saved verification](../runtime/a1b2a3/README.md#upstream300-diagnostics-2026-10-23) | Its sole trial with a profile-only 2.5 GiB disk allowance saved 39 complete captures/897 events, then stopped at the original wall-time limit; CLI exit 2 and saved-result readback were normal. The complete pinned Host verifier returned `PASS_SAVED_UPSTREAM300_EVIDENCE`, preserving `STOPPED_NO_RETRY`. The helper verifies the full data and shortens only stdout. Original time/memory/thread/attempt limits and generic 16 MiB metadata bounds remain; only the two fixed RESULT files use the strict 32 MiB reader. |
+| Revalidate the latest upstream294 failed attempt | [Saved permission-attempt check](../runtime/a1b2a3/README.md#upstream294-additional-authorized-attempt-stopped-at-fd-validation-2026-10-23) | Reads the complete pinned failed result; no solver execution. PASS confirms retained failure evidence, with zero diagnostic events and no new scientific result. |
 | Revalidate the latest upstream297 trial | [Upstream297 saved checks](../runtime/a1b2a3/README.md#upstream297-diagnostics-2026-10-23) | Its sole trial, with a separately approved 2.5 GiB disk allowance, saved 36 complete captures/828 events and stopped at the original wall-time limit. `STOPPED_NO_RETRY`, no final axial solution. The first saved Host recheck refused a 15,330-byte excess over the unchanged 8 MiB source cap; the derived analysis was losslessly compressed without changing any cap. A separate invocation without `spot-env.sh` was refused and retained. The complete Host recheck then returned `PASS_SAVED_UPSTREAM297_EVIDENCE` with actual exit 0 under the correct environment; the archived-science review also passed. The helper runs the full pinned verifier and shortens only stdout. |
 
 Upstream294 received a **round-only 2.625 GiB** disk allowance; its 18 builder
@@ -37,6 +38,16 @@ isolated the default-sandbox RSS permission failure and confirmed sampling
 in an explicitly permitted scope; it ran neither the Host nor Dragon and
 did not retry the attempt. See the [saved failure and read-only
 entry](../runtime/a1b2a3/README.md#upstream294-diagnostics-stopped-before-solver-execution-2026-10-23).
+
+A separately authorized upstream294 attempt used fresh
+`upstream294-permission` paths with the same 2.625 GiB and all original
+limits. Its same-Host RSS preflight passed (6816 KiB), but the FD child then
+exited 1 with `OWNED_REGULAR_FILE_REQUIRED`: the new root-owned `/bin/ps`
+support dependency was rejected by the original user-owned-file rule.
+The result is `STOPPED_NO_RETRY`, without a pre-exec receipt, solver
+execution, final axial field or any tenth-stream observation. No scientific
+analysis/gzip/review was produced; there is no authorization for another
+attempt. See the [additional-attempt failure](../runtime/a1b2a3/README.md#upstream294-additional-authorized-attempt-stopped-at-fd-validation-2026-10-23).
 
 Upstream297 is the latest profile with solver observations. Its original 20-second wall/CPU,
 512 MiB sampled RSS, 300-second Host, one-thread and one-attempt/no-retry
