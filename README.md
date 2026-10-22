@@ -354,6 +354,15 @@ final axial solution, retry or long transport. See the
 [donor-flow guide](runtime/a1b2a3/README.md#donor-flow-diagnostics-2026-10-22)
 and [same result document](INPUTS_AND_RESULTS.md) for evidence and limits.
 
+The next upstream diagnostic for groups 307/308/309 and their nine transfers to
+310/311/312 is built and passes its 44 pure tests and the full fast suite.
+It has not run: this profile still needs confirmation of the proposed 2.25 GiB
+disk allowance; the preceding 2.125 GiB permission was limited to that trial.
+Its 20-second wall/CPU, 512 MiB sampled RSS and 300-second Host limits are unchanged.
+See the [upstream preparation](runtime/a1b2a3/README.md#upstream-diagnostics-prepared-2026-10-22)
+and [result document](INPUTS_AND_RESULTS.md). The donor-flow result above remains
+the latest executed axial trial.
+
 The 2026-10-20 [binding manifest](validation/artifacts/a1b2a3-local-preflight-20261020/local_bindings.json),
 [Host admission](validation/artifacts/a1b2a3-local-host-admission-20261020/HOST_ADMISSION.json)
 and [three-stage short-test result](validation/artifacts/a1b2a3-local-host-admission-20261020/SMOKE_RESULT.json)
