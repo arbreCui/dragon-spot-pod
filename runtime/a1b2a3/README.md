@@ -6,7 +6,7 @@ external directory. It never replaces the binaries bound by the current Host,
 rewrites a historical seal, or grants the new binaries Host admission.
 
 The [current validation entry table](../../validation/README.md#current-entry-points)
-is the project-wide command index. The latest executed profile is
+is the project-wide command index. The latest profile with solver observations is
 [upstream297](#upstream297-diagnostics-2026-10-23), with a separately approved
 2.5 GiB disk working-set allowance and unchanged 20-second/512-MiB limits.
 Its sole trial stopped at the wall-time limit without convergence. The
@@ -1194,3 +1194,60 @@ sh ${SPOT_ROOT}/script/spot-env.sh python3 -B \
 Candidate or saved-evidence verification does not grant scientific
 acceptance. See [INPUTS_AND_RESULTS.md](../../INPUTS_AND_RESULTS.md) for the
 scientific conclusions and the separate execution/verification outcomes.
+
+## Upstream294 diagnostics: stopped before solver execution (2026-10-23)
+
+The tenth stream is designed to observe 292/293/294, their nine transfers to
+295/296/297 and twelve feedback edges from 298/299. All nine preceding
+streams and the mathematical source are preserved after removal of logging
+calls (105 total). The 18 builder tests, 47 reader/Host/FD tests, full fast
+suite, synthetic checks and normal 117-command build passed. The verified
+candidate has 133 files and 15,916,101 bytes; preparation and source review
+also passed.
+
+The user explicitly approved **2.625 GiB for this round's disk working set
+only**. All original limits remain: 20-second axial wall/CPU, 512 MiB sampled
+RSS, 300-second Host, one thread, one attempt, no retry, 128 MiB output,
+32 MiB total log and 8 MiB source/control budget. The tenth stream keeps its
+4 MiB/4096-event cap. The analysis writer is prepared to retain all fields
+as bounded single-member gzip; this failed attempt produced no new scientific
+analysis or observations.
+
+The sole attempt saved
+[RESULT.json](../../validation/artifacts/a1b2a3-axial-upstream294-test-20261023/RESULT.json)
+as `STOPPED_NO_RETRY` after `/bin/ps` monitoring raised `PermissionError`.
+The Python FD child (PID 22753) was created and then terminated with return
+code −15. Its mandatory `FD_before_exec` receipt was absent; the sealed FD
+code writes and fsyncs that receipt before its only solver `execve`.
+Therefore the solver did not execute. The axial log is empty, all ten
+streams have zero events, and no `ax_current.xsm` exists. No claim about
+292–294 source propagation, convergence or physical accuracy follows.
+
+The watchdog observed 0.286031 s, the stage 0.460788 s and the Host
+23.559545 s. All ten copied inputs (36,524,992 bytes) and three original
+read-only FD inputs retained their full hashes and identities. The child
+PID/process group is absent. No second attempt or long transport ran;
+upstream297 remains the latest profile with solver observations.
+
+A separate harmless Python-child preflight reproduced the RSS permission
+failure in the default sandbox and successfully sampled 1504 KiB in an
+explicitly permitted execution scope. Both children were reaped; this
+isolated the monitoring permission issue without running the Host or Dragon
+or retrying the attempt. The actual receipts are retained in
+[RSS_PERMISSION_PREFLIGHT_TOOLS.json](../../validation/artifacts/a1b2a3-axial-upstream294-plan-20261023/RSS_PERMISSION_PREFLIGHT_TOOLS.json).
+
+The complete original Host saved verifier returned actual exit 0,
+`PASS_SAVED_UPSTREAM294_EVIDENCE`, with execution still `STOPPED_NO_RETRY`,
+`native_started=false` and no physical qualification. This PASS verifies
+the failed execution evidence; it does not turn the attempt into a solver
+success. The saved-evidence entry is read-only:
+
+```sh
+sh ${SPOT_ROOT}/script/spot-env.sh python3 -B \
+  ${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-upstream294-plan-20261023/VERIFY_SAVED_COMPACT.py
+```
+
+The helper executes the complete pinned Host verifier and shortens only
+stdout. It does not run the solver. The dated plan/output paths are already
+used and must not be replayed. See [INPUTS_AND_RESULTS.md](../../INPUTS_AND_RESULTS.md)
+for the retained failure and unchanged preceding scientific conclusions.
