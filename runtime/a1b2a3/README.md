@@ -6,14 +6,15 @@ external directory. It never replaces the binaries bound by the current Host,
 rewrites a historical seal, or grants the new binaries Host admission.
 
 The [current validation entry table](../../validation/README.md#current-entry-points)
-is the project-wide command index. For existing evidence, use the
-[read-only successor checks](#read-only-successor-checks) or the
-[latest upstream303 saved-only verification](#upstream303-diagnostics-2026-10-22).
-The latter verifies a stopped diagnostic trial, not a completed axial solution.
-The upstream303 profile used a separately approved 2.375 GiB disk working-set
-limit for its sole short trial; its original time and memory limits remained.
-Its original CLI readback failure is preserved alongside the independent
-saved-only verification described below.
+is the project-wide command index. The latest executed profile is
+[upstream300](#upstream300-diagnostics-2026-10-23), with a separately approved
+2.5 GiB disk working-set allowance and unchanged 20-second/512-MiB limits.
+Its sole trial stopped at the wall-time limit without convergence; the complete
+saved-evidence verifier passed. Existing
+[read-only successor checks](#read-only-successor-checks) and the preceding
+[upstream303 saved-only verification](#upstream303-diagnostics-2026-10-22)
+remain available. Upstream303 retains its stopped result, original CLI exit 1
+and separate saved-only recovery exit 0; none establishes axial convergence.
 
 The default action only verifies sources. From the repository root on the
 restored macOS arm64 machine:
@@ -911,7 +912,7 @@ one-attempt limits were unchanged. Sampling and termination add latency;
 sampled RSS does not establish an instantaneous hard memory ceiling.
 
 All 3,655 overlapping non-clock records from the preceding six streams match
-the upstream306 trial exactly. The latest adjacent-step attribution uses
+the upstream306 trial exactly. That trial's adjacent-step attribution uses
 inner 39→40 at IR58/floor10. Group-307 feedback is already contained in the
 external source; the remaining-source change is a derived difference that
 includes reduction rounding. These numerical observations do not establish
@@ -994,3 +995,102 @@ These dated runtime, plan and output directories are already used evidence;
 do not replay preparation or execution into them. See
 [INPUTS_AND_RESULTS.md](../../INPUTS_AND_RESULTS.md) for the analysis, original
 CLI failure, recovery evidence and unchanged historical outcomes.
+
+## Upstream300 diagnostics, 2026-10-23
+
+`upstream300_build.py` adds an eighth diagnostic stream for the own sources
+and flux updates of groups 298/299/300, nine transfers to 301/302/303 and
+twelve feedback transfers from 304/305 into all six groups. Feedback is
+already included in the 367-group external source and must not be added
+twice. The actual feedback flux witnesses come from the preserved sixth
+stream. Raw and recipient-modal quantities remain separate; only adjacent
+printed observations confirm next-to-actual propagation.
+
+The previous seven-stream logger is an exact byte prefix. Erasing the eight
+new CALLs restores the preceding derived sources; erasing all 89 diagnostic
+CALLs restores the five original mathematical sources. All 117 compiler
+commands succeeded, but the original build CLI exited **1** during staging
+because of a misspelled provenance variable. That failure is preserved.
+After correcting only the new builder typo, a fresh stage reused the verified
+compiled files without recompiling, and separate stage and candidate-verify
+invocations each exited 0. The candidate contains 133 files totaling
+15,804,090 bytes. Eighteen builder tests, 43 parser/Host/FD tests and the full
+fast suite passed; the 43 relevant tests passed again after the budget change.
+The fast suite includes short native component regressions, not this
+engineering transport trial.
+
+The new `a1b2a3_axial_upstream300.py` Host has its own
+[prepared PLAN](../../validation/artifacts/a1b2a3-axial-upstream300-plan-20261023/PLAN.json)
+and `a1b2a3-axial-upstream300-{runtime,plan,test}-20261023` paths. The user
+explicitly approved **2.5 GiB (2,684,354,560 bytes) for this profile's disk
+working set only**. All original accounting roots and reservations remain.
+The 20-second wall/CPU, 512 MiB sampled child RSS, 300-second Host, one-thread,
+one-attempt/no-retry, 128 MiB output and 32 MiB total-log limits are unchanged.
+The eighth stream also has its own 4 MiB/4096-event cap. These caps do not
+promise that every stream can simultaneously exhaust its allowance.
+
+Only this profile's fixed `RESULT.json` and the exact saved upstream303
+result use a strict **less-than-32-MiB** reader. Both require full identity,
+SHA, size, no-symlink and same-FD checks. The generic metadata reader remains
+at less than 16 MiB, and the sealed upstream303 sources, result and original
+CLI exit 1 remain unchanged. Its independent saved-only recovery exit 0 is
+retained as predecessor evidence. The new PLAN and independent review must
+bind this narrow result-reading policy explicitly.
+
+The sole engineering trial reused the ten verified saved inputs without
+repeating initialization. Its
+[saved result](../../validation/artifacts/a1b2a3-axial-upstream300-test-20261023/RESULT.json)
+is `STOPPED_NO_RETRY`: 39 complete upstream300 captures (897 events) were
+recorded, and the last observed phase was inner 40 `SWEEP_BEGIN`. Inner 39's
+scalar-flux update norm was `0.43944452656712574`, above the actual stored
+threshold `5.000000058430487e-8`. This update norm is not an equation residual
+or a physical-accuracy measure. No final `ax_current.xsm`, completed axial
+solution or convergence was produced, and no retry or long transport ran.
+
+The watchdog observed 19.974187 seconds and a sampled child RSS peak of
+194.8125 MiB; Host elapsed time was 40.179458 seconds. The original CLI
+returned **2**, saving and reading the 25,352,813-byte result normally under
+its fixed-result bound. All 5,493 common non-clock records from the preceding
+seven streams matched the earlier trial exactly. Diagnostic parsing reported
+no error. Sampling and termination can add latency; sampled RSS is not an
+instantaneous hard memory guarantee.
+
+The [complete saved Host verification](../../validation/artifacts/a1b2a3-axial-upstream300-plan-20261023/VERIFICATION.json)
+returned `PASS_SAVED_UPSTREAM300_EVIDENCE` with actual exit 0 and execution
+status still `STOPPED_NO_RETRY`. An independent
+[saved-science review](../../validation/artifacts/a1b2a3-axial-upstream300-plan-20261023/SCIENCE_REVIEW.json)
+also exited 0. These checks validate observations and preserved numerical
+relations; they grant no convergence, unique physical cause or scientific
+qualification. The separate
+[final preservation audit](../../validation/artifacts/a1b2a3-axial-upstream300-plan-20261023/FINAL_INDEPENDENT_CHECK.json)
+also returned 0: 6,127 protected identities, 3,739 targeted full hashes, 32
+old trees and 148 backup metadata entries were unchanged; the old and current
+native process groups and this Host's group were absent. It did not hash
+the entire project or enlarge the existing backup.
+
+To recheck the saved evidence without a native stage:
+
+```sh
+sh script/spot-env.sh python3 -B \
+  validation/artifacts/a1b2a3-axial-upstream300-plan-20261023/VERIFY_SAVED_COMPACT.py
+```
+
+This fixed-PLAN/RESULT helper launches the complete pinned Host `verify` CLI
+in a separate Python process. The child verifies all saved inputs, outputs
+and diagnostic data; only stdout is shortened. The full diagnostic remains
+in `RESULT.json`, and the receipt records the full child stdout's length and
+SHA. This entry does not repeat the used engineering attempt.
+
+From the repository root, these commands only inspect the source derivation
+and retained candidate; they do not run engineering transport:
+
+```sh
+sh script/spot-env.sh python3 -B runtime/a1b2a3/upstream300_build.py check
+sh script/spot-env.sh python3 -B runtime/a1b2a3/upstream300_build.py verify \
+  ${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-upstream300-runtime-20261023
+```
+
+Candidate verification does not grant execution admission or scientific
+acceptance. Preserve the dated paths; they are not replay destinations.
+The [result document](../../INPUTS_AND_RESULTS.md) records the actual execution,
+source-flow analysis and saved-verification outcomes separately.
