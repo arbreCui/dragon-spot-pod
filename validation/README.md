@@ -17,6 +17,7 @@ checks from commands that compile or execute short native programs.
 | Check the dedicated A1/B2/A3 build inputs | `sh script/spot-env.sh python3 -B runtime/a1b2a3/build.py check` | Verifies the declared source closure; does not build or execute a solver. See the [source build guide](../runtime/a1b2a3/README.md). |
 | Revalidate the rebuilt runtime, bindings and Host admission | [Read-only successor checks](../runtime/a1b2a3/README.md#read-only-successor-checks) | Rechecks the 2026-10-21 comparison, sealed binding and saved independent Host admission; no execution claim or native stage. |
 | Revalidate the latest axial donor-flow trial | [Saved donor-flow verification](../runtime/a1b2a3/README.md#donor-flow-diagnostics-2026-10-22) | Runs the complete read-only verifier with compact stdout, including all four diagnostic streams. A verification PASS preserves `STOPPED_NO_RETRY`; it is not axial convergence or scientific acceptance. |
+| Inspect the prepared upstream runtime | [Upstream preparation](../runtime/a1b2a3/README.md#upstream-diagnostics-prepared-2026-10-22) | Build, 44 pure tests and full fast suite passed. No engineering run or PLAN exists; the proposed profile-only 2.25 GiB disk allowance awaits confirmation. Original time and memory limits remain unchanged. |
 
 The dated candidate, plan and trial directories have already been used.
 Their `prepare`, `run` and `smoke` commands are not replay instructions. A later

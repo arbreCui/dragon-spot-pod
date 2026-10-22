@@ -462,6 +462,30 @@ stage 时长包含采样和终止延迟，512 MiB 是采样停止规则；没有
 
 最终[独立保护与证据审计](${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-donorflow-plan-20261022/FINAL_INDEPENDENT_CHECK.json)实际退出 **0 / PASS_INDEPENDENT_EVIDENCE_AND_PRESERVATION_CHECK**：5,269 项非文档路径身份、2,925 份完整 SHA（1,697,687,389 字节）、20 份旧目录、133 份候选文件及十份复用输入均一致；本次与历史共 12 个记录进程组均已消失。审计重新解析四流、重算 V2 分析，并独立重构原 Host 完整验证 stdout，与保存的 SHA/字节数完全一致。此为所列范围的保护与证据核查，不是对全项目所有字节重哈希，也不改变 `STOPPED_NO_RETRY` 或物理资格。
 
+### 309、308、307 上游诊断准备与待确认的磁盘预算（2026-10-22）
+
+已新增 [upstream 构建入口](${SPOT_ROOT}/runtime/a1b2a3/upstream_build.py)、[Host](${SPOT_ROOT}/validation/axial_material/a1b2a3_axial_upstream.py)及独立第五条 `SPOT_UPSTREAM_V1` 诊断流，准备追踪 307、308、309 自身的旧/新通量、固定裂变源、跨群源、SIGS 与原离散算子项，并直接记录它们向 310、311、312 的九条散射供给。三上游群互相供给与其余 **367 群**的外部供给分开；这不同于前一版四群网络的 366 群外部范围。原区域值与使用接受群基函数的模态值分开保存。
+
+第五流前 **64 次内迭代连续打印**，之后打印每 16 次中的相邻一对；每次内部捕获仍进行旧/新检查，但未打印的区间不冒充独立可见证据。只有两条相邻已打印记录均存在时，才确认预测的下一轮贡献已成为真实输入。新增流独立限制 **4 MiB / 4,096 条事件**，明确记录采样缺口、冻结群与截断原因；原 **32 MiB 总日志限制**及前四条流保持不变。
+
+只读 [UPSTREAM_INPUTS.json](${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-upstream-plan-20261022/UPSTREAM_INPUTS.json) 已从同一组固定身份的 `initial_system.xsm`、`axial_track.xsm`、`axial_macro.xsm` 提取六群系数，按原 Fortran 顺序累加算子；第 10 层 `MAT1D=1` 已独立读回确认。IR58 的宏观 P0 散射系数如下，乘的是上一内迭代通量，不额外乘密度或体积：
+
+| 接受群 | 来自 307 | 来自 308 | 来自 309 |
+| --- | ---: | ---: | ---: |
+| 310 | 0.030702594668 | 0.105574421585 | 0.222260639071 |
+| 311 | 0.011486051604 | 0.053205672652 | 0.141744524240 |
+| 312 | 0.001736256760 | 0.010543680750 | 0.034923892468 |
+
+这些是保存输入的静态读回，尚不是本轮运行结果。已准备[只读传播分析器](${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-upstream-plan-20261022/UPSTREAM_ANALYSIS.py)，将核对真实 XS×通量、九条传递、三群自身源变化、原四流重叠及相邻实际复用；当前没有生成新 `UPSTREAM_ANALYSIS.json`，不能据此给出三群衰减的新增动态归因。
+
+新运行时通过 **65 处只读 CALL** 插入；删除全部诊断块精确恢复原始五份源码，仅删除新增八处也能恢复前一版派生源。旧四流日志器保持逐字节前缀。**117 条构建命令 / 97.9275 秒、16 项构建测试、28 项解析/Host/FD 测试及完整 `spot-fast` 通过**；候选 **133 文件 / 15,571,658 字节**，manifest SHA256 为 `8ed6241da33015ac54e3b1c8f7a27a635455ee6ee8ab215da447a77eba52ac83`。仅链接日志器的合成日志 **31,088,005 字节**，其中第五流 3,758,019 字节，均在原上限内；冻结夹具和仅测试用的小字节限额也通过。没有运行工程输运。
+
+目前唯一待确认项是本轮磁盘预算。上一轮用户授权明确为“仅本轮 2.125 GiB”，本轮未自动继承或扩大该例外，Host/FD 仍保留原 **2 GiB**。按[完整计费估算](${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-upstream-plan-20261022/RESOURCE_ESTIMATE.json)，现有文件及原固定预留已为 **2,198,601,454 字节**；加入类似上轮的实际输出预计约 2.1064 GiB，而完整保留新候选、控制文件及原 128 MiB 输出空间的保守规划为 **2,375,810,798 字节（约 2.2126 GiB）**。已提出仅将本轮 fresh 上限设为 **2.25 GiB（2,415,919,104 字节）**，保留全部根、历史文件和预留计费。[两行提案补丁](${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-upstream-plan-20261022/proposed_disk_budget/PROPOSED.patch)尚未应用，不构成运行准入。
+
+在获得该项确认前，不执行 prepare 或原生短测；新 `PLAN.json`、`SOURCE_REVIEW.json` 和输出目录均未生成，一次执行额度未消耗。原 **20 秒 wall/CPU、512 MiB RSS 采样停止、300 秒 Host、单线程、128 MiB 输出及一次不重试**不变。十份原初始化相关输入、全部历史结果、`RETENTION.json` 和封存备份保持不变；没有重新训练、求秩或初始化，也没有启动长时间输运。
+
+本轮[执行前保护审计](${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-upstream-plan-20261022/PRE_NATIVE_INDEPENDENT_CHECK.json)通过，核对 5,493 项旧基线、23 棵历史文件树、148 项本地备份元数据及全部候选文件；该结果仅确认保留与代码准备状态，明确不授予资源准入或科学成功。已按[精确清理台账](${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-upstream-plan-20261022/TEMPORARY_CLEANUP.json)删除本轮七个自有临时编译路径，共 **183,061,242 字节（约 174.58 MiB）**，候选、输入和检查证据保持不变。清理后以绝对目录重新校验候选通过；首次相对路径调用因路径绑定不匹配而拒绝，两次[真实回执](${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-upstream-plan-20261022/POST_CLEANUP_CANDIDATE_TOOLS.json)均保留。这次临时文件清理不改变原磁盘工作集计费范围或待确认上限。
+
 ## 第一轮文件精简
 
 2026-10-20 已按“保留输入、最终结果和必要代码”实际删除 **4,726 个中间文件、47 条过时父状态链接**。删除文件合计 **33,821,248,745 字节，约 31.50 GiB**；`validation` 的表观大小从 **141.98 GiB** 降至约 **110.49 GiB**，含新增的一份清理台账。执行结束时系统可用空间较执行前增加约 26.70 GiB；APFS 实际释放量与文件表观大小不同。

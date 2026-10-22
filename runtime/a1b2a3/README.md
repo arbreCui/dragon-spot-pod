@@ -786,3 +786,38 @@ A verification PASS preserves the stopped execution status. The dated
 candidate, plan and output are evidence, not reusable execution destinations.
 See [INPUTS_AND_RESULTS.md](../../INPUTS_AND_RESULTS.md) for the full analysis,
 verification records and unchanged historical outcomes.
+
+## Upstream diagnostics prepared, 2026-10-22
+
+`upstream_build.py` adds a fifth independent stream for 307/308/309 and their
+nine scattering transfers to 310/311/312. It records each upstream group's
+own source, old/new flux, internal network, 367 outside groups and operator
+terms, separating raw and recipient-modal quantities. The preceding four
+streams remain unchanged. The first 64 inner iterations are printed densely;
+later observations are adjacent pairs every 16 iterations, with explicit gaps.
+Only adjacent printed captures confirm next-to-actual propagation.
+
+The 117-command build passed in 97.9275 seconds, producing 133 candidate files
+(15,571,658 bytes). Sixteen build tests, 28 parser/Host/FD tests and the full
+fast suite passed. The synthetic five-stream log is 31,088,005 bytes, below
+the original 32 MiB limit; the fifth stream also has its own 4 MiB/4096-event
+cap. These checks did not execute engineering transport.
+
+This profile is **prepared, not admitted or executed**. Its original 2 GiB disk
+limit remains in code while the proposed profile-only 2.25 GiB allowance awaits
+confirmation. The earlier 2.125 GiB approval applied only to the preceding
+trial. No new PLAN, source-review admission or output directory exists. The
+20-second wall/CPU, 512 MiB sampled RSS, 300-second Host, single-thread,
+128 MiB output and no-retry limits remain unchanged.
+
+Read-only candidate checks:
+
+```sh
+sh script/spot-env.sh python3 -B runtime/a1b2a3/upstream_build.py check
+sh script/spot-env.sh python3 -B runtime/a1b2a3/upstream_build.py verify \
+  ${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-upstream-runtime-20261022
+```
+
+See [INPUTS_AND_RESULTS.md](../../INPUTS_AND_RESULTS.md) for the coefficient
+readback, budget calculation and pending execution boundary. Static inputs
+and synthetic logger fixtures do not establish new dynamic scientific results.
