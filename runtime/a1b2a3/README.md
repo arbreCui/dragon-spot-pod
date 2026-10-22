@@ -1226,8 +1226,9 @@ streams have zero events, and no `ax_current.xsm` exists. No claim about
 The watchdog observed 0.286031 s, the stage 0.460788 s and the Host
 23.559545 s. All ten copied inputs (36,524,992 bytes) and three original
 read-only FD inputs retained their full hashes and identities. The child
-PID/process group is absent. No second attempt or long transport ran;
-upstream297 remains the latest profile with solver observations.
+PID/process group is absent. This dated plan was not retried; the separately
+authorized attempt is recorded below. Upstream297 remains the latest profile
+with solver observations.
 
 A separate harmless Python-child preflight reproduced the RSS permission
 failure in the default sandbox and successfully sampled 1504 KiB in an
@@ -1251,3 +1252,53 @@ The helper executes the complete pinned Host verifier and shortens only
 stdout. It does not run the solver. The dated plan/output paths are already
 used and must not be replayed. See [INPUTS_AND_RESULTS.md](../../INPUTS_AND_RESULTS.md)
 for the retained failure and unchanged preceding scientific conclusions.
+
+
+## Upstream294 additional authorized attempt: stopped at FD validation (2026-10-23)
+
+The user explicitly authorized one additional attempt while retaining the
+original permission failure. Fresh `upstream294-permission` plan/output
+paths reused the original upstream294 runtime and initialization. All
+limits stayed unchanged: 2.625 GiB disk, 20-second axial wall/CPU,
+512 MiB sampled RSS, 300-second Host, one thread, one attempt without retry,
+128 MiB output, 32 MiB log and 8 MiB source/control budget.
+
+The new same-Host harmless RSS probe passed, sampling **6816 KiB** and
+reaping its own child before the execution claim. The original monitoring
+permission failure was resolved for this attempt. However, the engineering
+FD child (PID 33352) returned **1** before solver execution. Its 66-byte log
+contains only `FD_REFUSED: OWNED_REGULAR_FILE_REQUIRED`: the newly declared
+root-owned system `/bin/ps` support file is incompatible with the original
+FD check requiring user-owned ordinary files. This is a new validation-code
+compatibility failure, not a transport or convergence result.
+
+The saved [RESULT.json](../../validation/artifacts/a1b2a3-axial-upstream294-permission-test-20261023/RESULT.json)
+is **`STOPPED_NO_RETRY`** (78,894 bytes; SHA256
+`40fa8a8177c32bf9589df9bbcda4f9dbde7498ab179859279c40a72af3debce4`).
+The watchdog observed **0.800679 s** and **43.59375 MiB** sampled child RSS;
+the stage lasted **0.956551 s** and the Host **23.077295 s**. The mandatory
+`FD_before_exec` receipt and `ax_current.xsm` are absent, all ten diagnostic
+streams have zero events, `scientific_readback` is null and
+`cleanup_errors` is empty. The solver did not execute.
+
+No dynamic source analysis, analysis gzip or scientific review was produced.
+The existing static catalogue remains valid but does not establish dynamic
+292–294 flux, nine supply-edge contributions or twelve feedback-edge
+contributions. The added permission check's PASS is not scientific
+acceptance. This additional authorization has been consumed; no further
+attempt is authorized, and the used paths must not be replayed. The original
+294 failure and upstream297 scientific results remain separate and intact.
+
+The complete saved-failure verifier returned 0. Recheck only the retained
+failure with the following command; it does not execute transport:
+
+```sh
+sh script/spot-env.sh python3 -B validation/artifacts/a1b2a3-axial-upstream294-permission-plan-20261023/VERIFY_SAVED_COMPACT.py
+```
+
+The root-owned-tool repair is an unapplied candidate with 12 passing real
+OS/FD tests and a passing offline stage check. That offline check explicitly
+uses the historical parent PID as a fixture; it is not admission of a new
+live parent. See the [repair evidence](../../validation/artifacts/a1b2a3-axial-upstream294-permission-plan-20261023/repair/README.md).
+The final independent preservation audit passed without changing the two
+failed attempts or granting another run.

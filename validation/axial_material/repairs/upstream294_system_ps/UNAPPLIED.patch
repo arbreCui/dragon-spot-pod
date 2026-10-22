@@ -1,0 +1,136 @@
+--- ${SPOT_ROOT}/validation/axial_material/a1b2a3_axial_upstream294_permission_fd.py
++++ ${SPOT_ROOT}/validation/axial_material/a1b2a3_axial_upstream294_permission_fd.py
+@@ -4,6 +4,7 @@
+ import argparse
+ import errno
+ import fcntl
++import hashlib
+ import importlib.util
+ import json
+ import math
+@@ -128,6 +129,72 @@
+ clean_path, check_current, open_verified = pins.clean_path, pins.check_current, pins.open_verified
+ verify, read_metadata, identity, json_object = pins.verify, pins.read_metadata, pins.identity, pins.json_object
+ 
++
++
++SYSTEM_PS_PATH = '/bin/ps'
++ROLE = 'rss_ps'
++
++
++def require_system_ps_stat(info):
++    """Separate stat predicate so real temp-file ownership/modes can be tested."""
++    pins.need(stat.S_ISREG(info.st_mode) and info.st_uid == 0,
++               'ROOT_OWNED_SYSTEM_PS_REQUIRED')
++    pins.need(info.st_nlink == 1, 'SYSTEM_PS_HARDLINK_REFUSED')
++    pins.need(bool(info.st_mode & 0o111) and not (info.st_mode & 0o022),
++               'SYSTEM_PS_EXECUTABLE_NOT_GROUP_OTHER_WRITABLE')
++
++
++def check_ps_current(pin, fd=None):
++    pins.need(isinstance(pin, dict) and set(pin) == {'path','sha256','size_bytes','identity'},
++               'EXACT_SYSTEM_PS_PIN_REQUIRED')
++    pins.need(pin['path'] == SYSTEM_PS_PATH, 'EXACT_SYSTEM_PS_PATH_REQUIRED')
++    pins.need(type(pin['size_bytes']) is int and pin['size_bytes'] >= 0 and
++               isinstance(pin['identity'], list) and len(pin['identity']) == 7 and
++               all(type(value) is int for value in pin['identity']), 'INVALID_SYSTEM_PS_PIN_TYPES')
++    pins.need(isinstance(pin['sha256'], str) and len(pin['sha256']) == 64 and
++               all(char in '0123456789abcdef' for char in pin['sha256']), 'INVALID_SYSTEM_PS_SHA256')
++    path = pins.clean_path(pin['path'])
++    info = path.lstat()
++    require_system_ps_stat(info)
++    pins.need(pins.identity(info) == pin['identity'] and info.st_size == pin['size_bytes'],
++               'SYSTEM_PS_CURRENT7_MISMATCH')
++    if fd is not None:
++        opened = os.fstat(fd)
++        require_system_ps_stat(opened)
++        pins.need(pins.identity(opened) == pin['identity'], 'SYSTEM_PS_OPEN_FD_CURRENT7_MISMATCH')
++        pins.need(fcntl.fcntl(fd, fcntl.F_GETFL) & os.O_ACCMODE == os.O_RDONLY,
++                   'SYSTEM_PS_OPEN_FD_NOT_READONLY')
++    return path
++
++
++def verify_ps(pin):
++    path = check_ps_current(pin)
++    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
++    try:
++        check_ps_current(pin, fd)
++        digest, count = hashlib.sha256(), 0
++        while block := os.read(fd, 2**20):
++            digest.update(block)
++            count += len(block)
++        pins.need(count == pin['size_bytes'] and digest.hexdigest() == pin['sha256'],
++                   'SYSTEM_PS_COMPLETE_SHA_MISMATCH')
++        check_ps_current(pin, fd)
++    finally:
++        os.close(fd)
++
++
++def verify_support(role, pin):
++    if role == ROLE:
++        verify_ps(pin)
++    else:
++        pins.verify(pin)
++
++
++def check_support(role, pin):
++    if role == ROLE:
++        check_ps_current(pin)
++    else:
++        pins.check_current(pin)
+ 
+ 
+ def permission_authorization():
+@@ -337,8 +404,11 @@
+     need(type(plan.get('result_metadata_bound_bytes')) is int and
+          plan['result_metadata_bound_bytes'] == RESULT_METADATA_BOUND, 'RESULT_ONLY_METADATA_BOUND')
+     verify(upstream303_plan); verify(upstream303_result)
+-    for pin in [*plan['source_pins'].values(), *plan['support_pins'].values()]:
++    for pin in plan['source_pins'].values():
+         verify(pin)
++        checkpoint()
++    for role, pin in plan['support_pins'].items():
++        verify_support(role, pin)
+         checkpoint()
+     pp, rp = plan['predecessor_plan_pin'], plan['predecessor_result_pin']
+     need(pp['path'] == str(PREDECESSOR_CONTROL / 'PLAN.json') and pp['sha256'] == PREDECESSOR_PLAN_SHA and
+@@ -486,9 +556,10 @@
+                     plan['prior_residual_plan_pin'], plan['prior_residual_result_pin'],
+                     plan['prior_grouped_plan_pin'], plan['prior_grouped_result_pin'],
+                     plan['original_deck_pin'], *plan['input_pins'].values(), *manifest['copied_input_pins'].values(),
+-                    *plan['source_pins'].values(), *plan['support_pins'].values(), *plan['diagnostic_runtime_pins'].values(),
++                    *plan['source_pins'].values(), *plan['diagnostic_runtime_pins'].values(),
+                     *bindings['runtime']['files'].values(), bindings['runtime']['seal']]:
+             check_current(pin)
++        for role, pin in plan['support_pins'].items(): check_support(role, pin)
+         for pin in review_pins: check_current(pin)
+         check_current(bindings['environment']['python'], allow_tool_hardlink=True)
+         check_current(stage['deck_pin'], deck); check_current(stage['deck_pin'], 0); check_current(stage['runtime_pin'], runtime)
+--- ${SPOT_ROOT}/validation/axial_material/a1b2a3_axial_upstream294_permission.py
++++ ${SPOT_ROOT}/validation/axial_material/a1b2a3_axial_upstream294_permission.py
+@@ -600,6 +600,7 @@
+     support = dict(old['support_pins'])
+     support.update(failed_pins)
+     support['rss_ps']=pf.stable_pin(PS_PATH)
++    upstream294_fd.verify_support('rss_ps', support['rss_ps'])
+     support.update({'bounded_' + role: pin for role, pin in old['source_pins'].items()})
+     support.update(predecessor_plan=pp, predecessor_result=rp, predecessor_verification=vp,
+                    predecessor_verification_tools=tp)
+@@ -890,7 +891,7 @@
+     upstream294_fd.permission_policy(plan,bindings)
+     python=plan['rss_preflight_python_pin'];ps=plan['support_pins']['rss_ps']
+     pf.stable_pin(python['path'],expected=python,allow_tool_hardlink=True)
+-    pf.stable_pin(ps['path'],expected=ps)
++    upstream294_fd.verify_support('rss_ps',ps)
+     pf.need(not os.path.lexists(OUT),'permission preflight requires absent fresh output')
+     started=time.monotonic(); process=None; isolated_group=False
+     command=[python['path'],'-B','-S','-c',PROBE_CODE]
+@@ -943,7 +944,7 @@
+         except BaseException as error:report['failure']=repr(error);report['status']='FAILED_PRECLAIM_RSS_PREFLIGHT'
+     if report['failure'] is not None:raise PermissionPreflightRefusal(report)
+     pf.stable_pin(python['path'],expected=python,allow_tool_hardlink=True)
+-    pf.stable_pin(ps['path'],expected=ps)
++    upstream294_fd.verify_support('rss_ps',ps)
+     pf.need(not os.path.lexists(OUT),'probe cannot create engineering output')
+     return report
+ 

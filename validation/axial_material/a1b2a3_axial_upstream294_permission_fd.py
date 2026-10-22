@@ -1,0 +1,515 @@
+#!/usr/bin/env python3
+"""Fixed diagnostic successor: exact reused inputs, readonly FDs, same PID."""
+from __future__ import annotations
+import argparse
+import errno
+import fcntl
+import importlib.util
+import json
+import math
+import re
+import os
+from pathlib import Path
+import pwd
+import resource
+import stat
+import sys
+import time
+
+import a1b2a3_bounded_fd as pins
+import a1b2a3_rebuilt_preflight as pf
+import a1b2a3_axial_alias_contract as contract
+
+ROOT = pf.ROOT
+BUNDLE = ROOT / 'validation/artifacts/a1b2a3-axial-upstream294-permission-plan-20261023'
+PLAN_PATH = BUNDLE / 'PLAN.json'
+OUT = ROOT / 'validation/artifacts/a1b2a3-axial-upstream294-permission-test-20261023'
+CONTEXT = OUT / 'context'
+RUNTIME = ROOT / 'validation/artifacts/a1b2a3-axial-upstream294-runtime-20261023'
+BUILDER = ROOT / 'runtime/a1b2a3/upstream294_build.py'
+PREDECESSOR_CONTROL = ROOT / 'validation/artifacts/a1b2a3-bounded-plan-20261021'
+PREDECESSOR_OUTPUT = ROOT / 'validation/artifacts/a1b2a3-bounded-engineering-20261021'
+PREDECESSOR_PLAN_SHA = '14b4652fe673dd88d0052933b551e55796abb51c2c13cf7934fa87fbd966492b'
+PREDECESSOR_RESULT_SHA = 'af5c475796991876a61680bcb5a5caabf93621982716d6295229333479d84476'
+PROGRESS_CONTROL = ROOT / 'validation/artifacts/a1b2a3-axial-progress-plan-20261022'
+PROGRESS_OUTPUT = ROOT / 'validation/artifacts/a1b2a3-axial-progress-test-20261022'
+PROGRESS_PLAN_SHA = '7e99cc0f3f225311bd64a9e2543dead1e45763e84de0027439ccc6c2b6173e2f'
+PROGRESS_RESULT_SHA = 'fb80412d531cdcc52e86f29825a1d3ddca285c65839b47e1c4bc311737124f50'
+RESIDUAL_CONTROL = ROOT / 'validation/artifacts/a1b2a3-axial-residual-plan-20261022'
+RESIDUAL_OUTPUT = ROOT / 'validation/artifacts/a1b2a3-axial-residual-test-20261022'
+RESIDUAL_PLAN_SHA = 'e4db1393c24c43ec0fc5ad343cc9ea031fa5d100782ed79c70fcb8fa9c29d89d'
+RESIDUAL_RESULT_SHA = '839455a27838ec91165e1b04b286d29e7da54bf9b09b08c8e6df7668ca296936'
+RESIDUAL_READBACK = ROOT / 'validation/axial_material/a1b2a3_axial_residual_readback.py'
+RESIDUAL_READBACK_SHA = '4caa3c773d6eb2f5c265fdd1ec72dd7ca55df714fd082f3c269ad0be1c2e2860'
+GROUPED_CONTROL = ROOT / 'validation/artifacts/a1b2a3-axial-grouped-plan-20261022'
+GROUPED_OUTPUT = ROOT / 'validation/artifacts/a1b2a3-axial-grouped-test-20261022'
+GROUPED_RUNTIME = ROOT / 'validation/artifacts/a1b2a3-axial-grouped-runtime-20261022'
+GROUPED_PLAN_SHA = '04e1abd7324b72635407afb7be8d7b8b9ece7b3448370202d9411d567eb0c52a'
+GROUPED_RESULT_SHA = 'b42ca3d48ab8f0b3555a2b57229ceffce439aa4fb5bb8cab584a1ea9aca094eb'
+GROUPED_READBACK = ROOT / 'validation/axial_material/a1b2a3_axial_grouped_readback.py'
+GROUPED_READBACK_SHA = '14d938b9a528d4c5aa605bd6bfe8ec646d8c07725c3d3b1171143a6f7d230111'
+SOURCETERM_CONTROL = ROOT / 'validation/artifacts/a1b2a3-axial-sourceterm-plan-20261022'
+SOURCETERM_OUTPUT = ROOT / 'validation/artifacts/a1b2a3-axial-sourceterm-test-20261022'
+SOURCETERM_RUNTIME = ROOT / 'validation/artifacts/a1b2a3-axial-sourceterm-runtime-20261022'
+SOURCETERM_PLAN_SHA = '4a91bc7077c68860e9419216fd071a9e2298b6f36b057b375a356bce04039ad6'
+SOURCETERM_RESULT_SHA = 'a022026a210e2a03301acf02f4b29d70ccb0fdd7fde91484c2b2047ff561b370'
+SOURCETERM_READBACK = ROOT / 'validation/axial_material/a1b2a3_axial_sourceterm_readback.py'
+SOURCETERM_READBACK_SHA = '3dbe1bb6c4a08710f9ca8f34844feb7c681bbe4d89487613fee6842b110edad7'
+FRESH_BUDGET_BYTES = 21 * 2**27
+STAGE_CAPS = {'axial': 20}
+INPUT_NAMES = ('plane3_rcon.xsm', 'radial1.bin', 'radial2.bin', 'radial3.bin',
+    'basis.xsm', 'axial_track_unmarked.xsm', 'axial_macro.xsm', 'axial_track.xsm', 'global_rcon.xsm', 'initial_system.xsm')
+DONORFLOW_CONTROL = ROOT / 'validation/artifacts/a1b2a3-axial-donorflow-plan-20261022'
+DONORFLOW_OUTPUT = ROOT / 'validation/artifacts/a1b2a3-axial-donorflow-test-20261022'
+DONORFLOW_RUNTIME = ROOT / 'validation/artifacts/a1b2a3-axial-donorflow-runtime-20261022'
+DONORFLOW_PLAN_SHA = '28c8fb9cadfcfff15bb835d29fac892180266390f3ff67e740ed44f598c7b898'
+DONORFLOW_RESULT_SHA = 'aebc56d10ad6de4a0993dd7c649e0c8d9da1b73ca54d19f3486b8e865138aaf9'
+DONORFLOW_READBACK = ROOT / 'validation/axial_material/a1b2a3_axial_donorflow_readback.py'
+DONORFLOW_READBACK_SHA = '6d471c4d2d96eb9a74da264f0b9c1c71e7dbde161d299ce66e7888734cc80f9f'
+# Reuse the original actual verification receipt without claiming a new run.
+VERIFICATION_CONTROL = DONORFLOW_CONTROL
+UPSTREAM_CONTROL = ROOT / 'validation/artifacts/a1b2a3-axial-upstream-plan-20261022'
+UPSTREAM_OUTPUT = ROOT / 'validation/artifacts/a1b2a3-axial-upstream-test-20261022'
+UPSTREAM_RUNTIME = ROOT / 'validation/artifacts/a1b2a3-axial-upstream-runtime-20261022'
+UPSTREAM_PLAN_SHA = '71f980d59e7a12bbd733174456e2c60deb1920ea4168c5619b2e8fe6b9f4571c'
+UPSTREAM_RESULT_SHA = '9ba047f75878c4ff091976b80836339382eddba65c2cff5092d1a9dd0e699472'
+UPSTREAM_READBACK = ROOT / 'validation/axial_material/a1b2a3_axial_upstream_readback.py'
+UPSTREAM_READBACK_SHA = '0d7d133b26472b1c40df8bb6f9e740e5f5ffb9d948c6c6de5451b68fb74bf0c2'
+UPSTREAM306_CONTROL = ROOT / 'validation/artifacts/a1b2a3-axial-upstream306-plan-20261022'
+UPSTREAM306_OUTPUT = ROOT / 'validation/artifacts/a1b2a3-axial-upstream306-test-20261022'
+UPSTREAM306_RUNTIME = ROOT / 'validation/artifacts/a1b2a3-axial-upstream306-runtime-20261022'
+UPSTREAM306_PLAN_SHA = 'c28b910f13607561e85719531de50d3f62e06995f8f4d24061673ab8c57bd7d6'
+UPSTREAM306_RESULT_SHA = '79b6a2ad5e462779eb32066c6b22418ae6a7b180e30d7e3383a38d143880c399'
+UPSTREAM306_READBACK = ROOT / 'validation/axial_material/a1b2a3_axial_upstream306_readback.py'
+UPSTREAM306_READBACK_SHA = '18a3062b9ecdc17de9226bb77571be9ba3a4e6f7a51942df7890af8a4fce15bb'
+UPSTREAM303_CONTROL = ROOT / 'validation/artifacts/a1b2a3-axial-upstream303-plan-20261022'
+UPSTREAM303_OUTPUT = ROOT / 'validation/artifacts/a1b2a3-axial-upstream303-test-20261022'
+UPSTREAM303_RUNTIME = ROOT / 'validation/artifacts/a1b2a3-axial-upstream303-runtime-20261022'
+UPSTREAM303_PLAN_SHA = 'c488b03a2cf1237d04ba41dcd6e5602044c6c44fe17178773a8846430c83d3fc'
+UPSTREAM303_RESULT_SHA = 'dbd9cc1cbb05439faecbb12e7bf27648fa7139f18c81474b49f7ccfe0e732c58'
+UPSTREAM303_RESULT_BYTES = 20752975
+UPSTREAM303_READBACK = ROOT / 'validation/axial_material/a1b2a3_axial_upstream303_readback.py'
+UPSTREAM303_READBACK_SHA = '5a9e8243056e8cb17291f9d03c11a3656815217533fe89f0498263e861ef01c9'
+UPSTREAM300_CONTROL = ROOT / 'validation/artifacts/a1b2a3-axial-upstream300-plan-20261023'
+UPSTREAM300_OUTPUT = ROOT / 'validation/artifacts/a1b2a3-axial-upstream300-test-20261023'
+UPSTREAM300_RUNTIME = ROOT / 'validation/artifacts/a1b2a3-axial-upstream300-runtime-20261023'
+UPSTREAM300_PLAN_SHA = 'dfc7fbf4ba805e0add75456238da394cfa76c272006fc63c55dc8cddf5851eed'
+UPSTREAM300_RESULT_SHA = 'b71d3e2c2c0f8903ab996c81cbededbf5137039f2fc415e286c76979dfa97d82'
+UPSTREAM300_RESULT_BYTES = 25352813
+UPSTREAM300_READBACK = ROOT / 'validation/axial_material/a1b2a3_axial_upstream300_readback.py'
+UPSTREAM300_READBACK_SHA = '260e67fd6e6c79b6f66ace614a53519e395dc0ebb4522d0f2aefddefa0c9a7c7'
+UPSTREAM297_CONTROL = ROOT / 'validation/artifacts/a1b2a3-axial-upstream297-plan-20261023'
+UPSTREAM297_OUTPUT = ROOT / 'validation/artifacts/a1b2a3-axial-upstream297-test-20261023'
+UPSTREAM297_RUNTIME = ROOT / 'validation/artifacts/a1b2a3-axial-upstream297-runtime-20261023'
+UPSTREAM297_PLAN_SHA = '36676fb2e46163645ca443e724ccfed6948cb042aebed8fbd99ed7b48944ef07'
+UPSTREAM297_RESULT_SHA = 'e2674ba0c1da2d827c3c7f5c41fb694e402ee1bce3b72be1b6becfcbc0d0730a'
+UPSTREAM297_RESULT_BYTES = 27742705
+UPSTREAM297_READBACK = ROOT / 'validation/axial_material/a1b2a3_axial_upstream297_readback.py'
+UPSTREAM297_READBACK_SHA = 'dfde7448b5234b789ce9f7732dbc2e947d42dfb7be12c63f49f65a587c750133'
+
+FAILED_CONTROL = ROOT / 'validation/artifacts/a1b2a3-axial-upstream294-plan-20261023'
+FAILED_OUTPUT = ROOT / 'validation/artifacts/a1b2a3-axial-upstream294-test-20261023'
+FAILED_PLAN_SHA = '0c75775cb6eb6d76d285eb1a6397e72937cc910711c9b4d34c0be375df4a560a'
+FAILED_RESULT_SHA = '34f9dbd239300079f74eab0f1f7c84550c4f1954e09d93b855e3ebfc6daab05d'
+FAILED_CLAIM_SHA = '431c006b79f086cd8a807e93ee296aa466759aa2e347c2a4ea76d44c3c0e40c3'
+AUTHORIZATION_SHA = '4d8aba66b4344b5401e58dcfd6b6ef440c95da0e3eb5df6fc3cee791c4d7d34b'
+PS_PATH = Path('/bin/ps')
+PROBE_CODE = 'import time; time.sleep(10)'
+PROBE_POLICY = dict(schema='A1B2A3_UPSTREAM294_PERMISSION_PROBE_POLICY_V1',
+    sample_timeout_seconds=2, cleanup_term_seconds=1, cleanup_kill_seconds=1,
+    total_probe_seconds=5, before_output_or_execution_claim=True,
+    fixed_child_code=PROBE_CODE, ps_arguments=['-o', 'rss=', '-p'],
+    positive_rss_below_mib=512, same_host_process_required=True,
+    probe_is_not_engineering_attempt=True, original_watchdog_unchanged=True)
+
+RESULT_METADATA_BOUND = 32 * 2**20
+ENVIRONMENT, FD_ROLES, STAGE_KEYS = pins.ENVIRONMENT, pins.FD_ROLES, pins.STAGE_KEYS
+FDRefusal, need, same = pins.FDRefusal, pins.need, pins.same
+clean_path, check_current, open_verified = pins.clean_path, pins.check_current, pins.open_verified
+verify, read_metadata, identity, json_object = pins.verify, pins.read_metadata, pins.identity, pins.json_object
+
+
+
+def permission_authorization():
+    pin = pf.stable_pin(BUNDLE / 'ADDITIONAL_ATTEMPT_AUTHORIZATION.json')
+    need(pin['sha256'] == AUTHORIZATION_SHA, 'EXACT_ADDITIONAL_ATTEMPT_AUTHORIZATION')
+    value = read_metadata(pin)
+    wanted = dict(schema='A1B2A3_AXIAL_UPSTREAM294_ADDITIONAL_ATTEMPT_AUTHORIZATION_V1',
+        answer='授权额外一次短测，限制不变', additional_attempts=1, keep_failed_attempt=True,
+        fresh_plan_and_output=True, reuse_initialization=True, disk_bytes=FRESH_BUDGET_BYTES,
+        axial_wall_cpu_seconds=20, rss_mib=512, host_seconds=300, threads=1, no_retry=True,
+        output_bytes=128*2**20, total_log_bytes=32*2**20, source_control_bytes=8*2**20,
+        preclaim_same_scope_rss_preflight_required=True, all_original_admission_gates_required=True,
+        long_transport_authorized=False)
+    need(all(k in value and same(value[k], v) for k,v in wanted.items()), 'ADDITIONAL_ATTEMPT_SCOPE')
+    return pin
+
+
+def failed294_evidence():
+    pp, rp, cp = (pf.stable_pin(path) for path in
+        (FAILED_CONTROL/'PLAN.json', FAILED_OUTPUT/'RESULT.json', FAILED_OUTPUT/'EXECUTION_CLAIM.json'))
+    need((pp['sha256'],rp['sha256'],cp['sha256']) ==
+        (FAILED_PLAN_SHA,FAILED_RESULT_SHA,FAILED_CLAIM_SHA), 'EXACT_FAILED294_RECORDS')
+    old, result, claim = read_metadata(pp), read_metadata(rp), read_metadata(cp)
+    need(same(result['plan_pin'],pp) and same(claim['plan_pin'],pp) and
+        result['status']=='STOPPED_NO_RETRY' and result['completed_stages']==[] and
+        result['scientific_readback'] is None and result['axial_output_pin'] is None and
+        result['failure']=="PermissionError(1, 'Operation not permitted')" and
+        result['upstream294_diagnostic']['event_count']==0 and
+        result['upstream294_diagnostic']['completed_upstream294_blocks']==0 and
+        claim['no_retry'] is True, 'FAILED294_REMAINS_FAILED_WITHOUT_OBSERVATIONS')
+    roots=(FAILED_CONTROL,FAILED_OUTPUT,RUNTIME)
+    selected={p['path']:p for p in pf.full_pins(old)+pf.full_pins(result)
+        if any(Path(p['path'])==root or root in Path(p['path']).parents for root in roots)}
+    selected.update({p['path']:p for p in [pp,rp,cp,*old['source_pins'].values()]})
+    pf.verify_pins(list(selected.values()))
+    need(not os.path.lexists(FAILED_OUTPUT/'context/axial.FD_before_exec.json') and
+        not os.path.lexists(FAILED_OUTPUT/'context/ax_current.xsm'), 'FAILED294_EMPTY_EXEC_BOUNDARY_PRESERVED')
+    return pp,rp,cp,{'failed294_'+str(i):selected[k] for i,k in enumerate(sorted(selected))}
+
+
+def permission_policy(plan, bindings):
+    for key,path,sha in (
+        ('prior_failed294_plan_pin',FAILED_CONTROL/'PLAN.json',FAILED_PLAN_SHA),
+        ('prior_failed294_result_pin',FAILED_OUTPUT/'RESULT.json',FAILED_RESULT_SHA),
+        ('prior_failed294_claim_pin',FAILED_OUTPUT/'EXECUTION_CLAIM.json',FAILED_CLAIM_SHA),
+        ('additional_attempt_authorization_pin',BUNDLE/'ADDITIONAL_ATTEMPT_AUTHORIZATION.json',AUTHORIZATION_SHA)):
+        need(plan[key]['path']==str(path) and plan[key]['sha256']==sha,'EXACT_PERMISSION_LINEAGE_'+key)
+    need(same(plan['rss_preflight_policy'],PROBE_POLICY) and
+        same(plan['rss_preflight_python_pin'],bindings['environment']['python']) and
+        plan['support_pins']['rss_ps']['path']==str(PS_PATH), 'FIXED_RSS_PERMISSION_PROBE_POLICY')
+
+
+def validate_probe(report, plan, *, owner_pid=None):
+    need(report['schema']=='A1B2A3_UPSTREAM294_RSS_PERMISSION_PREFLIGHT_V1' and
+        report['status']=='PASS_SAME_SCOPE_RSS_PREFLIGHT' and report['failure'] is None,
+        'RSS_PREFLIGHT_PASS_REQUIRED')
+    for key in ('owner_pid','child_pid','uid','euid','sample_returncode','child_returncode','rss_kib'):
+        need(type(report[key]) is int,'RSS_PREFLIGHT_INTEGER_'+key)
+    need(report['owner_pid']>1 and report['child_pid']>1 and report['owner_pid']!=report['child_pid'] and
+        (owner_pid is None or report['owner_pid']==owner_pid), 'RSS_PREFLIGHT_SAME_HOST_PID')
+    need(same(report['python_pin'],plan['rss_preflight_python_pin']) and
+        same(report['ps_pin'],plan['support_pins']['rss_ps']) and
+        same(report['authorization_pin'],plan['additional_attempt_authorization_pin']), 'RSS_PREFLIGHT_PINS')
+    need(report['child_command']==[plan['rss_preflight_python_pin']['path'],'-B','-S','-c',PROBE_CODE] and
+        report['ps_command']==[str(PS_PATH),'-o','rss=','-p',str(report['child_pid'])] and
+        report['cwd']==str(BUNDLE), 'RSS_PREFLIGHT_EXACT_COMMANDS')
+    need(report['sample_returncode']==0 and report['sample_stderr']=='' and
+        isinstance(report['sample_stdout'],str) and len(report['sample_stdout'])<=4096 and
+        re.fullmatch(r'\s*[0-9]+\s*',report['sample_stdout']) is not None and
+        int(report['sample_stdout'])==report['rss_kib'] and 0<report['rss_kib']<512*1024,
+        'RSS_PREFLIGHT_POSITIVE_SAMPLE')
+    need(report['child_alive_after_sample'] is True and report['cleanup_complete'] is True and
+        report['child_group_absent'] is True and report['child_returncode'] in (-15,-9) and
+        report['same_host_process_scope'] is True and report['engineering_native_started'] is False and
+        report['execution_claim_created'] is False, 'RSS_PREFLIGHT_CLEANUP_SCOPE')
+    for key in ('started_unix','finished_unix','elapsed_seconds'):
+        need(type(report[key]) in (int,float) and math.isfinite(report[key]) and report[key]>=0,
+            'RSS_PREFLIGHT_FINITE_TIME')
+    need(0<report['elapsed_seconds']<5 and report['started_unix']<=report['finished_unix'] and
+        same(report['policy'],PROBE_POLICY),'RSS_PREFLIGHT_BOUNDED_TIME')
+    return report
+
+
+def validate_claim(claim, plan_pin, plan, *, parent_pid=None):
+    need(claim['schema']=='A1B2A3_UPSTREAM294_PERMISSION_EXECUTION_CLAIM_V1' and
+        same(claim['plan_pin'],plan_pin) and same(claim['authorization_pin'],plan['additional_attempt_authorization_pin']) and
+        type(claim['PID']) is int and claim['PID']>1 and claim['no_retry'] is True and
+        claim['single_stage']=='axial' and type(claim['stage_cap_seconds']) is int and claim['stage_cap_seconds']==20 and
+        type(claim['whole_seconds']) is int and claim['whole_seconds']==300 and
+        (parent_pid is None or claim['PID']==parent_pid), 'PERMISSION_EXECUTION_CLAIM')
+    validate_probe(claim['rss_permission_preflight'],plan,owner_pid=claim['PID'])
+    need(type(claim['started_unix']) in (int,float) and math.isfinite(claim['started_unix']) and
+        claim['started_unix']>=claim['rss_permission_preflight']['finished_unix'], 'PREFLIGHT_PRECEDES_CLAIM')
+    return claim
+
+
+def runtime_evidence():
+    """Admit only the independently derived diagnostic build, without execution."""
+    before = pf.stable_pin(BUILDER)
+    spec = importlib.util.spec_from_file_location('a1b2a3_upstream294_runtime_builder', BUILDER)
+    builder = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = builder
+    spec.loader.exec_module(builder)
+    builder.validate_candidate(RUNTIME)
+    pf.stable_pin(BUILDER, expected=before)
+    paths = sorted(path for path in RUNTIME.rglob('*') if path.is_file())
+    need(paths and not any(path.is_symlink() for path in RUNTIME.rglob('*')), 'ORDINARY_DIAGNOSTIC_RUNTIME')
+    result = {str(path.relative_to(RUNTIME)): pf.stable_pin(path) for path in paths}
+    need('Dragon' in result and 'candidate_manifest.json' in result, 'DIAGNOSTIC_RUNTIME_ROLES')
+    return result
+
+
+def validate_stage(manifest_pin, checkpoint=lambda: None):
+    manifest = read_metadata(manifest_pin)
+    need(set(manifest) == {'schema', 'stage_label', 'upstream294_plan_pin', 'predecessor_result_pin', 'stage', 'copied_input_pins', 'execution_claim_pin'} and
+         manifest['schema'] == 'A1B2A3_AXIAL_UPSTREAM294_PERMISSION_FD_STAGE_V1' and manifest['stage_label'] == 'axial', 'EXACT_ALIAS_MANIFEST')
+    need(manifest_pin['path'] == str(CONTEXT / 'axial.FD_manifest.json'), 'FIXED_MANIFEST_PATH')
+    plan_pin = manifest['upstream294_plan_pin']
+    need(plan_pin['path'] == str(PLAN_PATH), 'FIXED_ALIAS_PLAN')
+    plan = read_metadata(plan_pin)
+    need(same(permission_authorization(),plan['additional_attempt_authorization_pin']),'AUTHORIZATION_PIN')
+    failed=failed294_evidence()
+    for key,value in zip(('prior_failed294_plan_pin','prior_failed294_result_pin','prior_failed294_claim_pin'),failed[:3]):
+        need(same(plan[key],value),'FAILED294_LINEAGE_CHANGED')
+    need(all(same(plan['support_pins'].get(k),v) for k,v in failed[3].items()),'FAILED294_FULL_SUPPORT')
+    need(type(plan.get('fresh_budget_bytes')) is int and plan['fresh_budget_bytes'] == FRESH_BUDGET_BYTES, 'EXPLICIT_FRESH_DISK_BUDGET')
+    need(plan['schema'] == 'A1B2A3_AXIAL_UPSTREAM294_PERMISSION_PLAN_V1' and plan['engineering_stages'] == ['axial'] and
+         same(plan['stage_caps'], STAGE_CAPS) and type(plan['whole_seconds']) is int and plan['whole_seconds'] == 300 and
+         plan['no_retry'] is True and plan['run_automatically'] is False and type(plan['workload_budget']) is int and
+         plan['workload_budget'] == 1, 'EXACT_SINGLE_AXIAL_POLICY')
+    need(plan['bundle'] == str(BUNDLE) and plan['engineering_output'] == str(OUT) and
+         same(plan['caps'], pf.CAPS) and same(plan['production_config'], pf.CONFIG) and
+         plan['qualification'] and all(value is False for value in plan['qualification'].values()), 'EXACT_UNQUALIFIED_POLICY')
+    paths = dict(driver=str(ROOT / 'validation/axial_material/a1b2a3_axial_upstream294_permission.py'),
+        fd=str(Path(__file__).resolve()),
+        contract=str(ROOT / 'validation/axial_material/a1b2a3_axial_alias_contract.py'),
+        upstream294=str(ROOT / 'validation/axial_material/a1b2a3_axial_upstream294_readback.py'),
+        runtime_builder=str(BUILDER), runtime_logger=str(ROOT / 'runtime/a1b2a3/upstream294_logger.f90'))
+    need(set(plan['source_pins']) == set(paths) and all(plan['source_pins'][k]['path'] == v for k, v in paths.items()), 'EXACT_SOURCE_ROLES')
+    progress_plan, progress_result = plan['prior_progress_plan_pin'], plan['prior_progress_result_pin']
+    need(progress_plan['path'] == str(PROGRESS_CONTROL / 'PLAN.json') and progress_plan['sha256'] == PROGRESS_PLAN_SHA and
+         progress_result['path'] == str(PROGRESS_OUTPUT / 'RESULT.json') and progress_result['sha256'] == PROGRESS_RESULT_SHA,
+         'EXACT_PRIOR_PROGRESS_PINS')
+    verify(progress_plan); verify(progress_result)
+    residual_plan, residual_result = plan['prior_residual_plan_pin'], plan['prior_residual_result_pin']
+    need(residual_plan['path'] == str(RESIDUAL_CONTROL / 'PLAN.json') and residual_plan['sha256'] == RESIDUAL_PLAN_SHA and
+         residual_result['path'] == str(RESIDUAL_OUTPUT / 'RESULT.json') and residual_result['sha256'] == RESIDUAL_RESULT_SHA,
+         'EXACT_PRIOR_RESIDUAL_PINS')
+    need(plan['support_pins']['residual_readback']['path'] == str(RESIDUAL_READBACK) and
+         plan['support_pins']['residual_readback']['sha256'] == RESIDUAL_READBACK_SHA, 'EXACT_RESIDUAL_READER')
+    verify(residual_plan); verify(residual_result)
+    grouped_plan, grouped_result = plan['prior_grouped_plan_pin'], plan['prior_grouped_result_pin']
+    need(grouped_plan['path'] == str(GROUPED_CONTROL / 'PLAN.json') and grouped_plan['sha256'] == GROUPED_PLAN_SHA and
+         grouped_result['path'] == str(GROUPED_OUTPUT / 'RESULT.json') and grouped_result['sha256'] == GROUPED_RESULT_SHA,
+         'EXACT_PRIOR_GROUPED_PINS')
+    need(plan['support_pins']['grouped_readback']['path'] == str(GROUPED_READBACK) and
+         plan['support_pins']['grouped_readback']['sha256'] == GROUPED_READBACK_SHA, 'EXACT_GROUPED_READER')
+    verify(grouped_plan); verify(grouped_result)
+    sourceterm_plan, sourceterm_result = plan['prior_sourceterm_plan_pin'], plan['prior_sourceterm_result_pin']
+    need(sourceterm_plan['path'] == str(SOURCETERM_CONTROL / 'PLAN.json') and sourceterm_plan['sha256'] == SOURCETERM_PLAN_SHA and
+         sourceterm_result['path'] == str(SOURCETERM_OUTPUT / 'RESULT.json') and sourceterm_result['sha256'] == SOURCETERM_RESULT_SHA,
+         'EXACT_PRIOR_SOURCETERM_PINS')
+    need(plan['support_pins']['sourceterm_readback']['path'] == str(SOURCETERM_READBACK) and
+         plan['support_pins']['sourceterm_readback']['sha256'] == SOURCETERM_READBACK_SHA, 'EXACT_SOURCETERM_READER')
+    verify(sourceterm_plan); verify(sourceterm_result)
+    donorflow_plan, donorflow_result = plan['prior_donorflow_plan_pin'], plan['prior_donorflow_result_pin']
+    need(donorflow_plan['path'] == str(DONORFLOW_CONTROL / 'PLAN.json') and donorflow_plan['sha256'] == DONORFLOW_PLAN_SHA and
+         donorflow_result['path'] == str(DONORFLOW_OUTPUT / 'RESULT.json') and donorflow_result['sha256'] == DONORFLOW_RESULT_SHA,
+         'EXACT_PRIOR_DONORFLOW_PINS')
+    need(plan['support_pins']['donorflow_readback']['path'] == str(DONORFLOW_READBACK) and
+         plan['support_pins']['donorflow_readback']['sha256'] == DONORFLOW_READBACK_SHA, 'EXACT_DONORFLOW_READER')
+    verify(donorflow_plan); verify(donorflow_result)
+    upstream_plan, upstream_result = plan['prior_upstream_plan_pin'], plan['prior_upstream_result_pin']
+    need(upstream_plan['path'] == str(UPSTREAM_CONTROL / 'PLAN.json') and upstream_plan['sha256'] == UPSTREAM_PLAN_SHA and
+         upstream_result['path'] == str(UPSTREAM_OUTPUT / 'RESULT.json') and upstream_result['sha256'] == UPSTREAM_RESULT_SHA,
+         'EXACT_PRIOR_UPSTREAM_PINS')
+    need(plan['support_pins']['upstream_readback']['path'] == str(UPSTREAM_READBACK) and
+         plan['support_pins']['upstream_readback']['sha256'] == UPSTREAM_READBACK_SHA, 'EXACT_UPSTREAM_READER')
+    verify(upstream_plan); verify(upstream_result)
+    upstream306_plan, upstream306_result = plan['prior_upstream306_plan_pin'], plan['prior_upstream306_result_pin']
+    need(upstream306_plan['path'] == str(UPSTREAM306_CONTROL / 'PLAN.json') and upstream306_plan['sha256'] == UPSTREAM306_PLAN_SHA and
+         upstream306_result['path'] == str(UPSTREAM306_OUTPUT / 'RESULT.json') and upstream306_result['sha256'] == UPSTREAM306_RESULT_SHA,
+         'EXACT_PRIOR_UPSTREAM306_PINS')
+    need(plan['support_pins']['upstream306_readback']['path'] == str(UPSTREAM306_READBACK) and
+         plan['support_pins']['upstream306_readback']['sha256'] == UPSTREAM306_READBACK_SHA, 'EXACT_UPSTREAM306_READER')
+    verify(upstream306_plan); verify(upstream306_result)
+    upstream303_plan, upstream303_result = plan['prior_upstream303_plan_pin'], plan['prior_upstream303_result_pin']
+    need(upstream303_plan['path'] == str(UPSTREAM303_CONTROL / 'PLAN.json') and upstream303_plan['sha256'] == UPSTREAM303_PLAN_SHA and
+         upstream303_result['path'] == str(UPSTREAM303_OUTPUT / 'RESULT.json') and upstream303_result['sha256'] == UPSTREAM303_RESULT_SHA and
+         upstream303_result['size_bytes'] == UPSTREAM303_RESULT_BYTES, 'EXACT_PRIOR_UPSTREAM303_PINS')
+    need(plan['support_pins']['upstream303_readback']['path'] == str(UPSTREAM303_READBACK) and
+         plan['support_pins']['upstream303_readback']['sha256'] == UPSTREAM303_READBACK_SHA, 'EXACT_UPSTREAM303_READER')
+    upstream300_plan, upstream300_result = plan['prior_upstream300_plan_pin'], plan['prior_upstream300_result_pin']
+    need(upstream300_plan['path'] == str(UPSTREAM300_CONTROL / 'PLAN.json') and upstream300_plan['sha256'] == UPSTREAM300_PLAN_SHA and
+         upstream300_result['path'] == str(UPSTREAM300_OUTPUT / 'RESULT.json') and upstream300_result['sha256'] == UPSTREAM300_RESULT_SHA and
+         upstream300_result['size_bytes'] == UPSTREAM300_RESULT_BYTES, 'EXACT_PRIOR_UPSTREAM300_PINS')
+    need(plan['support_pins']['upstream300_readback']['path'] == str(UPSTREAM300_READBACK) and
+         plan['support_pins']['upstream300_readback']['sha256'] == UPSTREAM300_READBACK_SHA, 'EXACT_UPSTREAM300_READER')
+    verify(upstream300_plan); verify(upstream300_result)
+    upstream297_plan, upstream297_result = plan['prior_upstream297_plan_pin'], plan['prior_upstream297_result_pin']
+    need(upstream297_plan['path'] == str(UPSTREAM297_CONTROL / 'PLAN.json') and upstream297_plan['sha256'] == UPSTREAM297_PLAN_SHA and
+         upstream297_result['path'] == str(UPSTREAM297_OUTPUT / 'RESULT.json') and upstream297_result['sha256'] == UPSTREAM297_RESULT_SHA and
+         upstream297_result['size_bytes'] == UPSTREAM297_RESULT_BYTES, 'EXACT_PRIOR_UPSTREAM297_PINS')
+    need(plan['support_pins']['upstream297_readback']['path'] == str(UPSTREAM297_READBACK) and
+         plan['support_pins']['upstream297_readback']['sha256'] == UPSTREAM297_READBACK_SHA, 'EXACT_UPSTREAM297_READER')
+    verify(upstream297_plan); verify(upstream297_result)
+    need(type(plan.get('result_metadata_bound_bytes')) is int and
+         plan['result_metadata_bound_bytes'] == RESULT_METADATA_BOUND, 'RESULT_ONLY_METADATA_BOUND')
+    verify(upstream303_plan); verify(upstream303_result)
+    for pin in [*plan['source_pins'].values(), *plan['support_pins'].values()]:
+        verify(pin)
+        checkpoint()
+    pp, rp = plan['predecessor_plan_pin'], plan['predecessor_result_pin']
+    need(pp['path'] == str(PREDECESSOR_CONTROL / 'PLAN.json') and pp['sha256'] == PREDECESSOR_PLAN_SHA and
+         rp['path'] == str(PREDECESSOR_OUTPUT / 'RESULT.json') and rp['sha256'] == PREDECESSOR_RESULT_SHA and
+         same(manifest['predecessor_result_pin'], rp), 'EXACT_PREDECESSOR_PLAN_AND_RESULT')
+    old, result = read_metadata(pp), read_metadata(rp)
+    need(result['status'] == 'STOPPED_NO_RETRY' and result['completed_stages'] ==
+        ['train', 'rank', 'white_tracking', 'make_route_contract', 'initial'] and result['stopped_stage'] == 'axial' and
+        same(result['plan_pin'], pp) and same(result['successful_output_pins'], plan['input_pins']), 'REUSE_EXACT_FIVE_SUCCESSFUL_STAGES')
+    vp, tp = plan['predecessor_verification_pin'], plan['predecessor_verification_tools_pin']
+    need(vp['path'] == str(VERIFICATION_CONTROL / 'PREDECESSOR_VERIFICATION.json') and
+         tp['path'] == str(VERIFICATION_CONTROL / 'PREDECESSOR_VERIFICATION_TOOLS.json'), 'FIXED_PREDECESSOR_VERIFICATION')
+    checked, tools = read_metadata(vp), read_metadata(tp)
+    need(checked['schema'] == 'A1B2A3_BOUNDED_ENGINEERING_VERIFICATION_V1' and checked['status'] == 'PASS_SAVED_BOUNDED_EVIDENCE' and
+         same(checked['plan_pin'], pp) and same(checked['result_pin'], rp) and checked['completed_stages'] == result['completed_stages'] and
+         checked['execution_status'] == 'STOPPED_NO_RETRY' and checked['new_native_process_started'] is False, 'PREDECESSOR_VERIFICATION_SCOPE')
+    actual = tools['actual_terminal_return']
+    need(tools['schema'] == 'A1B2A3_AXIAL_DONORFLOW_PREDECESSOR_VERIFICATION_TOOLS_V1' and tools['observed_closed'] is True and
+         type(tools['original_integer_exit_code']) is int and tools['original_integer_exit_code'] == 0 and
+         type(actual['exit_code']) is int and actual['exit_code'] == 0 and actual.get('session_id') is None and
+         same(json.loads(actual['output'].strip().splitlines()[-1]), checked), 'CLOSED_PREDECESSOR_TOOL')
+    need(same(tools['actual_tool_returns'][-1], actual), 'PREDECESSOR_TERMINAL_SEQUENCE')
+    binding_pin = plan['binding_manifest_pin']
+    need(binding_pin['path'] == str(pins.BINDINGS) and binding_pin['sha256'] == pins.BINDING_SHA and
+         same(binding_pin, old['binding_manifest_pin']), 'SEALED_BINDING')
+    bindings = read_metadata(binding_pin)
+    permission_policy(plan,bindings)
+    claim_pin=manifest['execution_claim_pin']
+    need(claim_pin['path']==str(OUT/'EXECUTION_CLAIM.json'),'FIXED_PERMISSION_CLAIM')
+    validate_claim(read_metadata(claim_pin),plan_pin,plan,parent_pid=os.getppid())
+
+    expected_argv = [bindings['environment']['python']['path'], '-B', old['source_pins']['driver']['path'], 'verify',
+        '--plan-pin', json.dumps(pp, sort_keys=True, separators=(',', ':')),
+        '--result-pin', json.dumps(rp, sort_keys=True, separators=(',', ':'))]
+    need(tools['argv'] == expected_argv, 'EXACT_PREDECESSOR_VERIFY_ARGV')
+    review_pin, review_tools_pin = pf.stable_pin(BUNDLE / 'SOURCE_REVIEW.json'), pf.stable_pin(BUNDLE / 'SOURCE_REVIEW_TOOLS.json')
+    review, review_tools = read_metadata(review_pin), read_metadata(review_tools_pin)
+    need(review['schema'] == 'A1B2A3_AXIAL_UPSTREAM294_PERMISSION_SOURCE_REVIEW_V1' and review['status'] == 'PASS_SOURCE_ONLY' and
+         review['source_only'] is True and review['native_started'] is False and review['failure'] is None and
+         same(review['plan_pin'], plan_pin) and all(k in review and k in plan and same(review[k], plan[k]) for k in ('source_pins', 'caps', 'resource_policy', 'qualification', 'fresh_budget_bytes', 'result_metadata_bound_bytes', 'additional_attempt_authorization_pin', 'prior_failed294_plan_pin', 'prior_failed294_result_pin', 'prior_failed294_claim_pin', 'rss_preflight_policy', 'rss_preflight_python_pin')),
+         'INDEPENDENT_ALIAS_SOURCE_REVIEW')
+    actual_review = review_tools['actual_terminal_return']
+    need(review_tools['schema'] == 'A1B2A3_AXIAL_UPSTREAM294_PERMISSION_SOURCE_REVIEW_TOOLS_V1' and review_tools['observed_closed'] is True and
+         type(review_tools['original_integer_exit_code']) is int and review_tools['original_integer_exit_code'] == 0 and
+         type(actual_review['exit_code']) is int and actual_review['exit_code'] == 0 and actual_review.get('session_id') is None and
+         same(json.loads(actual_review['output'].strip().splitlines()[-1])['review_pin'], review_pin), 'CLOSED_ALIAS_SOURCE_REVIEW_TOOL')
+    need(same(review_tools['actual_tool_returns'][-1], actual_review), 'SOURCE_REVIEW_TERMINAL_SEQUENCE')
+    python_pin = bindings['environment']['python']
+    need(Path(sys.executable).resolve() == Path(python_pin['path']) and sys.flags.optimize == 0 and sys.dont_write_bytecode and
+         sys.getprofile() is None, 'BOUND_UNOPTIMIZED_PYTHON')
+    verify(python_pin, allow_tool_hardlink=True)
+    stage = manifest['stage']
+    need(set(plan['fd_stages']) == {'axial'} and set(stage) == STAGE_KEYS and same(stage, plan['fd_stages']['axial']) and
+         stage['purpose'] == 'axial_upstream294_permission_bounded' and type(stage['cpu_seconds']) is int and stage['cpu_seconds'] == 20,
+         'EXACT_SINGLE_STAGE_AND_CPU')
+    need(stage['cwd'] == str(CONTEXT) and stage['receipt_path'] == str(CONTEXT / 'axial.FD_before_exec.json') and
+         not os.path.lexists(stage['receipt_path']), 'FRESH_FIXED_CONTEXT_RECEIPT')
+    info = clean_path(stage['cwd']).lstat()
+    need(stat.S_ISDIR(info.st_mode) and info.st_uid == os.getuid(), 'OWNED_CONTEXT')
+    need(same(runtime_evidence(), plan['diagnostic_runtime_pins']), 'EXACT_DIAGNOSTIC_RUNTIME')
+    need(same(stage['runtime_pin'], plan['diagnostic_runtime_pins']['Dragon']) and
+         same(stage['readonly_fd_inputs'], bindings['inputs']['readonly_fd_inputs']) and
+         same(stage['deck_pin'], plan['corrected_deck_pin']) and plan['corrected_deck_pin']['path'] == str(BUNDLE / 'decks/axial.x2m') and
+         same(plan['original_deck_pin'], bindings['prepared_inputs']['axial.x2m']['prepared']), 'EXACT_RUNTIME_INPUTS_ALIAS_DECK')
+    need([(x['fd'], x['role']) for x in stage['readonly_fd_inputs']] == list(FD_ROLES) and
+         all(set(x) == {'fd', 'role', 'pin'} and type(x['fd']) is int for x in stage['readonly_fd_inputs']), 'EXACT_FD_ROLES')
+    copied = manifest['copied_input_pins']
+    need(set(copied) == set(plan['input_pins']) == set(INPUT_NAMES), 'TEN_COPIED_INPUTS')
+    for name in INPUT_NAMES:
+        src, dst = plan['input_pins'][name], copied[name]
+        need(src['path'] == str(PREDECESSOR_OUTPUT / 'context' / name) and dst['path'] == str(CONTEXT / name) and
+             src['size_bytes'] == dst['size_bytes'] and src['sha256'] == dst['sha256'], 'EXACT_SAVED_INPUT_COPY')
+        verify(src); verify(dst); checkpoint()
+    facts = contract.validate(plan['original_deck_pin'], stage['deck_pin'], copied['initial_system.xsm'],
+                              checkpoint=checkpoint, bindings=bindings)
+    need(same(facts, plan['alias_contract']), 'ALIAS_CROSS_STAGE_CONTRACT')
+    need(same(stage['exact_environment'], ENVIRONMENT) and all(os.environ.get(k) == v for k, v in ENVIRONMENT.items()) and
+         not any(k.startswith(('DYLD_', 'LD_')) and v for k, v in os.environ.items()) and
+         not any(os.environ.get(k) for k in ('PYTHONPATH', 'PYTHONHOME', 'PYTHONSTARTUP', 'PYTHONOPTIMIZE')), 'EXACT_ENVIRONMENT')
+    for pin in [*bindings['runtime']['files'].values(), bindings['runtime']['seal']]: verify(pin)
+    for path in (pf.OLD_OUT, pf.OUT): need(not os.path.lexists(path), 'PREDECESSOR_FUTURE_OUTPUT_MUST_REMAIN_ABSENT')
+    check_current(review_pin); check_current(review_tools_pin)
+    checkpoint()
+    return manifest, plan, bindings
+
+
+def launch(manifest_pin):
+    need(os.getpid() == os.getpgrp(), 'ISOLATED_CHILD_PROCESS_GROUP_REQUIRED')
+    started = time.monotonic()
+    def checkpoint():
+        peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * (1 if sys.platform == 'darwin' else 1024)
+        need(time.monotonic() - started < 20 and peak < 512 * 2**20, 'ALIAS_LAUNCH_WALL_RSS_CAP')
+    review_pins = [pf.stable_pin(BUNDLE / name) for name in ('SOURCE_REVIEW.json', 'SOURCE_REVIEW_TOOLS.json')]
+    manifest, plan, bindings = validate_stage(manifest_pin, checkpoint)
+    for pin in review_pins: check_current(pin)
+    stage = manifest['stage']
+    descriptors, targets, proof = [], [], []
+    try:
+        for target, _ in FD_ROLES:
+            try: os.fstat(target)
+            except OSError as error: need(error.errno == errno.EBADF, 'FD_SLOT_INSPECTION_ERROR')
+            else: raise FDRefusal('FD_SLOT_ALREADY_OCCUPIED')
+        seen = set()
+        for row in stage['readonly_fd_inputs']:
+            fd = open_verified(row['pin'])
+            if fd in (101, 102, 103):
+                moved = fcntl.fcntl(fd, fcntl.F_DUPFD_CLOEXEC, 104); os.close(fd); fd = moved
+            descriptors.append(fd)
+            inode = tuple(row['pin']['identity'][:2])
+            need(inode not in seen, 'DUPLICATE_DEVICE_INODE'); seen.add(inode)
+            os.dup2(fd, row['fd'], inheritable=True); targets.append(row['fd'])
+            check_current(row['pin'], row['fd']); need(os.get_inheritable(row['fd']), 'FD_NOT_INHERITABLE')
+            proof.append(dict(fd=row['fd'], role=row['role'], pin=row['pin'], readonly=True, complete_SHA_verified=True,
+                              inheritable=True, observed_identity=identity(os.fstat(row['fd']))))
+            checkpoint()
+        deck = open_verified(stage['deck_pin']); descriptors.append(deck)
+        runtime = open_verified(stage['runtime_pin']); descriptors.append(runtime)
+        need(bool(os.fstat(runtime).st_mode & 0o111), 'RUNTIME_NOT_EXECUTABLE')
+        cwd = clean_path(stage['cwd']); directory = cwd.stat(); os.chdir(cwd)
+        need((os.stat('.').st_dev, os.stat('.').st_ino) == (directory.st_dev, directory.st_ino), 'CWD_CHANGED')
+        hard = resource.getrlimit(resource.RLIMIT_CPU)[1]
+        cpu = 20 if hard == resource.RLIM_INFINITY else min(20, hard)
+        resource.setrlimit(resource.RLIMIT_CPU, (cpu, cpu)); resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+        environment = dict(ENVIRONMENT, PATH='/usr/bin:/bin', HOME=pwd.getpwuid(os.getuid()).pw_dir, LANG='C', LC_ALL='C')
+        os.dup2(deck, 0, inheritable=True); check_current(stage['deck_pin'], 0)
+        facts = contract.validate(plan['original_deck_pin'], stage['deck_pin'], manifest['copied_input_pins']['initial_system.xsm'],
+                                  checkpoint=checkpoint, bindings=bindings)
+        need(same(facts, plan['alias_contract']), 'LAST_BEFORE_EXEC_ALIAS_CONTRACT')
+        receipt = dict(schema='A1B2A3_AXIAL_UPSTREAM294_PERMISSION_FD_BEFORE_EXEC_V1', stage_label='axial', purpose=stage['purpose'],
+            execution_claim_pin=manifest['execution_claim_pin'],
+            manifest_pin=manifest_pin, upstream294_plan_pin=manifest['upstream294_plan_pin'], predecessor_result_pin=manifest['predecessor_result_pin'],
+            PID=os.getpid(), process_group=os.getpgrp(), cwd=str(cwd), runtime_pin=stage['runtime_pin'],
+            stdin_deck_pin=stage['deck_pin'], stdin_readonly_fd=0, stdin_observed_identity=identity(os.fstat(0)),
+            fixed_fd_proofs=proof, copied_input_pins=manifest['copied_input_pins'], alias_contract=facts,
+            exact_native_exec_argv=[stage['runtime_pin']['path']], native_environment=environment,
+            cpu_soft_hard_seconds=[cpu, cpu], new_child_spawned=False, native_exec_observed=False,
+            receipt_scope='before same-PID exec only; original parent watchdog observes actual exit')
+        destination = clean_path(stage['receipt_path'])
+        with os.fdopen(os.open(destination, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600), 'w') as stream:
+            json.dump(receipt, stream, sort_keys=True, allow_nan=False); stream.write('\n'); stream.flush(); os.fsync(stream.fileno())
+        for row in stage['readonly_fd_inputs']: check_current(row['pin'], row['fd'])
+        for pin in [manifest['execution_claim_pin'], plan['additional_attempt_authorization_pin'], manifest_pin, manifest['upstream294_plan_pin'], manifest['predecessor_result_pin'], plan['predecessor_plan_pin'],
+                    plan['predecessor_verification_pin'], plan['predecessor_verification_tools_pin'], plan['binding_manifest_pin'],
+                    plan['prior_progress_plan_pin'], plan['prior_progress_result_pin'],
+                    plan['prior_residual_plan_pin'], plan['prior_residual_result_pin'],
+                    plan['prior_grouped_plan_pin'], plan['prior_grouped_result_pin'],
+                    plan['original_deck_pin'], *plan['input_pins'].values(), *manifest['copied_input_pins'].values(),
+                    *plan['source_pins'].values(), *plan['support_pins'].values(), *plan['diagnostic_runtime_pins'].values(),
+                    *bindings['runtime']['files'].values(), bindings['runtime']['seal']]:
+            check_current(pin)
+        for pin in review_pins: check_current(pin)
+        check_current(bindings['environment']['python'], allow_tool_hardlink=True)
+        check_current(stage['deck_pin'], deck); check_current(stage['deck_pin'], 0); check_current(stage['runtime_pin'], runtime)
+        checkpoint()
+        for fd in descriptors: os.close(fd)
+        descriptors.clear()
+        os.execve(stage['runtime_pin']['path'], [stage['runtime_pin']['path']], environment)
+        raise FDRefusal('EXEC_RETURNED_UNEXPECTEDLY')
+    finally:
+        for fd in descriptors + targets: os.close(fd)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument('--manifest-pin', required=True)
+    args = parser.parse_args(argv)
+    try: launch(json.loads(args.manifest_pin, object_pairs_hook=json_object))
+    except (FDRefusal, OSError, ValueError, KeyError, TypeError) as error:
+        print(json.dumps(dict(status='FD_REFUSED', reason=str(error))), file=sys.stderr); return 1
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
