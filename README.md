@@ -340,7 +340,7 @@ fast suite and saved-evidence verification pass; execution remains
 and [same result document](INPUTS_AND_RESULTS.md). No retry or long transport
 was started.
 
-The latest [donor-flow trial](validation/artifacts/a1b2a3-axial-donorflow-test-20261022/RESULT.json)
+The preceding [donor-flow trial](validation/artifacts/a1b2a3-axial-donorflow-test-20261022/RESULT.json)
 completed 40 inner iterations and entered the inner-41 sweep before the original
 20-second wall limit stopped its sole attempt. The user approved a 2.125 GiB
 disk working-set allowance for this profile only; the 512 MiB sampled RSS,
@@ -365,7 +365,7 @@ evidence verifier returned `PASS_SAVED_UPSTREAM_EVIDENCE` while preserving the
 stopped execution status. See the [read-only upstream verification](runtime/a1b2a3/README.md#upstream-diagnostics-2026-10-22)
 and [result document](INPUTS_AND_RESULTS.md) for the observations and their limits.
 
-The latest `upstream306` trial observes groups 304/305/306, their nine transfers
+The preceding `upstream306` trial observes groups 304/305/306, their nine transfers
 to 307/308/309, and twelve feedback transfers from 310/311 into all six groups.
 After explicit approval of its own 2.375 GiB disk allowance, it ran once and
 recorded 32 complete blocks (736 events). It stopped at the wall-time limit
@@ -378,15 +378,26 @@ The complete saved verifier returned `PASS_SAVED_UPSTREAM306_EVIDENCE` and
 retained the stopped status. See the [read-only upstream306 verification](runtime/a1b2a3/README.md#upstream306-diagnostics-2026-10-22)
 and [result document](INPUTS_AND_RESULTS.md). No retry or long transport ran.
 
-The next `upstream303` diagnostic is prepared for groups 301/302/303, their
-nine transfers to 304/305/306 and six feedback transfers from group 307.
-Its build, 51 new pure tests (17+34) and full fast suite passed. It awaits
-explicit approval of this profile's proposed 2.375 GiB disk allowance;
-the preceding trial's approval does not carry over. No new engineering
-`PLAN.json` or output directory exists, and no new scientific result is
-claimed. `upstream306` remains the latest executed trial. See the
-[read-only upstream303 candidate checks](runtime/a1b2a3/README.md#upstream303-diagnostics-prepared-2026-10-22)
-and [result document](INPUTS_AND_RESULTS.md).
+The latest `upstream303` trial observes groups 301/302/303, their nine transfers
+to 304/305/306 and six feedback transfers from group 307. After separate
+approval of this profile's 2.375 GiB disk allowance, its only attempt recorded
+40 complete blocks (920 events) and stopped at the original wall-time limit.
+The saved result remains `STOPPED_NO_RETRY`, with no final axial solution.
+Its adjacent-step analysis uses inner iterations 39→40; all 3,655 common
+non-clock records from the preceding six streams match the earlier trial.
+The build, 51 new pure tests (17+34) and full fast suite passed; the 34 relevant
+tests passed again after the budget change. Time, memory and no-retry limits
+were unchanged.
+
+The original Host CLI exited **1** after saving the result: its generic
+16 MiB JSON reader refused the 20,752,975-byte `RESULT.json`. That failure is
+preserved. A separate exact-file, read-only recovery verifier passed all
+saved-evidence checks with `PASS_SAVED_UPSTREAM303_EVIDENCE_RECOVERY`, retaining
+the stopped execution status. It changes only that result's bounded read to
+32 MiB and leaves the sealed Host, PLAN, result and other checks unchanged;
+14 focused recovery tests passed. See the
+[saved-only upstream303 verification](runtime/a1b2a3/README.md#upstream303-diagnostics-2026-10-22)
+and [result document](INPUTS_AND_RESULTS.md). No retry or long transport ran.
 
 The 2026-10-20 [binding manifest](validation/artifacts/a1b2a3-local-preflight-20261020/local_bindings.json),
 [Host admission](validation/artifacts/a1b2a3-local-host-admission-20261020/HOST_ADMISSION.json)

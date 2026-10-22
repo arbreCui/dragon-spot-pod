@@ -42,7 +42,7 @@ RESULT_SCHEMA = 'A1B2A3_AXIAL_UPSTREAM303_RESULT_V1'
 STAGES, STAGE_CAPS, WHOLE_SECONDS = ['axial'], {'axial': 20}, 300
 # Effective only after explicit user approval and a newly sealed source review.
 # No predecessor CAPS dictionary or historical receipt is modified.
-FRESH_BUDGET_BYTES = 2**31  # Original disk cap; a new exception requires approval.
+FRESH_BUDGET_BYTES = 19 * 2**27  # 2.375 GiB, only with explicit approval for this profile.
 SOURCE_FILES = dict(driver=Path(__file__).resolve(),
     fd=ROOT / 'validation/axial_material/a1b2a3_axial_upstream303_fd.py',
     contract=ROOT / 'validation/axial_material/a1b2a3_axial_alias_contract.py',
