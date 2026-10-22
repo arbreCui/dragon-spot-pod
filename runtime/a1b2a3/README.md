@@ -881,3 +881,39 @@ it retains all diagnostic checks and binds the exact saved PLAN and RESULT.
 These dated runtime, plan and output paths are already used evidence, not
 replay destinations. See [INPUTS_AND_RESULTS.md](../../INPUTS_AND_RESULTS.md)
 for the actual analysis and execution receipts.
+
+## Upstream303 diagnostics prepared, 2026-10-22
+
+`upstream303_build.py` adds a seventh diagnostic stream for groups 301/302/303,
+their nine source transfers to 304/305/306, and six feedback transfers from
+group 307 into 301–306. Feedback remains part of the 367-group external
+source and is not added twice. The preceding six streams remain unchanged;
+the actual group-307 flux witness comes from the fifth stream. Raw and modal
+quantities remain separate, and unprinted intervals are not inferred.
+
+The 117-command build passed in 90.862 seconds and produced 133 candidate
+files totaling 15,711,261 bytes. Seventeen builder tests, 34 parser/Host/FD
+tests and the full fast suite passed. The fast suite includes short native
+component regressions; no upstream303 engineering transport ran.
+
+This profile is **prepared and awaiting its own budget authorization**.
+The proposed 2.375 GiB allowance has not been applied; Host and FD still use
+the original 2 GiB disk threshold. The preceding profile's permission is not
+inherited. There is no engineering `PLAN.json`, source-review admission or
+output directory. The original 20-second wall/CPU, 512 MiB sampled RSS,
+300-second Host, single-thread, 128 MiB output, 32 MiB log and one-attempt
+limits remain unchanged. No new dynamic scientific conclusion is claimed;
+the preceding upstream306 trial remains the latest executed result.
+
+From the repository root, these commands only inspect the source derivation
+and the retained candidate:
+
+```sh
+sh script/spot-env.sh python3 -B runtime/a1b2a3/upstream303_build.py check
+sh script/spot-env.sh python3 -B runtime/a1b2a3/upstream303_build.py verify \
+  ${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-upstream303-runtime-20261022
+```
+
+Candidate verification does not grant resource admission or scientific
+acceptance. See [INPUTS_AND_RESULTS.md](../../INPUTS_AND_RESULTS.md) for the
+static inputs, recorded build/test evidence and pending budget boundary.

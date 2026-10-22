@@ -378,6 +378,16 @@ The complete saved verifier returned `PASS_SAVED_UPSTREAM306_EVIDENCE` and
 retained the stopped status. See the [read-only upstream306 verification](runtime/a1b2a3/README.md#upstream306-diagnostics-2026-10-22)
 and [result document](INPUTS_AND_RESULTS.md). No retry or long transport ran.
 
+The next `upstream303` diagnostic is prepared for groups 301/302/303, their
+nine transfers to 304/305/306 and six feedback transfers from group 307.
+Its build, 51 new pure tests (17+34) and full fast suite passed. It awaits
+explicit approval of this profile's proposed 2.375 GiB disk allowance;
+the preceding trial's approval does not carry over. No new engineering
+`PLAN.json` or output directory exists, and no new scientific result is
+claimed. `upstream306` remains the latest executed trial. See the
+[read-only upstream303 candidate checks](runtime/a1b2a3/README.md#upstream303-diagnostics-prepared-2026-10-22)
+and [result document](INPUTS_AND_RESULTS.md).
+
 The 2026-10-20 [binding manifest](validation/artifacts/a1b2a3-local-preflight-20261020/local_bindings.json),
 [Host admission](validation/artifacts/a1b2a3-local-host-admission-20261020/HOST_ADMISSION.json)
 and [three-stage short-test result](validation/artifacts/a1b2a3-local-host-admission-20261020/SMOKE_RESULT.json)
