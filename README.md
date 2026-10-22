@@ -378,7 +378,7 @@ The complete saved verifier returned `PASS_SAVED_UPSTREAM306_EVIDENCE` and
 retained the stopped status. See the [read-only upstream306 verification](runtime/a1b2a3/README.md#upstream306-diagnostics-2026-10-22)
 and [result document](INPUTS_AND_RESULTS.md). No retry or long transport ran.
 
-The latest `upstream303` trial observes groups 301/302/303, their nine transfers
+The preceding `upstream303` trial observes groups 301/302/303, their nine transfers
 to 304/305/306 and six feedback transfers from group 307. After separate
 approval of this profile's 2.375 GiB disk allowance, its only attempt recorded
 40 complete blocks (920 events) and stopped at the original wall-time limit.
@@ -398,6 +398,32 @@ the stopped execution status. It changes only that result's bounded read to
 14 focused recovery tests passed. See the
 [saved-only upstream303 verification](runtime/a1b2a3/README.md#upstream303-diagnostics-2026-10-22)
 and [result document](INPUTS_AND_RESULTS.md). No retry or long transport ran.
+
+The latest executed profile is **upstream300 (2026-10-23)**, for groups
+298/299/300, their nine transfers to 301/302/303 and twelve feedback transfers
+from 304/305 into those six groups. Feedback remains a subset of the external
+source. The user separately approved **2.5 GiB for this profile's disk working
+set only**; the limits remain 20-second wall/CPU, 512 MiB sampled RSS,
+300-second Host, one thread, one attempt, no retry, 128 MiB output and 32 MiB
+log. The ten saved inputs are reused without rerunning initialization.
+
+The new Host has a strict 32 MiB reader only for its fixed `RESULT.json` and
+the exact saved upstream303 result; the shared metadata reader remains at
+16 MiB. The original upstream303 CLI failure and saved-only recovery are
+unchanged. The sole trial saved 39 complete captures (897 events), then
+stopped at its wall-time limit with `STOPPED_NO_RETRY`; its original CLI
+returned 2 and read the saved result normally. The last observed phase was
+inner 40 `SWEEP_BEGIN`. Inner 39's scalar-flux update norm was
+`0.43944452656712574`, above the original approximately `5e-8` threshold.
+No final axial solution or convergence was obtained. All 5,493 common
+non-clock records from the preceding seven streams matched exactly.
+
+The complete saved Host verifier and independent saved-science review both
+returned 0 without changing the stopped status. The 61 new pure tests
+(18+43), full fast suite and 43 post-budget tests also passed. See the
+[upstream300 read-only checks](runtime/a1b2a3/README.md#upstream300-diagnostics-2026-10-23)
+and [the result document](INPUTS_AND_RESULTS.md) for actual observations and
+limits. No retry or long transport ran.
 
 The 2026-10-20 [binding manifest](validation/artifacts/a1b2a3-local-preflight-20261020/local_bindings.json),
 [Host admission](validation/artifacts/a1b2a3-local-host-admission-20261020/HOST_ADMISSION.json)
