@@ -10,6 +10,8 @@ SPOT 研究二维径向输运、一维轴向求解与 POD 降阶的耦合方法�
 
 295—297 向 298/299/300 的供源分别解释接受群局部 RAW 源降幅的 15.03%/14.17%/7.86%。301、302 对核心三群 RAW 源降幅的反馈贡献均低于 0.3%，对 300 则占 28.18%。原八流共 5,635 条共同记录的非时钟字段与 upstream300 一致。状态仍为 `STOPPED_NO_RETRY`，第 36 次更新范数约 0.5315，未达到 `5e-8`；没有外循环完成或轴向最终解。原 CLI 退出 2，完整 Host 保存态核验和独立科学复算退出 0。派生分析已无损压缩以满足原 8 MiB 控制文件限额，原始结果、日志和历史失败凭证保留。详见下文“297、296、295 上游供源与 301、302 反馈短测”。
 
+最新 292—294 诊断已完成构建和准入，并获本轮 **2.625 GiB** 磁盘授权；唯一尝试因执行沙箱拒绝 `/bin/ps` 监视而停止，未到 Dragon 执行、无新求解数据。原 Host 的失败证据核验通过，输入完整，状态仍为 `STOPPED_NO_RETRY`。独立无害预检已验证可用的 RSS 权限路径，但尚未重试；前述 295—297 数值仍是最新实际科学观测，不能延伸为 292—294 的结论。详见下文“294、293、292 上游供源与 298、299 反馈”。
+
 文件精简与恢复记录：第六轮复查发现前几轮误删了部分必要输入和独立实验的最终状态，已补回 **18 份 GENDF、54 份 XSM 及 17 条被删输入链接**，另修复 **4 个更早就缺失的输入入口**。当时 `validation` 由 **39.12 GiB** 回升至约 **44.39 GiB**；XSM 约 **21.00 GiB**，NPZ **5.88 GiB**，BIN **3.36 GiB**。后续工程验证新增目录的大小在对应结果中单列。必要数据的正确性优先于继续缩小目录。后续定向扩查仍未找到另外 4 个历史缺项的精确副本：D4 两项的诊断通量仍保存在 closed 快照中，rank2 两项的完整旧父态尚无替代来源。它们在本次清理前已缺失；其中 rank2 两项有 9 月 29 日的删除记录，D4 两项目标的确切删除日期尚未确定。当前 Host 与最终结果不受这 4 个缺项影响；本轮未恢复或删除历史科学数据，详见文末。
 
 ## 保留什么
@@ -688,6 +690,30 @@ RAW IR58 的 fixed/self_adjust/SIGS 均为零，但模态固定裂变非零且�
 本轮输出含 RESULT 与十份输入副本共 **69,026,447 字节**，低于 128 MiB，原始轴向日志 **4,726,103 字节**。正式候选和 23 份必要构建/合成证据封存后，仅清理本轮四个自建临时目标（build、export、fixture、bytecap），共 **4,748 文件、153,817,898 字节**；[清理记录](${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-upstream297-plan-20261023/TEMPORARY_CLEANUP.json)确认候选 133 文件完整 SHA 与身份前后不变。旧输入、历史结果和原始工具失败回执保留，未改 `RETENTION.json` 或既有备份，未启动长时间输运。
 
 最终[独立保留核查](${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-upstream297-plan-20261023/FINAL_INDEPENDENT_CHECK.json)实际退出 0：6,364 项基线中的 **6,359 项受保护身份**、**3,960 份定向完整 SHA（2,065,137,947 字节）**、35 棵旧树、2,249 项原科学输入保护记录、148 项备份元数据和 6 份小型备份 SHA 锚均一致；五项例外仅为允许更新的文档与快速测试入口。133 份候选文件、十份原输入及副本、1,694 个 PLAN/RESULT 唯一绑定通过，16 个旧进程组及本轮子进程组和 Host 进程组均已退出，无意外变更。精确复核分析 gzip 与原内容的无损关系，并保留首次源码审查失败、两次保存态核验拒绝及后续真实成功。报告 SHA256：`598ec1de1c3faab99ee4b38efcc4d4b3175e01ae812f65052ecb5fad342bc59b`。本核查未全量哈希约 44 GiB 项目或大型备份载荷；既有冻结备份没有自动包含本轮及其他尚未补备的后继结果。
+
+### 294、293、292 上游供源与 298、299 反馈：准入通过，监视权限失败（2026-10-23）
+
+已补齐独立第十条 `SPOT_UPSTREAM294_V1` 诊断源码，覆盖 292/293/294 自身源项、向 295/296/297 的九条供给及 298/299 向六群的十二条反馈。接受群实际 STATE 取原第九流，反馈供给通量取原第八流；原九流 logger 是完整字节前缀。五份数学源码共有 **105 个日志 CALL**，擦除本轮八个恢复 upstream297 派生源码，擦除全部恢复原数学源码。新流 4 MiB/4,096 事件、总日志 32 MiB、输出 128 MiB 的限制保持不变。
+
+**构建和检查已通过。** 18 项构建测试、47 项读取器/Host/FD 测试和完整 `spot-fast` 均退出 0。Host 测试首次沿用旧流编号的夹具使一项负例失败；修正为第九流实际接受群并补齐三项前序闭包/伪回执/计费根检查后，47 项通过，原失败凭证保留，未削弱读取器断言。主十流合成日志 **11,088,679 字节**，含 68 完整块/1,564 事件和两个明确采样间隔；冻结分支、独立字节上限和事件上限通过。合成算术核对 3,672 个 RAW 乘积、195 次相邻通量承接、1,755 个相邻 RAW/模态供给边。117 条编译和链接命令全 0，完整构建 CLI 与独立候选核验均正常退出 0，耗时 **98.1648 秒**，没有执行工程输运。
+
+[正式候选](${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-upstream294-runtime-20261023)为 **133 文件、15,916,101 字节**，manifest SHA256 `c4c257aea2cda4b832d5873bb089ae2f275931d74771d5097fb3d14522db770d`。实际构建/合成回执和必要源码见 [BUILD_TOOLS](${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-upstream294-plan-20261023/BUILD_TOOLS.json)；从原初始化读回 292—299 的类型、截面和算子已通过，见 [静态输入报告](${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-upstream294-plan-20261023/UPSTREAM294_INPUTS.json)。新 Host 已核对前序 297 的 160 项完整绑定及其真实保存态核验回执；既有 gzip 分析是事后科学证据，不将已经退休的 plain 文件伪装为运行依赖。三份旧 RESULT 和当前固定 RESULT 的读取均严格小于 32 MiB，通用元数据仍保持原 16 MiB 门。
+
+为避免重现前轮控制文件额度超限，新分析器将直接独占写出无损 gzip，并提供限长、单成员、EOF、无尾随数据和解压内容 SHA 检查；不会删减分析字段或放宽原 **8 MiB** 源码/控制文件限额。正式候选和 24 份必要构建/合成凭证封存后，仅清理本轮四个自建临时目标（build/export/fixture/bytecap），共 **4,751 文件、154,354,603 字节**；[清理记录](${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-upstream294-plan-20261023/TEMPORARY_CLEANUP.json)确认 133 候选文件完整 SHA 和身份前后相同、清前后独立验证通过。原输入、历史结果、旧归档、`RETENTION.json` 和备份未修改。
+
+**本轮额度已获授权并应用。** 用户明确同意仅本轮 **2.625 GiB（2,818,572,288 字节）**；新 Host/FD 的两行预算补丁已应用，47 项相关测试再次通过。[核账](${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-upstream294-plan-20261023/RESOURCE_ESTIMATE.json)保留原 87 个根、全部 125 个当前计费根、外部依赖和原预留；完整包络为 **2,765,441,470 字节（2.57552 GiB）**。实际 prepare 和独立正式源码审查均退出 0：[PLAN](${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-upstream294-plan-20261023/PLAN.json) SHA256 `0c75775cb6eb6d76d285eb1a6397e72937cc910711c9b4d34c0be375df4a560a`；[SOURCE_REVIEW](${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-upstream294-plan-20261023/SOURCE_REVIEW.json) SHA256 `e3fff775164be5515f2edfd32002cbecb53f906121b19b4dff67915e6292898c`。20 秒轴向、512 MiB 采样 RSS、300 秒 Host、单线程、一次不重试及全部原预留均未放宽。
+
+**唯一尝试在监视程序处失败，未取得求解观测。** [RESULT](${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-upstream294-test-20261023/RESULT.json) 为 `STOPPED_NO_RETRY`，Host 实际退出 2；SHA256 `34f9dbd239300079f74eab0f1f7c84550c4f1954e09d93b855e3ebfc6daab05d`，73,200 字节。Python FD 子进程 PID 22753 已创建，但监督器首次执行 `/bin/ps -o rss= -p 22753` 即得到 `PermissionError: Operation not permitted`，随后终止自有进程组，子进程返回 −15。监督器约 **0.2860 秒**、阶段约 **0.4608 秒**、整次 Host 约 **23.5595 秒**；这是执行权限失败，不是达到 20 秒求解上限。RSS 字段 0 表示没有取得采样，不能解释为实际零内存。
+
+原封存 FD 代码必须先写入并 `fsync` 执行前回执，再通过唯一 `execve` 进入 Dragon；实际 `axial.FD_before_exec.json` 不存在、`axial.log` 为 **0 字节**、`ax_current.xsm` 不存在。因此正常封存路径未到 Dragon 执行，十条诊断流均无事件，不能判断 292—294 的衰减、九条供给或十二条反馈。没有运行本轮科学分析和科学审查，也没有生成分析 gzip；最新实际科学结论仍限于上一节 upstream297。没有重试或长时间输运。
+
+**失败证据与输入核验通过。** 原 Host 完整只读保存态核验退出 0；[VERIFICATION](${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-upstream294-plan-20261023/VERIFICATION.json) 的 `PASS_SAVED_UPSTREAM294_EVIDENCE` 仅确认失败证据一致，执行状态仍为 `STOPPED_NO_RETRY`、科学资格标志均为 false。[原始工具回执](${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-upstream294-plan-20261023/VERIFY_TOOLS.json)保留第二次只读核验的真实退出码和原样重定向 stdout，不将该文件伪装为工具终端输出。十份复制输入共 **36,524,992 字节**，与原输入的完整 SHA 和文件身份相符；三份原 FD 只读输入也完整核验。Host 与子进程组均已退出，`cleanup_errors` 为空。四次完整资源边界检查均通过，最后记录总工作集连预留 **2,642,139,594 字节**、源码/控制文件连预留 **7,210,929 字节**，没有因失败而调高任何限制。
+
+**权限根因已独立复现。** [权限预检](${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-upstream294-plan-20261023/RSS_PERMISSION_PREFLIGHT_TOOLS.json)仅创建无害 Python 子进程，沿用监视器的精确 `ps` 参数：默认执行沙箱拒绝，明确允许的执行作用域正常采到 RSS；两次子进程均立即回收，没有调用 Host、FD 或 Dragon。这证明可用的监视权限路径，但不补算一次成功短测。原 PLAN、RESULT 和执行 claim 保留；由于本轮“一次、不重试”已使用，再次短测需另获一次尝试授权，建立新计划及输出目录，并在消耗新 claim 前完成权限和全部资源准入。
+
+最终[独立保留核查](${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-upstream294-plan-20261023/FINAL_INDEPENDENT_CHECK.json)实际退出 0：**6,601 项受保护身份、4,191 份定向完整 SHA（2,152,246,485 字节）**、38 棵旧树、2,249 项原科学输入保护记录、148 项备份元数据及 6 份小型备份 SHA 锚一致，无意外变更。133 份候选文件、十份原输入与副本、1,853 个 PLAN/RESULT 唯一绑定均通过；17 个旧进程组、本轮子进程组和 Host 组已退出。本轮输出连 RESULT 为 **18 文件、36,616,460 字节**。报告 SHA256 `19d580680bb23484809bc337da2ddf47d055eff9929b728a4435d7e0fe6f7aa5`；该 PASS 仅确认失败证据及保留范围，动态科学诊断仍未完成。没有全量哈希约 44 GiB 项目或大型备份载荷，既有冻结备份未自动纳入本轮后继产物。
+
+后续[额外一次短测方案](${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-upstream294-plan-20261023/ADDITIONAL_ATTEMPT_PROPOSAL.json)已备，尚未授权或执行：使用独立 `upstream294-permission` 计划和输出目录，复用当前 133 文件候选与原初始化，完整保留本次失败记录。只读重新核账保留全部 **128 个当前计费根**，再计入新输出 128 MiB、控制文件 8 MiB 和源码 1 MiB 的完整包络，预计 **2,785,928,184 字节（约 2.59460 GiB）**，低于本轮已批准 2.625 GiB，余量 **32,644,104 字节**。此估计不是准入；只有另获一次尝试授权、完成新绑定/源码审查、并在同一执行作用域先通过 RSS 权限预检及全部原资源门后才能运行，其他时间、内存、线程和一次不重试限制不变。
 
 ## 第一轮文件精简
 

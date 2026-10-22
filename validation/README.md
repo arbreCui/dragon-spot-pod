@@ -23,7 +23,22 @@ checks from commands that compile or execute short native programs.
 | Revalidate the preceding upstream300 trial | [Upstream300 saved verification](../runtime/a1b2a3/README.md#upstream300-diagnostics-2026-10-23) | Its sole trial with a profile-only 2.5 GiB disk allowance saved 39 complete captures/897 events, then stopped at the original wall-time limit; CLI exit 2 and saved-result readback were normal. The complete pinned Host verifier returned `PASS_SAVED_UPSTREAM300_EVIDENCE`, preserving `STOPPED_NO_RETRY`. The helper verifies the full data and shortens only stdout. Original time/memory/thread/attempt limits and generic 16 MiB metadata bounds remain; only the two fixed RESULT files use the strict 32 MiB reader. |
 | Revalidate the latest upstream297 trial | [Upstream297 saved checks](../runtime/a1b2a3/README.md#upstream297-diagnostics-2026-10-23) | Its sole trial, with a separately approved 2.5 GiB disk allowance, saved 36 complete captures/828 events and stopped at the original wall-time limit. `STOPPED_NO_RETRY`, no final axial solution. The first saved Host recheck refused a 15,330-byte excess over the unchanged 8 MiB source cap; the derived analysis was losslessly compressed without changing any cap. A separate invocation without `spot-env.sh` was refused and retained. The complete Host recheck then returned `PASS_SAVED_UPSTREAM297_EVIDENCE` with actual exit 0 under the correct environment; the archived-science review also passed. The helper runs the full pinned verifier and shortens only stdout. |
 
-Upstream297 is the latest executed profile. Its original 20-second wall/CPU,
+Upstream294 received a **round-only 2.625 GiB** disk allowance; its 18 builder
+and 47 reader/Host/FD tests, full fast suite, build, prepare and source review
+passed. Its sole attempt then stopped on `/bin/ps` monitoring permission:
+the Python FD child was terminated before the mandatory pre-exec receipt,
+so the solver did not execute. The log is empty, all ten streams have zero
+events, and no final axial file or new 292–294 observation exists.
+`PASS_SAVED_UPSTREAM294_EVIDENCE` (actual verifier exit 0) validates this
+failure evidence while preserving `STOPPED_NO_RETRY` and no physical
+qualification. Original 20-second/512-MiB/300-second, one-thread and
+one-attempt/no-retry limits remain. A harmless Python-child preflight
+isolated the default-sandbox RSS permission failure and confirmed sampling
+in an explicitly permitted scope; it ran neither the Host nor Dragon and
+did not retry the attempt. See the [saved failure and read-only
+entry](../runtime/a1b2a3/README.md#upstream294-diagnostics-stopped-before-solver-execution-2026-10-23).
+
+Upstream297 is the latest profile with solver observations. Its original 20-second wall/CPU,
 512 MiB sampled RSS, 300-second Host, one-thread and one-attempt/no-retry
 limits remain unchanged. The strict 32 MiB result reader covers only its
 own fixed RESULT and the exact upstream303/upstream300 results; the shared

@@ -10,6 +10,7 @@ The current release target is one D4-A component case, not an IRENA full core.
 无需从逐次运行和清理记录中查找最终结论。
 当前环境、快速测试、保存证据和 Host 只读核验入口统一列在
 [验证入口表](validation/README.md#current-entry-points)。
+292—294 上游诊断已获本轮 2.625 GiB 磁盘授权并通过准备检查；唯一尝试因 `/bin/ps` 监视权限错误而停止，求解器未执行、没有新科学观测。完整保存态核验通过仅证明失败证据完整，状态仍为 `STOPPED_NO_RETRY`；未重试，最新求解器观测仍为 upstream297。无害 Python 子进程预检已将问题定位到执行沙箱的 RSS 读取权限，并在显式获准作用域内成功采样；这没有重跑 Host 或求解器。
 
 Earlier axial-material progress record (2026-10-11):
 [SPOT progress report](validation/axial_material/SPOT_CURRENT_PROGRESS_20261011_2250.txt).
