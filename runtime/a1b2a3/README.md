@@ -7,11 +7,14 @@ rewrites a historical seal, or grants the new binaries Host admission.
 
 The [current validation entry table](../../validation/README.md#current-entry-points)
 is the project-wide command index. The latest executed profile is
-[upstream300](#upstream300-diagnostics-2026-10-23), with a separately approved
+[upstream297](#upstream297-diagnostics-2026-10-23), with a separately approved
 2.5 GiB disk working-set allowance and unchanged 20-second/512-MiB limits.
-Its sole trial stopped at the wall-time limit without convergence; the complete
-saved-evidence verifier passed. Existing
-[read-only successor checks](#read-only-successor-checks) and the preceding
+Its sole trial stopped at the wall-time limit without convergence. The
+complete saved Host recheck and archived-science review passed after
+lossless analysis compression resolved the first source-budget refusal;
+the stopped execution status is unchanged. The preceding
+[upstream300 checks](#upstream300-diagnostics-2026-10-23),
+[read-only successor checks](#read-only-successor-checks) and
 [upstream303 saved-only verification](#upstream303-diagnostics-2026-10-22)
 remain available. Upstream303 retains its stopped result, original CLI exit 1
 and separate saved-only recovery exit 0; none establishes axial convergence.
@@ -1094,3 +1097,100 @@ Candidate verification does not grant execution admission or scientific
 acceptance. Preserve the dated paths; they are not replay destinations.
 The [result document](../../INPUTS_AND_RESULTS.md) records the actual execution,
 source-flow analysis and saved-verification outcomes separately.
+
+## Upstream297 diagnostics, 2026-10-23
+
+This profile adds the ninth independent stream, `SPOT_UPSTREAM297_V1`, for
+the sources and old/new fluxes of groups 295/296/297, their nine transfers to
+298/299/300 and twelve feedback transfers from 301/302 into all six groups.
+Feedback is already included in the 367-group external-source partition and
+must not be added again. Raw and recipient-modal quantities remain separate.
+The preceding eight streams and readers are preserved. Sampling covers the
+first 64 inner iterations, then adjacent pairs every 16 iterations; only
+observed adjacent pairs confirm next-source propagation across iterations.
+
+The user explicitly approved **2.5 GiB (2,684,354,560 bytes) for this profile's
+disk working set only**. All accounting roots and reservations remain. The
+20-second wall/CPU, 512 MiB sampled child RSS, 300-second Host, one-thread,
+one-attempt/no-retry and 128 MiB output limits are unchanged. The total log
+remains bounded by 32 MiB; the ninth stream separately has 4 MiB and
+4096-event caps. Only three fixed RESULT paths use the strict
+**less-than-32-MiB** reader: this profile's own result and the exact saved
+upstream303 and upstream300 results. Each requires the expected path, size,
+full identity and SHA with no-symlink/same-FD checks. The generic metadata
+reader remains at less than 16 MiB. The 18 builder tests, 44 parser/Host/FD
+tests, full fast suite and 44 post-budget tests passed; the fast suite
+includes short native component regressions, separately from this trial.
+
+The [PLAN](../../validation/artifacts/a1b2a3-axial-upstream297-plan-20261023/PLAN.json)
+reuses the ten verified saved inputs without repeating initialization. Its
+sole engineering trial saved
+[RESULT.json](../../validation/artifacts/a1b2a3-axial-upstream297-test-20261023/RESULT.json)
+with `STOPPED_NO_RETRY`: 36 complete captures (828 events), and the last
+observed phase at inner 37 `SWEEP_BEGIN`. Inner 36's scalar-flux update norm
+was `0.5315153620121567`, above the actual threshold
+`5.000000058430487e-8`. This norm is not an equation residual or a physical
+accuracy measure. No final `ax_current.xsm`, completed axial solution or
+convergence was produced. No retry or long transport ran.
+
+The child ran for 19.977965667 s with sampled peak RSS 191.578125 MiB; the
+Host took 42.105658834 s. All 5,635 common non-clock records from the
+preceding eight streams matched exactly. Sampling and termination can add
+latency; sampled RSS is not an instantaneous hard memory guarantee.
+
+The [saved analysis](../../validation/artifacts/a1b2a3-axial-upstream297-plan-20261023/UPSTREAM297_ANALYSIS.json.gz)
+is retained as a 232,067-byte gzip file. Decompression yields the exact
+1,367,540-byte original JSON with SHA256
+`904ccea74205eda66c7fc84bd11709b1639eb1a8013f17e02ea8f655ccd5c631`.
+The original plain derived copy was retired without changing the RESULT or
+analysis values. At inner 36, `(|streaming| + |radial|) / |rhs|` is
+approximately 23.43686%, 16.17397% and 9.07893% for groups 295, 296 and 297
+in the same modal equation. These operator contributions are material;
+these percentages are not global neutron-leakage fractions. The adjacent local attribution
+covers 35→36 at IR58/floor10, keeps raw and modal coordinates separate, and
+does not establish a global neutron balance, unique physical cause or
+future convergence time.
+
+The first complete saved Host recheck refused a 15,330-byte excess over the
+unchanged 8 MiB source budget. Lossless compression of the derived analysis
+removed that excess. Another invocation omitted `spot-env.sh` and was
+refused by the environment gate; both actual refusals are retained.
+The [complete saved Host verification](../../validation/artifacts/a1b2a3-axial-upstream297-plan-20261023/VERIFICATION.json)
+then returned `PASS_SAVED_UPSTREAM297_EVIDENCE` with actual exit 0 through
+the correctly bound environment. No limit, frozen code, PLAN or RESULT was
+changed, and the native trial was not rerun.
+
+The [archived-science review](../../validation/artifacts/a1b2a3-axial-upstream297-plan-20261023/SCIENCE_REVIEW_ARCHIVE.json)
+also returned actual exit 0 and reproduced every original mathematical
+conclusion from the exact decompressed analysis. Both checks retain
+`STOPPED_NO_RETRY` and grant no convergence or physical qualification.
+The archived-science generator has already written its output exclusively;
+its saved receipt is the review entry, not a command to overwrite it.
+
+The fixed saved-evidence entry is:
+
+```sh
+sh ${SPOT_ROOT}/script/spot-env.sh python3 -B \
+  ${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-upstream297-plan-20261023/VERIFY_SAVED_COMPACT.py
+```
+
+This helper invokes the complete pinned Host `verify` CLI in a separate
+Python process. All saved inputs, outputs and diagnostics are checked;
+only stdout is shortened. It does not start a native stage or rerun the
+trial. Its status remains subject to the unchanged resource and identity
+gates. The used `prepare` and `run` paths are not replay destinations.
+
+These absolute-path commands only check source derivation and the retained
+candidate; they do not build or start a native stage:
+
+```sh
+sh ${SPOT_ROOT}/script/spot-env.sh python3 -B \
+  ${SPOT_ROOT}/runtime/a1b2a3/upstream297_build.py check
+sh ${SPOT_ROOT}/script/spot-env.sh python3 -B \
+  ${SPOT_ROOT}/runtime/a1b2a3/upstream297_build.py verify \
+  ${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-upstream297-runtime-20261023
+```
+
+Candidate or saved-evidence verification does not grant scientific
+acceptance. See [INPUTS_AND_RESULTS.md](../../INPUTS_AND_RESULTS.md) for the
+scientific conclusions and the separate execution/verification outcomes.

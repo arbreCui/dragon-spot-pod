@@ -399,7 +399,7 @@ the stopped execution status. It changes only that result's bounded read to
 [saved-only upstream303 verification](runtime/a1b2a3/README.md#upstream303-diagnostics-2026-10-22)
 and [result document](INPUTS_AND_RESULTS.md). No retry or long transport ran.
 
-The latest executed profile is **upstream300 (2026-10-23)**, for groups
+The preceding executed profile is **upstream300 (2026-10-23)**, for groups
 298/299/300, their nine transfers to 301/302/303 and twelve feedback transfers
 from 304/305 into those six groups. Feedback remains a subset of the external
 source. The user separately approved **2.5 GiB for this profile's disk working
@@ -424,6 +424,37 @@ returned 0 without changing the stopped status. The 61 new pure tests
 [upstream300 read-only checks](runtime/a1b2a3/README.md#upstream300-diagnostics-2026-10-23)
 and [the result document](INPUTS_AND_RESULTS.md) for actual observations and
 limits. No retry or long transport ran.
+
+The latest executed profile is **upstream297 (2026-10-23)**. Its sole trial
+reused the ten saved initialization inputs and stopped at the wall-time limit
+with `STOPPED_NO_RETRY`. It recorded 36 complete captures (828 events) for
+groups 295/296/297, nine transfers to 298/299/300 and twelve feedback transfers
+from 301/302 into those six groups. Inner 36's scalar-flux update norm was
+`0.5315153620121567`, above the unchanged approximately `5e-8` threshold;
+the last observed phase was inner 37 `SWEEP_BEGIN`. No final axial solution
+or convergence was produced. All 5,635 common non-clock records from the
+preceding eight streams matched exactly.
+
+The user approved **2.5 GiB for this profile's disk working set only**.
+The 20-second wall/CPU, 512 MiB sampled RSS, 300-second Host, one-thread,
+one-attempt/no-retry, 128 MiB output and 32 MiB total-log limits remain.
+The child ran for 19.977965667 s with sampled peak RSS 191.578125 MiB;
+the Host took 42.105658834 s. The 18 builder tests, 44 parser/Host/FD tests,
+full fast suite and 44 post-budget tests passed. Only this fixed RESULT and
+the exact upstream303/upstream300 results use the strict 32 MiB reader;
+generic metadata remains limited to 16 MiB.
+
+The first saved Host recheck refused a source-budget excess of 15,330 bytes
+over the original 8 MiB cap. The derived analysis was losslessly compressed;
+the cap, sealed inputs, PLAN and RESULT were unchanged. A separate attempt
+without `spot-env.sh` was also refused and retained. The complete Host
+recheck then returned `PASS_SAVED_UPSTREAM297_EVIDENCE` with exit 0 under
+the correct environment. The archived-science review also exited 0 with
+identical mathematical conclusions; execution remains `STOPPED_NO_RETRY`.
+The [compressed analysis](validation/artifacts/a1b2a3-axial-upstream297-plan-20261023/UPSTREAM297_ANALYSIS.json.gz)
+retains the local 35→36 attribution; radial leakage is material here, not
+negligible. See [upstream297 read-only checks](runtime/a1b2a3/README.md#upstream297-diagnostics-2026-10-23)
+and [the result document](INPUTS_AND_RESULTS.md). No retry or long transport ran.
 
 The 2026-10-20 [binding manifest](validation/artifacts/a1b2a3-local-preflight-20261020/local_bindings.json),
 [Host admission](validation/artifacts/a1b2a3-local-host-admission-20261020/HOST_ADMISSION.json)
