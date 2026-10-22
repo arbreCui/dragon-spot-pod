@@ -1285,9 +1285,9 @@ No dynamic source analysis, analysis gzip or scientific review was produced.
 The existing static catalogue remains valid but does not establish dynamic
 292–294 flux, nine supply-edge contributions or twelve feedback-edge
 contributions. The added permission check's PASS is not scientific
-acceptance. This additional authorization has been consumed; no further
-attempt is authorized, and the used paths must not be replayed. The original
-294 failure and upstream297 scientific results remain separate and intact.
+acceptance. This additional authorization was consumed. A later explicit
+authorization created a separate systemps trial, described below; these used
+permission paths must not be replayed. Both failed records remain intact.
 
 The complete saved-failure verifier returned 0. Recheck only the retained
 failure with the following command; it does not execute transport:
@@ -1296,9 +1296,76 @@ failure with the following command; it does not execute transport:
 sh script/spot-env.sh python3 -B validation/artifacts/a1b2a3-axial-upstream294-permission-plan-20261023/VERIFY_SAVED_COMPACT.py
 ```
 
-The root-owned-tool repair is an unapplied candidate with 12 passing real
+At this failure closeout, the root-owned-tool repair was an unapplied candidate with 12 passing real
 OS/FD tests and a passing offline stage check. That offline check explicitly
 uses the historical parent PID as a fixture; it is not admission of a new
 live parent. See the [repair evidence](../../validation/artifacts/a1b2a3-axial-upstream294-permission-plan-20261023/repair/README.md).
 The final independent preservation audit passed without changing the two
 failed attempts or granting another run.
+
+
+## Upstream294 systemps bounded observation (2026-10-23)
+
+The user authorized one further attempt with the same limits and both failed
+records retained. The separate `systemps` Host/FD bindings apply the tested
+root-owned `/bin/ps` role check; ordinary input ownership, full SHA/current7,
+read-only FD checks and the original watchdog remain unchanged. The existing
+133-file runtime and ten initialization files were reused. The 47 profile
+tests, full fast suite, candidate verification, new plan and source review
+passed before this attempt. The original 2.625 GiB disk, 20-second axial,
+512 MiB sampled RSS, 300-second Host, one-thread and no-retry limits remain.
+
+The actual same-Host RSS probe sampled 6976 KiB and reaped its child. The
+mandatory pre-exec receipt exists and Dragon recorded **37 complete inner
+blocks / 851 new-stream events**, then entered inner 38 `SWEEP_BEGIN`.
+The watchdog stopped its own process group after **19.966587 s**, with
+**201.75 MiB** sampled child RSS; the Host took **42.830222 s**. The last
+inner update norm is **0.5045893853**, above `5e-8`. The result remains
+`STOPPED_NO_RETRY`, with no completed axial stage or `ax_current.xsm`.
+All three actual process groups are absent. No long transport was started.
+
+The original Host CLI exited **1 after saving RESULT**, because the file is
+33,603,523 bytes, 49,091 bytes over its 32 MiB metadata gate. That original
+failure is preserved. A saved-only recovery reader accepts only the exact
+RESULT path, SHA and current7, verifies all original bytes through one
+read-only FD, and removes only JSON whitespace outside strings. Its payload
+is 18,065,923 bytes, below the unchanged 32 MiB limit; it does not overwrite
+RESULT or change the live reader. Twelve focused reader tests passed.
+
+The separate full saved verifier returned actual **0**, status
+`PASS_SAVED_UPSTREAM294_SYSTEMPS_EVIDENCE_RECOVERY`. It reuses the original
+verify code object and every original check, replacing only this exact
+RESULT read in a separate globals dictionary. The first read-only check
+was stopped by the process ban at Python's standard platform/uname query;
+its source and true failure receipt are retained. The successful check
+performed that real OS identity query before the complete process ban and
+before project imports; no engineering child was started. This platform
+probe is the explicit exception to the helper's original “no child” prose.
+The original CLI exit 1 is not rewritten as a successful CLI execution.
+
+The existing temporary execution copies can be checked again with:
+
+```sh
+sh script/spot-env.sh python3 -B /private/tmp/spot-axial-upstream294-systemps-20261023/VERIFY_SAVED_RECOVERY.py
+```
+
+If those temporary files have been removed, recreate only the two identical
+copies from `validation/artifacts/a1b2a3-axial-upstream294-systemps-plan-20261023/VERIFY_SAVED_RECOVERY.py`
+and `validation/axial_material/a1b2a3_systemps_saved_result.py` in that temporary
+directory. The verifier checks both canonical/copy hashes and explicitly
+charges them. Do not run the used `RUN_ONCE.py`, Host `run` or FD entry again.
+The saved verifier performs no new transport or scientific acceptance.
+
+Source attribution and its independent checks are recorded in
+[the same inputs/results document](../../INPUTS_AND_RESULTS.md).
+Authoritative evidence: [RESULT](../../validation/artifacts/a1b2a3-axial-upstream294-systemps-test-20261023/RESULT.json),
+[original run tools](../../validation/artifacts/a1b2a3-axial-upstream294-systemps-plan-20261023/RUN_TOOLS.json),
+[saved verification](../../validation/artifacts/a1b2a3-axial-upstream294-systemps-plan-20261023/VERIFICATION.json).
+
+The independent scientific recomputation and final preservation audit both
+returned actual 0. The latter rehashed 4,494 protected files, retained all
+6,922 protected identities and both failed trials, and checked the unchanged
+backup boundary. Its conservative closing disk/source envelopes remain below
+2.625 GiB/8 MiB with all original reserves. See
+[science review](../../validation/artifacts/a1b2a3-axial-upstream294-systemps-plan-20261023/SCIENCE_REVIEW.json)
+and [final audit](../../validation/artifacts/a1b2a3-axial-upstream294-systemps-plan-20261023/FINAL_INDEPENDENT_CHECK.json).

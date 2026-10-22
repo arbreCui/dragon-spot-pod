@@ -10,7 +10,7 @@ The current release target is one D4-A component case, not an IRENA full core.
 无需从逐次运行和清理记录中查找最终结论。
 当前环境、快速测试、保存证据和 Host 只读核验入口统一列在
 [验证入口表](validation/README.md#current-entry-points)。
-292—294 诊断的首次权限失败已完整保留。用户另行授权一次限额不变的尝试后，同 Host 的 RSS 权限预检通过，但 FD 因新增系统 `/bin/ps` 与原用户所有权校验不兼容而拒绝，仍未进入求解器。两次均为 `STOPPED_NO_RETRY`，十流无新事件、无新科学结论；额外授权已使用，尚无再次尝试授权。最新实际科学观测仍为 upstream297，详见[两次失败记录](runtime/a1b2a3/README.md#upstream294-additional-authorized-attempt-stopped-at-fd-validation-2026-10-23)。
+292—294 诊断的两次执行前失败记录均保留。再次获得一次短测授权后，修复后的独立 `systemps` 绑定已进入求解器，完成37个内迭代块、851条新流记录，并在原20秒墙钟上限停止，采样峰值RSS为201.75 MiB。没有轴向最终解；状态仍为 `STOPPED_NO_RETRY`。原CLI在保存结果后因32 MiB元数据门退出1，后续只读恢复与科学结论见[本轮说明](runtime/a1b2a3/README.md#upstream294-systemps-bounded-observation-2026-10-23)。
 
 Earlier axial-material progress record (2026-10-11):
 [SPOT progress report](validation/axial_material/SPOT_CURRENT_PROGRESS_20261011_2250.txt).
