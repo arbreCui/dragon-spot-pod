@@ -833,3 +833,51 @@ the full diagnostic remains in `RESULT.json`. The dated candidate, plan and
 output are retained evidence, not reusable execution destinations.
 See [INPUTS_AND_RESULTS.md](../../INPUTS_AND_RESULTS.md) for the coefficient
 readback, upstream analysis and actual execution and verification receipts.
+
+## Upstream306 diagnostics, 2026-10-22
+
+`upstream306_build.py` adds a sixth diagnostic stream for the own sources and
+flux updates of groups 304/305/306, nine transfers to 307/308/309, and twelve
+feedback transfers from 310/311 into 304–309. Feedback is already included in
+the 367-group external source and must not be added twice. Raw and recipient-modal
+quantities remain separate. The preceding five streams are preserved, and
+only adjacent printed observations confirm next-to-actual propagation.
+
+The separate `a1b2a3_axial_upstream306.py` Host used the
+`a1b2a3-axial-upstream306-{runtime,plan,test}-20261022` directories. The user
+approved a **profile-only 2.375 GiB disk allowance**. The original 20-second
+wall/CPU, 512 MiB sampled RSS, 300-second Host, single-thread, 128 MiB output,
+32 MiB total log and one-attempt limits remained unchanged. Seventeen build
+tests, 32 parser/Host/FD tests and the full fast suite passed; the 32 relevant
+tests passed again after the budget change.
+
+One trial reused the ten saved inputs without rerunning initialization. Its
+[saved result](../../validation/artifacts/a1b2a3-axial-upstream306-test-20261022/RESULT.json)
+is `STOPPED_NO_RETRY`: 32 complete upstream306 blocks (736 events) were saved,
+and the last recorded sweep start was inner 33. The inner-32 scalar-flux
+update norm was `0.6674221375815141`; this is not an equation residual or a
+convergence result. The watchdog observed 19.982682 seconds and a sampled
+RSS peak of 187.515625 MiB; the Host took 40.59605 seconds. No final
+`ax_current.xsm` was produced. No retry or long transport ran, and sampled
+RSS does not prove an instantaneous hard memory ceiling.
+
+All 2,919 common non-clock records from the preceding five streams matched
+the prior upstream trial exactly. The adjacent-step attribution for this
+trial uses inner 31→32. These observations describe numerical source
+propagation and feedback; they do not establish a unique physical cause or
+scientific acceptance.
+
+The complete saved verifier returned `PASS_SAVED_UPSTREAM306_EVIDENCE` while
+preserving `STOPPED_NO_RETRY`. From the repository root, recheck the saved
+evidence without executing a native stage:
+
+```sh
+sh script/spot-env.sh python3 -B \
+  validation/artifacts/a1b2a3-axial-upstream306-plan-20261022/VERIFY_SAVED_COMPACT.py
+```
+
+The helper runs the full pinned Host verifier and prints compact stdout;
+it retains all diagnostic checks and binds the exact saved PLAN and RESULT.
+These dated runtime, plan and output paths are already used evidence, not
+replay destinations. See [INPUTS_AND_RESULTS.md](../../INPUTS_AND_RESULTS.md)
+for the actual analysis and execution receipts.

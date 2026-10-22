@@ -354,7 +354,7 @@ final axial solution, retry or long transport. See the
 [donor-flow guide](runtime/a1b2a3/README.md#donor-flow-diagnostics-2026-10-22)
 and [same result document](INPUTS_AND_RESULTS.md) for evidence and limits.
 
-The latest upstream diagnostic for groups 307/308/309 and their nine transfers
+The preceding upstream diagnostic for groups 307/308/309 and their nine transfers
 to 310/311/312 ran once after approval of a profile-only 2.25 GiB disk allowance.
 It recorded 40 complete observation blocks (680 events), then stopped at the
 wall-time limit with `STOPPED_NO_RETRY`. No final axial solution or convergence
@@ -364,6 +364,19 @@ The build, 44 pure tests and full fast suite passed, and the complete saved
 evidence verifier returned `PASS_SAVED_UPSTREAM_EVIDENCE` while preserving the
 stopped execution status. See the [read-only upstream verification](runtime/a1b2a3/README.md#upstream-diagnostics-2026-10-22)
 and [result document](INPUTS_AND_RESULTS.md) for the observations and their limits.
+
+The latest `upstream306` trial observes groups 304/305/306, their nine transfers
+to 307/308/309, and twelve feedback transfers from 310/311 into all six groups.
+After explicit approval of its own 2.375 GiB disk allowance, it ran once and
+recorded 32 complete blocks (736 events). It stopped at the wall-time limit
+with `STOPPED_NO_RETRY`, without a final axial solution or convergence.
+The adjacent-step attribution in this trial is for inner iterations 31→32.
+All 2,919 common non-clock records from the preceding five streams matched
+the previous trial exactly. The 49 new pure tests and full fast suite passed;
+the 32 relevant tests passed again after the disk-budget change.
+The complete saved verifier returned `PASS_SAVED_UPSTREAM306_EVIDENCE` and
+retained the stopped status. See the [read-only upstream306 verification](runtime/a1b2a3/README.md#upstream306-diagnostics-2026-10-22)
+and [result document](INPUTS_AND_RESULTS.md). No retry or long transport ran.
 
 The 2026-10-20 [binding manifest](validation/artifacts/a1b2a3-local-preflight-20261020/local_bindings.json),
 [Host admission](validation/artifacts/a1b2a3-local-host-admission-20261020/HOST_ADMISSION.json)
