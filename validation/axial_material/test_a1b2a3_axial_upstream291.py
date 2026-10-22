@@ -1,0 +1,695 @@
+"""Pure protocol and new-runtime continuation regressions; never start native."""
+from __future__ import annotations
+import contextlib
+import copy
+import hashlib
+import io
+import importlib.util
+import json
+import math
+import os
+import re
+from pathlib import Path
+import sys
+import tempfile
+import types
+import unittest
+from unittest import mock
+
+import a1b2a3_axial_residual_readback as residual
+import a1b2a3_axial_grouped_readback as grouped
+import a1b2a3_axial_upstream291_readback as upstream291
+import test_a1b2a3_axial_donorflow as old_fixture
+import test_a1b2a3_axial_upstream294 as previous_fixture
+import test_a1b2a3_axial_grouped as fixture
+import test_a1b2a3_axial_sourceterm as source_fixture
+
+
+
+phase, prefix, inner, complete, pin = fixture.phase, fixture.prefix, fixture.inner, fixture.complete, fixture.pin
+class NoExecution(fixture.NoExecution):
+    def setUp(self):
+        super().setUp()
+        for name in ('fork', 'forkpty', 'posix_spawn', 'posix_spawnp'):
+            if hasattr(os, name):
+                self.stack.enter_context(mock.patch.object(os, name, side_effect=AssertionError('process forbidden in upstream291 pure test')))
+
+
+
+def upstream291_line(row,seq):
+    values=dict(row,seq=seq);parts=[]
+    for key in upstream291.FIELDS[row['event']]:
+        value=values[key]
+        if key in upstream291.REAL_FIELDS:
+            mantissa,exponent=format(value,'.16E').split('E');value=mantissa+'E'+exponent[0]+exponent[1:].zfill(3)
+        parts.append(key+'='+str(value))
+    return 'SPOT_UPSTREAM291_V1 '+' '.join(parts)+'\n'
+
+def base_log(events):
+    return previous_fixture.source_log(events)
+
+
+def upstream291_bundle(check,previous):
+    it,jt,start=check['it'],check['jt'],check['igbeg'];head=dict(it=it,jt=jt)
+    skipped=(previous[1]+1,jt-1) if previous[0]==it and previous[1]+1<jt else (0,0)
+    rows=[dict(head,event='BEGIN',igbeg=start,nreg=384,nunk=1800,ngrp=370,nfloor=48,nreg2d=8,
+        insb=1,lscal=0,source_slot=7,pre_sweep=1,post_accel=1,active_count=sum(g>=start for g in upstream291.GROUPS),
+        has_previous=int(jt>1),recipient_active_count=sum(g>=start for g in upstream291.RECIPIENTS),
+        feedback_active_count=sum(g>=start for g in upstream291.FEEDBACK_TARGETS),external_groups=367,
+        sampling='DENSE64_PAIR16',previous_printed_it=previous[0],previous_printed_jt=previous[1],
+        printed_consecutive=int(previous==(it,jt-1)),skipped_first=skipped[0],skipped_last=skipped[1])]
+    template=old_fixture.donor_bundle(dict(check,igbeg=1))
+    for g in upstream291.GROUPS:
+        gh=dict(head,ig=g)
+        if g<start:
+            rows.append(dict(gh,event='FROZEN',ir=58,index=172,floor=10,old=0.,new=0.,active=0,source_built=0));continue
+        state=copy.deepcopy(next(r for r in template if r['event']=='STATE'));state.update(gh,old=0.,new=0.);rows.append(state)
+        net=dict(gh,event='NETWORK')
+        for j,d in enumerate([d for d in upstream291.GROUPS if d!=g],1):
+            net.update({'j'+str(j)+'_'+k:v for k,v in dict(g=d,xs=0.,oldflux=0.,newflux=0.,old=0.,next=0.,k=0.,mold=0.,mnext=0.,old_k_error=0.,new_k_error=0.).items()})
+        rows.append(net)
+        for space in ('RAW','MODAL'):
+            ext=copy.deepcopy(next(r for r in template if r['event']=='EXTERNAL' and r['space']==space));ext.update(gh);rows.append(ext)
+    for g in upstream291.RECIPIENTS:
+        gh=dict(head,ig=g,ir=58,index=172,floor=10)
+        if g<start:rows.append(dict(gh,event='FEED_FROZEN',active=0,source_built=0));continue
+        feed=dict(gh,event='FEED')
+        for j,d in enumerate(upstream291.GROUPS,1):
+            feed.update({'j'+str(j)+'_'+k:v for k,v in dict(g=d,xs=0.,oldflux=0.,newflux=0.,old=0.,next=0.,k=0.,mold=0.,mnext=0.,old_k_error=0.,new_k_error=0.).items()})
+        rows.append(feed)
+    for g in upstream291.FEEDBACK_TARGETS:
+        gh=dict(head,ig=g,ir=58,index=172,floor=10)
+        if g<start:rows.append(dict(gh,event='FEEDBACK_FROZEN',active=0,source_built=0));continue
+        feed=dict(gh,event='FEEDBACK')
+        for j,d in enumerate(upstream291.FEEDBACK_DONORS,1):
+            feed.update({'j'+str(j)+'_'+k:v for k,v in dict(g=d,xs=0.,oldflux=0.,newflux=0.,old=0.,next=0.,k=0.,mold=0.,mnext=0.,old_k_error=0.,new_k_error=0.).items()})
+        rows.append(feed)
+    rows.append(dict(head,event='END',groups=3,feed_groups=3,feedback_groups=6,feedback_active_count=sum(g>=start for g in upstream291.FEEDBACK_TARGETS),active_count=sum(g>=start for g in upstream291.GROUPS),
+        recipient_active_count=sum(g>=start for g in upstream291.RECIPIENTS),coefficient_unchanged=1,capture_ok=1,
+        old_matches_previous_new=1,elapsed=check['elapsed']-.00001))
+    return rows
+
+def source_log(events,mutate=lambda rows:None):
+    base=base_log(events);parsed=upstream291.upstream294.parse(base)
+    checks={p['line']:p for p in parsed['upstream297_diagnostic']['upstream300_diagnostic']['upstream303_diagnostic']['upstream306_diagnostic']['upstream_diagnostic']['donorflow_diagnostic']['sourceterm_diagnostic']['grouped_diagnostic']['residual_diagnostic']['events']
+        if p['event']=='INNER_CHECK' and upstream291.sampled(p['jt'])}
+    mixed,rows=[],[];previous=(0,0)
+    for i,line in enumerate(base.splitlines(keepends=True),1):
+        if i in checks:
+            check=checks[i];part=upstream291_bundle(check,previous);previous=(check['it'],check['jt'])
+            rows.extend(part);mixed.extend(part)
+        mixed.append(line)
+    mutate(rows);seq=0;out=[]
+    for row in mixed:
+        if isinstance(row,str):out.append(row)
+        else:seq+=1;out.append(upstream291_line(row,seq))
+    return ''.join(out)
+
+def point_change(rows,jt,old,new):
+    for r in rows:
+        if r['jt']!=jt:continue
+        if r['event']=='STATE':r['old']=old;r['new']=new
+        if r['event'] in ('NETWORK','FEED'):
+            for j in range(1,3 if r['event']=='NETWORK' else 4):r['j'+str(j)+'_oldflux']=old;r['j'+str(j)+'_newflux']=new
+
+def feedback_log(events):
+    """Nonzero feedback with equal consecutive actual flux and signed modal data."""
+    def mutate(rows):
+        for row in rows:
+            if row['event']=='FEEDBACK':
+                row.update(j1_xs=1.,j1_old=1.,j1_next=1.,j1_mold=-1.,j1_mnext=-1.,
+                    j1_old_k_error=-1.,j1_new_k_error=-1.,
+                    j2_xs=.5,j2_old=.5,j2_next=.5,j2_mold=-.5,j2_mnext=-.5,j2_old_k_error=-.5,j2_new_k_error=-.5)
+            if row['event']=='EXTERNAL':
+                row.update(top2_g=295,top3_g=296,top3_raw_xs=.5)
+                sign=1. if row['space']=='RAW' else -1.
+                row.update(old_total=3.5*sign,next_total=3.5*sign,lower_old=3.5*sign,lower_next=3.5*sign,
+                    top3_old=.5*sign,top3_next=.5*sign)
+            if row['event']=='STATE':
+                row.update(intergroup=3.5,outside_old=3.5,door=5.25,m_intergroup=-3.5,m_outside_old=-3.5,m_door=-5.25,rhs=-5.25,closure=7.)
+    lines=[]
+    for line in source_log(events,mutate).splitlines(keepends=True):
+        keys=[]
+        if line.startswith(('SPOT_DONORFLOW','SPOT_UPSTREAM')):
+            if 'event=STATE ' in line:keys=['old','new']
+            elif any('event='+event+' ' in line for event in ('NETWORK','FEED','FEEDBACK')):
+                keys=re.findall(r'\b(j\d+_(?:oldflux|newflux))=',line)
+            elif line.startswith('SPOT_UPSTREAM291') and 'event=EXTERNAL ' in line:
+                keys=['top2_raw_old','top2_raw_new','top3_raw_old','top3_raw_new']
+        elif line.startswith('SPOT_SOURCETERM') and 'event=RAW ' in line and 'loc=FIXED ' in line and 'moment=1 ' in line:
+            keys=['old','new']
+        for key in keys:line=re.sub(r' '+key+r'=[^\s]+',' '+key+'=1.0000000000000000E+000',line)
+        lines.append(line)
+    return ''.join(lines)
+
+def edit_eleventh(text,event,key,value,*,jt=1,ig=None):
+    lines=text.splitlines(keepends=True)
+    index=next(i for i,line in enumerate(lines) if line.startswith('SPOT_UPSTREAM291_V1 ') and
+        'event='+event+' ' in line and ' jt='+str(jt)+' ' in line and (ig is None or ' ig='+str(ig)+' ' in line))
+    old=lines[index]
+    if key in upstream291.REAL_FIELDS:
+        mantissa,exponent=format(value,'.16E').split('E');value=mantissa+'E'+exponent[0]+exponent[1:].zfill(3)
+    lines[index]=re.sub(r' '+key+r'=[^\s]+',' '+key+'='+str(value),old)
+    return ''.join(lines)
+
+class ParserTests(NoExecution):
+    def test_feedback_is_external_subset_with_actual_old_and_next_not_added_twice(self):
+        report=upstream291.parse(feedback_log(fixture.continuing()))
+        self.assertEqual(len(report['consecutive_printed_inner_checks']),1)
+        self.assertEqual(report['consecutive_printed_inner_checks'][0]['confirmed_next_feedback_targets'],list(upstream291.FEEDBACK_TARGETS))
+        block=report['upstream291_blocks'][0]
+        self.assertTrue(block['feedback_external_top_witnesses'])
+        for row in block['rows']:
+            if row['event']=='STATE':self.assertEqual(row['outside_old'],3.5)
+            if row['event']=='FEEDBACK':
+                self.assertEqual(row['j1_old'],1.);self.assertEqual(row['j1_mold'],-1.)
+        self.assertIn('never add',report['feedback_scope'])
+        self.assertFalse(report['scientific_readback_granted'])
+
+    def test_feedback_295_296_witness_is_ninth_not_tenth_or_eighth(self):
+        text=feedback_log(fixture.continuing());report=upstream291.parse(text)
+        nested=copy.deepcopy(report['upstream294_diagnostic'])
+        ninth=nested['upstream297_diagnostic'];eighth=ninth['upstream300_diagnostic']
+        for collection in (nested['upstream294_blocks'],eighth['upstream300_blocks']):
+            for block in collection:
+                for row in block['rows']:
+                    if row['event']=='STATE':row['old']=row['new']=9.
+        with mock.patch.object(upstream291.upstream294,'parse',return_value=nested):
+            self.assertEqual(upstream291.parse(text)['completed_upstream291_blocks'],2)
+        for donor in (295,296):
+            bad=copy.deepcopy(nested)
+            for block in bad['upstream297_diagnostic']['upstream297_blocks']:
+                for row in block['rows']:
+                    if row['event']=='STATE' and row['ig']==donor:row['old']=2.
+            with mock.patch.object(upstream291.upstream294,'parse',return_value=bad):
+                with self.assertRaisesRegex(upstream291.Upstream291Refusal,'ninth-stream old and new'):
+                    upstream291.parse(text)
+
+    def test_feedback_exact_two_donors_rejects_missing_or_third_fields(self):
+        text=feedback_log(fixture.continuing());lines=text.splitlines(keepends=True)
+        i=next(i for i,line in enumerate(lines) if line.startswith('SPOT_UPSTREAM291_V1 ') and 'event=FEEDBACK ' in line)
+        for changed in (re.sub(r' j2_[^\s]+','',lines[i]),lines[i].rstrip('\n')+' j3_g=300\n'):
+            bad=list(lines);bad[i]=changed
+            with self.assertRaisesRegex(upstream291.Upstream291Refusal,'malformed upstream291'):
+                upstream291.parse(''.join(bad))
+        self.assertEqual(upstream291.FEEDBACK_DONORS,(295,296))
+        self.assertEqual(sum(k.endswith('_g') for k in upstream291.FIELDS['FEEDBACK']),2)
+
+    def test_feedback_raw_products_shared_donor_and_donor_order_are_strict(self):
+        text=feedback_log(fixture.continuing())
+        for key,value in [('j1_g',296),('j1_g',301),('j2_g',295),('j2_oldflux',2.),('j2_newflux',2.),('j2_old',math.nextafter(.5,1.)),('j2_next',math.nextafter(.5,1.)),('j2_old_k_error',0.),('j2_new_k_error',0.),('j1_oldflux',2.),('j1_newflux',2.),
+                ('j1_old',math.nextafter(1.,2.)),('j1_next',math.nextafter(1.,2.)),
+                ('j1_xs',.1),('j1_old_k_error',0.),('j1_new_k_error',0.)]:
+            with self.subTest(key=key),self.assertRaises(upstream291.Upstream291Refusal):
+                upstream291.parse(edit_eleventh(text,'FEEDBACK',key,value))
+
+    def test_feedback_external_membership_coefficients_and_adjacent_modal_are_checked(self):
+        text=feedback_log(fixture.continuing())
+        bad=edit_eleventh(text,'FEEDBACK','j1_xs',2.)
+        for key in ('j1_old','j1_next'):bad=edit_eleventh(bad,'FEEDBACK',key,2.)
+        with self.assertRaisesRegex(upstream291.Upstream291Refusal,'same external source input'):upstream291.parse(bad)
+        bad=text
+        for key,value in [('j1_mold',-2.),('j1_old_k_error',-2.)]:bad=edit_eleventh(bad,'FEEDBACK',key,value,jt=2,ig=292)
+        with self.assertRaisesRegex(upstream291.Upstream291Refusal,'feedback predicted'):upstream291.parse(bad)
+        bad=edit_eleventh(text,'FEEDBACK','j1_k',1.,jt=2,ig=292)
+        bad=edit_eleventh(bad,'FEEDBACK','j1_old_k_error',-2.,jt=2,ig=292)
+        bad=edit_eleventh(bad,'FEEDBACK','j1_new_k_error',0.,jt=2,ig=292)
+        with self.assertRaisesRegex(upstream291.Upstream291Refusal,'feedback coefficients changed'):upstream291.parse(bad)
+
+    def test_feedback_count_and_inactive_targets_fail_closed(self):
+        events=prefix()+[phase('OUTER_BEGIN',1)]+inner(1,1,1.,begin=294,end=294)
+        report=upstream291.parse(source_log(events))
+        self.assertEqual(sum(r['event']=='FEEDBACK_FROZEN' for r in report['upstream291_events']),5)
+        self.assertEqual(sum(r['event']=='FEEDBACK' for r in report['upstream291_events']),1)
+        for event,key,value in [('BEGIN','feedback_active_count',2),('END','feedback_groups',5),
+                ('END','feedback_active_count',2),('FEEDBACK_FROZEN','active',1),('FEEDBACK_FROZEN','source_built',1)]:
+            with self.subTest(event=event,key=key),self.assertRaises(upstream291.Upstream291Refusal):
+                upstream291.parse(edit_eleventh(source_log(events),event,key,value))
+
+    def test_complete_observer_is_never_science_or_full_causal_proof(self):
+        r=upstream291.parse(source_log(complete()))
+        self.assertEqual(r['status'],'OBSERVED_SOLVER_RETURN');self.assertEqual(r['completed_upstream291_blocks'],2)
+        for key in ('scientific_readback_granted','physics_qualified','causal_explanation_proven','equation_residual_qualified','neutron_balance_qualified'):
+            self.assertFalse(r[key])
+        self.assertTrue(any(x.get('old_fit_error',0)>0 for x in r['upstream291_events']))
+
+    def test_sampling_gap_has_no_claimed_cross_gap_propagation(self):
+        def mutate(rows):
+            point_change(rows,80,1.,1.);point_change(rows,81,1.,1.)
+        r=upstream291.parse(source_log(fixture.continuing(81),mutate))
+        self.assertEqual(len(r['upstream291_blocks']),67)
+        self.assertEqual(r['unobserved_intervals'],[dict(outer=1,first=66,last=79,unobserved=True)])
+        self.assertFalse(any(x['inner']==80 for x in r['consecutive_printed_inner_checks']))
+        self.assertTrue(any(x['previous_inner']==80 and x['inner']==81 for x in r['consecutive_printed_inner_checks']))
+
+    def test_observable_adjacent_old_new_and_contribution_identity(self):
+        r=upstream291.parse(source_log(fixture.continuing()))
+        self.assertEqual(len(r['consecutive_printed_inner_checks']),1)
+        def mutate(rows):point_change(rows,2,1.,1.)
+        with self.assertRaisesRegex(upstream291.Upstream291Refusal,'adjacent printed'):upstream291.parse(source_log(fixture.continuing(),mutate))
+
+    def test_sampling_previous_fields_and_dimensions_refused(self):
+        for key,value in [('sampling','ALL'),('external_groups',366),('printed_consecutive',1),('previous_printed_jt',1),
+            ('skipped_first',1),('has_previous',1),('source_slot',6),('active_count',2),('recipient_active_count',2),('nreg',383)]:
+            def mutate(rows):rows[0][key]=value
+            with self.subTest(key=key),self.assertRaises(upstream291.Upstream291Refusal):upstream291.parse(source_log(complete(),mutate))
+
+    def test_missing_or_duplicate_frames_and_rows_fail_closed(self):
+        text=source_log(fixture.continuing());lines=text.splitlines(keepends=True)
+        for event in ('STATE','NETWORK','EXTERNAL','FEED','FEEDBACK','END'):
+            bad=list(lines);i=next(i for i,l in enumerate(bad) if l.startswith('SPOT_UPSTREAM291') and 'event='+event+' ' in l);del bad[i]
+            seq=0
+            for i,l in enumerate(bad):
+                if l.startswith('SPOT_UPSTREAM291'):seq+=1;bad[i]=re.sub(r'seq=\d+','seq='+str(seq),l,1)
+            with self.subTest(event=event),self.assertRaises(upstream291.Upstream291Refusal):upstream291.parse(''.join(bad))
+        with self.assertRaises(upstream291.Upstream291Refusal):upstream291.parse(base_log(complete()))
+
+    def test_raw_edges_are_exact_not_one_ulp_tolerant(self):
+        for event,key,value in [('FEED','j1_old',math.nextafter(0.,1.)),('NETWORK','j1_next',math.nextafter(0.,1.)),
+            ('FEED','j1_xs',.1),('NETWORK','j1_g',310),('FEED','j1_oldflux',1.),('FEED','j1_old_k_error',1.)]:
+            def mutate(rows):next(r for r in rows if r['event']==event)[key]=value
+            with self.subTest(event=event,key=key),self.assertRaises(upstream291.Upstream291Refusal):upstream291.parse(source_log(complete(),mutate))
+
+    def test_coefficients_cannot_change_between_captures(self):
+        for key in ('mass','total','scat1','scat2','scat3','radial_coefficient','h'):
+            def mutate(rows):next(r for r in rows if r['event']=='STATE' and r['it']==2)[key]+=1.
+            with self.subTest(key=key),self.assertRaises(upstream291.Upstream291Refusal):upstream291.parse(source_log(complete(),mutate))
+
+    def test_external_scope_order_products_and_signed_modal(self):
+        r=upstream291.parse(source_log(complete()))
+        ext=next(x for x in r['upstream291_events'] if x['event']=='EXTERNAL' and x['space']=='MODAL')
+        self.assertNotEqual(ext['top1_old'],ext['top1_raw_xs']*ext['top1_raw_old'])
+        for key,value in [('top1_g',289),('top2_g',1),('top1_old',math.nextafter(2.,3.)),('top1_delta',1.),('old_total',4.)]:
+            def mutate(rows):next(x for x in rows if x['event']=='EXTERNAL' and x['space']=='RAW')[key]=value
+            with self.subTest(key=key),self.assertRaises(upstream291.Upstream291Refusal):upstream291.parse(source_log(complete(),mutate))
+
+    def test_feeds_cross_check_visible_tenth_stream_input(self):
+        lines=[]
+        for line in source_log(complete()).splitlines(keepends=True):
+            if line.startswith('SPOT_UPSTREAM294_V1') and 'event=EXTERNAL ' in line and ' ig=292 ' in line:
+                for j in (1,2,3):line=re.sub('top'+str(j)+r'_g=\d+','top'+str(j)+'_g='+str(288+j),line)
+            lines.append(line)
+        with self.assertRaisesRegex(upstream291.Upstream291Refusal,'same downstream source input'):upstream291.parse(''.join(lines))
+
+    def test_inactive_upstream291_and_recipients_have_no_fabricated_source(self):
+        events=prefix()+[phase('OUTER_BEGIN',1)]+inner(1,1,1.,begin=294,end=294)
+        r=upstream291.parse(source_log(events))
+        self.assertEqual(sum(x['event']=='FROZEN' for x in r['upstream291_events']),3)
+        self.assertEqual(sum(x['event']=='FEED_FROZEN' for x in r['upstream291_events']),2)
+        def mutate(rows):next(x for x in rows if x['event']=='FEED_FROZEN')['source_built']=1
+        with self.assertRaises(upstream291.Upstream291Refusal):upstream291.parse(source_log(events,mutate))
+
+    def test_nonfinite_unknown_fields_and_listing_are_not_capture(self):
+        text=source_log(complete())
+        start=text.index('SPOT_UPSTREAM291_V1 seq=2 ')
+        nonfinite=text[:start]+text[start:].replace('modal_old=1.0000000000000000E+000','modal_old=NaN',1)
+        unknown=text[:start]+text[start:].replace('event=FEED ','event=FAKE ',1)
+        for bad in (text.replace('SPOT_UPSTREAM291_V1','SPOT_UPSTREAM291_V2',1),nonfinite,unknown):
+            with self.assertRaises(upstream291.Upstream291Refusal):upstream291.parse(bad)
+        line=next(l for l in text.splitlines() if l.startswith('SPOT_UPSTREAM291'))
+        self.assertEqual(upstream291.parse('0001 '+line+'\n')['event_count'],0)
+
+    def test_partial_tail_and_both_caps_never_grant_science(self):
+        text=source_log(fixture.continuing());start=text.index('SPOT_UPSTREAM291_V1 seq=2 ')
+        partial=upstream291.parse(text[:start]+'SPOT_UPSTREAM291_V1 seq=2 event=STA')
+        self.assertIsNotNone(partial['truncated_final_record']);self.assertFalse(partial['physics_qualified'])
+        short=upstream291.parse(source_log(complete())+'SPOT_UPS')
+        self.assertIsNotNone(short['truncated_final_record']);self.assertEqual(short['status'],'OBSERVED_PARTIAL_UPSTREAM291')
+        for reason in ('BYTE_CAP','EVENT_CAP'):
+            cap=text[:start]+'SPOT_UPSTREAM291_V1 seq=2 event=TRACE_LIMIT it=1 jt=1 reason='+reason+'\n'
+            with mock.patch.object(upstream291,'MAX_EVENTS',2):r=upstream291.parse(cap)
+            self.assertTrue(r['upstream291_trace_limit_observed']);self.assertFalse(r['scientific_readback_granted'])
+            if reason=='EVENT_CAP':
+                with self.assertRaises(upstream291.Upstream291Refusal):upstream291.parse(cap)
+
+    def test_preallocation_total_and_independent_stream_limits(self):
+        self.assertEqual(upstream291.MAX_BYTES,32*2**20);self.assertEqual(upstream291.MAX_STREAM_BYTES,4*2**20)
+        with self.assertRaisesRegex(upstream291.Upstream291Refusal, 'total log byte limit'):
+            upstream291.parse(' '*(upstream291.MAX_BYTES+1))
+        text=source_log(complete());r=upstream291.parse(text)
+        with mock.patch.object(upstream291,'MAX_STREAM_BYTES',r['observed_upstream291_stream_bytes']-1):
+            with self.assertRaises(upstream291.Upstream291Refusal):upstream291.parse(text)
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/'large.log'
+            with p.open('wb') as f:f.truncate(upstream291.MAX_BYTES+1)
+            with mock.patch('os.open',side_effect=AssertionError('must refuse before opening')):
+                with self.assertRaises(upstream291.donorflow.source.SourcetermRefusal):upstream291.read_log(p)
+
+class BoundaryTests(NoExecution):
+    def test_eleven_stream_chain_and_two_visible_witness_levels_are_exact(self):
+        report=upstream291.parse(source_log(complete()))
+        self.assertEqual(upstream291.GROUPS,(289,290,291))
+        self.assertEqual(upstream291.RECIPIENTS,(292,293,294))
+        self.assertEqual(upstream291.FEEDBACK_DONORS,(295,296))
+        prior=report['upstream294_diagnostic']
+        self.assertEqual(prior['schema'],'A1B2A3_AXIAL_UPSTREAM294_READBACK_V1')
+        self.assertEqual(prior['upstream297_diagnostic']['schema'],'A1B2A3_AXIAL_UPSTREAM297_READBACK_V1')
+
+    def test_parser_limits_accept_boundary_and_reject_plus_one(self):
+        for key,cap in [('seq',4096),('it',500),('jt',740),('ig',370),('igbeg',371),
+                        ('feedback_groups',6),('external_groups',367),('skipped_last',740)]:
+            self.assertEqual(upstream291.typed({key:str(cap)},1)[key],cap)
+            for bad in (-1,cap+1):
+                with self.subTest(key=key,bad=bad),self.assertRaises(upstream291.Upstream291Refusal):
+                    upstream291.typed({key:str(bad)},1)
+        with self.assertRaisesRegex(upstream291.Upstream291Refusal,'finite'):
+            upstream291.typed({'old':'1e999'},1)
+
+    def test_sequence_unknown_extra_fields_and_duplicate_rows_are_refused(self):
+        text=source_log(fixture.continuing())
+        needle='SPOT_UPSTREAM291_V1 seq=2 '
+        for bad in (text.replace(needle,'SPOT_UPSTREAM291_V1 seq=3 ',1),
+                    text.replace(needle,needle+'unknown=1 ',1)):
+            with self.assertRaises(upstream291.Upstream291Refusal):upstream291.parse(bad)
+        line=next(l for l in text.splitlines(keepends=True) if l.startswith(needle))
+        with self.assertRaises(upstream291.Upstream291Refusal):upstream291.parse(text.replace(line,line+line,1))
+
+    def test_only_actual_prefix_can_be_reported_as_partial(self):
+        text=source_log(fixture.continuing());cut=text.index('SPOT_UPSTREAM291_V1 seq=2 ')
+        for tail in ('SPOT_UPSTREAM291_V1 seq=2 event=STATE it=1 jt=1 ig=289 old=NaN',
+                     'SPOT_UPSTREAM291_V1 seq=3 event=STA', 'SPOT_UPSTREAM291_V1 seq=2 event=FAKE'):
+            with self.assertRaises(upstream291.Upstream291Refusal):upstream291.parse(text[:cut]+tail)
+        report=upstream291.parse(text[:cut]+'SPOT_UPSTREAM291_V1 seq=2 event=STA')
+        self.assertEqual(report['completed_upstream291_blocks'],0)
+        self.assertFalse(report['scientific_readback_granted'])
+
+# New Host persistence/lineage tests use temporary files and read-only system
+# metadata. No old Host or engineering runner is ever called.
+import a1b2a3_axial_upstream291 as driver
+import a1b2a3_axial_upstream291_fd as fd
+import test_a1b2a3_axial_upstream294_systemps as system_fixture
+import ast
+
+
+def policy():
+    with mock.patch.object(system_fixture,'driver',driver),mock.patch.object(system_fixture,'fd',fd):
+        plan,bindings=system_fixture.policy()
+    plan.update(result_persistence_policy=copy.deepcopy(driver.RESULT_PERSISTENCE_POLICY))
+    for role,path,sha in (
+        ('prior_systemps_plan_pin',driver.SYSTEMPS_CONTROL/'PLAN.json',driver.SYSTEMPS_PLAN_SHA),
+        ('prior_systemps_result_pin',driver.SYSTEMPS_OUTPUT/'RESULT.json',driver.SYSTEMPS_RESULT_SHA),
+        ('prior_systemps_claim_pin',driver.SYSTEMPS_OUTPUT/'EXECUTION_CLAIM.json',driver.SYSTEMPS_CLAIM_SHA)):
+        plan[role]=dict(pin(path),sha256=sha)
+    plan['prior_systemps_result_pin']['size_bytes']=driver.SYSTEMPS_RESULT_BYTES
+    return plan,bindings
+
+
+def probe(plan,owner=None):
+    owner=os.getppid() if owner is None else owner
+    with mock.patch.object(system_fixture,'driver',driver):r=system_fixture.probe(plan,owner)
+    r['schema']='A1B2A3_UPSTREAM291_RSS_PERMISSION_PREFLIGHT_V1'
+    return r
+
+
+def claim(plan,pp,owner=None):
+    owner=os.getppid() if owner is None else owner
+    return dict(schema='A1B2A3_UPSTREAM291_EXECUTION_CLAIM_V1',plan_pin=pp,
+        authorization_pin=plan['additional_attempt_authorization_pin'],PID=owner,no_retry=True,
+        single_stage='axial',stage_cap_seconds=20,whole_seconds=300,started_unix=3.,
+        rss_permission_preflight=probe(plan,owner))
+
+
+class CompactResultTests(NoExecution):
+    def setUp(self):
+        super().setUp()
+        self.out=Path(self.stack.enter_context(tempfile.TemporaryDirectory(prefix='spot291-compact-'))).resolve()
+        self.result=self.out/'RESULT.json';self.refusal=self.out/'RESULT_PERSISTENCE_REFUSAL.json'
+        for key,value in [('OUT',self.out),('RESULT',self.result)]:self.stack.enter_context(mock.patch.object(driver,key,value))
+
+    def test_lossless_all_fields_int64_floats_strings_and_default_loader_unchanged(self):
+        report={'status':'STOPPED_NO_RETRY','actual_stages':[{'status':'failed'}],
+                'ns':1792701024763817208,'negative':-0.0,'nested':{'false':False,'null':None},
+                'text':'[quoted] " \\ newline\n中文','array':[1,1e-40,-1e40]}
+        original=driver.pf.read_json;calls=[]
+        p=driver.write_result_compact(report,checkpoint=lambda:calls.append(True))
+        raw=self.result.read_bytes();expected=(json.dumps(report,sort_keys=True,separators=(',',':'),allow_nan=False)+'\n').encode()
+        self.assertEqual(raw,expected);self.assertEqual(json.loads(raw),report)
+        self.assertEqual(p['sha256'],hashlib.sha256(expected).hexdigest());self.assertTrue(calls)
+        self.assertEqual(driver.read_result(p),report);self.assertIs(driver.pf.read_json,original)
+        self.assertFalse(self.refusal.exists())
+
+    def test_real_strict_32mib_boundary_and_generic_16mib_bound(self):
+        bound=32*2**20;self.assertEqual(driver.RESULT_METADATA_BOUND,bound)
+        p=driver.write_result_compact({'x':'x'*(bound-10)})
+        self.assertEqual(p['size_bytes'],bound-1)
+        self.assertEqual(len(driver.read_result(p)['x']),bound-10)
+        with self.assertRaises(driver.pf.Refusal):driver.pf.read_json(p)
+        self.result.unlink()
+        report={'x':'x'*(bound-9)}
+        raw=(json.dumps(report,separators=(',',':'))+'\n').encode()
+        self.assertEqual(len(raw),bound)
+        with self.assertRaises(driver.ResultPersistenceRefusal) as raised:driver.write_result_compact(report)
+        saved=json.loads(self.refusal.read_bytes())
+        self.assertFalse(self.result.exists());self.assertEqual(saved['encoded_bytes'],bound)
+        self.assertEqual(saved['encoded_sha256'],hashlib.sha256(raw).hexdigest())
+        self.assertTrue(saved['complete_serialization']);self.assertFalse(saved['scientific_acceptance'])
+        self.assertEqual(raised.exception.report_pin,driver.pf.stable_pin(self.refusal))
+
+    def test_complete_large_serialization_hash_even_after_cache_is_discarded(self):
+        report={'a':'x'*8192,'z':[1792701024763817208,'end']}
+        expected=(json.dumps(report,sort_keys=True,separators=(',',':'))+'\n').encode()
+        with mock.patch.object(driver,'RESULT_METADATA_BOUND',1024):
+            with self.assertRaises(driver.ResultPersistenceRefusal):driver.write_result_compact(report)
+        r=json.loads(self.refusal.read_bytes())
+        self.assertEqual(r['encoded_bytes'],len(expected));self.assertEqual(r['encoded_sha256'],hashlib.sha256(expected).hexdigest())
+        self.assertFalse(self.result.exists())
+        with self.assertRaises(driver.pf.Refusal):driver.write_result_compact({})
+
+    def test_128mib_output_envelope_includes_result_before_creation(self):
+        self.assertEqual(driver.OUTPUT_BOUND,128*2**20)
+        payload=self.out/'raw.log';report={'ok':True}
+        n=len((json.dumps(report,separators=(',',':'))+'\n').encode())
+        with payload.open('wb') as f:f.truncate(driver.OUTPUT_BOUND-n-1)
+        p=driver.write_result_compact(report);self.assertEqual(p['size_bytes'],n)
+        self.result.unlink()
+        with payload.open('r+b') as f:f.truncate(driver.OUTPUT_BOUND-n)
+        with self.assertRaises(driver.ResultPersistenceRefusal):driver.write_result_compact(report)
+        self.assertFalse(self.result.exists())
+
+    def test_nonfinite_checkpoint_and_partial_write_fail_without_result(self):
+        for value in (float('nan'),float('inf'),float('-inf')):
+            with self.subTest(value=value),self.assertRaises(driver.ResultPersistenceRefusal):driver.write_result_compact({'x':value})
+            self.assertFalse(self.result.exists());r=json.loads(self.refusal.read_bytes());self.assertFalse(r['complete_serialization']);self.refusal.unlink()
+        def stop():raise TimeoutError('synthetic whole budget exceeded')
+        with self.assertRaises(driver.ResultPersistenceRefusal):driver.write_result_compact({'x':'x'*70000},checkpoint=stop)
+        self.assertFalse(self.result.exists());self.refusal.unlink()
+        real=os.write;count=0
+        def interrupted(fdnum,data):
+            nonlocal count
+            count+=1
+            if count==1:return real(fdnum,data[:2])
+            raise OSError('synthetic partial write failure')
+        with mock.patch.object(os,'write',side_effect=interrupted),self.assertRaises(driver.ResultPersistenceRefusal):driver.write_result_compact({'x':'abc'})
+        self.assertFalse(self.result.exists());self.assertIn('partial write',json.loads(self.refusal.read_bytes())['reason'])
+
+    def test_fsync_failure_removes_only_created_result(self):
+        actual=os.fsync;count=0
+        def fail_once(fdnum):
+            nonlocal count
+            count+=1
+            if count==1:raise OSError('synthetic fsync failure')
+            return actual(fdnum)
+        with mock.patch.object(os,'fsync',side_effect=fail_once),self.assertRaises(driver.ResultPersistenceRefusal):driver.write_result_compact({'saved':True})
+        self.assertFalse(self.result.exists());self.assertTrue(self.refusal.exists())
+
+    def test_existing_result_symlink_or_foreign_inode_never_overwritten(self):
+        self.result.write_bytes(b'original')
+        with self.assertRaises(driver.pf.Refusal):driver.write_result_compact({})
+        self.assertEqual(self.result.read_bytes(),b'original');self.result.unlink()
+        target=self.out/'target';target.write_bytes(b'untouched');self.result.symlink_to(target)
+        with self.assertRaises(driver.pf.Refusal):driver.write_result_compact({})
+        self.assertEqual(target.read_bytes(),b'untouched');self.result.unlink()
+        real=os.write
+        def replace(fdnum,data):
+            real(fdnum,data[:1]);self.result.unlink();self.result.write_bytes(b'foreign');raise OSError('foreign replacement')
+        with mock.patch.object(os,'write',side_effect=replace),self.assertRaises(driver.ResultPersistenceRefusal):driver.write_result_compact({'x':'abc'})
+        self.assertEqual(self.result.read_bytes(),b'foreign')
+        self.assertIn('foreign RESULT identity retained',json.loads(self.refusal.read_bytes())['reason'])
+
+
+    def test_identical_foreign_replacement_after_close_is_rejected(self):
+        real=driver.pf.stable_pin;swapped=False
+        def replace(path,expected=None):
+            nonlocal swapped
+            if Path(path)==self.result and not swapped:
+                swapped=True;raw=self.result.read_bytes();self.result.rename(self.out/'owned-original')
+                self.result.write_bytes(raw)
+            return real(path,expected=expected)
+        with mock.patch.object(driver.pf,'stable_pin',side_effect=replace),self.assertRaises(driver.ResultPersistenceRefusal):
+            driver.write_result_compact({'saved':'same bytes'})
+        self.assertEqual(self.result.read_bytes(),(self.out/'owned-original').read_bytes())
+        self.assertIn('foreign RESULT identity retained',json.loads(self.refusal.read_bytes())['reason'])
+
+
+class NewHostPolicyTests(NoExecution):
+    def test_original_caps_new_default_budget_and_all_lineage_roots(self):
+        plan,bindings=policy();driver.validate_policy(plan,bindings)
+        self.assertEqual(driver.pf.CAPS['fresh_bytes'],2**31)
+        self.assertEqual(driver.STAGE_CAPS,{'axial':20});self.assertEqual(driver.WHOLE_SECONDS,300)
+        self.assertEqual(driver.FRESH_BUDGET_BYTES,fd.FRESH_BUDGET_BYTES)
+        self.assertEqual(driver.RESULT_PERSISTENCE_POLICY,fd.RESULT_PERSISTENCE_POLICY)
+        roots=[Path('/synthetic/r'+str(i)) for i in range(87)]
+        fake=types.SimpleNamespace(roots=roots,extra_roots=[driver.BUNDLE],external={})
+        with mock.patch.object(driver.previous,'resource_contract',return_value=fake),mock.patch.object(driver.pf,'read_json',return_value={}),mock.patch.object(driver,'LiveResources',side_effect=lambda x:x):
+            driver.make_resources(plan,{'historical_plan':{}},0.)
+        for old in ('PROGRESS','RESIDUAL','GROUPED','SOURCETERM','DONORFLOW','UPSTREAM','UPSTREAM306','UPSTREAM303','UPSTREAM300','UPSTREAM297','SYSTEMPS'):
+            for kind in ('CONTROL','OUTPUT','RUNTIME'):self.assertIn(getattr(driver,old+'_'+kind),fake.all_roots)
+        for old in ('FAILED','PERMISSION'):
+            for kind in ('CONTROL','OUTPUT'):self.assertIn(getattr(driver,old+'_'+kind),fake.all_roots)
+        self.assertEqual(fake.roots,roots)
+
+    def test_exact_policy_and_prior_systemps_bindings_refuse_changes(self):
+        for key,value in [('fresh_budget_bytes',True),('fresh_budget_bytes',driver.FRESH_BUDGET_BYTES+1),('whole_seconds',301),('result_metadata_bound_bytes',True),('control_bound_bytes',driver.CONTROL_BOUND+1),('no_retry',False),('run_automatically',True),('result_persistence_policy',{})]:
+            plan,bindings=policy();plan[key]=value
+            with self.subTest(key=key),self.assertRaises((driver.pf.Refusal,fd.FDRefusal)):driver.validate_policy(plan,bindings)
+        for role in ('plan','result','claim'):
+            plan,bindings=policy();plan['prior_systemps_'+role+'_pin']['sha256']='f'*64
+            with self.subTest(role=role),self.assertRaises((driver.pf.Refusal,fd.FDRefusal)):driver.validate_policy(plan,bindings)
+        plan,bindings=policy();del plan['result_persistence_policy']
+        with self.assertRaises((driver.pf.Refusal,fd.FDRefusal)):driver.validate_policy(plan,bindings)
+
+    def test_unsealed_authorization_refuses_before_read_or_execution(self):
+        with mock.patch.object(fd,'AUTHORIZATION_SHA',None),mock.patch.object(fd.pf,'stable_pin',side_effect=AssertionError('must fail before file read')):
+            with self.assertRaisesRegex(fd.FDRefusal,'NOT_YET_SEALED'):fd.permission_authorization()
+
+    def test_actual_root_ps_explicit_role_both_gates_and_user_owned_gate_unchanged(self):
+        ps=driver.pf.stable_pin('/bin/ps');fd.verify_support('rss_ps',ps);fd.check_support('rss_ps',ps)
+        self.assertEqual(Path('/bin/ps').stat().st_uid,0)
+        with self.assertRaises(fd.FDRefusal):fd.verify(ps)
+        with self.assertRaises(fd.FDRefusal):fd.verify_support('another_role',ps)
+        bad=copy.deepcopy(ps);bad['identity'][-1]+=1
+        with self.assertRaises(fd.FDRefusal):fd.check_support('rss_ps',bad)
+
+    def test_actual_parent_identity_and_completed_probe_precede_claim(self):
+        plan,_=policy();pp=pin(driver.PLAN_PATH);record=claim(plan,pp)
+        self.assertIs(fd.validate_claim(record,pp,plan,parent_pid=os.getppid()),record)
+        with self.assertRaises(fd.FDRefusal):fd.validate_claim(record,pp,plan,parent_pid=os.getppid()+1)
+        for key,value in [('owner_pid',record['PID']+1),('rss_kib',0),('child_group_absent',False),('sample_returncode',True),('engineering_native_started',True)]:
+            bad=copy.deepcopy(record);bad['rss_permission_preflight'][key]=value
+            with self.subTest(key=key),self.assertRaises(fd.FDRefusal):fd.validate_claim(bad,pp,plan,parent_pid=os.getppid())
+        bad=copy.deepcopy(record);bad['started_unix']=1.
+        with self.assertRaises(fd.FDRefusal):fd.validate_claim(bad,pp,plan,parent_pid=os.getppid())
+
+    def test_prepare_verify_unknown_cli_never_runs_engineering(self):
+        with mock.patch.object(driver,'prepare',return_value={}),mock.patch.object(driver,'verify',return_value={}),mock.patch.object(driver,'run',side_effect=AssertionError('must not run')),contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(driver.main(['prepare']),0);self.assertEqual(driver.main(['verify','--plan-pin','{}','--result-pin','{}']),0)
+        with contextlib.redirect_stderr(io.StringIO()),self.assertRaises(SystemExit):driver.main(['run','--plan-pin','{}','--extend-seconds','60'])
+
+class PriorSystempsClosureTests(NoExecution):
+    def synthetic(self,mutate=lambda *x:None):
+        # Small real receipt schemas seed a synthetic closure. The oversized
+        # predecessor and all nested data are mocked, never loaded or run.
+        tree=ast.parse(Path(fd.__file__).read_text())
+        fun=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='prior_systemps_evidence')
+        hashes=next(ast.literal_eval(n.value) for n in fun.body if isinstance(n,ast.Assign) and isinstance(n.targets[0],ast.Name) and n.targets[0].id=='pinned')
+        pp=dict(pin(fd.SYSTEMPS_CONTROL/'PLAN.json'),sha256=fd.SYSTEMPS_PLAN_SHA)
+        rp=dict(pin(fd.SYSTEMPS_OUTPUT/'RESULT.json'),sha256=fd.SYSTEMPS_RESULT_SHA,size_bytes=fd.SYSTEMPS_RESULT_BYTES)
+        rp['identity'][4]=rp['size_bytes']
+        cp=dict(pin(fd.SYSTEMPS_OUTPUT/'EXECUTION_CLAIM.json'),sha256=fd.SYSTEMPS_CLAIM_SHA)
+        reader=dict(pin(fd.SAVED_SYSTEMPS_READER),sha256=fd.SAVED_SYSTEMPS_READER_SHA)
+        evidence={name:dict(pin(fd.SYSTEMPS_CONTROL/name),sha256=sha) for name,sha in hashes.items()}
+        reports={name:json.loads((fd.SYSTEMPS_CONTROL/name).read_bytes()) for name in hashes}
+        unexpected=pin(fd.SYSTEMPS_OUTPUT/'context/arbitrary-nested.bin')
+        canonical=pin(fd.SYSTEMPS_CONTROL/'canonical-extra.py')
+        old_source=pin(fd.ROOT/'validation/axial_material/a1b2a3_axial_upstream294_systemps.py')
+        old={'source_pins':{'driver':old_source},'unknown_nested':{'any_role':unexpected}}
+        result=dict(plan_pin=pp,status='STOPPED_NO_RETRY',completed_stages=[],scientific_readback=None,axial_output_pin=None,
+            failure="RuntimeError('own-child wall cap reached')",diagnostic_error=None,
+            upstream294_diagnostic={'completed_upstream294_blocks':37,'event_count':851})
+        cl={'plan_pin':pp,'no_retry':True}
+        reports['VERIFICATION.json'].update(plan_pin=pp,result_pin=rp,recovery_reader_pin=reader)
+        reports['FINAL_INDEPENDENT_CHECK.json'].update(plan_pin=pp,result_pin=rp)
+        reports['VERIFICATION.json']['saved_read_facts']['input_pin']=rp
+        saved_facts=copy.deepcopy(reports['VERIFICATION.json']['saved_read_facts'])
+        vt=reports['VERIFY_TOOLS.json'];vt['redirected_stdout_pin']=evidence['VERIFICATION.json']
+        reports['SCIENCE_REVIEW_TOOLS.json']['actual_terminal_return']['output']=json.dumps(evidence['SCIENCE_REVIEW.json'])
+        reports['FINAL_INDEPENDENT_CHECK_TOOLS.json']['actual_terminal_return']['output']=json.dumps({'report_pin':evidence['FINAL_INDEPENDENT_CHECK.json']})
+        for name in ('SCIENCE_REVIEW_TOOLS.json','FINAL_INDEPENDENT_CHECK_TOOLS.json'):
+            reports[name]['actual_tool_returns'][-1]=copy.deepcopy(reports[name]['actual_terminal_return'])
+        pins={p['path']:p for p in (pp,rp,cp,reader,unexpected,canonical,old_source,*evidence.values())}
+        metadata={pp['path']:old,cp['path']:cl,**{p['path']:reports[k] for k,p in evidence.items()}}
+        mutate(result,reports,pins)
+        def loaded(pin):
+            self.assertEqual(pin,rp)
+            return result,saved_facts
+        loader=types.SimpleNamespace(exec_module=lambda module:setattr(module,'load_saved_result',loaded))
+        spec=types.SimpleNamespace(name='a1b2a3_systemps_saved_result',loader=loader)
+        verified=[]
+        with contextlib.ExitStack() as stack:
+            stack.enter_context(mock.patch.dict(sys.modules))
+            stack.enter_context(mock.patch.object(fd.importlib.util,'spec_from_file_location',return_value=spec))
+            stack.enter_context(mock.patch.object(fd.importlib.util,'module_from_spec',return_value=types.SimpleNamespace()))
+            stack.enter_context(mock.patch.object(fd.pf,'stable_pin',side_effect=lambda path,expected=None:pins[str(path)]))
+            stack.enter_context(mock.patch.object(fd,'read_metadata',side_effect=lambda p:metadata[p['path']]))
+            stack.enter_context(mock.patch.object(fd.pf,'verify_pins',side_effect=lambda rows:verified.extend(rows)))
+            stack.enter_context(mock.patch.object(Path,'rglob',return_value=[Path(canonical['path'])]))
+            stack.enter_context(mock.patch.object(Path,'is_file',return_value=True))
+            result_tuple=fd.prior_systemps_evidence()
+        return result_tuple,verified,unexpected,canonical,old_source
+
+    def test_full_nested_support_canonical_receipts_sources_and_reader_are_retained(self):
+        values,verified,unexpected,canonical,old_source=self.synthetic()
+        retained={p['path']:p for p in values[3].values()}
+        for p in (unexpected,canonical,old_source):self.assertEqual(retained[p['path']],p)
+        self.assertIn(str(fd.SAVED_SYSTEMPS_READER),retained)
+        self.assertEqual(set(retained),{p['path'] for p in verified})
+        self.assertNotIn('/bin/ps',retained)
+
+    def test_exact_old_result_reader_and_closed_tool_identity_fail_closed(self):
+        def mutate(key):
+            def change(result,reports,pins):
+                if key=='reader':pins[str(fd.SAVED_SYSTEMPS_READER)]['sha256']='f'*64
+                elif key=='result_sha':pins[str(fd.SYSTEMPS_OUTPUT/'RESULT.json')]['sha256']='f'*64
+                elif key=='result_size':pins[str(fd.SYSTEMPS_OUTPUT/'RESULT.json')]['size_bytes']-=1
+                elif key=='science':result['scientific_readback']={'status':'PASS'}
+                elif key=='count':result['upstream294_diagnostic']['event_count']=850
+                elif key=='live_loader':reports['VERIFICATION.json']['original_live_reader_changed']=True
+                elif key=='recovery_facts':reports['VERIFICATION.json']['saved_read_facts']['compact_bytes']+=1
+                elif key=='reparsed':reports['SCIENCE_REVIEW.json']['readback_reparsed_equal']=False
+                elif key=='run_exit':reports['RUN_TOOLS.json']['original_integer_exit_code']=0
+                elif key=='bool_exit':reports['VERIFY_TOOLS.json']['original_integer_exit_code']=True
+                elif key=='closed':reports['VERIFY_TOOLS.json']['observed_closed']=False
+                elif key=='terminal':reports['VERIFY_TOOLS.json']['actual_terminal_return']['exit_code']=1
+                elif key=='stdout':reports['VERIFY_TOOLS.json']['actual_terminal_return']['output']='forged'
+                elif key=='redirect':reports['VERIFY_TOOLS.json']['redirected_stdout_pin']=dict(reports['VERIFY_TOOLS.json']['redirected_stdout_pin'],path='/decoy/VERIFICATION.json')
+                elif key=='final':reports['FINAL_INDEPENDENT_CHECK.json']['both_preceding_failed_attempts_preserved']=False
+            return change
+        for key in ('reader','result_sha','result_size','science','count','live_loader','recovery_facts','reparsed','run_exit','bool_exit','closed','terminal','stdout','redirect','final'):
+            with self.subTest(key=key),self.assertRaises(fd.FDRefusal):self.synthetic(mutate(key))
+
+
+
+class SourceReviewGateTests(NoExecution):
+    def fixture(self):
+        plan,_=policy();pp=pin(driver.PLAN_PATH);rp=pin(driver.BUNDLE/'SOURCE_REVIEW.json');tp=pin(driver.BUNDLE/'SOURCE_REVIEW_TOOLS.json')
+        review=dict(copy.deepcopy(plan),schema='A1B2A3_AXIAL_UPSTREAM291_SOURCE_REVIEW_V1',status='PASS_SOURCE_ONLY',source_only=True,native_started=False,failure=None,plan_pin=pp)
+        actual={'exit_code':0,'output':json.dumps({'review_pin':rp})}
+        tool=dict(schema='A1B2A3_AXIAL_UPSTREAM291_SOURCE_REVIEW_TOOLS_V1',observed_closed=True,original_integer_exit_code=0,actual_terminal_return=actual,actual_tool_returns=[copy.deepcopy(actual)])
+        return plan,pp,rp,tp,review,tool
+
+    def check(self,mutate=lambda *x:None):
+        plan,pp,rp,tp,review,tool=self.fixture();mutate(review,tool)
+        rows={rp['path']:review,tp['path']:tool};pins={p['path']:p for p in (rp,tp)}
+        with mock.patch.object(driver.pf,'stable_pin',side_effect=lambda p:pins[str(p)]),mock.patch.object(driver.pf,'read_json',side_effect=lambda p:rows[p['path']]):
+            return driver.source_review(pp,plan)
+
+    def test_source_review_must_bind_new_compact_policy_and_systemps_lineage(self):
+        self.check()
+        for key in ('result_persistence_policy','prior_systemps_plan_pin','prior_systemps_result_pin','prior_systemps_claim_pin'):
+            for remove in (True,False):
+                def change(review,tool):
+                    if remove:review.pop(key)
+                    else:review[key]={}
+                with self.subTest(key=key,remove=remove),self.assertRaises(driver.pf.Refusal):self.check(change)
+
+    def test_source_review_requires_real_closed_zero_exit_receipt(self):
+        for key in ('closed','bool','terminal','sequence'):
+            def change(review,tool):
+                if key=='closed':tool['observed_closed']=False
+                elif key=='bool':tool['original_integer_exit_code']=True
+                elif key=='terminal':tool['actual_terminal_return']['exit_code']=1
+                else:tool['actual_tool_returns'][-1]['output']='different'
+            with self.subTest(key=key),self.assertRaises(driver.pf.Refusal):self.check(change)
+
+
+if __name__=='__main__':unittest.main()

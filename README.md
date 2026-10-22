@@ -10,7 +10,9 @@ The current release target is one D4-A component case, not an IRENA full core.
 无需从逐次运行和清理记录中查找最终结论。
 当前环境、快速测试、保存证据和 Host 只读核验入口统一列在
 [验证入口表](validation/README.md#current-entry-points)。
-292—294 诊断的两次执行前失败记录均保留。再次获得一次短测授权后，修复后的独立 `systemps` 绑定已进入求解器，完成37个内迭代块、851条新流记录，并在原20秒墙钟上限停止，采样峰值RSS为201.75 MiB。没有轴向最终解；状态仍为 `STOPPED_NO_RETRY`。原CLI在保存结果后因32 MiB元数据门退出1，后续只读恢复与科学结论见[本轮说明](runtime/a1b2a3/README.md#upstream294-systemps-bounded-observation-2026-10-23)。
+最新 289—291 诊断复用初始化，在本轮授权的 2.75 GiB 磁盘额度及原时间、内存限制下完成唯一一次短测：34 个完整内迭代块、782 条新流记录，按 20 秒墙钟上限停止，采样峰值 RSS 190.42 MiB。19 项构建测试、41 项 Host/读取器测试、完整快速回归、独立科学复算及完整保存态核验均通过。状态仍为 `STOPPED_NO_RETRY`，没有轴向最终解，未启动长时间输运。
+
+第 33→34 次局部观测表明：289 群主要受三群以外的供给下降影响，290、291 群主要承接三群内部的供给下降；295、296 的反馈占六个目标群源降幅约 0.00018%—4.37%。九条供给、十二条反馈及解释边界见同一份[结果文档](INPUTS_AND_RESULTS.md)；当前只读入口见[运行时说明](runtime/a1b2a3/README.md#upstream291-bounded-observation-2026-10-23)。此前 systemps 的原 CLI 退出 1、保存态恢复及两次执行前失败记录完整保留。
 
 Earlier axial-material progress record (2026-10-11):
 [SPOT progress report](validation/axial_material/SPOT_CURRENT_PROGRESS_20261011_2250.txt).
