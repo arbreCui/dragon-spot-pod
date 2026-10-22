@@ -6,18 +6,12 @@ external directory. It never replaces the binaries bound by the current Host,
 rewrites a historical seal, or grants the new binaries Host admission.
 
 The [current validation entry table](../../validation/README.md#current-entry-points)
-is the project-wide command index. The latest profile with solver observations is
-[upstream297](#upstream297-diagnostics-2026-10-23), with a separately approved
-2.5 GiB disk working-set allowance and unchanged 20-second/512-MiB limits.
-Its sole trial stopped at the wall-time limit without convergence. The
-complete saved Host recheck and archived-science review passed after
-lossless analysis compression resolved the first source-budget refusal;
-the stopped execution status is unchanged. The preceding
-[upstream300 checks](#upstream300-diagnostics-2026-10-23),
-[read-only successor checks](#read-only-successor-checks) and
-[upstream303 saved-only verification](#upstream303-diagnostics-2026-10-22)
-remain available. Upstream303 retains its stopped result, original CLI exit 1
-and separate saved-only recovery exit 0; none establishes axial convergence.
+is the project-wide command index. The latest completed solver observation is
+[upstream291](#upstream291-bounded-observation-2026-10-23): 34 complete inner
+blocks and 782 new events, stopped at the original wall cap. The complete
+original saved verifier passed, preserving `STOPPED_NO_RETRY` and no axial
+convergence. The preceding systemps result, its original CLI exit 1 and exact
+saved-only recovery remain historical evidence.
 
 The default action only verifies sources. From the repository root on the
 restored macOS arm64 machine:
@@ -1369,3 +1363,83 @@ backup boundary. Its conservative closing disk/source envelopes remain below
 2.625 GiB/8 MiB with all original reserves. See
 [science review](../../validation/artifacts/a1b2a3-axial-upstream294-systemps-plan-20261023/SCIENCE_REVIEW.json)
 and [final audit](../../validation/artifacts/a1b2a3-axial-upstream294-systemps-plan-20261023/FINAL_INDEPENDENT_CHECK.json).
+
+
+## Upstream291 bounded observation (2026-10-23)
+
+The new profile observes groups 289–291, nine transfers into 292–294 and twelve
+feedback edges from 295/296 into all six groups. The original ten diagnostic
+streams and numerical code remain unchanged. The independently built candidate
+contains 133 files (16,028,509 bytes). Nineteen builder tests, 41 Host/reader tests,
+synthetic numerical checks and the complete active fast suite passed.
+
+The current source-only entry is:
+
+```sh
+sh script/spot-env.sh python3 -B runtime/a1b2a3/upstream291_build.py check
+```
+
+The user approved **2.75 GiB for this profile only**. The original 20-second
+wall/CPU, 512-MiB sampled RSS, 300-second Host, one-thread and one-attempt/no-retry
+limits remain. Admission, the actual-scope RSS permission probe and independent
+source review passed before the sole engineering attempt. All ten initialization
+files were reused. There were 34 complete captures and 782 new events; the
+watchdog stopped the child at the wall limit, with 190.421875 MiB sampled peak
+RSS. Stage monitoring/cleanup elapsed 20.1277 seconds and Host elapsed 44.3073
+seconds. The last phase was inner 35 sweep entry, after inner 34's update norm
+`0.5905585724070497`, still above approximately `5e-8`.
+
+The CLI returned **2**, the expected stopped-result status. Its complete compact
+RESULT is 18,955,112 bytes, below the unchanged strict 32 MiB result gate; the
+generic metadata gate remains 16 MiB. No final axial field or completed outer
+iteration exists. Complete original `host.verify` and independent saved-science
+review passed. The verifier ran without replacing its code, globals or loaders;
+its 37.0611 seconds and 443.25 MiB sampled peak stayed within the Host limits.
+The saved execution status remains `STOPPED_NO_RETRY` and physics is unqualified.
+
+At IR58/floor10, actual inner 33→34 input flux decreases are 31.6959%, 32.6969%
+and 33.6186% for 289/290/291. External supply explains 86.2878% of group 289's
+RAW source decrease, principally from 288/287/286; internal supply explains
+95.6105%/95.0205% for 290/291. Their nine edges explain 93.9011%/86.7095%/82.7985%
+of the RAW source decreases in 292/293/294. Feedback from 295/296 is included
+within external supply and explains 0.000182%–4.36948% across the six groups;
+it is not counted twice. Common decrease starts at the third observed update,
+not the first. These are local numerical-iteration observations, not a global
+causal proof or physical-time decay. RAW and recipient-modal measures are kept
+separate; see [the common results document](../../INPUTS_AND_RESULTS.md).
+
+Authoritative records: [PLAN](../../validation/artifacts/a1b2a3-axial-upstream291-plan-20261023/PLAN.json),
+[RESULT](../../validation/artifacts/a1b2a3-axial-upstream291-test-20261023/RESULT.json),
+[actual run tools](../../validation/artifacts/a1b2a3-axial-upstream291-plan-20261023/RUN_TOOLS.json),
+[complete saved verification](../../validation/artifacts/a1b2a3-axial-upstream291-plan-20261023/VERIFICATION.json),
+[independent science review](../../validation/artifacts/a1b2a3-axial-upstream291-plan-20261023/SCIENCE_REVIEW.json)
+and [final preservation audit](../../validation/artifacts/a1b2a3-axial-upstream291-plan-20261023/FINAL_INDEPENDENT_CHECK.json).
+
+To recheck saved evidence from the repository root, call the original verifier
+and print only its status. This reads the pins sealed in the checked receipt;
+it neither prepares nor runs an engineering stage and writes no evidence:
+
+```sh
+sh script/spot-env.sh python3 -B - <<'PY'
+import hashlib, json, platform, sys
+from pathlib import Path
+platform.platform()  # Resolve actual OS identity before forbidding processes.
+def forbid(event, args):
+    if event.startswith(('subprocess.', 'os.exec', 'os.spawn', 'os.system')) or event in {'os.fork', 'os.forkpty', 'os.posix_spawn'}:
+        raise RuntimeError('saved verification forbids process execution')
+sys.addaudithook(forbid)
+sys.path.insert(0, str(Path('validation/axial_material').resolve()))
+import a1b2a3_axial_upstream291 as host
+raw = Path('validation/artifacts/a1b2a3-axial-upstream291-plan-20261023/VERIFICATION.json').read_bytes()
+assert hashlib.sha256(raw).hexdigest() == 'e7c83638b518fb3b1aabb97cb82b91f48e8e323587da1b6473e8dc014c3dad2b'
+receipt = json.loads(raw)
+value = host.verify(receipt['plan_pin'], receipt['result_pin'])
+print(json.dumps({k: value[k] for k in ('status', 'execution_status', 'native_started', 'physics_qualified')}))
+PY
+```
+
+The archived `VERIFY_SAVED_COMPACT.py` records the original one-time resource
+boundary and requires its redirected output to be empty. Do not replay that
+wrapper or overwrite its receipt. The command above uses the original full
+verifier without that output-file lifecycle. The used PLAN/claim cannot be
+rerun; no extra attempt or long transport was performed.
