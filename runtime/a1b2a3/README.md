@@ -8,10 +8,12 @@ rewrites a historical seal, or grants the new binaries Host admission.
 The [current validation entry table](../../validation/README.md#current-entry-points)
 is the project-wide command index. For existing evidence, use the
 [read-only successor checks](#read-only-successor-checks) or the
-[latest executed donor-flow verification](#donor-flow-diagnostics-2026-10-22).
+[latest upstream303 saved-only verification](#upstream303-diagnostics-2026-10-22).
 The latter verifies a stopped diagnostic trial, not a completed axial solution.
-The donor-flow profile used a separately approved 2.125 GiB disk working-set
+The upstream303 profile used a separately approved 2.375 GiB disk working-set
 limit for its sole short trial; its original time and memory limits remained.
+Its original CLI readback failure is preserved alongside the independent
+saved-only verification described below.
 
 The default action only verifies sources. From the repository root on the
 restored macOS arm64 machine:
@@ -882,7 +884,7 @@ These dated runtime, plan and output paths are already used evidence, not
 replay destinations. See [INPUTS_AND_RESULTS.md](../../INPUTS_AND_RESULTS.md)
 for the actual analysis and execution receipts.
 
-## Upstream303 diagnostics prepared, 2026-10-22
+## Upstream303 diagnostics, 2026-10-22
 
 `upstream303_build.py` adds a seventh diagnostic stream for groups 301/302/303,
 their nine source transfers to 304/305/306, and six feedback transfers from
@@ -894,16 +896,89 @@ quantities remain separate, and unprinted intervals are not inferred.
 The 117-command build passed in 90.862 seconds and produced 133 candidate
 files totaling 15,711,261 bytes. Seventeen builder tests, 34 parser/Host/FD
 tests and the full fast suite passed. The fast suite includes short native
-component regressions; no upstream303 engineering transport ran.
+component regressions. The 34 relevant tests passed again after the user
+separately approved this profile's **2.375 GiB disk allowance** on 2026-10-23;
+the preceding trial's permission was not inherited.
 
-This profile is **prepared and awaiting its own budget authorization**.
-The proposed 2.375 GiB allowance has not been applied; Host and FD still use
-the original 2 GiB disk threshold. The preceding profile's permission is not
-inherited. There is no engineering `PLAN.json`, source-review admission or
-output directory. The original 20-second wall/CPU, 512 MiB sampled RSS,
-300-second Host, single-thread, 128 MiB output, 32 MiB log and one-attempt
-limits remain unchanged. No new dynamic scientific conclusion is claimed;
-the preceding upstream306 trial remains the latest executed result.
+The only axial attempt reused the ten saved inputs without rerunning
+initialization. Its [saved result](../../validation/artifacts/a1b2a3-axial-upstream303-test-20261022/RESULT.json)
+is `STOPPED_NO_RETRY`: 40 complete blocks (920 events) were recorded before
+the wall-time stop, with no final `ax_current.xsm` or convergence. The watchdog
+observed 19.978169 seconds and a sampled peak of 188.171875 MiB; the saved Host
+elapsed time is 39.341153 seconds. The configured 20-second wall/CPU, 512 MiB
+sampled RSS, 300-second Host, single-thread, 128 MiB output, 32 MiB log and
+one-attempt limits were unchanged. Sampling and termination add latency;
+sampled RSS does not establish an instantaneous hard memory ceiling.
+
+All 3,655 overlapping non-clock records from the preceding six streams match
+the upstream306 trial exactly. The latest adjacent-step attribution uses
+inner 39→40 at IR58/floor10. Group-307 feedback is already contained in the
+external source; the remaining-source change is a derived difference that
+includes reduction rounding. These numerical observations do not establish
+a unique physical cause, convergence time or scientific acceptance.
+
+The original Host CLI saved the full 20,752,975-byte result, then exited **1**
+with `metadata too large`: its generic metadata reader accepts less than
+16 MiB. The original `run` and `verify` CLI readback still has this limit.
+The failure and original result are retained without a retry or source edit.
+
+The separate [saved-only recovery verifier](../../validation/artifacts/a1b2a3-axial-upstream303-plan-20261022/VERIFY_SAVED_METADATA_RECOVERY.py)
+returned `PASS_SAVED_UPSTREAM303_EVIDENCE_RECOVERY`; execution remains
+`STOPPED_NO_RETRY`. Its exact-path/fullpin/SHA/length loader permits only this
+sealed result under a 32 MiB bound. An AST comparison proves that this single
+read point is the only change to the original verifier body; all other
+metadata, source, input, output, diagnostic, process-group and resource checks
+remain. It does not patch the original Host or preflight globals. Fourteen
+focused tests passed, including a real JSON file just above 16 MiB that the
+new bounded loader accepts and the unchanged default loader rejects.
+
+The [actual recovery receipt](../../validation/artifacts/a1b2a3-axial-upstream303-plan-20261022/VERIFICATION.json)
+records a complete saved-evidence check in 39.488086 seconds, with a sampled
+Host peak of 343,900,160 bytes and no native stage. It also records the real
+platform probe performed before all further process launches are prohibited.
+The canonical verifier is retained in the control directory. Its identical
+temporary execution copy is separately pinned and charged to the original
+resource limits, while the repository import-dependency check stays intact.
+
+From the repository root, the following command makes that temporary source
+copy, computes all three full pins in Python, and performs only saved-evidence
+verification. It removes its temporary copy after the check:
+
+```sh
+sh script/spot-env.sh python3 -B - <<'PY'
+import hashlib, json, shutil, subprocess, sys, tempfile
+from pathlib import Path
+
+root = Path.cwd().resolve()
+control = root / 'validation/artifacts/a1b2a3-axial-upstream303-plan-20261022'
+output = root / 'validation/artifacts/a1b2a3-axial-upstream303-test-20261022'
+source = control / 'VERIFY_SAVED_METADATA_RECOVERY.py'
+
+def identity(s):
+    return [s.st_dev, s.st_ino, s.st_mode, s.st_nlink, s.st_size,
+            s.st_mtime_ns, s.st_ctime_ns]
+
+def pin(path):
+    before = path.lstat()
+    digest = hashlib.sha256()
+    with path.open('rb') as stream:
+        for block in iter(lambda: stream.read(2**20), b''):
+            digest.update(block)
+    assert identity(path.lstat()) == identity(before)
+    return dict(path=str(path), sha256=digest.hexdigest(),
+                size_bytes=before.st_size, identity=identity(before))
+
+source_pin = pin(source)
+assert source_pin['sha256'] == '40ecb8a9ded20f6ec59ecb7c7ad0601242555d0bea8e489b5355f52e9cce16a3'
+with tempfile.TemporaryDirectory(prefix='spot-upstream303-saved-', dir='/private/tmp') as folder:
+    copy = Path(folder) / 'verify-saved-metadata-recovery.py'
+    shutil.copyfile(source, copy)
+    subprocess.run([sys.executable, '-B', str(copy),
+        '--plan-pin', json.dumps(pin(control / 'PLAN.json')),
+        '--result-pin', json.dumps(pin(output / 'RESULT.json')),
+        '--recovery-source-pin', json.dumps(source_pin)], check=True)
+PY
+```
 
 From the repository root, these commands only inspect the source derivation
 and the retained candidate:
@@ -914,6 +989,8 @@ sh script/spot-env.sh python3 -B runtime/a1b2a3/upstream303_build.py verify \
   ${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-upstream303-runtime-20261022
 ```
 
-Candidate verification does not grant resource admission or scientific
-acceptance. See [INPUTS_AND_RESULTS.md](../../INPUTS_AND_RESULTS.md) for the
-static inputs, recorded build/test evidence and pending budget boundary.
+Candidate or saved-evidence verification does not grant scientific acceptance.
+These dated runtime, plan and output directories are already used evidence;
+do not replay preparation or execution into them. See
+[INPUTS_AND_RESULTS.md](../../INPUTS_AND_RESULTS.md) for the analysis, original
+CLI failure, recovery evidence and unchanged historical outcomes.
