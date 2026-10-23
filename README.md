@@ -10,9 +10,9 @@ The current release target is one D4-A component case, not an IRENA full core.
 无需从逐次运行和清理记录中查找最终结论。
 当前环境、快速测试、保存证据和 Host 只读核验入口统一列在
 [验证入口表](validation/README.md#current-entry-points)。
-最新 286—288 诊断复用初始化，在本轮授权的 2.875 GiB 磁盘额度及原时间、内存限制下完成唯一一次短测：32 个完整块、736 条新记录，按 20 秒墙钟上限停止，采样峰值 RSS 185.22 MiB。19 项构建测试、44 项 Host/读取器测试、完整快速回归、独立科学复算及完整保存态核验均通过。状态仍为 `STOPPED_NO_RETRY`，没有轴向最终解，未重试或启动长时间输运。
+最新 283—285 诊断复用初始化，在本轮授权的2.875 GiB磁盘额度及原时间、内存限制下完成唯一一次短测：28个完整块、644条新记录，按20秒墙钟上限停止，采样峰值RSS 195.64 MiB。19项构建测试、52项Host/读取器测试、完整快速回归、独立科学复算及完整保存态核验均通过。状态仍为`STOPPED_NO_RETRY`，没有轴向最终解，未重试或启动长时间输运。
 
-第 31→32 次局部观测表明，286 群主要受 285、284 外部供给下降影响，287、288 群主要承接三群内部耦合；九条供给解释 289/290/291 源降幅的约 85.25%/3.35%/0.12%。292、293 的反馈已经计入外部源。逐边数值和解释边界见[结果文档](INPUTS_AND_RESULTS.md)，当前保存态证据见[运行时说明](runtime/a1b2a3/README.md#upstream288-bounded-observation-2026-10-23)。历史结果和先前失败记录保留。
+第27→28次局部观测表明，283的跨群散射源变化全部来自三群之外的供给，282、281主导其下降；284的外部贡献约67.64%，285的内部贡献约63.45%。九条供给解释286/287/288源降幅的约79.80%/32.68%/0.11%；289、290反馈对288解释约16.99%，已包含在外部源中。逐边数值和解释边界见[结果文档](INPUTS_AND_RESULTS.md)，保存态证据见[运行时说明](runtime/a1b2a3/README.md#upstream285-bounded-observation-2026-10-23)。历史结果和先前失败记录保留。
 
 Earlier axial-material progress record (2026-10-11):
 [SPOT progress report](validation/axial_material/SPOT_CURRENT_PROGRESS_20261011_2250.txt).
