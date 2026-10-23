@@ -1351,3 +1351,21 @@ rank2 的情况更严格：曾复制完整 v 场的旧 qv proposal 也已在 9 �
 [完整核验报告](validation/artifacts/a1b2a3-upstream279-saved-recovery-20261024/VERIFICATION.json)、[真实退出回执](validation/artifacts/a1b2a3-upstream279-saved-recovery-20261024/VERIFY_TOOLS.json.xz)、[检查回执](validation/artifacts/a1b2a3-upstream279-saved-recovery-20261024/CHECK_TOOLS.json.xz)、[本轮保留核查](validation/artifacts/a1b2a3-upstream279-saved-recovery-20261024/FINAL_CLOSURE.json.xz)分别记录核验与保留范围。此前限于保留性的收尾记录仍保留原状态；本次不宣称全项目或大型备份载荷全量审计。
 
 原30块、690条事件及STOPPED_NO_RETRY不变；没有第31轮完成状态、轴向最终解、收敛或物理合格结论。
+
+### 81轮合成测试内存修复（2026-10-24）
+
+完整81轮用例及全部相关检查已通过，未重跑输运或调用完整Host核验。新纯测试入口实际退出0，89项无跳过、预期失败或错误：原68项完整保留，另含4项入口/等价检查、8项夹具工厂回归和9项既有读取器回归。三段合用原300秒期限，实际31.95047秒；父进程限制32 MiB、唯一活动子进程限制480 MiB，单线程，合计仍受原512 MiB约束。实际父进程峰值18.671875 MiB，与最大子进程峰值相加的保守上界为475.046875 MiB。
+
+| 检查段 | 实际项数 | 子进程峰值 | 耗时 |
+| --- | ---: | ---: | ---: |
+| 完整81轮及原采样断言 | 1 | 456.375 MiB | 8.72742秒 |
+| 其余原测试，含完整32 MiB边界及原mock | 67 | 283.90625 MiB | 14.97008秒 |
+| 等价、身份、拒绝与源码保持回归 | 21 | 126.78125 MiB | 8.15326秒 |
+
+根因是13层夹具生成函数在提取checks之后仍持有完整parsed结果，叠加14层解析器的无用文本缓冲；大夹具结束后，同一Python进程的内存残留又会与后续大边界测试重叠。新工厂在提取checks后释放parsed，并复用已验证的读取器释放逻辑；11个base_log的全部原转换（含固定点归零）也保留。逐函数AST逆还原和小夹具逐字节/完整读回等价均通过。81轮原方法仅绑定新的夹具与读取器调用，四条原断言不变；其余67项仍用原方法、原读取器和原mock。三个测试进程严格顺序执行，用独立进程释放测试间残留，并不缩小输入或边界数据。
+
+81轮实际生成17,288,718字节、21,958行完整夹具，SHA256为`eb1487d9804e46c141f969b715d685e086502626ce013f72f9d8cd595c47ff8d`。原断言确认67个采样块、唯一66—79缺口、不得声称跨缺口传播到80、必须确认80→81相邻传播。大夹具不另存重复副本，保留可复现代码、输入身份与结果摘要。
+
+当前入口：`sh script/spot-env.sh python3 -B validation/axial_material/run_a1b2a3_synthetic_memory.py`。`run_fast.sh`已用此89项入口替换旧68项和9项入口；本轮只验证其shell语法，没有重跑包含native组件的完整spot-fast。旧源码和旧632.484375 MiB拒绝保持原样。修复中两次同进程拒绝也保留：先执行81轮后32 MiB边界达到556.703125 MiB；恢复原顺序并逐项GC仍达到512.4375 MiB。这两份失败报告不作为通过证据。
+
+[最终89项报告](validation/artifacts/a1b2a3-upstream279-synthetic-memory-20261024/SUITE.json)、[完整81轮报告](validation/artifacts/a1b2a3-upstream279-synthetic-memory-20261024/GAP.json)、[真实工具退出回执](validation/artifacts/a1b2a3-upstream279-synthetic-memory-20261024/SUITE_TOOL_RETURN.json)及[保留核查](validation/artifacts/a1b2a3-upstream279-synthetic-memory-20261024/PRESERVATION.json)记录验收范围。384份原文件、四个历史目录集合及两份上次执行源码副本均通过完整SHA/身份检查；原PLAN、RESULT、初始化和既有失败证据不变。此项是软件测试修复，原30块/690事件、STOPPED_NO_RETRY及无轴向最终解的科学结论不变。
