@@ -7,11 +7,11 @@ rewrites a historical seal, or grants the new binaries Host admission.
 
 The [current validation entry table](../../validation/README.md#current-entry-points)
 is the project-wide command index. The latest bounded solver observation is
-[upstream288](#upstream288-bounded-observation-2026-10-23): 32 complete inner
-blocks and 736 new events, stopped at the original wall cap with 185.21875 MiB
+[upstream285](#upstream285-bounded-observation-2026-10-23): 28 complete inner
+blocks and 644 new events, stopped at the original wall cap with 195.640625 MiB
 sampled RSS. Its sole attempt used the explicitly approved 2.875 GiB disk cap.
 It retains `STOPPED_NO_RETRY`, without an outer completion or final axial field.
-Earlier upstream291 and systemps outcomes remain retained historical evidence.
+Earlier upstream288, upstream291 and systemps outcomes remain retained evidence.
 
 The default action only verifies sources. From the repository root on the
 restored macOS arm64 machine:
@@ -1489,3 +1489,66 @@ and final-audit entries verify exact compressed and uncompressed source bytes;
 the full science report is retained losslessly alongside its compact summary.
 See [the common results document](../../INPUTS_AND_RESULTS.md) for all nine
 transfers, twelve feedback terms, retained failures and scope limitations.
+
+## Upstream285 bounded observation (2026-10-23)
+
+The thirteenth stream observes 283/284/285, nine transfers into 286/287/288,
+and twelve feedback edges from 289/290 into all six groups. The preceding
+twelve logger streams retain their exact byte prefix; all 7,177 common nonclock
+runtime records match. Erasing the eight added calls restores upstream288;
+erasing all 129 diagnostic calls restores the original numerical sources.
+
+```sh
+sh script/spot-env.sh python3 -B runtime/a1b2a3/upstream285_build.py check
+```
+
+The candidate has 133 files / 16,124,096 bytes. All 117 compile commands,
+19 builder tests, 52 Host/reader tests, thirteen-stream synthetic checks and
+the complete fast suite passed. The original ten initialization files and
+alias-corrected deck were reused. Only this round's disk cap was approved at
+2.875 GiB; original 20-second stage wall/CPU, 512 MiB sampled RSS, 300-second
+Host, one thread, one attempt/no retry and all original resource gates remain.
+The new PLAN uses complete compact JSON with exclusive creation, fsync and
+full identity/SHA checks; it retains all fields under the original 2 MiB
+control bound. Earlier profiles and the shared metadata loader are unchanged.
+
+The sole engineering attempt stopped at the wall cap: 28 complete blocks,
+644 events, no gaps, truncation, diagnostic errors or cleanup errors. Child
+budget was 19.8203 s; elapsed including cleanup was 19.9357 s; Host elapsed was
+48.7294 s. Last INNER_CHECK was 0.7879378222241868 versus approximately 5e-8,
+and the last phase was inner-29 SWEEP_BEGIN. There is no completed outer
+iteration or final axial field. CLI exit 2 retained the complete
+19,522,589-byte RESULT under the original strict 32 MiB gate.
+
+At inner 27→28, RAW local flux declined by 37.43%/38.01%/38.15%. Group283's
+two internal transfer coefficients are zero in all eight radial regions;
+external282/281 account for 82.84%/16.94% of its RAW source decrease. Group284
+has a 67.64% external share, while group285 has a 63.45% internal share.
+The nine transfers account for 79.80%/32.68%/0.11% of the RAW source changes
+in 286/287/288. Feedback289/290 accounts for 0.05444%/1.12418%/16.99177%
+there, already within external source totals; feedback into288 is material.
+290→283 is zero at IR58 in RAW space but has nonzero radial/MODAL coupling.
+The first update of285 rises from 1 to 1.2577340159; the common downward
+sequence begins at update2. These are local inner-iteration observations,
+not physical time decay or proof of a unique global cause or convergence.
+
+Independent saved science review passed. Its complete report is retained
+losslessly beside its compact summary. The initial review passed numerical
+checks but hit a 40 KiB presentation assertion; its failure and original
+wrapper remain archived. A 48 KiB local presentation envelope accommodates
+41,040 bytes without changing any scientific or engineering resource gate.
+The complete original Host saved verification also passed, in 43.8704 s with
+489.65625 MiB sampled owner RSS. No verifier function, global or loader was
+replaced; STOPPED_NO_RETRY and all nonqualification flags remain.
+
+Inspect the retained [verification receipt](../../validation/artifacts/a1b2a3-axial-upstream285-plan-20261023/VERIFICATION.json),
+[actual tool record](../../validation/artifacts/a1b2a3-axial-upstream285-plan-20261023/VERIFY_TOOLS.json),
+[independent science summary](../../validation/artifacts/a1b2a3-axial-upstream285-plan-20261023/SCIENCE_REVIEW.json)
+and [final preservation audit](../../validation/artifacts/a1b2a3-axial-upstream285-plan-20261023/FINAL_INDEPENDENT_CHECK.json).
+The one-use RUN_ONCE and receipt-producing helpers must not be replayed
+against their used paths. The final audit checks 7,586 prior identities,
+5,125 complete SHA hashes, 51 old trees and the full original closing reserves;
+this is a defined evidence scope, not a whole-project/large-backup byte audit.
+All nine transfer and twelve feedback values are in the
+[common results document](../../INPUTS_AND_RESULTS.md). No engineering retry or
+long transport was performed.
