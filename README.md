@@ -12,7 +12,7 @@ The current release target is one D4-A component case, not an IRENA full core.
 [验证入口表](validation/README.md#current-entry-points)。
 最新277—279诊断复用十份初始化输入，在仅本轮批准的3.125 GiB磁盘额度及原20秒/512 MiB/300秒Host/单线程限制下，完成唯一一次实际工程短测：30个完整块、690条新记录，墙钟停止，采样峰值RSS 220.59375 MiB。首次入口在执行声明前因回执包装字段错误被拒；修复并获得用户额外授权后才启动这一次工程。19项构建测试、68项Host/读取器测试、完整快速回归、保存态分析和独立科学复核通过。状态仍为`STOPPED_NO_RETRY`，第30次范数0.7405127513未达约5e-8，末条为第31次`SWEEP_BEGIN`，没有轴向最终解。
 
-实际29→30输入变化中，277的RAW源下降全部来自外部，主导为276、275；MODAL投影以273为首。九条供给合计解释280/281/282的RAW源下降99.83397%/0.25627%/0.000993%，对应MODAL为89.86206%/32.01232%/14.16080%；两者分母不同。十二条283/284反馈的实际RAW/MODAL贡献均为零。旧十四流9,004条共同非时钟记录一致。**完整原Host保存态核验在默认分配器、malloc和标准GC配置下均超过原512 MiB而被拒绝，完整收尾准入未通过，不能宣称最终审计通过。** 所有失败与历史证据保留，无工程重跑或长时间输运。详见[结果文档](INPUTS_AND_RESULTS.md)及[本轮证据说明](runtime/a1b2a3/README.md#upstream279-bounded-observation-2026-10-23)。
+实际29→30输入变化中，277的RAW源下降全部来自外部，主导为276、275；MODAL投影以273为首。九条供给合计解释280/281/282的RAW源下降99.83397%/0.25627%/0.000993%，对应MODAL为89.86206%/32.01232%/14.16080%；两者分母不同。十二条283/284反馈的实际RAW/MODAL贡献均为零。旧十四流9,004条共同非时钟记录一致。**10月24日修复后的完整保存态核验通过：482.28125 MiB、57.61999秒，保持原上限。** 显式派生入口只调整对象释放时机，原三次拒绝和两次修复拒绝均保留；没有重跑输运，科学结论不变。详见[结果文档](INPUTS_AND_RESULTS.md)及[本轮证据说明](runtime/a1b2a3/README.md#upstream279-bounded-observation-2026-10-23)。
 
 Earlier axial-material progress record (2026-10-11):
 [SPOT progress report](validation/axial_material/SPOT_CURRENT_PROGRESS_20261011_2250.txt).
