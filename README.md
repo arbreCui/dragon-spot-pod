@@ -14,6 +14,8 @@ The current release target is one D4-A component case, not an IRENA full core.
 
 实际29→30输入变化中，277的RAW源下降全部来自外部，主导为276、275；MODAL投影以273为首。九条供给合计解释280/281/282的RAW源下降99.83397%/0.25627%/0.000993%，对应MODAL为89.86206%/32.01232%/14.16080%；两者分母不同。十二条283/284反馈的实际RAW/MODAL贡献均为零。旧十四流9,004条共同非时钟记录一致。**10月24日修复后的完整保存态核验通过：482.28125 MiB、57.61999秒，保持原上限。** 显式派生入口只调整对象释放时机，原三次拒绝和两次修复拒绝均保留；没有重跑输运，科学结论不变。详见[结果文档](INPUTS_AND_RESULTS.md)及[本轮证据说明](runtime/a1b2a3/README.md#upstream279-bounded-observation-2026-10-23)。
 
+10月24日，旧81轮合成测试的内存问题也已修复：原68项加21项相关回归全部通过，共31.95秒，父子进程峰值的保守合计475.05 MiB；原300秒/512 MiB上限及完整覆盖保持。当前纯测试入口为 `sh script/spot-env.sh python3 -B validation/axial_material/run_a1b2a3_synthetic_memory.py`，详见[同一份结果文档](INPUTS_AND_RESULTS.md#81轮合成测试内存修复2026-10-24)。未重跑输运。
+
 Earlier axial-material progress record (2026-10-11):
 [SPOT progress report](validation/axial_material/SPOT_CURRENT_PROGRESS_20261011_2250.txt).
 

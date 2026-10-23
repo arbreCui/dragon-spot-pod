@@ -1706,4 +1706,27 @@ Run the new pure regressions with:
     sh script/spot-env.sh python3 -B validation/axial_material/test_a1b2a3_saved_readback_liveness.py
 
 No new convergence or final axial field is implied. The original oversized
-81-inner synthetic fixture remains a recorded resource refusal.
+81-inner refusal is retained; the current replacement entry is below.
+
+### Upstream279 synthetic-memory repair (2026-10-24)
+
+Run the complete bounded pure suite with:
+
+    sh script/spot-env.sh python3 -B validation/axial_material/run_a1b2a3_synthetic_memory.py
+
+All 89 tests passed in 31.95047 seconds: the full 81-inner case, the other
+67 original tests, and 21 equivalence/refusal regressions. The original
+81-inner input, four sampling assertions, all boundary sizes and original
+mock targets are preserved. Its child peaked at 456.375 MiB; the conservative
+parent-plus-child peak was 475.046875 MiB. Three sequential fresh Python
+processes share one 300-second deadline, with 32 MiB reserved for the parent
+and 480 MiB for the active child, preserving the aggregate 512 MiB ceiling.
+
+Explicit fixture derivation releases dead parsed results after extracting
+checks and retains all base-log transformations. The original source files,
+saved engineering result and prior Host-repair bundle remain unchanged.
+The [suite report](../../validation/artifacts/a1b2a3-upstream279-synthetic-memory-20261024/SUITE.json)
+and [actual tool return](../../validation/artifacts/a1b2a3-upstream279-synthetic-memory-20261024/SUITE_TOOL_RETURN.json)
+bind the successful run. Both same-process repair failures are retained.
+The fast entry now calls this suite; the native-containing full fast suite
+was not rerun. No transport or complete Host verification was started.
