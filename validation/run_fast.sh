@@ -85,6 +85,8 @@ PYTHONDONTWRITEBYTECODE=1 python3 \
 PYTHONDONTWRITEBYTECODE=1 python3 \
   "$ROOT/runtime/a1b2a3/test_upstream285_build.py"
 PYTHONDONTWRITEBYTECODE=1 python3 \
+  "$ROOT/runtime/a1b2a3/test_upstream282_build.py"
+PYTHONDONTWRITEBYTECODE=1 python3 \
   "$ROOT/runtime/a1b2a3/test_stage_runtime.py"
 PYTHONDONTWRITEBYTECODE=1 python3 \
   "$ROOT/runtime/a1b2a3/test_compare_runtime.py"
@@ -126,6 +128,8 @@ PYTHONDONTWRITEBYTECODE=1 python3 \
   "$ROOT/validation/axial_material/test_a1b2a3_axial_upstream288.py"
 PYTHONDONTWRITEBYTECODE=1 python3 \
   "$ROOT/validation/axial_material/test_a1b2a3_axial_upstream285.py"
+PYTHONDONTWRITEBYTECODE=1 python3 \
+  "$ROOT/validation/axial_material/test_a1b2a3_axial_upstream282.py"
 PYTHONDONTWRITEBYTECODE=1 python3 \
   "$ROOT/validation/iterative/check_state_contract.py"
 PYTHONDONTWRITEBYTECODE=1 python3 \

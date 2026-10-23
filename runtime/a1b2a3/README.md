@@ -7,11 +7,11 @@ rewrites a historical seal, or grants the new binaries Host admission.
 
 The [current validation entry table](../../validation/README.md#current-entry-points)
 is the project-wide command index. The latest bounded solver observation is
-[upstream285](#upstream285-bounded-observation-2026-10-23): 28 complete inner
-blocks and 644 new events, stopped at the original wall cap with 195.640625 MiB
-sampled RSS. Its sole attempt used the explicitly approved 2.875 GiB disk cap.
+[upstream282](#upstream282-bounded-observation-2026-10-23): 31 complete inner
+blocks and 713 new events, stopped at the original wall cap with 197.21875 MiB
+sampled RSS. Its sole attempt used the explicitly approved 3 GiB disk cap.
 It retains `STOPPED_NO_RETRY`, without an outer completion or final axial field.
-Earlier upstream288, upstream291 and systemps outcomes remain retained evidence.
+Earlier upstream285, upstream288, upstream291 and systemps outcomes remain retained evidence.
 
 The default action only verifies sources. From the repository root on the
 restored macOS arm64 machine:
@@ -1552,3 +1552,76 @@ this is a defined evidence scope, not a whole-project/large-backup byte audit.
 All nine transfer and twelve feedback values are in the
 [common results document](../../INPUTS_AND_RESULTS.md). No engineering retry or
 long transport was performed.
+
+
+## Upstream282 bounded observation (2026-10-23)
+
+The fourteenth stream observes 280/281/282, nine transfers into 283/284/285,
+and twelve feedback edges from 286/287 into all six groups. The preceding
+thirteen streams retain their exact logger byte prefix; all 7,821 common
+nonclock records match. Erasing the eight added calls restores upstream285;
+erasing all 137 diagnostic calls restores the original numerical sources.
+
+```sh
+sh script/spot-env.sh python3 -B runtime/a1b2a3/upstream282_build.py check
+```
+
+The candidate has 133 files / 16,188,323 bytes. All 117 compile commands,
+19 builder tests, 58 Host/reader tests, fourteen-stream synthetic checks and
+the complete fast suite passed. The original ten initialization files and
+alias-corrected deck were reused. The current round alone received a 3 GiB
+disk allowance. Original 20-second stage wall/CPU, 512 MiB sampled RSS,
+300-second Host, one thread, one attempt/no retry and other caps remain.
+Full PLAN validation, actual-scope monitoring preflight and independent
+source admission passed before the sole engineering attempt.
+
+The attempt stopped at the wall cap: 31 complete blocks, 713 events, no gaps,
+truncation, trace caps, diagnostic errors or cleanup errors. Child budget was
+19.8197443 s; elapsed including cleanup was 19.9499964 s; Host elapsed was
+49.3273788 s. Last INNER_CHECK was 0.7060159953158722 versus approximately
+5e-8; the last observed phase was inner32 SWEEP_BEGIN. No outer iteration or
+final axial field completed. CLI exit 2 retained the complete 23,531,036-byte
+RESULT under the original strict 32 MiB exact-result gate.
+
+At inner30→31, RAW local flux declined by 32.08%/31.91%/31.89%. Group280 has
+zero internal coupling from281/282 in all eight radial regions; external279
+and278 account for 93.58% and6.05% of its RAW source decrease. Groups281/282
+have internal shares of 99.48%/99.80% (64.94%/84.09% in MODAL space). The nine
+transfers account for 99.71%/68.56%/18.77% of the RAW source decreases in
+283/284/285. Feedback286/287 accounts for 0.14368%/0.77309%/18.27150% there,
+already within external source totals. Group285 feedback is material.
+280→285 has zero local RAW but nonzero MODAL coupling. All31 updates of the
+three observed groups decline from the initial flat guess. These are local
+inner-iteration observations, not physical time decay, unique global cause
+or convergence. The final inner31 predictions lack a completed inner32 STATE.
+
+Independent saved science review passed, with complete analysis and review
+losslessly retained. The 42,839-byte local presentation package is under
+48 KiB; scientific checks and engineering resource gates are unchanged.
+The first two complete original Host saved checks (default and libc malloc
+allocators) refused the original elapsed/RSS gate. Both failure receipts and
+empty stdout files are retained; those combined refusals did not record an
+exact peak. The new LEAN wrapper defers its duplicate plan/bindings load until
+the full original return has been hashed and released. Actual function-origin
+checks and complete original Host verification passed: 48.1460322 s and
+506.78125 MiB peak, with the default Python allocator. Original functions,
+code, globals, generic reader and every resource cap remain unchanged. No
+derived verifier or streaming-comparison replacement was used. Both earlier
+refusals were read-only checks, not engineering retries.
+
+Inspect the [complete original Host verification](../../validation/artifacts/a1b2a3-axial-upstream282-plan-20261023/VERIFICATION.json),
+[actual tool return](../../validation/artifacts/a1b2a3-axial-upstream282-plan-20261023/VERIFY_TOOLS.json)
+and [final preservation/resource audit](../../validation/artifacts/a1b2a3-axial-upstream282-plan-20261023/FINAL_INDEPENDENT_CHECK.json).
+Final accounting includes both retained execution wrappers and preserves all
+original reserves, including 128 KiB closing, 2 MiB control and 128 MiB output.
+
+Inspect the [original result](../../validation/artifacts/a1b2a3-axial-upstream282-test-20261023/RESULT.json),
+[analysis](../../validation/artifacts/a1b2a3-axial-upstream282-plan-20261023/UPSTREAM282_ANALYSIS.json.gz)
+and [independent science review](../../validation/artifacts/a1b2a3-axial-upstream282-plan-20261023/SCIENCE_REVIEW.json).
+The one-use RUN_ONCE and receipt-producing helpers must not overwrite their
+used paths. The preservation boundary comprises 7,847 immutable prior
+identities, 5,374 complete hashes, 54 old trees, 23 old process groups, 148
+backup metadata items and six small backup anchors. This is a defined scope,
+not a whole-project or large-backup payload byte audit. All transfers,
+feedback and limitations are in the [common results document](../../INPUTS_AND_RESULTS.md).
+No engineering retry or long transport was performed.
