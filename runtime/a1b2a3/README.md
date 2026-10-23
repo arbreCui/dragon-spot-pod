@@ -6,12 +6,12 @@ external directory. It never replaces the binaries bound by the current Host,
 rewrites a historical seal, or grants the new binaries Host admission.
 
 The [current validation entry table](../../validation/README.md#current-entry-points)
-is the project-wide command index. The latest completed solver observation is
-[upstream291](#upstream291-bounded-observation-2026-10-23): 34 complete inner
-blocks and 782 new events, stopped at the original wall cap. The complete
-original saved verifier passed, preserving `STOPPED_NO_RETRY` and no axial
-convergence. The preceding systemps result, its original CLI exit 1 and exact
-saved-only recovery remain historical evidence.
+is the project-wide command index. The latest bounded solver observation is
+[upstream288](#upstream288-bounded-observation-2026-10-23): 32 complete inner
+blocks and 736 new events, stopped at the original wall cap with 185.21875 MiB
+sampled RSS. Its sole attempt used the explicitly approved 2.875 GiB disk cap.
+It retains `STOPPED_NO_RETRY`, without an outer completion or final axial field.
+Earlier upstream291 and systemps outcomes remain retained historical evidence.
 
 The default action only verifies sources. From the repository root on the
 restored macOS arm64 machine:
@@ -1443,3 +1443,49 @@ boundary and requires its redirected output to be empty. Do not replay that
 wrapper or overwrite its receipt. The command above uses the original full
 verifier without that output-file lifecycle. The used PLAN/claim cannot be
 rerun; no extra attempt or long transport was performed.
+
+## Upstream288 bounded observation (2026-10-23)
+
+The twelfth stream observes 286/287/288, nine transfers into 289/290/291 and
+twelve feedback edges from 292/293 into all six groups. The preceding eleven
+streams remain byte-exact; all 7,335 common nonclock runtime records agree.
+Erasing the eight added calls restores upstream291; erasing all 121 diagnostic
+calls restores the original numerical sources.
+
+```sh
+sh script/spot-env.sh python3 -B runtime/a1b2a3/upstream288_build.py check
+```
+
+The candidate contains 133 files / 16,076,306 bytes. All 117 compile commands,
+19 builder tests, 44 Host/reader tests and the complete fast suite passed.
+The original ten initialization files and corrected deck were reused unchanged.
+Only the round's disk allowance changed to 2.875 GiB; 20-second stage wall/CPU,
+512 MiB sampled RSS, 300-second Host, one thread, one attempt, no retry, and all
+metadata/output/source/control bounds remain unchanged.
+
+The sole native attempt stopped at the wall cap: 32 complete blocks, 736 events,
+no gaps, truncation, diagnostic errors or cleanup errors. Host time was 47.44 s;
+last INNER_CHECK was 0.6674221376 and the last phase was inner-33 SWEEP_BEGIN.
+There is no completed outer iteration or final axial solution. The original CLI
+returned 2 and retained the complete 20,058,301-byte RESULT.
+
+At inner 31→32, RAW local flux declined by 32.70%/33.33%/34.14%. External group
+285 (then 284) dominates the change entering 286; within-triplet coupling
+explains most of the 287/288 source decline. The nine transfers explain
+85.25%/3.35%/0.12% of the RAW source change in 289/290/291. Feedback292/293
+explains 0.00184%/0.35718%/3.21484% there and is already included in external
+source totals. Modal and RAW coordinates have different denominators. Inner
+iterations are not physical time, and this is a local observation, not proof
+of a unique global cause or eventual convergence.
+
+The complete original Host saved verification passed in 39.62 s (457.78125 MiB
+sampled owner RSS), with its original functions and metadata bounds unchanged.
+The independent saved science review also passed. Use the retained
+[verification receipt](../../validation/artifacts/a1b2a3-axial-upstream288-plan-20261023/VERIFICATION.json)
+and [actual tool record](../../validation/artifacts/a1b2a3-axial-upstream288-plan-20261023/VERIFY_TOOLS.json)
+to inspect its outcome. The one-use RUN_ONCE entry and receipt-producing helpers
+must not be replayed against their used output paths. The gzip-backed science
+and final-audit entries verify exact compressed and uncompressed source bytes;
+the full science report is retained losslessly alongside its compact summary.
+See [the common results document](../../INPUTS_AND_RESULTS.md) for all nine
+transfers, twelve feedback terms, retained failures and scope limitations.
