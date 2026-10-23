@@ -7,11 +7,13 @@ rewrites a historical seal, or grants the new binaries Host admission.
 
 The [current validation entry table](../../validation/README.md#current-entry-points)
 is the project-wide command index. The latest bounded solver observation is
-[upstream282](#upstream282-bounded-observation-2026-10-23): 31 complete inner
-blocks and 713 new events, stopped at the original wall cap with 197.21875 MiB
-sampled RSS. Its sole attempt used the explicitly approved 3 GiB disk cap.
-It retains `STOPPED_NO_RETRY`, without an outer completion or final axial field.
-Earlier upstream285, upstream288, upstream291 and systemps outcomes remain retained evidence.
+[upstream279](#upstream279-bounded-observation-2026-10-23): 30 complete blocks,
+690 new events and STOPPED_NO_RETRY at the original wall cap. The sole actual
+engineering run reused ten initialization inputs under its own approved
+3.125 GiB disk cap. Independent saved science passed; three full original
+Host checks exceeded the unchanged 512 MiB limit, so complete closing
+admission and final audit success have not been established. The preceding
+upstream282 and all earlier observations and failures remain intact.
 
 The default action only verifies sources. From the repository root on the
 restored macOS arm64 machine:
@@ -1625,3 +1627,66 @@ backup metadata items and six small backup anchors. This is a defined scope,
 not a whole-project or large-backup payload byte audit. All transfers,
 feedback and limitations are in the [common results document](../../INPUTS_AND_RESULTS.md).
 No engineering retry or long transport was performed.
+
+
+## Upstream279 bounded observation (2026-10-23)
+
+The fifteenth stream observes 277/278/279, nine feeds into 280/281/282 and
+twelve feedback edges from 283/284 into all six groups. The original fourteen
+logger streams retain their byte prefix; all 9,004 common nonclock records
+match. The candidate has 133 files / 16,252,497 bytes. Its 117 compile commands,
+19 builder tests, 68 Host/reader tests, synthetic checks and complete fast suite
+passed. Ten original initialization inputs were reused; no initialization or
+long transport was rerun.
+
+The first entry failed before any execution claim, input copy or solver start
+because the source-review tool receipt used incompatible wrapper field names.
+Its original receipt and exit 1 remain preserved. After receipt correction and
+explicit authorization for one additional entry, the sole actual engineering
+run used the unchanged 20-second wall/CPU, 512 MiB RSS, 300-second Host,
+one-thread limits and round-only 3.125 GiB disk allowance. That run exited 2,
+STOPPED_NO_RETRY, at the wall cap: 30 complete blocks / 690 events, no gaps,
+truncation or trace cap, about 19.9647 seconds child time, 220.59375 MiB sampled
+RSS and 50.006 seconds Host time. INNER_CHECK30 was 0.7405127512975279 against
+approximately 5e-8. The last phase is SWEEP_BEGIN31; no completed STATE31,
+outer completion or final axial field exists. No engineering retry followed.
+
+All thirty observed updates decrease the three groups' flux. Attribution uses
+actual input29 to input30, the latter equal to update29, rather than output29
+to output30. RAW local flux decreased 33.2861% / 33.0331% / 32.6298%; RAW
+intergroup source decreased 32.9127% / 32.8828% / 32.6943%. Group277's RAW source
+change is entirely external, led by 276 then 275; its MODAL external change is
+led by 273. The internal RAW shares for 278/279 are 92.7631% / 99.8252%, versus
+47.8850% / 76.8810% in MODAL space. Nine feeds account for 99.83397% / 0.25627% /
+0.000993% of RAW source decreases in 280/281/282, versus 89.86206% / 32.01232% /
+14.16080% of their MODAL changes. Each percentage uses its own coordinate's
+recipient-source change. RAW zero coupling does not imply MODAL zero. All
+twelve feedback edges have actual zero RAW and MODAL contributions and changes;
+feedback remains a subset of external source, never an extra summand. Last-inner
+next values are unconfirmed predictions. These are local fixed-coefficient
+iteration observations, not convergence, physical-time decay or proof of a
+unique global cause.
+
+Saved analysis and independent reparsing/arithmetic review passed. Complete
+analysis, scientific source and scientific report are retained losslessly;
+the small summary only projects the complete report. All 35 input pins remain
+in that full report. The original full Host verifier then refused all three
+read-only configurations at its unchanged 512 MiB RSS gate: default allocator
+524.390625 MiB, malloc 522.53125 MiB and standard GC 540.90625 MiB. Original
+functions, code and namespaces were preserved; these checks launched no solver.
+No further verifier configuration is being tried. Full saved Host verification
+and complete closing admission have not passed; do not claim final audit PASS.
+
+Inspect the [actual result](../../validation/artifacts/a1b2a3-axial-upstream279-test-20261023/RESULT.json),
+[analysis](../../validation/artifacts/a1b2a3-axial-upstream279-plan-20261023/UPSTREAM279_ANALYSIS.json.gz),
+[independent summary](../../validation/artifacts/a1b2a3-axial-upstream279-plan-20261023/SCIENCE_REVIEW.json)
+and [complete scientific report](../../validation/artifacts/a1b2a3-axial-upstream279-plan-20261023/SCIENCE_REVIEW.full.json.gz).
+The [default](../../validation/artifacts/a1b2a3-axial-upstream279-plan-20261023/VERIFY_INITIAL_FAILURE_TOOLS.json),
+[malloc](../../validation/artifacts/a1b2a3-axial-upstream279-plan-20261023/VERIFY_MALLOC_FAILURE_TOOLS.json)
+and [GC](../../validation/artifacts/a1b2a3-axial-upstream279-plan-20261023/VERIFY_GC_FAILURE_TOOLS.json)
+refusals and the initial preclaim failure remain retained. Used run and
+receipt-producing paths are not replay instructions. Full numerical tables
+and limits are in the [results document](../../INPUTS_AND_RESULTS.md).
+The separate [limited preservation check](../../validation/artifacts/a1b2a3-axial-upstream279-plan-20261023/PRESERVATION_CLOSURE.json)
+is not a replacement for original final admission; its receipt defines its
+specific coverage and outcome.
