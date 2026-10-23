@@ -10,9 +10,9 @@ is the project-wide command index. The latest bounded solver observation is
 [upstream279](#upstream279-bounded-observation-2026-10-23): 30 complete blocks,
 690 new events and STOPPED_NO_RETRY at the original wall cap. The sole actual
 engineering run reused ten initialization inputs under its own approved
-3.125 GiB disk cap. Independent saved science passed; three full original
-Host checks exceeded the unchanged 512 MiB limit, so complete closing
-admission and final audit success have not been established. The preceding
+3.125 GiB disk cap. Independent saved science passed. The explicit saved-only repair passed on
+2026-10-24 at 482.28125 MiB / 57.61999 s under unchanged limits; all three
+original Host refusals and two repair refusals remain preserved. The preceding
 upstream282 and all earlier observations and failures remain intact.
 
 The default action only verifies sources. From the repository root on the
@@ -1674,8 +1674,8 @@ in that full report. The original full Host verifier then refused all three
 read-only configurations at its unchanged 512 MiB RSS gate: default allocator
 524.390625 MiB, malloc 522.53125 MiB and standard GC 540.90625 MiB. Original
 functions, code and namespaces were preserved; these checks launched no solver.
-No further verifier configuration is being tried. Full saved Host verification
-and complete closing admission have not passed; do not claim final audit PASS.
+These are the original 2026-10-23 outcomes. The explicit memory repair below
+subsequently passed full saved verification; original receipts stay unchanged.
 
 Inspect the [actual result](../../validation/artifacts/a1b2a3-axial-upstream279-test-20261023/RESULT.json),
 [analysis](../../validation/artifacts/a1b2a3-axial-upstream279-plan-20261023/UPSTREAM279_ANALYSIS.json.gz),
@@ -1690,3 +1690,20 @@ and limits are in the [results document](../../INPUTS_AND_RESULTS.md).
 The separate [limited preservation check](../../validation/artifacts/a1b2a3-axial-upstream279-plan-20261023/PRESERVATION_CLOSURE.json)
 is not a replacement for original final admission; its receipt defines its
 specific coverage and outcome.
+
+### Upstream279 saved-memory repair (2026-10-24)
+
+The [repaired full check](../../validation/artifacts/a1b2a3-upstream279-saved-recovery-20261024/VERIFICATION.json)
+exited 0: 482.28125 MiB, 57.61999 s, no transport. It derives 14 parsers to
+release dead line buffers and releases the parsed diagnostic after exact
+comparison. AST reversal preserves every original gate. Original functions
+and globals remain unchanged; direct_original_verify_called is false.
+Inspect the saved report and its VERIFY_TOOLS.json.xz; the sealed
+MANIFEST.json binds canonical sources and real temporary execution copies.
+The receipt-producing command is already used and is not a replay command.
+Run the new pure regressions with:
+
+    sh script/spot-env.sh python3 -B validation/axial_material/test_a1b2a3_saved_readback_liveness.py
+
+No new convergence or final axial field is implied. The original oversized
+81-inner synthetic fixture remains a recorded resource refusal.

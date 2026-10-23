@@ -1,6 +1,6 @@
 # SPOT 输入与最终结果
 
-更新日期：2026 年 10 月 23 日。项目位置：`${SPOT_ROOT}`。
+更新日期：2026 年 10 月 24 日。项目位置：`${SPOT_ROOT}`。
 
 当前环境、快速测试、保存结果与 Host 只读核验统一见[验证入口表](${SPOT_ROOT}/validation/README.md#current-entry-points)；最新补充备份与恢复入口见[恢复说明](${SPOT_ROOT}/REINSTALL_RESTORE.txt)。
 
@@ -10,7 +10,7 @@ SPOT 研究二维径向输运、一维轴向求解与 POD 降阶的耦合方法�
 
 实际29→30相邻输入，在IR58/第10轴向层，277/278/279通量下降 **33.2861%/33.0331%/32.6298%**，RAW跨群散射源下降 **32.9127%/32.8828%/32.6943%**。277的RAW源变化全部来自三群之外，主导供给为276、275；MODAL投影的外源变化则以273为首。九条供给合计解释280/281/282的RAW源降幅 **99.83397%/0.25627%/0.000993%**，对应MODAL为 **89.86206%/32.01232%/14.16080%**，两个空间使用各自的源变化作分母。十二条283/284反馈的实际RAW和MODAL贡献均为零。这是局部内迭代归因，不是物理时间衰变或唯一全局原因。
 
-状态仍为 `STOPPED_NO_RETRY`：第30次更新范数 **0.7405127513** 高于约 `5e-8`，末尾只观察到第31次 `SWEEP_BEGIN`，没有外循环完成或轴向最终解。RESULT完整保存为24,632,599字节，工程CLI退出2；19项构建测试、68项Host/读取器测试、完整快速回归、保存态分析及独立科学复核通过，旧十四流共同 **9,004条**非时钟记录逐项一致。**完整原Host保存态核验在默认分配器、malloc和标准GC配置下均超过512 MiB而被拒绝，完整收尾准入未通过，不能宣称最终审计通过。** 三次只读失败和首次执行声明前失败均保留；没有再次运行工程。详见文末“277—279受限观测”。
+状态仍为 `STOPPED_NO_RETRY`：第30次更新范数 **0.7405127513** 高于约 `5e-8`，末尾只观察到第31次 `SWEEP_BEGIN`，没有外循环完成或轴向最终解。RESULT完整保存为24,632,599字节，工程CLI退出2；19项构建测试、68项Host/读取器测试、完整快速回归、保存态分析及独立科学复核通过，旧十四流共同 **9,004条**非时钟记录逐项一致。**10月24日修复后的完整保存态核验通过：482.28125 MiB、57.61999秒，原512 MiB/300秒上限不变。** 使用明确标识的派生核验入口；原入口三次拒绝及修复过程失败均保留。没有重跑工程，科学结论不变，详见文末内存修复记录。
 
 文件精简与恢复记录：第六轮复查发现前几轮误删了部分必要输入和独立实验的最终状态，已补回 **18 份 GENDF、54 份 XSM 及 17 条被删输入链接**，另修复 **4 个更早就缺失的输入入口**。当时 `validation` 由 **39.12 GiB** 回升至约 **44.39 GiB**；XSM 约 **21.00 GiB**，NPZ **5.88 GiB**，BIN **3.36 GiB**。后续工程验证新增目录的大小在对应结果中单列。必要数据的正确性优先于继续缩小目录。后续定向扩查仍未找到另外 4 个历史缺项的精确副本：D4 两项的诊断通量仍保存在 closed 快照中，rank2 两项的完整旧父态尚无替代来源。它们在本次清理前已缺失；其中 rank2 两项有 9 月 29 日的删除记录，D4 两项目标的确切删除日期尚未确定。当前 Host 与最终结果不受这 4 个缺项影响；本轮未恢复或删除历史科学数据，详见文末。
 
@@ -41,7 +41,7 @@ SPOT 研究二维径向输运、一维轴向求解与 POD 降阶的耦合方法�
 | 原运行 deck | 同一 [prepared_inputs](${SPOT_ROOT}/validation/artifacts/a1b2a3-local-preflight-20261020/prepared_inputs)目录中的 `train.x2m`、`rank.x2m`、`initial.x2m` | 已通过的训练、固定基检查和初始化；同目录原 `axial.x2m` 保留为旧失败版本 |
 | 当前轴向 deck | [最近实际观测计划 axial.x2m](${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-upstream279-plan-20261023/decks/axial.x2m) | 与别名修正版逐字节相同；两组名称为 `MACRO`、`AXTRACK`，原数值和文件路径不变 |
 | 基准专用运行程序 | [重建 runtime](${SPOT_ROOT}/validation/artifacts/a1b2a3-rebuilt-preflight-20261021/runtime) | 前五阶段和别名短测对应的运行时，保留原绑定 |
-| 最近实际观测的诊断运行程序 | [上游279诊断 runtime](${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-upstream279-runtime-20261023) | 十五流独立运行时，133文件、16,252,497字节；构建与唯一实际短测完成，完整保存态Host核验未通过 |
+| 最近实际观测的诊断运行程序 | [上游279诊断 runtime](${SPOT_ROOT}/validation/artifacts/a1b2a3-axial-upstream279-runtime-20261023) | 十五流独立运行时，133文件、16,252,497字节；构建与唯一实际短测完成，修复后完整保存态核验通过，无轴向最终解 |
 | 专用运行时源码与构建 | [源码及构建说明](${SPOT_ROOT}/runtime/a1b2a3/README.md) | 显式源码清单、专用替换源码和独立目录构建入口；新构建不自动替换现有 Host 绑定 |
 | 输入与运行时清单 | [重建后绑定](${SPOT_ROOT}/validation/artifacts/a1b2a3-rebuilt-preflight-20261021/local_bindings.json) | 当前文件路径、SHA256、身份、有序角色与新旧运行时比较依据；科学输入沿用原规范路径 |
 | 环境与 Host 入口 | [spot-env.sh](${SPOT_ROOT}/script/spot-env.sh)、[a1b2a3_rebuilt_host.py](${SPOT_ROOT}/validation/axial_material/a1b2a3_rebuilt_host.py) | 新机环境与重建运行时的独立 Host 入口 |
@@ -1337,3 +1337,17 @@ rank2 的情况更严格：曾复制完整 v 场的旧 qv proposal 也已在 9 �
 本轮实际与修复证据：[授权](validation/artifacts/a1b2a3-axial-upstream279-plan-20261023/ADDITIONAL_ATTEMPT_AUTHORIZATION.json)、[冻结计划](validation/artifacts/a1b2a3-axial-upstream279-plan-20261023/PLAN.json)、[独立源码准入](validation/artifacts/a1b2a3-axial-upstream279-plan-20261023/SOURCE_REVIEW.json)、[执行前失败真实回执](validation/artifacts/a1b2a3-axial-upstream279-plan-20261023/RUN_INITIAL_FAILURE_TOOLS.json)、[原回执归档与修正映射](validation/artifacts/a1b2a3-axial-upstream279-plan-20261023/SOURCE_RECEIPT_CORRECTION.json)、[修复只读核验](validation/artifacts/a1b2a3-axial-upstream279-plan-20261023/SOURCE_RECEIPT_RECHECK.json)、[再次完整计划预检](validation/artifacts/a1b2a3-axial-upstream279-plan-20261023/PLAN_POSTCORRECTION_PREFLIGHT.json)、[已用额外授权入口](validation/artifacts/a1b2a3-axial-upstream279-plan-20261023/RUN_AFTER_RECEIPT_FIX.py)、[无损报告归档映射](validation/artifacts/a1b2a3-axial-upstream279-plan-20261023/REPORT_ARCHIVES.json)、[修复后完整保留与资源核查](validation/artifacts/a1b2a3-axial-upstream279-plan-20261023/RECEIPT_FIX_PREPARATION.json)。
 
 本轮另行进行的[有限保留与短测文件完整性检查](validation/artifacts/a1b2a3-axial-upstream279-plan-20261023/PRESERVATION_CLOSURE.json)不替代原最终准入；具体覆盖与结果以该回执为准，不将其表述为完整Host核验或最终审计通过。
+
+### 277—279完整保存态核验内存修复（2026-10-24）
+
+复用上述原PLAN、24,632,599字节RESULT及全部初始化输入，未重跑输运。修复后的完整核验实际退出0，状态为PASS_REPAIRED_FULL_SAVED_VERIFICATION；峰值505,708,544字节（482.28125 MiB），含追加资源实扫共57.61999秒。原300秒、512 MiB、单线程、磁盘与源码上限及固定预留均保持。
+
+峰值来自两处对象存活重叠：14层日志解析器递归时保留已不再使用的文本/行列表；精确比较完成后，解析出的整份诊断仍与保存态结果共同存活，进入XSM别名检查。显式派生读取器提前释放第一类缓冲，核验入口在比较成功后立即释放第二份诊断。逐层AST反向还原与原完整核验AST检查通过；20个原模块、229个原函数及其globals身份不变。全部输入身份、完整诊断比较、声明、别名、阶段、资源实扫与最终RESULT检查仍执行；并非直接调用未修复的原verify。
+
+新9项解析等价/拒绝测试通过；新增7项AST反例及5条模拟路径验证释放时机和原检查顺序。原68项功能断言通过，分批后67项满足资源门；单独81轮合成夹具仍以632.48 MiB被拒，该拒绝后未再执行旧夹具，也未重跑含native探针的完整快速套件。统一快速入口已加入新测试。
+
+修复中两次只读拒绝保留：仅共享字典时514.03125 MiB；仅释放解析缓冲时512.96875 MiB。它们和原三次拒绝均未改成PASS。新任务的失败源码、完整命令及回执采用无损归档；差分源码可由本轮最终源码精确重构并核对完整SHA。所有新证据、真实临时执行副本、代码和文档增长共同计入既有128 KiB收尾额度。
+
+[完整核验报告](validation/artifacts/a1b2a3-upstream279-saved-recovery-20261024/VERIFICATION.json)、[真实退出回执](validation/artifacts/a1b2a3-upstream279-saved-recovery-20261024/VERIFY_TOOLS.json.xz)、[检查回执](validation/artifacts/a1b2a3-upstream279-saved-recovery-20261024/CHECK_TOOLS.json.xz)、[本轮保留核查](validation/artifacts/a1b2a3-upstream279-saved-recovery-20261024/FINAL_CLOSURE.json.xz)分别记录核验与保留范围。此前限于保留性的收尾记录仍保留原状态；本次不宣称全项目或大型备份载荷全量审计。
+
+原30块、690条事件及STOPPED_NO_RETRY不变；没有第31轮完成状态、轴向最终解、收敛或物理合格结论。
