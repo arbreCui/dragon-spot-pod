@@ -1,0 +1,56 @@
+{
+  "label": "Repaired scattering, fixed rank 2, three physical zones / twelve axial cells; maps 1–9 completed through 2026-09-29 01:33 Asia/Shanghai, with CLOSED/9 final saved-output diagnostics on 2026-09-29. Map-7/8 leakage/pin diagnostics are not evaluated. Later or running maps are intentionally excluded.",
+  "ce": "d4a-corrected-ce-production-20260923",
+  "maps": [
+    {
+      "work": "d4a-scattering-mesh12-picard-map1-20260925",
+      "review": "d4a-scattering-mesh12-picard-map1-review-20260926",
+      "current": "d4a-mesh12-map1-current-diagnostic-20260926",
+      "pins": "d4a-mesh12-map1-pin-diagnostic-20260926"
+    },
+    {
+      "work": "d4a-scattering-mesh12-picard-map2-20260926",
+      "review": "d4a-scattering-mesh12-picard-map2-review-20260926",
+      "current": "d4a-mesh12-map2-current-diagnostic-20260926",
+      "pins": "d4a-mesh12-map2-pin-diagnostic-20260926"
+    },
+    {
+      "work": "d4a-scattering-mesh12-picard-map3-20260926",
+      "review": "d4a-scattering-mesh12-picard-map3-review-20260927",
+      "current": "d4a-mesh12-map3-current-diagnostic-20260927",
+      "pins": "d4a-mesh12-map3-pin-diagnostic-20260927"
+    },
+    {
+      "work": "d4a-scattering-mesh12-picard-map4-20260927",
+      "review": "d4a-scattering-mesh12-picard-map4-review-20260927",
+      "current": "d4a-mesh12-map4-current-diagnostic-20260927",
+      "pins": "d4a-mesh12-map4-pin-diagnostic-20260927"
+    },
+    {
+      "work": "d4a-scattering-mesh12-picard-map5-20260927",
+      "review": "d4a-scattering-mesh12-picard-map5-review-20260927",
+      "current": "d4a-mesh12-map5-current-diagnostic-20260927",
+      "pins": "d4a-mesh12-map5-pin-diagnostic-20260927"
+    },
+    {
+      "work": "d4a-scattering-mesh12-picard-map6-20260927",
+      "review": "d4a-scattering-mesh12-picard-map6-review-20260928",
+      "current": "d4a-mesh12-map6-current-diagnostic-20260928",
+      "pins": "d4a-mesh12-map6-pin-diagnostic-20260928"
+    },
+    {
+      "work": "d4a-scattering-mesh12-picard-map7-20260928",
+      "review": "d4a-scattering-mesh12-picard-map7-review-20260928"
+    },
+    {
+      "work": "d4a-scattering-mesh12-picard-map8-20260928",
+      "review": "d4a-scattering-mesh12-picard-map8-review-20260928"
+    },
+    {
+      "work": "d4a-scattering-mesh12-picard-map9-20260928",
+      "review": "d4a-scattering-mesh12-picard-map9-review-20260929",
+      "current": "d4a-mesh12-map9-current-diagnostic-20260929",
+      "pins": "d4a-mesh12-map9-pin-diagnostic-20260929"
+    }
+  ]
+}
