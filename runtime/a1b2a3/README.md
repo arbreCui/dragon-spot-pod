@@ -6,14 +6,80 @@ external directory. It never replaces the binaries bound by the current Host,
 rewrites a historical seal, or grants the new binaries Host admission.
 
 The [current validation entry table](../../validation/README.md#current-entry-points)
-is the project-wide command index. The latest bounded solver observation is
-[upstream279](#upstream279-bounded-observation-2026-10-23): 30 complete blocks,
+is the project-wide command index. The latest bounded solver observation reached
+inner iteration 60 on November 1. [Saved JT60 result](../../INPUTS_AND_RESULTS.md#a1b2a3-jt60).
+
+The October 23 [upstream279 trial](#upstream279-bounded-observation-2026-10-23) recorded 30 complete blocks,
 690 new events and STOPPED_NO_RETRY at the original wall cap. The sole actual
 engineering run reused ten initialization inputs under its own approved
 3.125 GiB disk cap. Independent saved science passed. The explicit saved-only repair passed on
 2026-10-24 at 482.28125 MiB / 57.61999 s under unchanged limits; all three
 original Host refusals and two repair refusals remain preserved. The preceding
 upstream282 and all earlier observations and failures remain intact.
+
+## Current identity bindings (2026-10-26)
+
+The new `validation/axial_material/rebind_a1b2a3_saved.py` entry separates
+historical identity evidence from current file identities. Same-path repair
+accepts only a device-number change, with all other identity fields, byte
+counts and complete SHA256 unchanged. Historical pins and receipts are not
+rewritten. The six exactly recovered temporary files live under
+`validation/artifacts/a1b2a3-identity-recovery-20261026/recovered/tmp-evidence/`.
+Nine old audit intermediates remain unresolved and are reported as PARTIAL.
+
+The saved certificate and the actual check receipts are in
+`validation/artifacts/a1b2a3-identity-recovery-20261026/`. To repeat the read-only
+check, read the saved `bindings_pin` from `BINDING_PREPARE.json` with Python
+so integer nanoseconds are preserved; do not regenerate it from current files:
+
+```sh
+sh script/spot-env.sh python3 -B - <<'PY'
+import json, runpy, sys
+from pathlib import Path
+root = Path('${SPOT_ROOT}')
+receipt = root / 'validation/artifacts/a1b2a3-identity-recovery-20261026/BINDING_PREPARE.json'
+assert receipt.stat().st_size < 4096
+saved = json.loads(receipt.read_text())
+entry = root / 'validation/axial_material/rebind_a1b2a3_saved.py'
+sys.argv = [str(entry), 'check', '--bindings-pin', json.dumps(saved['bindings_pin'])]
+sys.path.insert(0, str(entry.parent))
+runpy.run_path(str(entry), run_name='__main__')
+PY
+```
+
+`prepare` is a one-time, exclusive certificate creation action and has already
+been used. The check enforces the saved scope, complete SHA, current identities,
+source pins and preserved-directory inventories within 300 seconds / 512 MiB /
+one thread. It prohibits process creation before importing project code.
+`PASS_CURRENT_READONLY_BINDINGS` means current file integrity only:
+`old_host_verified`, `old_full_history_reproduced`, `scientific_acceptance` and
+`transport_authorized` remain false. Historical Host commands later in this
+guide can refuse changed identities or missing old temporary files; do not use
+them as this machine's current gate or rewrite their old manifests.
+
+Future engineering needs a new PLAN and full admission. The original 20-second
+axial, 300-second Host, 512 MiB, single-thread and no-retry limits remain; prior
+round-only disk approvals do not transfer. No train, rank, initialization or
+transport ran during this repair. See the [results document](../../INPUTS_AND_RESULTS.md)
+and [backup entry](../../REINSTALL_RESTORE.txt).
+
+## Upstream276 prepared diagnostics (2026-10-24)
+
+The new sixteenth stream covers core 274/275/276, nine feeds to 277/278/279,
+and twelve feedback edges from 280/281. The prior fifteen streams remain
+byte-exact. The new candidate has 133 files / 16,401,143 bytes; 19 builder,
+12 Host and 31 reader tests passed, together with the full 1,281-test fast suite.
+Complete artificial logs passed all sixteen reader layers, including sampled
+gaps, frozen rows, zero-RAW/nonzero-MODAL cases and byte/event limits.
+
+As of October 24, this preparation had produced no new Host admission or
+engineering trial. The latest observation at that date was upstream279. Static coefficients cannot establish
+dynamic causes or convergence. The proposed trial reuses ten inputs and retains
+20 seconds / 512 MiB / 300-second Host / one thread / one attempt, plus all original
+output, log, source and control bounds; previous disk approval is not inherited.
+The original inputs are available in the [static input record](../../validation/artifacts/a1b2a3-axial-upstream276-plan-20261024/UPSTREAM276_INPUTS.json).
+
+## Base runtime source and build commands
 
 The default action only verifies sources. From the repository root on the
 restored macOS arm64 machine:
@@ -1223,8 +1289,8 @@ The watchdog observed 0.286031 s, the stage 0.460788 s and the Host
 23.559545 s. All ten copied inputs (36,524,992 bytes) and three original
 read-only FD inputs retained their full hashes and identities. The child
 PID/process group is absent. This dated plan was not retried; the separately
-authorized attempt is recorded below. Upstream297 remains the latest profile
-with solver observations.
+authorized attempt is recorded below. Upstream297 was the latest profile with
+solver observations at this refusal. The subsequent upstream279 observation is recorded below.
 
 A separate harmless Python-child preflight reproduced the RSS permission
 failure in the default sandbox and successfully sampled 1504 KiB in an

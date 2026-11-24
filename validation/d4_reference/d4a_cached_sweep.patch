@@ -1,0 +1,107 @@
+--- SPOR64_A8.f90
++++ SPOR64_A8.f90
+@@ -5,6 +5,7 @@
+       c_ptr
+   use, intrinsic :: iso_fortran_env, only : int32, int64, real32, real64
+   use, intrinsic :: ieee_arithmetic, only : ieee_is_finite
++  use d4a_cached_sweep, only : apply_d4a_response, force_track_sweep, used_table
+   use SPOR64_A8_ACA, only : MCGFCA64
+   use SPOR64_RCONTRACT, only : SPOR64_ROUTE_CONTRACT
+   use SPOR64_VERIFY, only : RECORD_MATCHES
+@@ -856,12 +857,16 @@
+       if (ios /= 0) return
+     end do
+ 
+-    call MCGFCF(MCGFFIR64_RANK_ADAPTER, MCGFFAR, MCGFFAL, MCGSCA, &
+-        iftrak, nbtr, nmax, NDIM, nun, nlong, nreg, nbmix, ngeff, &
+-        nangl, nmu, NANI, NFUNL, 4, NANI, NLIN, NFUNL, keyflx_trk3, &
+-        keycur_trk1, nzon_trk1, nconv, caz0_inactive64, caz1_track64, &
+-        caz2_track64, cpo32, zmu32, wzmu32, source64, sigal32, isgnr, &
+-        IDIR, nsou, nbatch, xsi_inactive64, response64)
++    call apply_d4a_response(nreg,nbmix,nmu,nbtr,nmax,nbatch,ngind,sigal32, &
++                            nconv,source64,response64)
++    if (.not.used_table) then
++      call MCGFCF(MCGFFIR64_RANK_ADAPTER, MCGFFAR, MCGFFAL, MCGSCA, &
++          iftrak, nbtr, nmax, NDIM, nun, nlong, nreg, nbmix, ngeff, &
++          nangl, nmu, NANI, NFUNL, 4, NANI, NLIN, NFUNL, keyflx_trk3, &
++          keycur_trk1, nzon_trk1, nconv, caz0_inactive64, caz1_track64, &
++          caz2_track64, cpo32, zmu32, wzmu32, source64, sigal32, isgnr, &
++          IDIR, nsou, nbatch, xsi_inactive64, response64)
++    endif
+     if (.not. all(ieee_is_finite(response64))) return
+ 
+     call MCGFST(ngeff, kpsys, nconv, nun, nlong, nreg, NANI, NFUNL, &
+@@ -1062,6 +1067,9 @@
+     integer(int64) :: child_delta64
+     logical :: child_ok, rhs_pending
+     logical, allocatable :: krylov_active(:)
++    logical :: check_native(ngeff), rejected_before(ngeff)
++    integer :: native_gate_sweeps, native_gate_groups, rejections
++    real(real64), allocatable :: checked_response(:,:), checked_source(:,:)
+     real(real64) :: epsinto64, hr64, w1, w2, znu64
+     real(real64), allocatable :: denom64(:), rho64(:)
+     real(real64), allocatable :: rhs64(:,:), gar64(:,:), flout64(:,:)
+@@ -1108,6 +1116,11 @@
+       ok = .true.
+       return
+     end if
++    allocate(checked_response(nun,ngeff), checked_source(nun,ngeff))
++    rejected_before=.false.
++    native_gate_sweeps=0
++    native_gate_groups=0
++    rejections=0
+     rhs_pending = .true.
+     iter = 0
+     narnoldi = 0
+@@ -1128,6 +1141,42 @@
+       cutoff_delta64 = cutoff_delta64 + child_delta64
+       if (.not. child_ok) return
+       if (.not. all(ieee_is_finite(response64))) return
++      if (used_table) then
++        ! Only the original track-based true residual can retire a group.
++        ! Rejected trials retain that residual for the next Arnoldi restart.
++        check_native=.false.
++        do ii=1,ngeff
++          if (.not.nconv(ii)) cycle
++          residual64(:,ii)=response64(:,ii)-phiin64(:,ii)
++          check_native(ii)=sqrt(dot_product(residual64(:,ii),residual64(:,ii))) < epsi64*denom64(ii) .or. &
++              rejected_before(ii) .or. narnoldi>=MAXI
++        enddo
++        if (any(check_native)) then
++          native_gate_sweeps=native_gate_sweeps+1
++          native_gate_groups=native_gate_groups+count(check_native)
++          checked_source=source64
++          force_track_sweep=.true.
++          call MCGFL164(kpsys, iptrk, iftrak, iprint, ngeff, ngind, nun, &
++              nreg, nbmix, nlong, nbtr, nmax, nmu, nangl, nbatch, lc, &
++              lc0, paca, matalb_trk, keyflx_trk3, &
++              keycur_trk1, nzon_trk1, volume_trk32, caz1_track64, &
++              caz2_track64, cpo32, zmu32, wzmu32, sc_by_group32, sigal32, &
++              leak1d64, qfr64, phiin64, checked_source, checked_response, &
++              check_native, epsinto64, child_delta64, child_ok)
++          force_track_sweep=.false.
++          if (.not.child_ok) return
++          cutoff_delta64=cutoff_delta64+child_delta64
++          do ii=1,ngeff
++            if (.not.check_native(ii)) cycle
++            response64(:,ii)=checked_response(:,ii)
++            source64(:,ii)=checked_source(:,ii)
++            residual64(:,ii)=response64(:,ii)-phiin64(:,ii)
++            rejected_before(ii)=sqrt(dot_product(residual64(:,ii),residual64(:,ii))) >= &
++                epsi64*denom64(ii)
++            if (rejected_before(ii)) rejections=rejections+1
++          enddo
++        endif
++      endif
+       if (iter == 1) call SPOMOC_PUBLISH()
+ 
+       do ii = 1, ngeff
+@@ -1309,6 +1358,8 @@
+     if (.not. all(ieee_is_finite(phiin64))) return
+     if (.not. all(ieee_is_finite(source64))) return
+     if (.not. all(ieee_is_finite(response64))) return
++    write(6,'(A,3(1X,I0))') 'D4A ORIGINAL RETIREMENT SWEEPS/GROUPS/REJECTIONS', &
++        native_gate_sweeps,native_gate_groups,rejections
+     ok = .true.
+   end subroutine MCGMRE64
+ 

@@ -246,6 +246,11 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
   double precision, allocatable :: modal_flux(:,:,:),modal_cour(:,:)
   integer, allocatable :: opposite(:)
   logical :: translation,diagonal_basis,mode_separable,use_factor_cache
+  integer, save :: wall_region=0
+  double precision, save :: wall_perimeter=0.0d0
+  logical, save :: wall_option_read=.false.
+  double precision, allocatable :: wall_modes(:,:),wall_angles(:,:)
+  double precision :: mu2_norm
 
   if (ielem /= 1 .or. ischm /= 1) &
     call XABORT('SPOT1P: ONLY CONSTANT DIAMOND SPATIAL APPROXIMATION IS SUPPORTED.')
@@ -318,6 +323,31 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
   if ((.not.ieee_is_finite(vtot)) .or. vtot <= 0.0d0) &
     call XABORT('SPOT1P: INVALID RADIAL VOLUME SUM.')
   weight=real(vol2d,dp)/vtot
+  if (.not.wall_option_read) then
+    call read_d4a_wall_option()
+    wall_option_read=.true.
+  endif
+  if (wall_region /= 0) then
+    if (nreg2d /= 132 .or. nfloor /= 12 .or. (nmode /= 2 .and. nmode /= nreg2d) .or. npq /= 8 .or. &
+        nsnap /= 3 .or. nmat /= 18 .or. nsct /= 3 .or. any(ncode /= 1) .or. &
+        any(zcode /= 0.0) .or. any(vol1d /= 12.5)) call XABORT('D4A-WALL-P1: INCOMPATIBLE D4-A SYSTEM.')
+    allocate(wall_modes(nmode,nmode),wall_angles(npq,npq))
+    do a=1,nmode
+      do b=1,nmode
+        wall_modes(a,b)=dble(basis(wall_region,a))*dble(basis(wall_region,b))*wall_perimeter/vtot
+      enddo
+    enddo
+    ! Inward white reflection has zero mean axial cosine. The lost incident
+    ! first moment uses the positive radial direction cosine integrated over
+    ! azimuth: sqrt(1-mu**2)/pi. Return only P1, conserving the scalar balance.
+    mu2_norm=sum(dble(w)*dble(du)**2)
+    do m=1,npq
+      do n=1,npq
+        wall_angles(n,m)=(dble(du(n))/mu2_norm)*dble(w(m))*dble(du(m))* &
+          sqrt(1.0d0-dble(du(m))**2)/acos(-1.0d0)
+      enddo
+    enddo
+  endif
   mass_m=0.0d0
   total_m=0.0d0
   radial_m=0.0d0
@@ -337,6 +367,13 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
           if (basis(i,a) /= 0.0) diagonal_basis=.false.
         endif
       enddo
+    enddo
+  endif
+  if (wall_region /= 0 .and. nmode == nreg2d) then
+    if (.not.diagonal_basis) call XABORT('D4A-WALL-P1: PHYSICAL INDICATOR BASIS EXPECTED.')
+    do i=1,nreg2d
+      if (basis(i,i) /= real(1.0d0/sqrt(weight(i)))) &
+        call XABORT('D4A-WALL-P1: INVALID PHYSICAL INDICATOR NORMALIZATION.')
     enddo
   endif
 
@@ -422,6 +459,10 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
       endif
     enddo
   enddo separability
+  ! The physical indicators leave the wall operator in the wall-region
+  ! block only. boundary_solve(a,a) retains its full SN angle coupling.
+  ! The rank-two wall projection can couple both modes.
+  if (wall_region /= 0 .and. .not.diagonal_basis) mode_separable=.false.
   use_factor_cache=.false.
   if ((.not.translation).and.diagonal_basis.and.mode_separable) &
     call SPOT1P64_CACHE_PREPARE(igroup,nmode,use_factor_cache)
@@ -520,6 +561,25 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
   return
 
 contains
+
+  subroutine read_d4a_wall_option()
+    character(:), allocatable :: config
+    integer :: path_size,stat,unit
+    call get_environment_variable('SPOT_D4A_WALL_P1',length=path_size,status=stat)
+    if (stat == 1) return
+    if (stat /= 0 .or. path_size == 0) call XABORT('D4A-WALL-P1: EXPECTED GEOMETRY FILE.')
+    allocate(character(path_size)::config)
+    call get_environment_variable('SPOT_D4A_WALL_P1',value=config,status=stat)
+    if (stat /= 0) call XABORT('D4A-WALL-P1: CANNOT READ OPTION.')
+    open(newunit=unit,file=config,status='old',action='read',iostat=stat)
+    if (stat /= 0) call XABORT('D4A-WALL-P1: CANNOT OPEN GEOMETRY.')
+    read(unit,*,iostat=stat) wall_region,wall_perimeter
+    close(unit)
+    if (stat /= 0) call XABORT('D4A-WALL-P1: INVALID GEOMETRY FILE.')
+    if (wall_region /= 127 .or. .not.ieee_is_finite(wall_perimeter) .or. wall_perimeter <= 0.0d0) &
+      call XABORT('D4A-WALL-P1: INVALID WALL REGION OR PERIMETER.')
+    write(6,'(A,I4,A,F18.12)') 'D4A-WALL-P1 ACTIVE REGION ',wall_region,' PERIMETER ',wall_perimeter
+  end subroutine read_d4a_wall_option
 
   subroutine boundary_solve(first_mode,last_mode,face_flux,cell_flux, &
                             left_albedo,right_albedo)
@@ -620,6 +680,7 @@ contains
                 kvalue=kvalue-mn(in,il)*scat_m(ia,ib,il,iz)*dn(il,jn)
               enddo
               kvalue=kvalue+mn(in,1)*radial_m(ia,ib,iz)*dn(1,jn)
+              if (wall_region /= 0) kvalue=kvalue+wall_modes(ia,ib)*wall_angles(in,jn)
               if (du(in) > 0.0) then
                 lower(ir,ic,block+1)=0.5d0*h*kvalue
                 diagonal(ir,ic,block+1)=0.5d0*h*kvalue
@@ -854,6 +915,7 @@ contains
               enddo
               amat(ir,ic)=amat(ir,ic)+h*mn(in,1)* &
                 radial_m(ia,ib,iz)*dn(1,jn)
+              if (wall_region /= 0) amat(ir,ic)=amat(ir,ic)+h*wall_modes(ia,ib)*wall_angles(in,jn)
             enddo
             ic=(ib-first_mode)*npq+in
             amat(ir,ic)=amat(ir,ic)+2.0d0*real(du(in),dp)* &

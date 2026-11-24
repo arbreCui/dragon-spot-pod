@@ -5,19 +5,9 @@ SPOT implements an iterative **2D/1D + POD neutron-transport method**: online
 feedback. The target is a self-consistent, independently validated solution.
 The current release target is one D4-A component case, not an IRENA full core.
 
-项目输入、最终结果和精简保留范围见
-[SPOT 输入与最终结果](INPUTS_AND_RESULTS.md)。该文档按实验主线汇总，
-无需从逐次运行和清理记录中查找最终结论。
-当前环境、快速测试、保存证据和 Host 只读核验入口统一列在
-[验证入口表](validation/README.md#current-entry-points)。
-最新277—279诊断复用十份初始化输入，在仅本轮批准的3.125 GiB磁盘额度及原20秒/512 MiB/300秒Host/单线程限制下，完成唯一一次实际工程短测：30个完整块、690条新记录，墙钟停止，采样峰值RSS 220.59375 MiB。首次入口在执行声明前因回执包装字段错误被拒；修复并获得用户额外授权后才启动这一次工程。19项构建测试、68项Host/读取器测试、完整快速回归、保存态分析和独立科学复核通过。状态仍为`STOPPED_NO_RETRY`，第30次范数0.7405127513未达约5e-8，末条为第31次`SWEEP_BEGIN`，没有轴向最终解。
-
-实际29→30输入变化中，277的RAW源下降全部来自外部，主导为276、275；MODAL投影以273为首。九条供给合计解释280/281/282的RAW源下降99.83397%/0.25627%/0.000993%，对应MODAL为89.86206%/32.01232%/14.16080%；两者分母不同。十二条283/284反馈的实际RAW/MODAL贡献均为零。旧十四流9,004条共同非时钟记录一致。**10月24日修复后的完整保存态核验通过：482.28125 MiB、57.61999秒，保持原上限。** 显式派生入口只调整对象释放时机，原三次拒绝和两次修复拒绝均保留；没有重跑输运，科学结论不变。详见[结果文档](INPUTS_AND_RESULTS.md)及[本轮证据说明](runtime/a1b2a3/README.md#upstream279-bounded-observation-2026-10-23)。
-
-10月24日，旧81轮合成测试的内存问题也已修复：原68项加21项相关回归全部通过，共31.95秒，父子进程峰值的保守合计475.05 MiB；原300秒/512 MiB上限及完整覆盖保持。当前纯测试入口为 `sh script/spot-env.sh python3 -B validation/axial_material/run_a1b2a3_synthetic_memory.py`，详见[同一份结果文档](INPUTS_AND_RESULTS.md#81轮合成测试内存修复2026-10-24)。未重跑输运。
-
-Earlier axial-material progress record (2026-10-11):
-[SPOT progress report](validation/axial_material/SPOT_CURRENT_PROGRESS_20261011_2250.txt).
+- D4-A 已达到耦合收敛，反应性与独立参考相差 −1095.56 pcm，超过 558.65 pcm 容许值。[D4-A 最终比较](validation/iterative/d4a_mesh12_map9_final_comparison_result.md)
+- 当前主线是解释均匀 AAA 算例两端的裂变率份额偏差，最大值为 3.95%，原门槛为 3%。[AAA 输入与结果](INPUTS_AND_RESULTS.md#aaa-mainline)
+- A1—B2—A3 最近一次实际短测在 11 月 1 日，第 60 次内迭代达到观察上限，尚无轴向最终解。[短测结果](INPUTS_AND_RESULTS.md#a1b2a3-jt60)
 
 **Validation in progress — not a validated production release.** The repaired
 implementation has completed nine 12-cell coupled maps (and preserves a separate
@@ -430,7 +420,7 @@ returned 0 without changing the stopped status. The 61 new pure tests
 and [the result document](INPUTS_AND_RESULTS.md) for actual observations and
 limits. No retry or long transport ran.
 
-The latest executed profile is **upstream297 (2026-10-23)**. Its sole trial
+The earlier **upstream297 (2026-10-23)** profile's sole trial
 reused the ten saved initialization inputs and stopped at the wall-time limit
 with `STOPPED_NO_RETRY`. It recorded 36 complete captures (828 events) for
 groups 295/296/297, nine transfers to 298/299/300 and twelve feedback transfers

@@ -125,3 +125,12 @@ validation/iterative/export_d4a_region_rates
 
 # R20 lossless intermediate archives are local data; keep reports and recovery metadata visible
 /validation/storage_cleanup_twentieth_20261009/archives/
+/_to_delete/
+
+# 2026-11-24 cleanup: keep run receipts / evidence out of git (results stay on disk)
+/validation/RETENTION.json
+/validation/axial_material/*/
+/validation/axial_material/*.json
+/validation/axial_material/*.json.gz
+/validation/axial_material/*.txt
+/validation/backup/*.tar.*
