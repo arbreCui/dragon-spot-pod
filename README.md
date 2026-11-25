@@ -55,6 +55,6 @@ other entry points; the A1—B2—A3 runtime has its own
   equations, and [SPOT_doc/validation_plan.md](SPOT_doc/validation_plan.md)
   the validation plan.
 - **Earlier README:** the previous long README is kept unchanged in
-  [SPOT_doc/README_HISTORY_20261126.md](SPOT_doc/README_HISTORY_20261126.md).
-  Its relative links point from the repository root.
+  [SPOT_doc/README_HISTORY_20261126.md](SPOT_doc/README_HISTORY_20261126.md),
+  with its links adjusted to resolve from that folder.
 - **Project history:** [HISTORY.md](HISTORY.md).
