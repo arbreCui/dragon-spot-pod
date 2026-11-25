@@ -97,7 +97,8 @@ def main():
     ap.add_argument("--parts", type=int, required=True)
     ap.add_argument("--rank", choices=["rank2", "full"], default="rank2")
     ap.add_argument("--budget-min", type=float, default=30)
-    ap.add_argument("--start", default=None, help="npz with moments already on the refined mesh and k")
+    ap.add_argument("--start", default=None, help="npz with moments on the refined mesh (or a coarser one, see --start-repeat) and k")
+    ap.add_argument("--start-repeat", type=int, default=1, help="repeat each start sub-layer this many times")
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     t0 = time.perf_counter()
@@ -105,7 +106,7 @@ def main():
     rank2 = args.rank == "rank2"
     if args.start:
         with np.load(args.start) as z:
-            start, k0 = z["moments"], float(z["k"])
+            start, k0 = np.repeat(z["moments"], args.start_repeat, axis=-1), float(z["k"])
         if start.shape[-1] != 12 * args.parts:
             raise ValueError("Start field is not on the requested mesh")
     else:
