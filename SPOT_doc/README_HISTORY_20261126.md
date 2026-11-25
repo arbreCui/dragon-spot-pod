@@ -5,9 +5,9 @@ SPOT implements an iterative **2D/1D + POD neutron-transport method**: online
 feedback. The target is a self-consistent, independently validated solution.
 The current release target is one D4-A component case, not an IRENA full core.
 
-- D4-A 已达到耦合收敛，反应性与独立参考相差 −1095.56 pcm，超过 558.65 pcm 容许值。[D4-A 最终比较](validation/iterative/d4a_mesh12_map9_final_comparison_result.md)
-- 当前主线是解释均匀 AAA 算例两端的裂变率份额偏差，最大值为 3.95%，原门槛为 3%。[AAA 输入与结果](INPUTS_AND_RESULTS.md#aaa-mainline)
-- A1—B2—A3 最近一次实际短测在 11 月 1 日，第 60 次内迭代达到观察上限，尚无轴向最终解。[短测结果](INPUTS_AND_RESULTS.md#a1b2a3-jt60)
+- D4-A 已达到耦合收敛，反应性与独立参考相差 −1095.56 pcm，超过 558.65 pcm 容许值。[D4-A 最终比较](../validation/iterative/d4a_mesh12_map9_final_comparison_result.md)
+- 当前主线是解释均匀 AAA 算例两端的裂变率份额偏差，最大值为 3.95%，原门槛为 3%。[AAA 输入与结果](../INPUTS_AND_RESULTS.md#aaa-mainline)
+- A1—B2—A3 最近一次实际短测在 11 月 1 日，第 60 次内迭代达到观察上限，尚无轴向最终解。[短测结果](../INPUTS_AND_RESULTS.md#a1b2a3-jt60)
 
 **Validation in progress — not a validated production release.** The repaired
 implementation has completed nine 12-cell coupled maps (and preserves a separate
@@ -19,16 +19,16 @@ The complete-chain replay PASS records the original verification. Following
 the documented retention cleanup, some intermediate fields required by those
 old manifests are retired. For current saved-result checks, use
 `sh script/spot-env.sh make spot-evidence`; the
-[D4 guide](validation/iterative/D4A_CORRECTED_QUICKSTART.md) separates this
+[D4 guide](../validation/iterative/D4A_CORRECTED_QUICKSTART.md) separates this
 supported entry from historical full-replay commands.
 
 ## Method
 
-The [validation plan](SPOT_doc/validation_plan.md) defines a finite sequence of
-error-isolation and accuracy/cost experiments. The [saved-evidence report](validation/d4_reference/d4a_evidence_report.md)
+The [validation plan](../SPOT_doc/validation_plan.md) defines a finite sequence of
+error-isolation and accuracy/cost experiments. The [saved-evidence report](../validation/d4_reference/d4a_evidence_report.md)
 puts completed-map convergence, CE differences and total cost side by side;
 inspect it with `sh script/spot-env.sh make spot-evidence` without compilation or transport.
-The original execution history remains in the [D4 handoff](validation/iterative/d4a_final_validation_handoff.md).
+The original execution history remains in the [D4 handoff](../validation/iterative/d4a_final_validation_handoff.md).
 
 For each energy group, form one volume-weighted radial POD basis from offline
 snapshots and keep it fixed during the convergence study:
@@ -51,7 +51,7 @@ Each outer step has three operations:
 The validation iteration is direct Picard, $x^{m+1}=G(x^m)$ (`alpha=1`). There
 is no fitted closure, empirical coupling coefficient, damping, clipping, flux
 floor or added CMFD correction. Negative layer leakage means net inflow and
-is retained. See the [concise derivation](SPOT_doc/rederivation.md) for the
+is retained. See the [concise derivation](../SPOT_doc/rederivation.md) for the
 equations and approximation boundaries. Historical acceleration experiments
 are not the active D4-A validation method.
 
@@ -179,29 +179,29 @@ checker/gate replays pass. Subsequently authorized saved-output extraction and
 complete final replay pass; the existing CE k criterion fails. Monitoring is paused;
 no retry or automatic tenth map is authorized.
 The runtime, rank, closure, alpha=1 and thresholds remain unchanged. See the
-[final output and CE comparison](validation/iterative/d4a_mesh12_map9_final_comparison_result.md),
-[fine-mesh map-9 result](validation/iterative/d4a_scattering_mesh12_picard_map9_result.md),
-[fine-mesh map-8 result](validation/iterative/d4a_scattering_mesh12_picard_map8_result.md),
-[fine-mesh map-7 result](validation/iterative/d4a_scattering_mesh12_picard_map7_result.md),
-[fine-mesh map-6 result](validation/iterative/d4a_scattering_mesh12_picard_map6_result.md),
-[fine-mesh map-5 result](validation/iterative/d4a_scattering_mesh12_picard_map5_result.md),
-[fine-mesh map-4 result](validation/iterative/d4a_scattering_mesh12_picard_map4_result.md),
-[fine-mesh map-3 result](validation/iterative/d4a_scattering_mesh12_picard_map3_result.md),
-[fine-mesh map-2 result](validation/iterative/d4a_scattering_mesh12_picard_map2_result.md),
-[fine-mesh map-1 result](validation/iterative/d4a_scattering_mesh12_picard_map1_result.md) and
-[bootstrap result](validation/iterative/d4a_scattering_mesh12_bootstrap_result.md).
+[final output and CE comparison](../validation/iterative/d4a_mesh12_map9_final_comparison_result.md),
+[fine-mesh map-9 result](../validation/iterative/d4a_scattering_mesh12_picard_map9_result.md),
+[fine-mesh map-8 result](../validation/iterative/d4a_scattering_mesh12_picard_map8_result.md),
+[fine-mesh map-7 result](../validation/iterative/d4a_scattering_mesh12_picard_map7_result.md),
+[fine-mesh map-6 result](../validation/iterative/d4a_scattering_mesh12_picard_map6_result.md),
+[fine-mesh map-5 result](../validation/iterative/d4a_scattering_mesh12_picard_map5_result.md),
+[fine-mesh map-4 result](../validation/iterative/d4a_scattering_mesh12_picard_map4_result.md),
+[fine-mesh map-3 result](../validation/iterative/d4a_scattering_mesh12_picard_map3_result.md),
+[fine-mesh map-2 result](../validation/iterative/d4a_scattering_mesh12_picard_map2_result.md),
+[fine-mesh map-1 result](../validation/iterative/d4a_scattering_mesh12_picard_map1_result.md) and
+[bootstrap result](../validation/iterative/d4a_scattering_mesh12_bootstrap_result.md).
 No physical closure changed; see the
-[mesh-attempt result](validation/iterative/d4a_scattering_axial_mesh_result.md).
+[mesh-attempt result](../validation/iterative/d4a_scattering_axial_mesh_result.md).
 
-Read the [repaired map-2 result](validation/iterative/d4a_scattering_picard_map2_result.md),
-[D4 execution history](validation/iterative/d4a_final_validation_handoff.md), and
-[acceptance matrix](validation/iterative/d4a_corrected_acceptance_matrix.md).
+Read the [repaired map-2 result](../validation/iterative/d4a_scattering_picard_map2_result.md),
+[D4 execution history](../validation/iterative/d4a_final_validation_handoff.md), and
+[acceptance matrix](../validation/iterative/d4a_corrected_acceptance_matrix.md).
 Nu-fission fractions are not absolute thermal power. Mesh/rank accuracy,
 multi-assembly coupling and IRENA full-core validation remain unestablished.
 
 ## Build and use
 
-Use the [current validation entry table](validation/README.md#current-entry-points)
+Use the [current validation entry table](../validation/README.md#current-entry-points)
 to choose between saved-evidence checks and short execution tests.
 For the restored macOS workspace, use the project environment entry point.
 It selects Python 3.12 and GNU Fortran 15.2 from the sibling `_tools` directory
@@ -223,15 +223,15 @@ for software regression; it does not certify the pinned historical numerical
 replay environment.
 
 The current A1/B2/A3 source-built successor uses the
-[2026-10-21 rebuilt binding](validation/artifacts/a1b2a3-rebuilt-preflight-20261021/local_bindings.json)
-and the separate [rebuilt Host entry](validation/axial_material/a1b2a3_rebuilt_host.py).
-See the [dedicated runtime guide](runtime/a1b2a3/README.md) for its complete
+[2026-10-21 rebuilt binding](../validation/artifacts/a1b2a3-rebuilt-preflight-20261021/local_bindings.json)
+and the separate [rebuilt Host entry](../validation/axial_material/a1b2a3_rebuilt_host.py).
+See the [dedicated runtime guide](../runtime/a1b2a3/README.md) for its complete
 source build, candidate staging, independent Host admission and read-only checks.
 Building or staging a candidate does not replace the predecessor runtime or
 grant the successor Host admission.
 
 The deployed candidate passed
-[19 paired runtime comparisons](validation/artifacts/a1b2a3-rebuilt-host-admission-20261021/runtime_comparison/COMPARISON.json)
+[19 paired runtime comparisons](../validation/artifacts/a1b2a3-rebuilt-host-admission-20261021/runtime_comparison/COMPARISON.json)
 (38 bounded child executions). These cover exported symbol/type sets, loader
 records, actual module registration, the original PACK/RCON inputs through
 read-only descriptors 101/102/103, a small REAL64/LCM persistence check, and
@@ -239,12 +239,12 @@ complete route/white records with rejection controls. Only the declared system
 SDK current-version difference is permitted. This is limited interface and
 fixed-input compatibility, not proof of complete physical numerical equivalence
 or of the production train/initial/axial stages. The successor's separate
-[Host admission](validation/artifacts/a1b2a3-rebuilt-host-admission-20261021/HOST_ADMISSION.json)
-and [three short probes](validation/artifacts/a1b2a3-rebuilt-host-admission-20261021/SMOKE_RESULT.json)
+[Host admission](../validation/artifacts/a1b2a3-rebuilt-host-admission-20261021/HOST_ADMISSION.json)
+and [three short probes](../validation/artifacts/a1b2a3-rebuilt-host-admission-20261021/SMOKE_RESULT.json)
 have also passed. Read-only revalidation remains required before any later use;
 admission does not start engineering work.
 
-The [read-only successor checks](runtime/a1b2a3/README.md#read-only-successor-checks)
+The [read-only successor checks](../runtime/a1b2a3/README.md#read-only-successor-checks)
 give the exact comparison, sealed-binding and saved Host-admission commands.
 They verify full hashes, current filesystem identities, ordered input
 roles and saved bounded-execution evidence. They do not create an execution
@@ -255,8 +255,8 @@ tolerances. Both `validation/artifacts/a1b2a3-engineering-next-local` and
 `validation/artifacts/a1b2a3-engineering-rebuilt-next-local` remain absent.
 
 A subsequent, separately bounded engineering trial used
-[its own plan](validation/artifacts/a1b2a3-bounded-plan-20261021/PLAN.json) and
-[output directory](validation/artifacts/a1b2a3-bounded-engineering-20261021/RESULT.json).
+[its own plan](../validation/artifacts/a1b2a3-bounded-plan-20261021/PLAN.json) and
+[output directory](../validation/artifacts/a1b2a3-bounded-engineering-20261021/RESULT.json).
 Train, rank, white tracking, route construction and initialization passed,
 including complete scientific readback. Axial exited 1 before iteration because
 the initialization stored `MACRO`/`AXTRACK` while the axial deck uses
@@ -264,24 +264,24 @@ the initialization stored `MACRO`/`AXTRACK` while the axial deck uses
 or full coupled solution was produced. The run took 30.142 seconds under a
 300-second total limit, 20/60-second stage limits and the original 512 MiB
 sampled RSS guard. No cap was relaxed and no retry or long transport was started.
-See [inputs and results](INPUTS_AND_RESULTS.md) and the
-[runtime guide](runtime/a1b2a3/README.md) for the retained initial state,
+See [inputs and results](../INPUTS_AND_RESULTS.md) and the
+[runtime guide](../runtime/a1b2a3/README.md) for the retained initial state,
 limitations and read-only verification. The dated trial directory cannot be
 reused; any correction requires a new binding and must preserve this failure.
 
-The [alias-corrected successor](validation/artifacts/a1b2a3-axial-alias-plan-20261021/PLAN.json)
+The [alias-corrected successor](../validation/artifacts/a1b2a3-axial-alias-plan-20261021/PLAN.json)
 now changes only eight identifier tokens and checks the initial producer, saved
 system links and all three axial consumers before execution. It reuses verified
 copies of the ten successful inputs without rerunning the first five stages.
 Its one axial trial reached the original 20-second wall budget: actual child
 time 19.998 s, SIGTERM return −15, sampled peak RSS 181.984 MiB under the unchanged
-512 MiB rule. The [saved result](validation/artifacts/a1b2a3-axial-alias-test-20261021/RESULT.json)
+512 MiB rule. The [saved result](../validation/artifacts/a1b2a3-axial-alias-test-20261021/RESULT.json)
 remains `STOPPED_NO_RETRY`; no axial result file or terminal convergence evidence
 was produced. No retry, added time or long transport was started. The guide
 provides read-only verification of this outcome; the new output path is also
 consumed and must not be reused.
 
-The 2026-10-22 [progress diagnostic trial](validation/artifacts/a1b2a3-axial-progress-test-20261022/RESULT.json)
+The 2026-10-22 [progress diagnostic trial](../validation/artifacts/a1b2a3-axial-progress-test-20261022/RESULT.json)
 reused the same initialization and deck with an independently built runtime
 that only adds flushed progress calls. Its 37 native markers reached
 `FLU2DR64`, outer iteration 1 and inner iteration 25's completion boundary.
@@ -290,21 +290,21 @@ observed. The unchanged 20 s budget triggered termination: observed child
 duration 20.014 s including stop latency, sampled peak RSS 183.484 MiB.
 The result remains `STOPPED_NO_RETRY`, without an axial final solution.
 Thirty-one new pure tests and the full fast suite passed. No retry or long
-transport was started. See [the updated report](INPUTS_AND_RESULTS.md) and
-[runtime guide](runtime/a1b2a3/README.md) for limits and read-only verification.
+transport was started. See [the updated report](../INPUTS_AND_RESULTS.md) and
+[runtime guide](../runtime/a1b2a3/README.md) for limits and read-only verification.
 
-The subsequent [continuous residual diagnostic](validation/artifacts/a1b2a3-axial-residual-test-20261022/RESULT.json)
+The subsequent [continuous residual diagnostic](../validation/artifacts/a1b2a3-axial-residual-test-20261022/RESULT.json)
 reused those inputs under the same limits. Its 286 records show inner iterations
 1–38 completing and iteration 39 entering its sweep before the wall-cap stop.
 The actual inner flux-update norm at iteration 38 was 0.4745036879, about
 9.49 million times the original tolerance. No outer iteration or final axial
 solution completed; the result remains `STOPPED_NO_RETRY`. The 37 new pure
 tests, full fast suite and saved-evidence verification passed. See the
-[residual guide](runtime/a1b2a3/README.md#inner-iteration-and-residual-diagnostics-2026-10-22)
+[residual guide](../runtime/a1b2a3/README.md#inner-iteration-and-residual-diagnostics-2026-10-22)
 for the quantity's meaning and read-only checks. No retry or long transport
 was started.
 
-The preceding [grouped diagnostic](validation/artifacts/a1b2a3-axial-grouped-test-20261022/RESULT.json)
+The preceding [grouped diagnostic](../validation/artifacts/a1b2a3-axial-grouped-test-20261022/RESULT.json)
 resolves that value to group 313 (1.381–1.410 eV): its maximum update is
 1.2524603023e-9 divided by maximum new flux 2.6395164767e-9, both at
 A1 axial cell 10/radial region 2. The same group's absolute update and flux
@@ -314,11 +314,11 @@ proof of a local physical hotspot. All 38 measured norms match the preceding
 trial exactly. The unchanged wall cap stopped this trial at inner-39 entry,
 without a sweep-entry marker or final axial solution. The 37 new pure tests,
 full fast suite and saved-result verification passed. See the
-[grouped guide](runtime/a1b2a3/README.md#grouped-residual-and-region-diagnostics-2026-10-22)
-and [same result document](INPUTS_AND_RESULTS.md) for evidence and limitations.
+[grouped guide](../runtime/a1b2a3/README.md#grouped-residual-and-region-diagnostics-2026-10-22)
+and [same result document](../INPUTS_AND_RESULTS.md) for evidence and limitations.
 No retry, extended budget or long transport was started.
 
-The preceding [source-term diagnostic](validation/artifacts/a1b2a3-axial-sourceterm-test-20261022/RESULT.json)
+The preceding [source-term diagnostic](../validation/artifacts/a1b2a3-axial-sourceterm-test-20261022/RESULT.json)
 reuses initialization and completes inner iterations 1–40 within the original
 20-second trial, then stops during inner 41. At group 313 / A1 cell 10,
 the iteration-38 local scattering source falls 32.82% from iteration 37,
@@ -331,11 +331,11 @@ These observations locate the changing source without establishing a unique
 physical cause or a convergence-time estimate. Forty new pure tests, the full
 fast suite and saved-evidence verification pass; execution remains
 `STOPPED_NO_RETRY`, with no final axial solution. See the
-[source-term guide](runtime/a1b2a3/README.md#source-term-and-leakage-diagnostics-2026-10-22)
-and [same result document](INPUTS_AND_RESULTS.md). No retry or long transport
+[source-term guide](../runtime/a1b2a3/README.md#source-term-and-leakage-diagnostics-2026-10-22)
+and [same result document](../INPUTS_AND_RESULTS.md). No retry or long transport
 was started.
 
-The preceding [donor-flow trial](validation/artifacts/a1b2a3-axial-donorflow-test-20261022/RESULT.json)
+The preceding [donor-flow trial](../validation/artifacts/a1b2a3-axial-donorflow-test-20261022/RESULT.json)
 completed 40 inner iterations and entered the inner-41 sweep before the original
 20-second wall limit stopped its sole attempt. The user approved a 2.125 GiB
 disk working-set allowance for this profile only; the 512 MiB sampled RSS,
@@ -346,8 +346,8 @@ supplies also fall; this is observed numerical propagation, not a complete
 physical explanation or convergence result. The full fast suite and 46 pure
 source-review tests passed. Execution remains `STOPPED_NO_RETRY`, without a
 final axial solution, retry or long transport. See the
-[donor-flow guide](runtime/a1b2a3/README.md#donor-flow-diagnostics-2026-10-22)
-and [same result document](INPUTS_AND_RESULTS.md) for evidence and limits.
+[donor-flow guide](../runtime/a1b2a3/README.md#donor-flow-diagnostics-2026-10-22)
+and [same result document](../INPUTS_AND_RESULTS.md) for evidence and limits.
 
 The preceding upstream diagnostic for groups 307/308/309 and their nine transfers
 to 310/311/312 ran once after approval of a profile-only 2.25 GiB disk allowance.
@@ -357,8 +357,8 @@ was obtained. Its 20-second wall/CPU, 512 MiB sampled RSS and 300-second Host
 limits remained unchanged; no retry or long transport was performed.
 The build, 44 pure tests and full fast suite passed, and the complete saved
 evidence verifier returned `PASS_SAVED_UPSTREAM_EVIDENCE` while preserving the
-stopped execution status. See the [read-only upstream verification](runtime/a1b2a3/README.md#upstream-diagnostics-2026-10-22)
-and [result document](INPUTS_AND_RESULTS.md) for the observations and their limits.
+stopped execution status. See the [read-only upstream verification](../runtime/a1b2a3/README.md#upstream-diagnostics-2026-10-22)
+and [result document](../INPUTS_AND_RESULTS.md) for the observations and their limits.
 
 The preceding `upstream306` trial observes groups 304/305/306, their nine transfers
 to 307/308/309, and twelve feedback transfers from 310/311 into all six groups.
@@ -370,8 +370,8 @@ All 2,919 common non-clock records from the preceding five streams matched
 the previous trial exactly. The 49 new pure tests and full fast suite passed;
 the 32 relevant tests passed again after the disk-budget change.
 The complete saved verifier returned `PASS_SAVED_UPSTREAM306_EVIDENCE` and
-retained the stopped status. See the [read-only upstream306 verification](runtime/a1b2a3/README.md#upstream306-diagnostics-2026-10-22)
-and [result document](INPUTS_AND_RESULTS.md). No retry or long transport ran.
+retained the stopped status. See the [read-only upstream306 verification](../runtime/a1b2a3/README.md#upstream306-diagnostics-2026-10-22)
+and [result document](../INPUTS_AND_RESULTS.md). No retry or long transport ran.
 
 The preceding `upstream303` trial observes groups 301/302/303, their nine transfers
 to 304/305/306 and six feedback transfers from group 307. After separate
@@ -391,8 +391,8 @@ saved-evidence checks with `PASS_SAVED_UPSTREAM303_EVIDENCE_RECOVERY`, retaining
 the stopped execution status. It changes only that result's bounded read to
 32 MiB and leaves the sealed Host, PLAN, result and other checks unchanged;
 14 focused recovery tests passed. See the
-[saved-only upstream303 verification](runtime/a1b2a3/README.md#upstream303-diagnostics-2026-10-22)
-and [result document](INPUTS_AND_RESULTS.md). No retry or long transport ran.
+[saved-only upstream303 verification](../runtime/a1b2a3/README.md#upstream303-diagnostics-2026-10-22)
+and [result document](../INPUTS_AND_RESULTS.md). No retry or long transport ran.
 
 The preceding executed profile is **upstream300 (2026-10-23)**, for groups
 298/299/300, their nine transfers to 301/302/303 and twelve feedback transfers
@@ -416,8 +416,8 @@ non-clock records from the preceding seven streams matched exactly.
 The complete saved Host verifier and independent saved-science review both
 returned 0 without changing the stopped status. The 61 new pure tests
 (18+43), full fast suite and 43 post-budget tests also passed. See the
-[upstream300 read-only checks](runtime/a1b2a3/README.md#upstream300-diagnostics-2026-10-23)
-and [the result document](INPUTS_AND_RESULTS.md) for actual observations and
+[upstream300 read-only checks](../runtime/a1b2a3/README.md#upstream300-diagnostics-2026-10-23)
+and [the result document](../INPUTS_AND_RESULTS.md) for actual observations and
 limits. No retry or long transport ran.
 
 The earlier **upstream297 (2026-10-23)** profile's sole trial
@@ -446,17 +446,17 @@ without `spot-env.sh` was also refused and retained. The complete Host
 recheck then returned `PASS_SAVED_UPSTREAM297_EVIDENCE` with exit 0 under
 the correct environment. The archived-science review also exited 0 with
 identical mathematical conclusions; execution remains `STOPPED_NO_RETRY`.
-The [compressed analysis](validation/artifacts/a1b2a3-axial-upstream297-plan-20261023/UPSTREAM297_ANALYSIS.json.gz)
+The [compressed analysis](../validation/artifacts/a1b2a3-axial-upstream297-plan-20261023/UPSTREAM297_ANALYSIS.json.gz)
 retains the local 35→36 attribution; radial leakage is material here, not
-negligible. See [upstream297 read-only checks](runtime/a1b2a3/README.md#upstream297-diagnostics-2026-10-23)
-and [the result document](INPUTS_AND_RESULTS.md). No retry or long transport ran.
+negligible. See [upstream297 read-only checks](../runtime/a1b2a3/README.md#upstream297-diagnostics-2026-10-23)
+and [the result document](../INPUTS_AND_RESULTS.md). No retry or long transport ran.
 
-The 2026-10-20 [binding manifest](validation/artifacts/a1b2a3-local-preflight-20261020/local_bindings.json),
-[Host admission](validation/artifacts/a1b2a3-local-host-admission-20261020/HOST_ADMISSION.json)
-and [three-stage short-test result](validation/artifacts/a1b2a3-local-host-admission-20261020/SMOKE_RESULT.json)
+The 2026-10-20 [binding manifest](../validation/artifacts/a1b2a3-local-preflight-20261020/local_bindings.json),
+[Host admission](../validation/artifacts/a1b2a3-local-host-admission-20261020/HOST_ADMISSION.json)
+and [three-stage short-test result](../validation/artifacts/a1b2a3-local-host-admission-20261020/SMOKE_RESULT.json)
 are retained **predecessor records**. Their runtime, sources, seals and historical
 failed run remain unchanged. The route-completion marker correction remains in
-the [source package](validation/axial_material/small_axial_engineering_context_marker_fix/SOURCE_ONLY_PATCH.json),
+the [source package](../validation/axial_material/small_axial_engineering_context_marker_fix/SOURCE_ONLY_PATCH.json),
 with exact executed-marker matching. Neither predecessor nor successor admission
 grants physics, AAA/ABA or online BOOT qualification. Host regressions remain
 part of `spot-fast`.
@@ -473,16 +473,16 @@ sh script/spot-env.sh make spot-fast
 `SPOT ACTIVE FAST PASS` covers software contracts and algebra, not physical
 convergence. The generic `src` build does not include the dedicated
 `SPOOPP64:` implementation required by the current A1—B2—A3 initial deck.
-For that runtime, use the [dedicated source and build entry](runtime/a1b2a3/README.md).
+For that runtime, use the [dedicated source and build entry](../runtime/a1b2a3/README.md).
 It builds in a fresh directory from declared sources; rebuilding does not replace
 or re-admit the currently bound runtime, and does not start engineering stages.
 
-Use the [D4 saved-result and historical replay guide](validation/iterative/D4A_CORRECTED_QUICKSTART.md)
+Use the [D4 saved-result and historical replay guide](../validation/iterative/D4A_CORRECTED_QUICKSTART.md)
 for the current saved-evidence command and the limits of retained historical
 packages. Full old-manifest replay is unavailable where intermediate fields
 were retired; this does not change the original convergence or CE accuracy
 results. Large scientific inputs and local admission receipts still require the
-separate data backup described in [the recovery entry](REINSTALL_RESTORE.txt).
+separate data backup described in [the recovery entry](../REINSTALL_RESTORE.txt).
 
-The [development history](HISTORY.md) preserves the earlier experiments and
+The [development history](../HISTORY.md) preserves the earlier experiments and
 superseded results without presenting their commands as current instructions.
