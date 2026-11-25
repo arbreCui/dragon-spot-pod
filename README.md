@@ -54,7 +54,7 @@ other entry points; the A1—B2—A3 runtime has its own
 - **Method:** [SPOT_doc/rederivation.md](SPOT_doc/rederivation.md) has the
   equations, and [SPOT_doc/validation_plan.md](SPOT_doc/validation_plan.md)
   the validation plan.
-- **Earlier README:** the previous long README is kept unchanged in
+- **Earlier README:** the previous long README is kept, text unchanged, in
   [SPOT_doc/README_HISTORY_20261126.md](SPOT_doc/README_HISTORY_20261126.md),
   with its links adjusted to resolve from that folder.
 - **Project history:** [HISTORY.md](HISTORY.md).
