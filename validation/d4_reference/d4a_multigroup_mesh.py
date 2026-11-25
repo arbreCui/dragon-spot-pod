@@ -56,27 +56,80 @@ def end_leakage(mg, moments, k, rank2):
                 leakage_percent_of_losses=100 * leak / (leak + absorption), negative_outgoing=negative)
 
 
+def final_pass(mg, moments, k, rank2):
+    """One consistent sweep at the converged field: unchanged audit_directional plus end leakage and absorption."""
+    from d4a_group1_directional_axial import audit_directional, solve_directional
+    production = float(np.sum(mg.volume * mg.production(moments)))
+    checks = dict(layer_balance=0.0, projected_residual=0.0, negative_cell_angles=0, negative_interior_face_angles=0,
+                  nonpositive_scalar_cells=0, negative_outgoing=0, worst_outgoing_over_max=1.0, failed_groups=[])
+    leak = absorption = 0.0
+    fields = []
+    for g in range(370):
+        data = mg.load_group(g, moments, moments, k)
+        action = mg.action(g)
+        basis = data.basis if rank2 else None
+        faces, cells = solve_directional(data, action, basis)
+        fields.append(cells)
+        current = np.einsum("a,far->fr", data.angle_weight * data.mu, faces)
+        leak += float(-data.area @ current[0] + data.area @ current[-1])
+        out_total = mg.scatter[mg.materials, g, :, 0].sum(axis=-1)
+        phi = np.einsum("a,zar->rz", data.angle_weight, cells)
+        absorption += float(np.sum(mg.volume * (mg.total[mg.materials, g] - out_total) * phi))
+        ends = np.r_[faces[0, data.mu < 0].ravel(), faces[-1, data.mu > 0].ravel()]
+        checks["worst_outgoing_over_max"] = min(checks["worst_outgoing_over_max"], float(ends.min() / ends.max()))
+        try:
+            a = audit_directional(data, action, faces, cells, basis)
+        except ValueError as exc:
+            checks["failed_groups"].append([g + 1, str(exc)])
+            continue
+        checks["layer_balance"] = max(checks["layer_balance"], max(abs(v) for v in a["layer_balance_over_external"]))
+        checks["projected_residual"] = max(checks["projected_residual"], a["projected_angular_max_residual_over_peak_scale"])
+        for key in ("negative_cell_angles", "negative_interior_face_angles", "nonpositive_scalar_cells"):
+            checks[key] += a[key]
+        checks["negative_outgoing"] += sum(e["negative_outgoing_count"] for e in a["ends"])
+    leakage = dict(leakage_over_production=leak / production, absorption_over_production=absorption / production,
+                   leakage_percent_of_losses=100 * leak / (leak + absorption))
+    return checks, np.stack(fields), leakage
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--parts", type=int, required=True)
     ap.add_argument("--rank", choices=["rank2", "full"], default="rank2")
     ap.add_argument("--budget-min", type=float, default=30)
+    ap.add_argument("--start", default=None, help="npz with moments already on the refined mesh and k")
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     t0 = time.perf_counter()
     mg = FineMultigroup(args.parts)
     rank2 = args.rank == "rank2"
-    with np.load(MG_OUT / f"{args.rank}_converged.npz") as z:      # 12-layer converged start, repeated
-        start, k0 = np.repeat(z["moments"], args.parts, axis=-1), float(z["k"])
+    if args.start:
+        with np.load(args.start) as z:
+            start, k0 = z["moments"], float(z["k"])
+        if start.shape[-1] != 12 * args.parts:
+            raise ValueError("Start field is not on the requested mesh")
+    else:
+        with np.load(MG_OUT / f"{args.rank}_converged.npz") as z:      # 12-layer converged start, repeated
+            start, k0 = np.repeat(z["moments"], args.parts, axis=-1), float(z["k"])
     with (OUT / f"history_{args.rank}_{12 * args.parts}.jsonl").open("a") as log:
         moments, k, history, converged = eigen(mg, rank2, start, k0, budget_s=args.budget_min * 60,
                                                label=f"{args.rank}_{12 * args.parts}", log=log)
+    solve_s = time.perf_counter() - t0
+    t1 = time.perf_counter()
+    if args.start:
+        checks, cells, leak = final_pass(mg, moments, k, rank2)
+        balance = dict(leak, **checks)
+    else:
+        balance, cells = end_leakage(mg, moments, k, rank2), None
+    sh = shares(mg, moments)
     report = dict(layers=12 * args.parts, rank=args.rank, k=k, converged=converged, outers=len(history),
-                  history=history, zone_nufission_share=shares(mg, moments)["zone"].tolist(),
-                  balance=end_leakage(mg, moments, k, rank2), wall_s=time.perf_counter() - t0)
+                  start=args.start, history=history, zone_nufission_share=sh["zone"].tolist(),
+                  region_nufission_share=sh["region"].tolist(), balance=balance,
+                  solve_wall_s=solve_s, final_pass_wall_s=time.perf_counter() - t1,
+                  mean_outer_s=float(np.mean([h["sweep_s"] for h in history])), wall_s=time.perf_counter() - t0)
     path = OUT / f"eigen_{args.rank}_{12 * args.parts}_{time.strftime('%Y%m%dT%H%M%S')}.json"
     path.write_text(json.dumps(report, indent=2) + "\n")
-    np.savez(path.with_suffix(".npz"), moments=moments, k=k)
+    np.savez(path.with_suffix(".npz"), moments=moments, k=k, **({} if cells is None else dict(cell_mean=cells)))
     print(json.dumps({k: v for k, v in report.items() if k != "history"}))
 
 
