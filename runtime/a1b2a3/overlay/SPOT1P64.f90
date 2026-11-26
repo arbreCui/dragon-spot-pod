@@ -453,12 +453,20 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
   integer :: white_info,white_env_len,white_env_status
   character(len=8) :: white_ends
   double precision, allocatable :: white_angle(:,:),white_mode(:,:)
-  logical :: reconstructed_wall
+  logical :: reconstructed_wall,face_diag
+  integer :: diag_status,diag_n,diag_dir,diag_z
+  character(len=8) :: diag_value
+  double precision :: diag_peak,diag_min
   logical, save :: reconstruction_noted=.false.
   double precision, allocatable :: odd_wall(:,:),wall_gain(:)
   double precision :: direction_scale
 
   reconstructed_wall=AAA_WALL_SELECTED(AXMAT_WHITE_ON)
+  ! Diagnostic only (2026-11-26): SPOT_FACE_DIAG=1 lists negative outgoing face
+  ! angular fluxes of the modal solution and lets the reconstruction finish
+  ! instead of aborting on them. It never changes the solution itself.
+  call get_environment_variable('SPOT_FACE_DIAG',diag_value,status=diag_status)
+  face_diag=(diag_status==0 .and. trim(diag_value)=='1')
   direction_scale=1.0d0
   if (ielem /= 1 .or. ischm /= 1) &
     call XABORT('SPOT1P: ONLY CONSTANT DIAMOND SPATIAL APPROXIMATION IS SUPPORTED.')
@@ -736,6 +744,28 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
     endif
   endif
 
+  if (face_diag.and.AXMAT_WHITE_ON.and.(.not.translation)) then
+    diag_n=0
+    diag_min=0.0d0
+    diag_peak=maxval(abs(face(:,1,:)))
+    do diag_dir=1,npq
+      do diag_z=1,nfloor
+        ! outgoing face of cell diag_z in direction diag_dir
+        if (du(diag_dir)>0.0) then
+          diag_min=face(diag_dir,1,diag_z+1)*real(basis(AXMAT_WHITE_ROW,1),dp)
+        else
+          diag_min=face(diag_dir,1,diag_z)*real(basis(AXMAT_WHITE_ROW,1),dp)
+        endif
+        if (diag_min<0.0d0) then
+          diag_n=diag_n+1
+          write(6,'(A,I0,A,I0,A,I0,A,F9.5,A,ES12.4,A,L1)') 'FACE-DIAG NEG GROUP=',igroup,' LAYER=',diag_z, &
+            ' DIR=',diag_dir,' MU=',du(diag_dir),' REL=',diag_min/diag_peak,' RECON=',reconstructed_wall
+        endif
+      enddo
+    enddo
+    write(6,'(A,I0,A,I0,A,L1)') 'FACE-DIAG GROUP=',igroup,' NEGATIVE=',diag_n,' RECON=',reconstructed_wall
+  endif
+
   if (AAA_WALL_CAPTURE.and.AXMAT_WHITE_ON) then
     if (.not.allocated(wall_gain)) then
       allocate(wall_gain(nfloor))
@@ -843,6 +873,7 @@ contains
       if (round==80) then
         write(6,'(A,I0,A,I0,A,ES12.4)') 'AAA-WALL-FACE-TIGHTEN FAILED GROUP=',igroup, &
           ' LAYERS=',nbad,' MIN-GAIN=',minval(wall_gain,mask=bad)
+        if (face_diag) exit
         call XABORT('AAA WHITE: NEGATIVE FACE FLUX AFTER TIGHTENING.')
       endif
       where (bad) start=0.8d0*wall_gain
