@@ -45,7 +45,7 @@ QUIT "LIST" .
 """
 
 
-def case_setup(nz):
+def case_setup(nz, fresh_basis=False):
     text = (FACTORY / "decks/case_setup.x2m").read_text()
     start, end = text.index("GEOM_AX := GEO: :: CAR1D 48"), text.index("TRACK_AX := SPOT:")
     dz = 150.0 / nz
@@ -53,7 +53,16 @@ def case_setup(nz):
     mix = [str(1 + (3 * i) // nz) for i in range(nz)]
     rows = lambda v: "\n".join("  " + " ".join(v[i:i + 5 if v is mesh else i + 12]) for i in range(0, len(v), 5 if v is mesh else 12))
     geo = f"GEOM_AX := GEO: :: CAR1D {nz}\n  X- VOID X+ VOID\n  MESHX\n{rows(mesh)}\n  MIX\n{rows(mix)}\n;\n"
-    return text[:start] + geo + text[end:]
+    text = text[:start] + geo + text[end:]
+    if nz != 48 or fresh_basis:
+        # The October factory SPOASM requires the FIXB basis object to match the axial
+        # extent, so off-48 meshes recompute the rank-1 basis from the same snapshots:
+        # case_snapshots (aba_snapshots.xsm) is byte-identical to the training archive
+        # that produced common_basis.xsm, and the basis is radial.
+        old = "SYSTEM_NEXT := ASM: MACROLIB3 TRACK_AX SNAP BASIS_REF ::\n  EDIT 1 SPOD 1 FIXB ;"
+        assert text.count(old) == 1
+        text = text.replace(old, "SYSTEM_NEXT := ASM: MACROLIB3 TRACK_AX SNAP ::\n  EDIT 1 SPOD 1 ;")
+    return text
 
 
 def run(cmd, work, log, cap, rss_cap, stdin=None, env=None):
@@ -84,6 +93,7 @@ def main():
     ap.add_argument("nz", type=int, choices=[12, 24, 48])
     ap.add_argument("--cap", type=float, default=1800)
     ap.add_argument("--rss-cap-gib", type=float, default=2.0)
+    ap.add_argument("--fresh-basis", action="store_true", help="recompute the basis also for NZ=48 (equivalence check)")
     ap.add_argument("--label", default="", help="suffix of the run directory and json")
     a = ap.parse_args()
     work = OUT / f"factory_nz{a.nz}{a.label}"
@@ -96,7 +106,7 @@ def main():
             work.mkdir(parents=False, exist_ok=False)
             os.symlink(FACTORY / "archives/aba_snapshots.xsm", work / "case_snapshots.xsm")
             shutil.copy2(FACTORY / "training/common_basis.xsm", work / "basis_reference.xsm")
-            (work / "case_setup.x2m").write_text(case_setup(a.nz))
+            (work / "case_setup.x2m").write_text(case_setup(a.nz, a.fresh_basis))
             with (work / "case_setup.x2m").open("rb") as f:
                 res["setup"] = run([str(DRAGON)], work, "case_setup.log", 600, rss_cap, stdin=f, env=env)
             if "AXMAT-CASE-SETUP-COMPLETE" not in (work / "case_setup.log").read_text(errors="replace"):
