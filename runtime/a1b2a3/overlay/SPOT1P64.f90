@@ -461,6 +461,10 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
   logical, save :: end_noted(370)=.false.
   double precision, allocatable :: odd_wall(:,:),wall_gain(:)
   double precision :: direction_scale
+  double precision, allocatable :: zone_amp(:),zone_dir(:),layer_scale(:)
+  character(len=256) :: zone_value
+  integer :: zone_status
+  double precision :: zone_pairs(6)
 
   reconstructed_wall=AAA_WALL_SELECTED(AXMAT_WHITE_ON)
   ! Diagnostic only (2026-11-26): SPOT_FACE_DIAG=1 lists negative outgoing face
@@ -570,6 +574,26 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
         call XABORT('AAA WHITE: RECONSTRUCTION REQUIRES H150 NZ48 SN32.')
       allocate(odd_wall(npq,npq),wall_gain(nfloor))
       call AAA_WALL_ODD_KERNEL(du,opposite,AXMAT_WHITE_PERIMETER,vtot,odd_wall)
+      ! 2026-11-27: per-zone wall constants. SPOT_AAA_WALL_ZONES="a1,d1,a2,d2,a3,d3"
+      ! gives the amplitude cap and direction coefficient for the axial zones
+      ! (snapshot index mat1d = 1,2,3). Unset: the global AAA constants.
+      allocate(zone_amp(nfloor),zone_dir(nfloor),layer_scale(nfloor))
+      zone_amp=AAA_WALL_AMPLITUDE
+      zone_dir=AAA_WALL_DIRECTION
+      call get_environment_variable('SPOT_AAA_WALL_ZONES',zone_value,status=zone_status)
+      if (zone_status==0) then
+        read(zone_value,*,iostat=zone_status) zone_pairs
+        if (zone_status/=0 .or. any(zone_pairs<=0.0d0) .or. any(mat1d<1) .or. any(mat1d>3)) &
+          call XABORT('AAA WHITE: INVALID SPOT_AAA_WALL_ZONES.')
+        do ifloor=1,nfloor
+          zone_amp(ifloor)=zone_pairs(2*mat1d(ifloor)-1)
+          zone_dir(ifloor)=zone_pairs(2*mat1d(ifloor))
+        enddo
+        if (.not.reconstruction_noted) write(6,'(A,6ES24.16)') 'AAA-WALL-ZONES ',zone_pairs
+      else if (zone_status/=1) then
+        call XABORT('AAA WHITE: INVALID SPOT_AAA_WALL_ZONES.')
+      endif
+      layer_scale=1.0d0
     endif
     do b=1,nmode
       do a=1,nmode
@@ -842,17 +866,17 @@ contains
     side_basis=real(basis(AXMAT_WHITE_ROW,1),dp)
     if (side_basis==0.0d0) call XABORT('AAA WHITE: ZERO OUTER SODIUM TRACE.')
     if (any(basis(:,1)*side_basis<=0.0d0)) call XABORT('AAA WHITE: EXPECTED SINGLE-SIGNED RADIAL BASIS.')
-    start=AAA_WALL_AMPLITUDE
+    start=zone_amp
     do round=0,13
-      if (round==13) start=AAA_WALL_AMPLITUDE   ! tightening did not clear the faces: AAA-limited gains
+      if (round==13) start=zone_amp   ! tightening did not clear the faces: AAA-limited gains
       ceiling=start
       wall_gain=ceiling
       do phase=1,2
         ! First obtain the admissible trace amplitude on this very RHS with
         ! the original azimuth. Then apply the measured directional response;
         ! the second solve may only tighten a new positivity constraint.
-        direction_scale=1.0d0
-        if (phase==2) direction_scale=AAA_WALL_DIRECTION
+        layer_scale=1.0d0
+        if (phase==2) layer_scale=zone_dir
         do iteration=1,40
           call boundary_solve(1,1,face,cell,albedo_left,albedo_right)
           call AAA_WALL_TARGET_GAINS(cell(:,1,:),side_basis,opposite,ceiling,wall_gain,target,positive)
@@ -893,7 +917,7 @@ contains
       where (bad) start=0.8d0*wall_gain
     enddo
     if (round>0 .and. round<13) write(6,'(A,I0,A,I0,A,I0,A,ES12.4,A,ES12.4)') 'AAA-WALL-FACE-TIGHTEN GROUP=',igroup, &
-      ' ROUNDS=',round,' LAYERS=',count(start<AAA_WALL_AMPLITUDE),' MIN-GAIN=',minval(wall_gain), &
+      ' ROUNDS=',round,' LAYERS=',count(start<zone_amp),' MIN-GAIN=',minval(wall_gain), &
       ' MIN-START=',minval(start)
   end subroutine solve_reconstructed_wall
 
@@ -1007,7 +1031,7 @@ contains
               kvalue=kvalue+mn(in,1)*radial_m(ia,ib,iz)*dn(1,jn)
               ! Conditional constant side trace: conservative angular exchange.
               if (reconstructed_wall) then
-                kvalue=kvalue+white_mode(ia,ib)*direction_scale* &
+                kvalue=kvalue+white_mode(ia,ib)*layer_scale(iz)* &
                   (white_angle(in,jn)+(wall_gain(iz)-1.0d0)*odd_wall(in,jn))
               else if (AXMAT_WHITE_ON) then
                 kvalue=kvalue+white_mode(ia,ib)*white_angle(in,jn)
