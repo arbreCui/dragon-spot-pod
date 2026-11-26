@@ -18,6 +18,21 @@ SPOT 要回答的是：用固定径向 POD 基底耦合二维径向与一维轴�
 
 完整轴向求解正常结束：外迭代 43 次（上限 500）收敛，**KEFF = 1.4244091858**，外迭代误差 4.52×10⁻⁹（阈值 5×10⁻⁸），未知量误差 4.97×10⁻⁸（阈值 5×10⁻⁸）。全局粒子平衡 4.92×10⁻⁷，最大单群 3.17×10⁻³（第 275 群）；通量无非正单元。单线程墙钟 1211 s，峰值内存约 1.27 GB。此前未收敛的原因是初值：平坦初值取 1.0，而真实通量约为 6×10⁻¹⁰，在 20 s 和 60 次内迭代的观察上限内被截断。11 月 1 日短测日志的 SPOT_INNER_GATE_V1 GATE 行（第 1 次外迭代）可直接看出这一过程：flux_inf 在 jt=1 为 2.016，每次内迭代约减半，jt=24 为 6.36×10⁻⁶，jt=38 起停在 5.940×10⁻¹⁰；此后 max_group_relative_update 每次约减半，jt=38、42、48、54 分别为 0.939、0.528、1.63×10⁻²、2.58×10⁻⁴，jt=60 降到 4.01×10⁻⁶ 时以 reason=cap 停止，仍高于 5×10⁻⁸ 的内迭代阈值。[短测日志](validation/artifacts/a1b2a3-gate-test-20261101/axial.log)（第 818、2448、3240、3244、3250、3262、3263 行）这里只有轴向本征值，尚无独立物理精度比较。[运行摘要](validation/artifacts/a1b2a3-full-run-20261124/SUMMARY.txt)・[轴向日志](validation/artifacts/a1b2a3-full-run-20261124/axial.log)
 
+### A1—B2—A3 的独立连续能量参考：工厂路线接近，原生路线偏低约 3250 pcm
+
+同一 A1—B2—A3 算例有两条轴向算子路线，相差约 2826 pcm。为判定哪条更接近，用 OpenMC 连续能量（ENDF/B-VIII.1）独立计算：每批 10 万粒子，100 个非活跃批加 200 个有效批，8 线程，1400 s，无丢失粒子。结果 **k = 1.49357 ± 0.00016**；三个平面 ν 裂变份额（A/B/A）为 **16.07 / 67.52 / 16.41%**，泄漏率为每源中子 0.615%。表中份额标准差未计批间相关，且 100 个非活跃批未必完全收敛源分布（平面 1、3 相差 0.34 个百分点），份额的实际不确定度宜按约 0.2 个百分点计。[结果摘要](validation/artifacts/a1b2a3-ce-reference-20261126/summary.json)・[统计点文件](validation/artifacts/a1b2a3-ce-reference-20261126/production/statepoint.300.h5)・[建模脚本](validation/a1b2a3_reference/a1b2a3_openmc_ce.py)
+
+反应性差按 (1/k_CE − 1/k)×10⁵ 计算，CE 统计不确定度约 7 pcm：
+
+| 路线 | k | 相对 CE（pcm） | 平面份额差 A / B / A（百分点） |
+|---|---:|---:|---|
+| 原生路线（SPOOPP64，PACK + RCON，单独轴向求解 1211 s） | 1.4244092 | **−3251** | +6.55 / −12.76 / +6.21 |
+| 工厂路线（ASM SPOD 1 FIXB，训练基底与白壁迹因子，耦合，未经参考认定） | 1.4841483 | **−425** | +2.12 / −3.90 / +1.78 |
+
+两条路线之间约 2826 pcm 的差几乎全部来自原生路线。工厂路线在 −425 pcm 以内，但 B 平面份额仍低 3.9 个百分点。[工厂路线耦合结果](validation/artifacts/aba-picard-unqualified-20261126/run_status.json)
+
+CE 模型沿用已准备好、尚未执行过的 ABA 连续能量输入，与已执行的 AAA CE 参考采用同一套约定：单根六角栅元、八个环区、六个白侧面、z = 0 与 150 cm 处为真空端、三个平面各高 50 cm。只改动抽样设置、线程数和本机截面库路径。35 个核数据文件与原准备记录的 SHA-256 一致；24 个确定论混合物的核子密度相对差不超过 2.7×10⁻⁷，温度相同（1023.15 / 893.15 / 748.15 K）。包壳中的天然 Si、Ti 在 CE 中以 Si28、Ti48 按相同总密度代替，与 AAA CE 参考一致。[输入核对](validation/artifacts/a1b2a3-ce-reference-20261126/input_check.json)・[原 ABA CE 输入](validation/artifacts/axial-material-ce-qualified-AB-compensated-20261004/ABA/materials.xml)
+
 ### D4-A 方向分辨多群参考：12 轴层的 −1050 pcm 来自轴向网格
 
 方向分辨参考把第 1 群的径向方向交换推广到全部 370 群：按群高斯—赛德尔扫描（上散射滞后一个外迭代）加幂迭代，全秩 132 与 rank 2 共用同一算子，`solve_directional` 和 `audit_directional` 未改动。12 轴层时全秩 k = 1.285426，比 CE 低约 1050 pcm。逐项粒子平衡显示亏损全部来自两端轴向泄漏：泄漏占产生率 6.21%，CE 为 4.78%、三维为 4.82%，约 −1430 pcm，吸收项抵回约 +380 pcm。[多群求解器](validation/d4_reference/d4a_multigroup_directional.py)・[12 层全秩结果](validation/artifacts/d4a-multigroup-20261124/eigen_full_20261125T055810.json)・[逐项平衡](validation/artifacts/d4a-reference-diagnosis-20261124/diagnosis_A_20261125T071019.json)
