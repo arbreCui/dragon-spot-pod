@@ -800,36 +800,56 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
 contains
 
   subroutine solve_reconstructed_wall()
-    double precision :: ceiling(nfloor),target(nfloor),side_basis
-    logical :: positive
-    integer :: phase,iteration,direction
+    ! 2026-11-26 extension (A1-B2-A3): the AAA limiter bounds the gain by the
+    ! cell-average traces only. If an outgoing face angular flux is negative,
+    ! the gain of the cell owning that face is tightened (x0.8) and the whole
+    ! two-phase solve is repeated; nothing is clipped. Group solves without a
+    ! negative face take exactly the original AAA path.
+    double precision :: ceiling(nfloor),target(nfloor),side_basis,start(nfloor)
+    logical :: positive,bad(nfloor)
+    integer :: phase,iteration,direction,round,nbad
     side_basis=real(basis(AXMAT_WHITE_ROW,1),dp)
     if (side_basis==0.0d0) call XABORT('AAA WHITE: ZERO OUTER SODIUM TRACE.')
     if (any(basis(:,1)*side_basis<=0.0d0)) call XABORT('AAA WHITE: EXPECTED SINGLE-SIGNED RADIAL BASIS.')
-    ceiling=AAA_WALL_AMPLITUDE
-    wall_gain=ceiling
-    do phase=1,2
-      ! First obtain the admissible trace amplitude on this very RHS with
-      ! the original azimuth. Then apply the measured directional response;
-      ! the second solve may only tighten a new positivity constraint.
-      direction_scale=1.0d0
-      if (phase==2) direction_scale=AAA_WALL_DIRECTION
-      do iteration=1,40
-        call boundary_solve(1,1,face,cell,albedo_left,albedo_right)
-        call AAA_WALL_TARGET_GAINS(cell(:,1,:),side_basis,opposite,ceiling,wall_gain,target,positive)
-        if (maxval(abs(wall_gain-target))<2.0d-12 .and. positive) exit
-        wall_gain=target
+    start=AAA_WALL_AMPLITUDE
+    do round=0,80
+      ceiling=start
+      wall_gain=ceiling
+      do phase=1,2
+        ! First obtain the admissible trace amplitude on this very RHS with
+        ! the original azimuth. Then apply the measured directional response;
+        ! the second solve may only tighten a new positivity constraint.
+        direction_scale=1.0d0
+        if (phase==2) direction_scale=AAA_WALL_DIRECTION
+        do iteration=1,40
+          call boundary_solve(1,1,face,cell,albedo_left,albedo_right)
+          call AAA_WALL_TARGET_GAINS(cell(:,1,:),side_basis,opposite,ceiling,wall_gain,target,positive)
+          if (maxval(abs(wall_gain-target))<2.0d-12 .and. positive) exit
+          wall_gain=target
+        enddo
+        if (iteration>40) call XABORT('AAA WHITE: GROUP/LAYER TRACE LIMIT DID NOT CONVERGE.')
+        ceiling=wall_gain
       enddo
-      if (iteration>40) call XABORT('AAA WHITE: GROUP/LAYER TRACE LIMIT DID NOT CONVERGE.')
-      ceiling=wall_gain
-    enddo
-    do direction=1,npq
-      if (du(direction)>0.0) then
-        if (any(side_basis*face(direction,1,2:)<0.0d0)) call XABORT('AAA WHITE: NEGATIVE FACE FLUX.')
-      else
-        if (any(side_basis*face(direction,1,:nfloor)<0.0d0)) call XABORT('AAA WHITE: NEGATIVE FACE FLUX.')
+      bad=.false.
+      do direction=1,npq
+        if (du(direction)>0.0) then
+          bad=bad.or.(side_basis*face(direction,1,2:)<0.0d0)       ! outgoing face iz+1 of cell iz
+        else
+          bad=bad.or.(side_basis*face(direction,1,:nfloor)<0.0d0)  ! outgoing face iz of cell iz
+        endif
+      enddo
+      nbad=count(bad)
+      if (nbad==0) exit
+      if (round==80) then
+        write(6,'(A,I0,A,I0,A,ES12.4)') 'AAA-WALL-FACE-TIGHTEN FAILED GROUP=',igroup, &
+          ' LAYERS=',nbad,' MIN-GAIN=',minval(wall_gain,mask=bad)
+        call XABORT('AAA WHITE: NEGATIVE FACE FLUX AFTER TIGHTENING.')
       endif
+      where (bad) start=0.8d0*wall_gain
     enddo
+    if (round>0) write(6,'(A,I0,A,I0,A,I0,A,ES12.4,A,ES12.4)') 'AAA-WALL-FACE-TIGHTEN GROUP=',igroup, &
+      ' ROUNDS=',round,' LAYERS=',count(start<AAA_WALL_AMPLITUDE),' MIN-GAIN=',minval(wall_gain), &
+      ' MIN-START=',minval(start)
   end subroutine solve_reconstructed_wall
 
   subroutine boundary_solve(first_mode,last_mode,face_flux,cell_flux, &
