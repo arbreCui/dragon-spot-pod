@@ -24,6 +24,8 @@ ABA = ART / "aba-picard-unqualified-20261126"
 OUT = ART / "a1b2a3-residual-20261126"
 DRAGON = FACTORY / "runtime/Dragon"
 WHITE = ABA / "host/white_tracking"
+# same library binding as validation/axial_material/aba_picard_unqualified.py
+LIBS = Path(os.environ.get("SPOT_TOOLS_ROOT", ROOT.parent / "_tools")) / "envs/fortran-build/lib"
 
 SOLVE = """XSM_FILE TRACK_AX :: FILE './initial_axial_track.xsm' ;
 XSM_FILE MACROLIB3 :: FILE './initial_axial_macrolib.xsm' ;
@@ -82,11 +84,12 @@ def main():
     ap.add_argument("nz", type=int, choices=[12, 24, 48])
     ap.add_argument("--cap", type=float, default=1800)
     ap.add_argument("--rss-cap-gib", type=float, default=2.0)
+    ap.add_argument("--label", default="", help="suffix of the run directory and json")
     a = ap.parse_args()
-    work = OUT / f"factory_nz{a.nz}"
-    env = dict(os.environ, OMP_NUM_THREADS="1")
+    work = OUT / f"factory_nz{a.nz}{a.label}"
+    env = dict(os.environ, OMP_NUM_THREADS="1", DYLD_LIBRARY_PATH=str(LIBS))
     rss_cap = a.rss_cap_gib * 2**30
-    summary_path = OUT / f"factory_nz{a.nz}.json"
+    summary_path = OUT / f"factory_nz{a.nz}{a.label}.json"
     res = json.loads(summary_path.read_text()) if summary_path.exists() else dict(nz=a.nz, dz_cm=150.0 / a.nz)
     try:
         if a.stage == "setup":
