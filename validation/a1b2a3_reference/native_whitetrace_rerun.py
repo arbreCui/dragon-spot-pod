@@ -143,23 +143,34 @@ def main():
     ap.add_argument("--axial-xs", choices=["TC", "PN", "unset"], default="unset")
     ap.add_argument("--cap", type=float, default=1800)
     ap.add_argument("--rss-cap-gib", type=float, default=2.0)
+    ap.add_argument("--track", type=Path, default=None, help="replacement axial track (e.g. reflective ends) for this run")
+    ap.add_argument("--out-root", type=Path, default=None, help="parent directory of the run (default: OUT)")
+    ap.add_argument("--white-ends", choices=["VACUUM", "REFL"], default=None, help="sets SPOT_AXMAT_WHITE_ENDS")
     ap.add_argument("--edit", type=int, default=-3, help="FLU EDIT level of the warm-start deck (1 prints k per outer)")
     ap.add_argument("--warm-start", type=Path, default=None, help="converged ax_current.xsm to start FLU from")
     args = ap.parse_args()
     args.runtime = args.runtime.resolve(strict=True)
     inputs, receipt = stage_inputs()
-    work = OUT / args.label
+    root = (args.out_root or OUT).resolve()
+    work = root / args.label
     work.mkdir(parents=False, exist_ok=False)
     for name in INPUTS:
-        os.symlink(inputs / name, work / name)
+        if name == "axial_track.xsm" and args.track:
+            os.symlink(args.track.resolve(strict=True), work / name)
+        else:
+            os.symlink(inputs / name, work / name)
     if args.warm_start:
         shutil.copy2(args.warm_start, work / "ax_start.xsm")     # private copy; Dragon never opens the source
     env = dict(os.environ, OMP_NUM_THREADS="1")
     env.pop("SPOT_AXIAL_XS", None)
     if args.axial_xs != "unset":
         env["SPOT_AXIAL_XS"] = args.axial_xs
+    env.pop("SPOT_AXMAT_WHITE_ENDS", None)
+    if args.white_ends:
+        env["SPOT_AXMAT_WHITE_ENDS"] = args.white_ends
     result = dict(runtime=str(args.runtime), runtime_sha256=sha(args.runtime), axial_xs_env=args.axial_xs,
-                  inputs_sha256=receipt)
+                  inputs_sha256=receipt, track=None if args.track is None else dict(path=str(args.track), sha256=sha(args.track)),
+                  white_ends_env=args.white_ends)
     try:
         rss_cap = args.rss_cap_gib * 2**30
         result["initial"], text = run_dragon(args.runtime, work, INITIAL, "initial", env, args.cap, rss_cap)
@@ -184,7 +195,7 @@ def main():
         for name in INPUTS:
             if sha(inputs / name) != receipt[name]:
                 result.setdefault("warnings", []).append(f"staged input modified by Dragon: {name}")
-        (OUT / f"{args.label}.json").write_text(json.dumps(result, indent=2) + "\n")
+        (root / f"{args.label}.json").write_text(json.dumps(result, indent=2) + "\n")
         print(json.dumps(result, indent=2))
 
 
