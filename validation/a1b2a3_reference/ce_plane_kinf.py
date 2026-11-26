@@ -42,7 +42,7 @@ def build(work, plane, particles, inactive, batches):
         if s.get("type") == "z-plane" and s.get("boundary") == "vacuum":
             s.set("boundary", "reflective")
             ends += 1
-    if ends != 2 or changed != (64 if plane == "A" else 32):
+    if ends != 2 or changed != (32 if plane == "A" else 64):
         raise RuntimeError(f"unexpected model edit: {ends} ends, {changed} cells remapped")
     geom.write(work / "geometry.xml", xml_declaration=True, encoding="utf-8")
     st = ET.parse(SRC / "settings.xml")
@@ -80,8 +80,10 @@ def main():
     ap.add_argument("--particles", type=int, default=50000)
     ap.add_argument("--inactive", type=int, default=50)
     ap.add_argument("--batches", type=int, default=150)
+    ap.add_argument("--label", default="", help="suffix of the output directory and json")
     a = ap.parse_args()
-    work = OUT / f"ce_kinf_{a.plane}"
+    name = f"ce_kinf_{a.plane}{a.label}"
+    work = OUT / name
     res = dict(plane=a.plane, cells_remapped=build(work, a.plane, a.particles, a.inactive, a.batches),
                settings=dict(particles=a.particles, inactive=a.inactive, batches=a.batches, threads=THREADS))
     res["execution"] = execute(work)
@@ -89,7 +91,7 @@ def main():
         import openmc
         sp = openmc.StatePoint(work / f"statepoint.{a.batches}.h5")
         res.update(k=float(sp.keff.nominal_value), k_sd=float(sp.keff.std_dev))
-    (OUT / f"ce_kinf_{a.plane}.json").write_text(json.dumps(res, indent=2) + "\n")
+    (OUT / f"{name}.json").write_text(json.dumps(res, indent=2) + "\n")
     print(json.dumps(res, indent=2))
 
 
