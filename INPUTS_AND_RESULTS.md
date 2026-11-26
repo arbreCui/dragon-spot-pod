@@ -122,6 +122,25 @@ CE 中两端真空泄漏只值 91 pcm（反射端 k = 1.49561 ± 0.00033）。�
 
 结论：偏差不局限于界面。确定论的轴向迁移在各处都偏强（白壁迹核的侧壁各向同性化偏弱或等效），在 AAA 表现为端面逃逸偏多，在 A—B—A 表现为平面间交换偏多和 A 平面内衰减偏慢。修正方向是把 AAA 第 42 轮的壁面入射重建移植到 A1—B2—A3 路线，并为 B 平面提供方向权重。[对照汇总](validation/artifacts/a1b2a3-interface-20261126/interface_summary.json)・[逐格数据](validation/artifacts/a1b2a3-interface-20261126/compare.json)・[CE 计分](validation/artifacts/a1b2a3-interface-20261126/ce_interface_run1.json)・[对照脚本](validation/a1b2a3_reference/interface_compare.py)・[CE 脚本](validation/a1b2a3_reference/a1b2a3_interface_ce.py)
 
+### A1—B2—A3 接入 AAA 壁面入射重建：60 分钟内未收敛，k 已从 −405 升到 −69 pcm（11 月 26 日）
+
+**标注：壁面方向权重取自 AAA 的蒙特卡罗标定，B 平面借用；端层面通量有菱形差分小负值，与基础模型一致。**
+
+AAA 第 42 轮的壁面入射重建已移植到 runtime/a1b2a3（SPOT_AAA_WALL_TRACE=reconstructed 时启用，默认路径不变；关闭时复现 k = 1.4845961507，6 次外迭代）。重建用 AAA 的两个常数（流幅上限 1.46189、方向系数 1.13070），A、B 平面共用；B 平面自己的标定需要整套 BBB 同模型多群流程，原分析脚本缺失，未做。
+
+第一次运行在第 214 群因“面通量为负”中止。加入面通量倍率收紧后，第 265 群倍率降到 2.6×10⁻⁸ 仍不能消除。诊断开关显示：原白壁迹核路径已有 56 群出射面通量为负，全部在两个真空端层（第 1、48 层），近掠射方向，幅度 ≤ 该群面通量峰值的 4.5×10⁻³；重建路径为 32 群，位置相同、幅度更小。这是基础模型的菱形差分小负值，不是重建引入的。J 决定把面通量检查改为警告：收紧 12 轮仍不能消除时保留 AAA 限幅解并记录警告。
+
+第三次运行（TC，从白壁迹核收敛解热启动，60 min / 3.5 GB）在 3600 s 上限处停止，完成 10 次外迭代，每次约 336 s（白壁迹核约 45 s；重建路径不能用因子缓存，且每群每层多次重解），峰值内存 0.5 GB。外迭代 k 单调上升：1.48901、1.48956、…、1.49203，末次增量 2.5×10⁻⁴，增量比约 0.90。
+
+| 量 | k | 相对 CE（pcm） |
+|---|---:|---:|
+| 白壁迹核（收敛） | 1.4845961 | −405 |
+| 壁面入射重建，第 10 次外迭代（未收敛） | 1.49203 | **−69** |
+| 同上，Aitken 外推（不确定度约 ±0.001） | ≈ 1.4943 | ≈ +33 |
+| CE | 1.49357 ± 0.00016 | 0 |
+
+没有收敛解，所以没有平面份额和电流对照。已有趋势说明：改用壁面入射重建后，余项的大部分被消除，与均匀 AAA 上的效果一致；但这依赖 AAA 的蒙特卡罗方向标定，B 平面未单独标定。[运行汇总](validation/artifacts/a1b2a3-wallrecon-20261126/recon3_summary.json)・[面通量诊断](validation/artifacts/a1b2a3-wallrecon-20261126/facediag_summary.json)・[记录](validation/artifacts/a1b2a3-wallrecon-20261126/NOTES.txt)・[移植源码](runtime/a1b2a3/overlay/SPOT1P64.f90)・[重建模块](runtime/a1b2a3/overlay/aaa_wall_reconstruction.f90)
+
 ### D4-A 方向分辨多群参考：12 轴层的 −1050 pcm 来自轴向网格
 
 方向分辨参考把第 1 群的径向方向交换推广到全部 370 群：按群高斯—赛德尔扫描（上散射滞后一个外迭代）加幂迭代，全秩 132 与 rank 2 共用同一算子，`solve_directional` 和 `audit_directional` 未改动。12 轴层时全秩 k = 1.285426，比 CE 低约 1050 pcm。逐项粒子平衡显示亏损全部来自两端轴向泄漏：泄漏占产生率 6.21%，CE 为 4.78%、三维为 4.82%，约 −1430 pcm，吸收项抵回约 +380 pcm。[多群求解器](validation/d4_reference/d4a_multigroup_directional.py)・[12 层全秩结果](validation/artifacts/d4a-multigroup-20261124/eigen_full_20261125T055810.json)・[逐项平衡](validation/artifacts/d4a-reference-diagnosis-20261124/diagnosis_A_20261125T071019.json)
