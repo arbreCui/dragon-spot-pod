@@ -52,6 +52,32 @@ CE 模型沿用已准备好、尚未执行过的 ABA 连续能量输入，与已
 
 运行耗时说明：之前三次 30 分钟运行都被时间上限截断。原因不是移植变慢：3 分钟详细输出对照显示新旧可执行文件每次内迭代都约 0.35 s，每次外迭代 124—132 次内迭代。真正原因是热启动离新解远（k 从 1.424 升到 1.485），需要 105—108 次外迭代。EDIT −3 时输出有缓冲，日志停在第 365 群，曾被误读为卡在第 1 次外迭代。[TC 结果](validation/artifacts/a1b2a3-native-whitetrace-20261126/warm60_TC.json)・[PN 结果](validation/artifacts/a1b2a3-native-whitetrace-20261126/warm60_PN.json)・[诊断记录](validation/artifacts/a1b2a3-native-whitetrace-20261126/DIAGNOSIS_20261126.txt)・[运行脚本](validation/a1b2a3_reference/native_whitetrace_rerun.py)・[移植源码](runtime/a1b2a3/overlay/SPOT1P64.f90)
 
+### A1—B2—A3 两条路线共有的 −405 pcm 与 B 平面份额偏差：截面不是原因（11 月 26 日）
+
+清点：轴向 48 个单元、每单元 3.125 cm（每平面 16 个），SN32，散射阶 3，径向 8 区，rank 1，两端真空，侧面白壁迹核，FLU 为零曲率 B1（等于 B0）。原生路线宏观截面与工厂训练快照逐群位相同（370 群，三平面 NUSIGF、NTOT0 全等）。
+
+单平面 k∞（白侧面、两端反射）：确定论取工厂训练快照的 370 群二维 MOC 结果；CE 为把 ABA CE 模型 12 层全部填成同一平面材料、两端改反射，每批 5 万粒子，50 + 100 批，各约 326 s。
+
+| 平面 | 确定论 k∞ | CE k∞ | 确定论 − CE（pcm） |
+|---|---:|---:|---:|
+| A | 1.4280076 | 1.42760 ± 0.00028 | +20 ± 14 |
+| B | 1.5390886 | 1.53867 ± 0.00032 | +18 ± 13 |
+
+两平面截面偏差相同且很小，A/B 对比度被准确再现：截面与自屏只贡献约 +19 pcm（使确定论偏高），对 B 份额几乎无影响。
+
+分解（TC 原生白壁迹核解相对 CE −405 pcm，B 份额 −3.76 个百分点）：
+
+| 项 | 反应性（pcm） | B 份额（百分点） | 依据 |
+|---|---:|---:|---|
+| 截面与自屏（单平面 k∞） | +19 ± 10 | ≈ 0 | 本节表 |
+| 径向—轴向耦合反馈 | +0.1 | ≈ 0 | 工厂路线自举 1.4841468 → 收敛 1.4841483 |
+| POD 截断（rank 1） | < 1 | ≈ 0 | 训练基底 σ₂/σ₁ ≤ 5×10⁻⁷，低于输入分辨率 1.65×10⁻⁶ |
+| 轴向截面约定 TC/PN | 11 | 0.07 | 上一节 |
+| 轴向网格 48 层（未在本例实测） | 约 −95（估计） | 未知 | D4-A 同为 3.125 cm：48→96 层 +72 pcm，外推极限再 +23 pcm |
+| **未解释：一维轴向输运模型（rank-1 合成 + 白壁迹核 + 端面/平面间耦合）** | **约 −330** | **约 −3.8** | 余项 |
+
+CE 中两端真空泄漏只值 91 pcm（反射端 k = 1.49561 ± 0.00033）。所以约 −330 pcm 的余项不能只靠端面泄漏过大解释，除非确定论端面泄漏是 CE 的数倍。确定论份额更平（B 平面 63.8% 对 CE 67.5%）、k 偏低，与平面间轴向耦合过强的图像一致。下一步需要确定论两端反射的对照（区分端面泄漏与平面间耦合）和 24 层网格对照，单次各约 25—50 min，超过 30 min 上限，未运行。[汇总](validation/artifacts/a1b2a3-residual-20261126/residual_summary.json)・[CE A](validation/artifacts/a1b2a3-residual-20261126/ce_kinf_A_run2.json)・[CE B](validation/artifacts/a1b2a3-residual-20261126/ce_kinf_B_run2.json)・[脚本](validation/a1b2a3_reference/ce_plane_kinf.py)
+
 ### D4-A 方向分辨多群参考：12 轴层的 −1050 pcm 来自轴向网格
 
 方向分辨参考把第 1 群的径向方向交换推广到全部 370 群：按群高斯—赛德尔扫描（上散射滞后一个外迭代）加幂迭代，全秩 132 与 rank 2 共用同一算子，`solve_directional` 和 `audit_directional` 未改动。12 轴层时全秩 k = 1.285426，比 CE 低约 1050 pcm。逐项粒子平衡显示亏损全部来自两端轴向泄漏：泄漏占产生率 6.21%，CE 为 4.78%、三维为 4.82%，约 −1430 pcm，吸收项抵回约 +380 pcm。[多群求解器](validation/d4_reference/d4a_multigroup_directional.py)・[12 层全秩结果](validation/artifacts/d4a-multigroup-20261124/eigen_full_20261125T055810.json)・[逐项平衡](validation/artifacts/d4a-reference-diagnosis-20261124/diagnosis_A_20261125T071019.json)
