@@ -27,9 +27,10 @@ NZ = 48
 
 def tallies(work):
     import openmc
-    zmesh = openmc.RegularMesh()
+    zmesh = openmc.RegularMesh(mesh_id=101)                 # ids clear of the entropy mesh (id 2)
     zmesh.lower_left, zmesh.upper_right, zmesh.dimension = (-0.7, -0.7, 0.0), (0.7, 0.7, 150.0), (1, 1, NZ)
-    cyl = openmc.CylindricalMesh(r_grid=R_EDGES, phi_grid=[0.0, 2 * np.pi], z_grid=np.linspace(0.0, 150.0, NZ + 1))
+    cyl = openmc.CylindricalMesh(r_grid=R_EDGES, phi_grid=[0.0, 2 * np.pi], z_grid=np.linspace(0.0, 150.0, NZ + 1),
+                                 mesh_id=102)
     t1 = openmc.Tally(name="axial_mesh_current")
     t1.filters = [openmc.MeshSurfaceFilter(zmesh)]
     t1.scores = ["current"]
@@ -71,16 +72,17 @@ def main():
     ap.add_argument("--particles", type=int, default=50000)
     ap.add_argument("--inactive", type=int, default=50)
     ap.add_argument("--batches", type=int, default=150)
+    ap.add_argument("--label", default="")
     a = ap.parse_args()
     OUT.mkdir(exist_ok=True)
-    work = OUT / "ce_interface"
+    work = OUT / f"ce_interface{a.label}"
     base.stage(work, a.particles, a.inactive, a.batches)
     tallies(work)
     run = base.execute(work, wall_cap=1800, rss_cap=2 * 2**30)
     res = dict(settings=vars(a), execution=run, model_source=str(base.SOURCE))
     if run["exit"] == 0:
         res["result"] = results(work, a.batches)
-    (OUT / "ce_interface.json").write_text(json.dumps(res, indent=1) + "\n")
+    (OUT / f"ce_interface{a.label}.json").write_text(json.dumps(res, indent=1) + "\n")
     print(json.dumps({k: v for k, v in res.items() if k != "result"}, indent=1))
 
 
