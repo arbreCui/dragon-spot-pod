@@ -33,7 +33,7 @@ BROAD = [2.0e7, 1.0e6, 1.0e5, 1.0e3, 1.0e-5]      # eV, descending: >1 MeV, 0.1-
 NZ, NR = 48, 8
 
 
-def deterministic():
+def deterministic(DET=DET):
     with _open_xsm(DET / "axial_track.xsm") as t:
         mat = vector(t, t.root, "MATCOD", 1) - 1
         vol = vector(t, t.root, "VOLUME").astype(float)
@@ -92,8 +92,14 @@ def ce_production():
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--det", type=Path, default=DET, help="converged deterministic run directory")
+    ap.add_argument("--name", default="compare", help="output json stem")
+    a = ap.parse_args()
     OUT.mkdir(exist_ok=True)
-    d, c = deterministic(), ce_production()
+    d, c = deterministic(a.det.resolve()), ce_production()
+    d["source"] = str(a.det)
     jd = np.array(d["current_per_nufission"])[::4]                    # at the 13 layer planes
     jc = np.array(c["current_per_nufission"])
     sd = np.array(c["current_sd"])
@@ -103,7 +109,7 @@ def main():
         det_over_ce=(jd / np.where(np.abs(jc) > 1e-4, jc, np.nan)).tolist(),
         layer_share_det=d12.tolist(), layer_share_ce=c["layer_nufission_share"],
         layer_share_det_minus_ce=(d12 - np.array(c["layer_nufission_share"])).tolist()))
-    (OUT / "compare.json").write_text(json.dumps(res, indent=1) + "\n")
+    (OUT / f"{a.name}.json").write_text(json.dumps(res, indent=1) + "\n")
     print(json.dumps(res["summary"], indent=1))
     print(json.dumps(d["end_leak_check"], indent=1), d["k"])
 
