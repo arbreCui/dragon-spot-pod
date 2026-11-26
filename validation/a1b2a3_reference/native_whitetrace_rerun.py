@@ -6,7 +6,8 @@ plane RCON records from the complete18 PACK run), but the initial system is rebu
 by SPOOPP64 so that the SPOT_AXIAL_XS convention of the runtime takes effect.
 Inputs are copied once into OUT/inputs; the original artifacts are never opened by Dragon.
 
-  python3 native_whitetrace_rerun.py RUNTIME LABEL [--axial-xs TC|PN] [--cap 1800]
+  python3 native_whitetrace_rerun.py RUNTIME LABEL [--axial-xs TC|PN] [--cap 1800] [--rss-cap-gib 2]
+      [--warm-start AX_CURRENT] [--edit -3]
 """
 import argparse
 import hashlib
@@ -55,7 +56,7 @@ LINKED_LIST AX_CURRENT ;
 MODULE FLU: SPOGBAL: SPOSTATE: END: ;
 AX_CURRENT := AX_START ;
 AX_CURRENT := FLU: AX_CURRENT MACRO AXTRACK SYSTEM_NEXT ::
-  EDIT -3 TYPE K B1 SIGS EXTE 500 5.00000000E-08 REBA OFF
+  EDIT {edit} TYPE K B1 SIGS EXTE 500 5.00000000E-08 REBA OFF
   ACCE 3 0
   UNKT 5.00000000E-08 THER 740 5.00000000E-08 ;
 AX_CURRENT := SPOGBAL: AX_CURRENT AXTRACK SYSTEM_NEXT MACRO :: ;
@@ -84,7 +85,7 @@ def stage_inputs():
     return inputs, receipt
 
 
-def run_dragon(runtime, work, deck, label, env, cap):
+def run_dragon(runtime, work, deck, label, env, cap, rss_cap=2 * 2**30):
     (work / f"{label}.x2m").write_text(deck)
     t0 = time.monotonic()
     peak = 0
@@ -98,10 +99,11 @@ def run_dragon(runtime, work, deck, label, env, cap):
             except subprocess.TimeoutExpired:
                 rss = subprocess.run(["ps", "-o", "rss=", "-p", str(proc.pid)], capture_output=True, text=True).stdout
                 peak = max(peak, 1024 * int(rss.strip() or 0))
-                if time.monotonic() - t0 > cap or peak > 2 * 2**30:
+                if time.monotonic() - t0 > cap or peak > rss_cap:
                     os.killpg(proc.pid, 15)
                     proc.wait()
-                    raise RuntimeError(f"{label}: stopped ({'wall' if peak <= 2 * 2**30 else 'RSS'} limit)")
+                    raise RuntimeError(f"{label}: stopped after {time.monotonic() - t0:.0f} s, peak RSS {peak / 2**20:.0f} MiB "
+                                       f"({'wall' if peak <= rss_cap else 'RSS'} limit)")
     text = (work / f"{label}.log").read_text(errors="replace")
     if code or "normal end of execution" not in text.lower():
         raise RuntimeError(f"{label}: exit {code}; see {work / (label + '.log')}")
@@ -140,6 +142,8 @@ def main():
     ap.add_argument("label")
     ap.add_argument("--axial-xs", choices=["TC", "PN", "unset"], default="unset")
     ap.add_argument("--cap", type=float, default=1800)
+    ap.add_argument("--rss-cap-gib", type=float, default=2.0)
+    ap.add_argument("--edit", type=int, default=-3, help="FLU EDIT level of the warm-start deck (1 prints k per outer)")
     ap.add_argument("--warm-start", type=Path, default=None, help="converged ax_current.xsm to start FLU from")
     args = ap.parse_args()
     args.runtime = args.runtime.resolve(strict=True)
@@ -157,12 +161,14 @@ def main():
     result = dict(runtime=str(args.runtime), runtime_sha256=sha(args.runtime), axial_xs_env=args.axial_xs,
                   inputs_sha256=receipt)
     try:
-        result["initial"], text = run_dragon(args.runtime, work, INITIAL, "initial", env, args.cap)
+        rss_cap = args.rss_cap_gib * 2**30
+        result["initial"], text = run_dragon(args.runtime, work, INITIAL, "initial", env, args.cap, rss_cap)
         conv = re.findall(r"SPOASM-AXIAL-XS-CONVENTION=(\S+)", text)
         result["axial_xs_convention_reported"] = conv[-1] if conv else None
         result["warm_start"] = None if args.warm_start is None else dict(path=str(args.warm_start), sha256=sha(args.warm_start))
-        result["axial"], text = run_dragon(args.runtime, work, AXIAL_WARM if args.warm_start else AXIAL, "axial",
-                                           env, args.cap)
+        result["axial"], text = run_dragon(args.runtime, work, AXIAL_WARM.format(edit=args.edit) if args.warm_start else AXIAL,
+                                           "axial", env, args.cap, rss_cap)
+        result["outer_k"] = [float(k) for k in re.findall(r"FLU2DR: BUCKLING=.*?K-EFFECTIVE\s*=\s*([0-9.Ee+-]+)", text)]
         m = re.findall(r"FLU2DR-TERM OUTER-GATE=(\w+) IEXTF=\s*(\d+).*?KEFF=\s*([0-9.Ee+-]+)", text)
         result.update(outer_gate=m[-1][0], outers=int(m[-1][1]), keff=float(m[-1][2]))
         white = re.findall(r"AXMAT-WHITE-APPLY GROUP=(\d+) TRACE-FACTOR=\s*([0-9.Ee+-]+)", text)
