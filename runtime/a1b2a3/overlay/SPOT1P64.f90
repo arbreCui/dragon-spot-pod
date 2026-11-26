@@ -458,6 +458,7 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
   character(len=8) :: diag_value
   double precision :: diag_peak,diag_min
   logical, save :: reconstruction_noted=.false.
+  logical, save :: end_noted(370)=.false.
   double precision, allocatable :: odd_wall(:,:),wall_gain(:)
   double precision :: direction_scale
 
@@ -869,6 +870,15 @@ contains
           bad=bad.or.(side_basis*face(direction,1,:nfloor)<0.0d0)  ! outgoing face iz of cell iz
         endif
       enddo
+      ! 2026-11-27 (J's decision): negatives in the two vacuum end layers are the
+      ! diamond-difference undershoots of the base model and tightening never
+      ! clears them; they are only noted (once per group), never tightened.
+      if (bad(1).or.bad(nfloor)) then
+        if (.not.end_noted(igroup)) write(6,'(A,I0)') 'AAA-WALL-FACE-END-LAYER-NOTE GROUP=',igroup
+        end_noted(igroup)=.true.
+      endif
+      bad(1)=.false.
+      bad(nfloor)=.false.
       nbad=count(bad)
       if (nbad==0) exit
       if (round==13) then
