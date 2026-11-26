@@ -13876,8 +13876,8 @@
     },
     {
       "path": "runtime/a1b2a3/overlay/SPOT1P64.f90",
-      "size_bytes": 50154,
-      "sha256": "2891d057cc93b25c1f6fb8b67cf05832580c43af9be4c819881017bae02c716e",
+      "size_bytes": 51239,
+      "sha256": "3cfb576515926077369ee139c671602ab25faab0b32c17e5a7cf3c4e919525b9",
       "destination": "overlay/SPOT1P64.f90",
       "role": "dragon_overlay",
       "object": "SPOT1P64.o",
@@ -13950,7 +13950,7 @@
       "historical_source_content_verified": true,
       "modified_20261126": {
         "previous_sha256": "c097c482e2d9ab17b5252508cbe496091e9d2fa87628b8500981b86b14e49d21",
-        "reason": "AXMAT white-wall trace port (SPOT1P64) / SPOT_AXIAL_XS option (SPOASM*); SPOT_AXMAT_WHITE_ENDS=REFL scope option; opt-in AAA round-42 wall-incident reconstruction (SPOT_AAA_WALL_TRACE=reconstructed)"
+        "reason": "AXMAT white-wall trace port (SPOT1P64) / SPOT_AXIAL_XS option (SPOASM*); SPOT_AXMAT_WHITE_ENDS=REFL scope option; opt-in AAA round-42 wall-incident reconstruction (SPOT_AAA_WALL_TRACE=reconstructed); face-flux gain tightening for the reconstruction"
       }
     },
     {
