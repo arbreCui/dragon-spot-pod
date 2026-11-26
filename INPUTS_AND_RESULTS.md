@@ -99,8 +99,8 @@ CE 中两端真空泄漏只值 91 pcm（反射端 k = 1.49561 ± 0.00033）。�
 | POD 截断（rank 1） | < 1 | ≈ 0 | σ₂/σ₁ ≤ 5×10⁻⁷ |
 | 轴向截面约定 TC/PN | 11 | 0.07 | TC/PN 重跑 |
 | 轴向网格（48 层到极限） | −2 至 −5 | ≈ −0.04 至 −0.13 | 24/48 层 Richardson |
-| 端面真空泄漏偏多 | −90 ± 35 | 未测 | 反射端对照 |
-| **未解释：平面内部与 A—B 界面的轴向耦合（一维 rank-1 合成 + 白壁迹核）** | **约 −330 ± 35** | **约 −3.7** | 余项（反射端下确定论 − CE − 截面 = −334） |
+| 端面真空泄漏偏多 | −90 ± 17 | 未测 | 反射端对照 |
+| **未解释：平面内部与 A—B 界面的轴向耦合（一维 rank-1 合成 + 白壁迹核）** | **约 −330 ± 20** | **约 −3.7** | 余项（反射端下确定论 − CE − 截面 = −334） |
 
 结论：两端反射、去掉端面泄漏后，确定论仍比 CE 低约 315 pcm，所以余项主体不在端面，而在 A—B—A 内部的轴向耦合：确定论的平面间中子交换偏强，k 被拉向较低的 A 平面、B 份额偏低。端面泄漏约为 CE 的 2 倍，只占约 −90 pcm。下一步应检查一维轴向模型在材料界面处的处理（rank-1 径向形状在 A/B 界面的突变、白壁迹因子在界面附近的适用性）。[汇总](validation/artifacts/a1b2a3-residual-20261126/residual_summary.json)・[24 层](validation/artifacts/a1b2a3-residual-20261126/factory_nz24_run4.json)・[反射端](validation/artifacts/a1b2a3-residual-20261126/refl_TC.json)・[网格脚本](validation/a1b2a3_reference/factory_mesh_case.py)・[反射轨迹脚本](validation/a1b2a3_reference/make_reflective_track.py)
 
