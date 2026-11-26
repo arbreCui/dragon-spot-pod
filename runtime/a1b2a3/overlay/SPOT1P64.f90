@@ -842,7 +842,8 @@ contains
     if (side_basis==0.0d0) call XABORT('AAA WHITE: ZERO OUTER SODIUM TRACE.')
     if (any(basis(:,1)*side_basis<=0.0d0)) call XABORT('AAA WHITE: EXPECTED SINGLE-SIGNED RADIAL BASIS.')
     start=AAA_WALL_AMPLITUDE
-    do round=0,80
+    do round=0,13
+      if (round==13) start=AAA_WALL_AMPLITUDE   ! tightening did not clear the faces: AAA-limited gains
       ceiling=start
       wall_gain=ceiling
       do phase=1,2
@@ -870,15 +871,18 @@ contains
       enddo
       nbad=count(bad)
       if (nbad==0) exit
-      if (round==80) then
-        write(6,'(A,I0,A,I0,A,ES12.4)') 'AAA-WALL-FACE-TIGHTEN FAILED GROUP=',igroup, &
-          ' LAYERS=',nbad,' MIN-GAIN=',minval(wall_gain,mask=bad)
-        if (face_diag) exit
-        call XABORT('AAA WHITE: NEGATIVE FACE FLUX AFTER TIGHTENING.')
+      if (round==13) then
+        ! 2026-11-26 (J's decision): negative outgoing faces that 12 tightening
+        ! rounds cannot clear are the diamond-difference end-layer undershoots
+        ! already present in the plain white trace; keep the AAA-limited
+        ! solution of round 0 and warn instead of aborting.
+        write(6,'(A,I0,A,I0)') 'AAA-WALL-FACE-WARNING GROUP=',igroup,' LAYERS=',nbad
+        exit
       endif
+      if (round==12) cycle
       where (bad) start=0.8d0*wall_gain
     enddo
-    if (round>0) write(6,'(A,I0,A,I0,A,I0,A,ES12.4,A,ES12.4)') 'AAA-WALL-FACE-TIGHTEN GROUP=',igroup, &
+    if (round>0 .and. round<13) write(6,'(A,I0,A,I0,A,I0,A,ES12.4,A,ES12.4)') 'AAA-WALL-FACE-TIGHTEN GROUP=',igroup, &
       ' ROUNDS=',round,' LAYERS=',count(start<AAA_WALL_AMPLITUDE),' MIN-GAIN=',minval(wall_gain), &
       ' MIN-START=',minval(start)
   end subroutine solve_reconstructed_wall

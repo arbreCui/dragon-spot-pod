@@ -13876,8 +13876,8 @@
     },
     {
       "path": "runtime/a1b2a3/overlay/SPOT1P64.f90",
-      "size_bytes": 52649,
-      "sha256": "29ea3e12b84a7867982828535a6dfca94b732c0c200df942155041a1b5826dda",
+      "size_bytes": 52932,
+      "sha256": "4ba91df30e18c00c3234dce098bb89bdda1965cb340a5e4084d2957c2a962b24",
       "destination": "overlay/SPOT1P64.f90",
       "role": "dragon_overlay",
       "object": "SPOT1P64.o",
@@ -13950,7 +13950,7 @@
       "historical_source_content_verified": true,
       "modified_20261126": {
         "previous_sha256": "c097c482e2d9ab17b5252508cbe496091e9d2fa87628b8500981b86b14e49d21",
-        "reason": "AXMAT white-wall trace port (SPOT1P64) / SPOT_AXIAL_XS option (SPOASM*); SPOT_AXMAT_WHITE_ENDS=REFL scope option; opt-in AAA round-42 wall-incident reconstruction (SPOT_AAA_WALL_TRACE=reconstructed); face-flux gain tightening for the reconstruction; SPOT_FACE_DIAG=1 diagnostic listing of negative outgoing face fluxes"
+        "reason": "AXMAT white-wall trace port (SPOT1P64) / SPOT_AXIAL_XS option (SPOASM*); SPOT_AXMAT_WHITE_ENDS=REFL scope option; opt-in AAA round-42 wall-incident reconstruction (SPOT_AAA_WALL_TRACE=reconstructed); face-flux gain tightening for the reconstruction; SPOT_FACE_DIAG=1 diagnostic listing of negative outgoing face fluxes; uncleared negative faces -> warning with AAA-limited gains"
       }
     },
     {
