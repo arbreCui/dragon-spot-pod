@@ -444,7 +444,8 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
   integer, allocatable :: opposite(:)
   logical :: translation,diagonal_basis,mode_separable,use_factor_cache
   logical :: generic_candidate,generic_hit
-  integer :: white_info
+  integer :: white_info,white_env_len,white_env_status
+  character(len=8) :: white_ends
   double precision, allocatable :: white_angle(:,:),white_mode(:,:)
 
   if (ielem /= 1 .or. ischm /= 1) &
@@ -519,9 +520,22 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
     call XABORT('SPOT1P: INVALID RADIAL VOLUME SUM.')
   weight=real(vol2d,dp)/vtot
   if (AXMAT_WHITE_ON) then
+    ! Default scope: vacuum ends only.  SPOT_AXMAT_WHITE_ENDS=REFL also admits
+    ! reflective ends on both sides (2026-11-26 end-leakage control); the
+    ! white-wall angular trace acts on the radial sides and is unchanged.
+    white_ends='VACUUM'
+    call get_environment_variable('SPOT_AXMAT_WHITE_ENDS',white_ends, &
+      white_env_len,white_env_status)
+    if (white_env_status /= 0 .and. white_env_status /= 1) &
+      call XABORT('AXMAT WHITE: BAD SPOT_AXMAT_WHITE_ENDS.')
+    if (white_env_status == 1) white_ends='VACUUM'
+    if (white_ends /= 'VACUUM' .and. white_ends /= 'REFL') &
+      call XABORT('AXMAT WHITE: SPOT_AXMAT_WHITE_ENDS MUST BE VACUUM OR REFL.')
+    if (.not.(all(ncode == 1) .or. (white_ends == 'REFL' .and. all(ncode == 2)))) &
+      call XABORT('AXMAT WHITE: OUTSIDE DECLARED RANK1 VACUUM SCOPE.')
     if (nreg2d /= 8 .or. all(nfloor /= [12,24,48]) .or. nsnap /= 3 .or. &
         nmode /= 1 .or. all(npq /= [8,16,32]) .or. nsct /= 3 .or. &
-        any(ncode /= 1) .or. any(zcode /= 0.0)) &
+        any(zcode /= 0.0)) &
       call XABORT('AXMAT WHITE: OUTSIDE DECLARED RANK1 VACUUM SCOPE.')
     if (abs(vtot/(sqrt(3.0d0)*AXMAT_WHITE_PERIMETER**2/24.0d0)- &
         1.0d0) > 5.0d-6) &

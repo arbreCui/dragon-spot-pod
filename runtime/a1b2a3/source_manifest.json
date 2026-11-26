@@ -13876,8 +13876,8 @@
     },
     {
       "path": "runtime/a1b2a3/overlay/SPOT1P64.f90",
-      "size_bytes": 45742,
-      "sha256": "19ebc97833a32b1c863cc0b52863c843a1941750a9a0dcc8b316998ddca37447",
+      "size_bytes": 46615,
+      "sha256": "1bc9b570c0a4169648b1c4ffb777297243bcc1f821ecdad212567806edf72fb4",
       "destination": "overlay/SPOT1P64.f90",
       "role": "dragon_overlay",
       "object": "SPOT1P64.o",
@@ -13950,7 +13950,7 @@
       "historical_source_content_verified": true,
       "modified_20261126": {
         "previous_sha256": "c097c482e2d9ab17b5252508cbe496091e9d2fa87628b8500981b86b14e49d21",
-        "reason": "AXMAT white-wall trace port (SPOT1P64) / SPOT_AXIAL_XS option (SPOASM*)"
+        "reason": "AXMAT white-wall trace port (SPOT1P64) / SPOT_AXIAL_XS option (SPOASM*); SPOT_AXMAT_WHITE_ENDS=REFL scope option"
       }
     },
     {
