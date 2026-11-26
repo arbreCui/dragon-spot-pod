@@ -411,6 +411,12 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
     SPOT1P64_FACTOR64,SPOT1P64_SOLVE64
   use SPOT1P64_R1_GENERIC_CACHE_MOD, only : SPOT1P64_R1_PLAN,SPOT1P64_R1_TRY, &
     SPOT1P64_R1_STORE_BEGIN,SPOT1P64_R1_LOWER,SPOT1P64_R1_NOTE_BUILD,SPOT1P64_R1_NOTE_REUSE
+  ! 2026-11-26: conditional AXMAT white-wall angular trace, ported from the
+  ! 2026-10-05 factory build (validation/artifacts/axial-material-AAA-white-
+  ! trace-angular-convergence-20261005/build/SPOT1P64.f90). It is active only
+  ! when SPOF64 found the AXMAT-WHITE/AXMAT-W-P track markers.
+  use AXMAT_WHITE_TRACE_MOD, only: AXMAT_WHITE_ON,AXMAT_WHITE_ROW, &
+    AXMAT_WHITE_PERIMETER,AXMAT_WHITE_KERNEL,AXMAT_WHITE_NOTE
   implicit none
   integer, parameter :: dp=kind(1.0d0)
 
@@ -438,6 +444,8 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
   integer, allocatable :: opposite(:)
   logical :: translation,diagonal_basis,mode_separable,use_factor_cache
   logical :: generic_candidate,generic_hit
+  integer :: white_info
+  double precision, allocatable :: white_angle(:,:),white_mode(:,:)
 
   if (ielem /= 1 .or. ischm /= 1) &
     call XABORT('SPOT1P: ONLY CONSTANT DIAMOND SPATIAL APPROXIMATION IS SUPPORTED.')
@@ -510,6 +518,26 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
   if ((.not.ieee_is_finite(vtot)) .or. vtot <= 0.0d0) &
     call XABORT('SPOT1P: INVALID RADIAL VOLUME SUM.')
   weight=real(vol2d,dp)/vtot
+  if (AXMAT_WHITE_ON) then
+    if (nreg2d /= 8 .or. all(nfloor /= [12,24,48]) .or. nsnap /= 3 .or. &
+        nmode /= 1 .or. all(npq /= [8,16,32]) .or. nsct /= 3 .or. &
+        any(ncode /= 1) .or. any(zcode /= 0.0)) &
+      call XABORT('AXMAT WHITE: OUTSIDE DECLARED RANK1 VACUUM SCOPE.')
+    if (abs(vtot/(sqrt(3.0d0)*AXMAT_WHITE_PERIMETER**2/24.0d0)- &
+        1.0d0) > 5.0d-6) &
+      call XABORT('AXMAT WHITE: PHYSICAL AREA/PERIMETER MISMATCH.')
+    allocate(white_angle(npq,npq),white_mode(nmode,nmode))
+    call AXMAT_WHITE_KERNEL(real(du,dp),real(w,dp), &
+      AXMAT_WHITE_PERIMETER,vtot,white_angle,white_info)
+    if (white_info /= 0) call XABORT('AXMAT WHITE: INVALID ANGULAR KERNEL.')
+    do b=1,nmode
+      do a=1,nmode
+        white_mode(a,b)=real(basis(AXMAT_WHITE_ROW,a),dp)* &
+                       real(basis(AXMAT_WHITE_ROW,b),dp)
+      enddo
+    enddo
+    call AXMAT_WHITE_NOTE(igroup,white_mode(1,1))
+  endif
   mass_m=0.0d0
   total_m=0.0d0
   radial_m=0.0d0
@@ -825,6 +853,9 @@ contains
                 kvalue=kvalue-mn(in,il)*scat_m(ia,ib,il,iz)*dn(il,jn)
               enddo
               kvalue=kvalue+mn(in,1)*radial_m(ia,ib,iz)*dn(1,jn)
+              ! Conditional constant side trace: conservative angular exchange.
+              if (AXMAT_WHITE_ON) kvalue=kvalue+ &
+                white_mode(ia,ib)*white_angle(in,jn)
               if (du(in) > 0.0) then
                 lower(ir,ic,block+1)=0.5d0*h*kvalue
                 diagonal(ir,ic,block+1)=0.5d0*h*kvalue

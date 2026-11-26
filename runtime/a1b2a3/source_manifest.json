@@ -5526,11 +5526,12 @@
       "role": "base_src"
     },
     {
-      "path": "src/SPOT1P64.f90",
+      "path": "runtime/a1b2a3/base_extra/SPOT1P64.f90",
       "size_bytes": 31076,
       "sha256": "2ef1520ab8f405b07927ea444a9529c2a25d138da4c7ff7613299eb56ea0ae6f",
       "destination": "src/SPOT1P64.f90",
-      "role": "base_src"
+      "role": "base_extra",
+      "moved_20261126": "src/SPOT1P64.f90 changed in the 2026-11-24 snapshot commit; the pinned content (git 299546c4) is held here so the successor base stays as pinned"
     },
     {
       "path": "src/SPOT_LEAKAGE.f90",
@@ -13004,8 +13005,8 @@
     },
     {
       "path": "runtime/a1b2a3/overlay/SPOASMG64.f",
-      "size_bytes": 47441,
-      "sha256": "3d49bbb4557e7effd5298d4c26f587ce80ae32a1a2ff5dcf4a433e120dd6e63c",
+      "size_bytes": 49157,
+      "sha256": "75c2d21b770cc61b5dcbf7d0dfe18ba79da830aeed4791398f99fc82511beea5",
       "destination": "overlay/SPOASMG64.f",
       "role": "dragon_overlay",
       "object": "SPOASMG64.o",
@@ -13069,7 +13070,11 @@
           "sha256": "3d49bbb4557e7effd5298d4c26f587ce80ae32a1a2ff5dcf4a433e120dd6e63c"
         }
       ],
-      "historical_source_content_verified": true
+      "historical_source_content_verified": true,
+      "modified_20261126": {
+        "previous_sha256": "3d49bbb4557e7effd5298d4c26f587ce80ae32a1a2ff5dcf4a433e120dd6e63c",
+        "reason": "AXMAT white-wall trace port (SPOT1P64) / SPOT_AXIAL_XS option (SPOASM*)"
+      }
     },
     {
       "path": "runtime/a1b2a3/overlay/SPOOPG64.f90",
@@ -13723,8 +13728,8 @@
     },
     {
       "path": "runtime/a1b2a3/overlay/SPOASMP64.f",
-      "size_bytes": 47630,
-      "sha256": "d72655448e1bd0a9fb33e9088417d72d03df73fc9507985e03210a73812edadd",
+      "size_bytes": 49346,
+      "sha256": "976a7b0dafe05f1c4feafc4103bd3cb98e5c1d753aa4fae0cc4ae2ae01929edb",
       "destination": "overlay/SPOASMP64.f",
       "role": "dragon_overlay",
       "object": "SPOASMP64.o",
@@ -13791,7 +13796,11 @@
           "sha256": "d72655448e1bd0a9fb33e9088417d72d03df73fc9507985e03210a73812edadd"
         }
       ],
-      "historical_source_content_verified": true
+      "historical_source_content_verified": true,
+      "modified_20261126": {
+        "previous_sha256": "d72655448e1bd0a9fb33e9088417d72d03df73fc9507985e03210a73812edadd",
+        "reason": "AXMAT white-wall trace port (SPOT1P64) / SPOT_AXIAL_XS option (SPOASM*)"
+      }
     },
     {
       "path": "runtime/a1b2a3/overlay/SPOOPP64.f90",
@@ -13867,8 +13876,8 @@
     },
     {
       "path": "runtime/a1b2a3/overlay/SPOT1P64.f90",
-      "size_bytes": 44109,
-      "sha256": "c097c482e2d9ab17b5252508cbe496091e9d2fa87628b8500981b86b14e49d21",
+      "size_bytes": 45742,
+      "sha256": "19ebc97833a32b1c863cc0b52863c843a1941750a9a0dcc8b316998ddca37447",
       "destination": "overlay/SPOT1P64.f90",
       "role": "dragon_overlay",
       "object": "SPOT1P64.o",
@@ -13938,7 +13947,11 @@
           "sha256": "c097c482e2d9ab17b5252508cbe496091e9d2fa87628b8500981b86b14e49d21"
         }
       ],
-      "historical_source_content_verified": true
+      "historical_source_content_verified": true,
+      "modified_20261126": {
+        "previous_sha256": "c097c482e2d9ab17b5252508cbe496091e9d2fa87628b8500981b86b14e49d21",
+        "reason": "AXMAT white-wall trace port (SPOT1P64) / SPOT_AXIAL_XS option (SPOASM*)"
+      }
     },
     {
       "path": "runtime/a1b2a3/overlay/B2PLNX64.f90",
@@ -14669,6 +14682,24 @@
       "role": "synthetic_io_fixture",
       "size_bytes": 1490,
       "sha256": "96da21d2e8f517e4109d585c89baae249639c64891320fec7eed9a5eaaefcae6"
+    },
+    {
+      "path": "runtime/a1b2a3/overlay/SPOF64_AXMAT_WHITE.f",
+      "size_bytes": 8307,
+      "sha256": "d7eaa328173aa7317eebcf6646a986c5d84e713f97bc6343e2af9563c45d22de",
+      "destination": "overlay/SPOF64_AXMAT_WHITE.f",
+      "role": "dragon_overlay",
+      "object": "SPOF64_AXMAT_WHITE.o",
+      "added_20261126": "src/SPOF64.f plus the 2026-10-04 conditional AXMAT white marker read"
+    },
+    {
+      "path": "runtime/a1b2a3/tools/axmat_white_trace_model.f90",
+      "size_bytes": 3701,
+      "sha256": "5ff57deb56ffec2ed74fd7efe023e5245432fbee6c42abc7ddba7dd9b7d01adc",
+      "destination": "overlay/axmat_white_trace_model.f90",
+      "role": "dragon_overlay",
+      "object": "axmat_white_trace_model.o",
+      "added_20261126": "AXMAT_WHITE_TRACE_MOD linked into Dragon (previously only into white_tracking)"
     }
   ],
   "dragon_link_order": [
@@ -14731,6 +14762,8 @@
     "overlay/SPOOPP64.o",
     "overlay/SPOT1P64.o",
     "overlay/B2PLNX64.o",
+    "overlay/axmat_white_trace_model.o",
+    "overlay/SPOF64_AXMAT_WHITE.o",
     "src/libDragon.a",
     "Trivac/src/libTrivac.a",
     "Utilib/src/libUtilib.a",
@@ -14748,9 +14781,10 @@
     "source_rows": 1483,
     "unique_source_files": 1474,
     "source_bytes_counting_rows": 14577683,
-    "explicit_dragon_overlay_objects": 67,
+    "explicit_dragon_overlay_objects": 69,
     "base_source_rows": 1411,
-    "overlay_historical_source_content_pins_matched": 67
+    "overlay_historical_source_content_pins_matched": 67,
+    "note_20261126": "69 overlays = the 67 historically pinned overlays (three of them edited on 2026-11-26) plus SPOF64_AXMAT_WHITE and axmat_white_trace_model; overlay_historical_source_content_pins_matched refers to the original 67."
   },
   "build_policy": {
     "transport_executed": false,
@@ -14761,5 +14795,11 @@
     "openmp": false,
     "hdf5": false,
     "floating_point_contract": "off"
-  }
+  },
+  "changes": [
+    {
+      "date": "2026-11-26",
+      "summary": "Port the conditional AXMAT white-wall angular trace into the A1-B2-A3 successor Dragon (69 overlays, 73 link items) and add the SPOT_AXIAL_XS option (TC default, PN previous behaviour) to SPOASMP64/SPOASMG64."
+    }
+  ]
 }
