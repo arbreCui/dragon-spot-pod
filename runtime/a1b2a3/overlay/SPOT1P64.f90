@@ -417,6 +417,12 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
   ! when SPOF64 found the AXMAT-WHITE/AXMAT-W-P track markers.
   use AXMAT_WHITE_TRACE_MOD, only: AXMAT_WHITE_ON,AXMAT_WHITE_ROW, &
     AXMAT_WHITE_PERIMETER,AXMAT_WHITE_KERNEL,AXMAT_WHITE_NOTE
+  ! 2026-11-26: opt-in AAA round-42 wall-incident reconstruction, ported from
+  ! validation/axial_material/aaa_wall_reconstruction.patch. Active only with
+  ! SPOT_AAA_WALL_TRACE=reconstructed and the AXMAT white markers; otherwise
+  ! the solver path is unchanged.
+  use AAA_WALL_RECONSTRUCTION, only: AAA_WALL_AMPLITUDE,AAA_WALL_DIRECTION, &
+    AAA_WALL_SELECTED,AAA_WALL_ODD_KERNEL,AAA_WALL_TARGET_GAINS,AAA_WALL_CAPTURE,AAA_WALL_OBSERVE
   implicit none
   integer, parameter :: dp=kind(1.0d0)
 
@@ -447,7 +453,13 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
   integer :: white_info,white_env_len,white_env_status
   character(len=8) :: white_ends
   double precision, allocatable :: white_angle(:,:),white_mode(:,:)
+  logical :: reconstructed_wall
+  logical, save :: reconstruction_noted=.false.
+  double precision, allocatable :: odd_wall(:,:),wall_gain(:)
+  double precision :: direction_scale
 
+  reconstructed_wall=AAA_WALL_SELECTED(AXMAT_WHITE_ON)
+  direction_scale=1.0d0
   if (ielem /= 1 .or. ischm /= 1) &
     call XABORT('SPOT1P: ONLY CONSTANT DIAMOND SPATIAL APPROXIMATION IS SUPPORTED.')
   if (lfixup) &
@@ -544,6 +556,12 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
     call AXMAT_WHITE_KERNEL(real(du,dp),real(w,dp), &
       AXMAT_WHITE_PERIMETER,vtot,white_angle,white_info)
     if (white_info /= 0) call XABORT('AXMAT WHITE: INVALID ANGULAR KERNEL.')
+    if (reconstructed_wall) then
+      if (nfloor/=48 .or. npq/=32 .or. abs(sum(real(vol1d,dp))-150.0d0)>1.0d-7) &
+        call XABORT('AAA WHITE: RECONSTRUCTION REQUIRES H150 NZ48 SN32.')
+      allocate(odd_wall(npq,npq),wall_gain(nfloor))
+      call AAA_WALL_ODD_KERNEL(du,opposite,AXMAT_WHITE_PERIMETER,vtot,odd_wall)
+    endif
     do b=1,nmode
       do a=1,nmode
         white_mode(a,b)=real(basis(AXMAT_WHITE_ROW,a),dp)* &
@@ -657,7 +675,9 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
     enddo
   enddo separability
   use_factor_cache=.false.
-  if ((.not.translation).and.diagonal_basis.and.mode_separable) &
+  ! The cached factors belong to immutable operators; the reconstructed wall
+  ! term depends on the current group's RHS, so it never reads or fills them.
+  if ((.not.reconstructed_wall).and.(.not.translation).and.diagonal_basis.and.mode_separable) &
     call SPOT1P64_CACHE_PREPARE(igroup,nmode,use_factor_cache)
 
   do n=1,npq
@@ -682,15 +702,22 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
     if (ncode(2) == 7) albedo_right=0.0d0
   endif
 
-  call SPOT1P64_R1_TRY(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, &
-    lfixup,translation,mat1d,mat,ncode,opposite,vol1d,total,sgas,basis,vol2d,zcode,du,w,pl, &
-    radial2d,mass_m,total_m,radial_m,scat_m,mn,dn,albedo_left,albedo_right,generic_candidate,generic_hit)
+  if (reconstructed_wall) then
+    generic_candidate=.false.
+    generic_hit=.false.
+  else
+    call SPOT1P64_R1_TRY(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, &
+      lfixup,translation,mat1d,mat,ncode,opposite,vol1d,total,sgas,basis,vol2d,zcode,du,w,pl, &
+      radial2d,mass_m,total_m,radial_m,scat_m,mn,dn,albedo_left,albedo_right,generic_candidate,generic_hit)
+  endif
 
   if (.not.translation) then
     ! Solve the two-point boundary-value problem directly.  The block
     ! tridiagonal system is algebraically identical to diamond differencing
     ! but remains stable when the axial mesh is refined.
-    if (mode_separable) then
+    if (reconstructed_wall) then
+      call solve_reconstructed_wall()
+    else if (mode_separable) then
       do a=1,nmode
         call boundary_solve(a,a,face,cell,albedo_left,albedo_right)
       enddo
@@ -707,6 +734,14 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
     else
       call translation_solve(1,nmode,face,cell,albedo_left,albedo_right)
     endif
+  endif
+
+  if (AAA_WALL_CAPTURE.and.AXMAT_WHITE_ON) then
+    if (.not.allocated(wall_gain)) then
+      allocate(wall_gain(nfloor))
+      wall_gain=1.0d0
+    endif
+    call AAA_WALL_OBSERVE(cell(:,1,:),face(:,1,:),wall_gain)
   endif
 
   modal_flux=0.0d0
@@ -753,11 +788,49 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
       any(.not.ieee_is_finite(xnei))) &
     call XABORT('SPOT1P: NON-FINITE RECONSTRUCTED SOLUTION.')
 
+  if (reconstructed_wall.and..not.reconstruction_noted) then
+    write(6,'(A)') 'AAA-WALL-RECONSTRUCTED ACTIVE'
+    reconstruction_noted=.true.
+  endif
+
   deallocate(opposite,modal_cour,modal_flux,cell,face)
   deallocate(dn,mn,source_m,scat_m,radial_m,total_m,mass_m,weight)
   return
 
 contains
+
+  subroutine solve_reconstructed_wall()
+    double precision :: ceiling(nfloor),target(nfloor),side_basis
+    logical :: positive
+    integer :: phase,iteration,direction
+    side_basis=real(basis(AXMAT_WHITE_ROW,1),dp)
+    if (side_basis==0.0d0) call XABORT('AAA WHITE: ZERO OUTER SODIUM TRACE.')
+    if (any(basis(:,1)*side_basis<=0.0d0)) call XABORT('AAA WHITE: EXPECTED SINGLE-SIGNED RADIAL BASIS.')
+    ceiling=AAA_WALL_AMPLITUDE
+    wall_gain=ceiling
+    do phase=1,2
+      ! First obtain the admissible trace amplitude on this very RHS with
+      ! the original azimuth. Then apply the measured directional response;
+      ! the second solve may only tighten a new positivity constraint.
+      direction_scale=1.0d0
+      if (phase==2) direction_scale=AAA_WALL_DIRECTION
+      do iteration=1,40
+        call boundary_solve(1,1,face,cell,albedo_left,albedo_right)
+        call AAA_WALL_TARGET_GAINS(cell(:,1,:),side_basis,opposite,ceiling,wall_gain,target,positive)
+        if (maxval(abs(wall_gain-target))<2.0d-12 .and. positive) exit
+        wall_gain=target
+      enddo
+      if (iteration>40) call XABORT('AAA WHITE: GROUP/LAYER TRACE LIMIT DID NOT CONVERGE.')
+      ceiling=wall_gain
+    enddo
+    do direction=1,npq
+      if (du(direction)>0.0) then
+        if (any(side_basis*face(direction,1,2:)<0.0d0)) call XABORT('AAA WHITE: NEGATIVE FACE FLUX.')
+      else
+        if (any(side_basis*face(direction,1,:nfloor)<0.0d0)) call XABORT('AAA WHITE: NEGATIVE FACE FLUX.')
+      endif
+    enddo
+  end subroutine solve_reconstructed_wall
 
   subroutine boundary_solve(first_mode,last_mode,face_flux,cell_flux, &
                             left_albedo,right_albedo)
@@ -868,8 +941,12 @@ contains
               enddo
               kvalue=kvalue+mn(in,1)*radial_m(ia,ib,iz)*dn(1,jn)
               ! Conditional constant side trace: conservative angular exchange.
-              if (AXMAT_WHITE_ON) kvalue=kvalue+ &
-                white_mode(ia,ib)*white_angle(in,jn)
+              if (reconstructed_wall) then
+                kvalue=kvalue+white_mode(ia,ib)*direction_scale* &
+                  (white_angle(in,jn)+(wall_gain(iz)-1.0d0)*odd_wall(in,jn))
+              else if (AXMAT_WHITE_ON) then
+                kvalue=kvalue+white_mode(ia,ib)*white_angle(in,jn)
+              endif
               if (du(in) > 0.0) then
                 lower(ir,ic,block+1)=0.5d0*h*kvalue
                 diagonal(ir,ic,block+1)=0.5d0*h*kvalue

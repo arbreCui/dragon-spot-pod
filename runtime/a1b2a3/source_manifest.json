@@ -13876,8 +13876,8 @@
     },
     {
       "path": "runtime/a1b2a3/overlay/SPOT1P64.f90",
-      "size_bytes": 46615,
-      "sha256": "1bc9b570c0a4169648b1c4ffb777297243bcc1f821ecdad212567806edf72fb4",
+      "size_bytes": 50154,
+      "sha256": "2891d057cc93b25c1f6fb8b67cf05832580c43af9be4c819881017bae02c716e",
       "destination": "overlay/SPOT1P64.f90",
       "role": "dragon_overlay",
       "object": "SPOT1P64.o",
@@ -13950,7 +13950,7 @@
       "historical_source_content_verified": true,
       "modified_20261126": {
         "previous_sha256": "c097c482e2d9ab17b5252508cbe496091e9d2fa87628b8500981b86b14e49d21",
-        "reason": "AXMAT white-wall trace port (SPOT1P64) / SPOT_AXIAL_XS option (SPOASM*); SPOT_AXMAT_WHITE_ENDS=REFL scope option"
+        "reason": "AXMAT white-wall trace port (SPOT1P64) / SPOT_AXIAL_XS option (SPOASM*); SPOT_AXMAT_WHITE_ENDS=REFL scope option; opt-in AAA round-42 wall-incident reconstruction (SPOT_AAA_WALL_TRACE=reconstructed)"
       }
     },
     {
@@ -14700,6 +14700,20 @@
       "role": "dragon_overlay",
       "object": "axmat_white_trace_model.o",
       "added_20261126": "AXMAT_WHITE_TRACE_MOD linked into Dragon (previously only into white_tracking)"
+    },
+    {
+      "path": "runtime/a1b2a3/overlay/aaa_wall_reconstruction.f90",
+      "size_bytes": 3552,
+      "sha256": "2cbd0e073c41fb0a7b5a65f5253c3957cbbec3021a0820aaecd89b66ca9345af",
+      "destination": "overlay/aaa_wall_reconstruction.f90",
+      "role": "dragon_overlay",
+      "object": "aaa_wall_reconstruction.o",
+      "origin": {
+        "path": "validation/axial_material/aaa_wall_reconstruction.f90",
+        "size_bytes": 3552,
+        "sha256": "2cbd0e073c41fb0a7b5a65f5253c3957cbbec3021a0820aaecd89b66ca9345af"
+      },
+      "added_20261126": "AAA round-42 wall-incident reconstruction module (constants calibrated on AAA same-model 3D MG OpenMC)"
     }
   ],
   "dragon_link_order": [
@@ -14764,6 +14778,7 @@
     "overlay/B2PLNX64.o",
     "overlay/axmat_white_trace_model.o",
     "overlay/SPOF64_AXMAT_WHITE.o",
+    "overlay/aaa_wall_reconstruction.o",
     "src/libDragon.a",
     "Trivac/src/libTrivac.a",
     "Utilib/src/libUtilib.a",
@@ -14778,13 +14793,13 @@
     "overlay/SPOBVX64.o"
   ],
   "summary": {
-    "source_rows": 1483,
-    "unique_source_files": 1474,
-    "source_bytes_counting_rows": 14577683,
-    "explicit_dragon_overlay_objects": 69,
+    "source_rows": 1484,
+    "unique_source_files": 1475,
+    "source_bytes_counting_rows": 14581235,
+    "explicit_dragon_overlay_objects": 70,
     "base_source_rows": 1411,
     "overlay_historical_source_content_pins_matched": 67,
-    "note_20261126": "69 overlays = the 67 historically pinned overlays (three of them edited on 2026-11-26) plus SPOF64_AXMAT_WHITE and axmat_white_trace_model; overlay_historical_source_content_pins_matched refers to the original 67."
+    "note_20261126": "70 overlays = the 67 historically pinned overlays (three of them edited on 2026-11-26) plus SPOF64_AXMAT_WHITE, axmat_white_trace_model and aaa_wall_reconstruction; overlay_historical_source_content_pins_matched refers to the original 67."
   },
   "build_policy": {
     "transport_executed": false,
