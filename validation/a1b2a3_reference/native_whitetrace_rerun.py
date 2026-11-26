@@ -44,6 +44,26 @@ END: ; QUIT "LIST" .
 """
 # Identical to the 2026-11-24 full run deck (validation/artifacts/a1b2a3-full-run-20261124/axial.deck).
 AXIAL = (CONTEXT / "axial.deck").read_text()
+# Warm-start variant (new deck; the original is not modified): FLU continues from a
+# converged flux object instead of the flat initial guess. Options are unchanged.
+AXIAL_WARM = """XSM_FILE AXTRACK :: FILE './axial_track.xsm' ;
+XSM_FILE MACRO :: FILE './axial_macro.xsm' ;
+XSM_FILE SYSTEM_NEXT :: FILE './initial_system.xsm' ;
+XSM_FILE AX_START :: FILE './ax_start.xsm' ;
+XSM_FILE AX_OUT :: FILE './ax_current.xsm' ;
+LINKED_LIST AX_CURRENT ;
+MODULE FLU: SPOGBAL: SPOSTATE: END: ;
+AX_CURRENT := AX_START ;
+AX_CURRENT := FLU: AX_CURRENT MACRO AXTRACK SYSTEM_NEXT ::
+  EDIT -3 TYPE K B1 SIGS EXTE 500 5.00000000E-08 REBA OFF
+  ACCE 3 0
+  UNKT 5.00000000E-08 THER 740 5.00000000E-08 ;
+AX_CURRENT := SPOGBAL: AX_CURRENT AXTRACK SYSTEM_NEXT MACRO :: ;
+AX_CURRENT := SPOSTATE: AX_CURRENT AXTRACK SYSTEM_NEXT MACRO :: ;
+AX_OUT := AX_CURRENT ;
+ECHO "CURRENT-B-CONTEXT-AXIAL-ENGINEERING-COMPLETE" ;
+END: ; QUIT "LIST" .
+"""
 
 
 def sha(path):
@@ -120,6 +140,7 @@ def main():
     ap.add_argument("label")
     ap.add_argument("--axial-xs", choices=["TC", "PN", "unset"], default="unset")
     ap.add_argument("--cap", type=float, default=1800)
+    ap.add_argument("--warm-start", type=Path, default=None, help="converged ax_current.xsm to start FLU from")
     args = ap.parse_args()
     args.runtime = args.runtime.resolve(strict=True)
     inputs, receipt = stage_inputs()
@@ -127,6 +148,8 @@ def main():
     work.mkdir(parents=False, exist_ok=False)
     for name in INPUTS:
         os.symlink(inputs / name, work / name)
+    if args.warm_start:
+        shutil.copy2(args.warm_start, work / "ax_start.xsm")     # private copy; Dragon never opens the source
     env = dict(os.environ, OMP_NUM_THREADS="1")
     env.pop("SPOT_AXIAL_XS", None)
     if args.axial_xs != "unset":
@@ -137,7 +160,9 @@ def main():
         result["initial"], text = run_dragon(args.runtime, work, INITIAL, "initial", env, args.cap)
         conv = re.findall(r"SPOASM-AXIAL-XS-CONVENTION=(\S+)", text)
         result["axial_xs_convention_reported"] = conv[-1] if conv else None
-        result["axial"], text = run_dragon(args.runtime, work, AXIAL, "axial", env, args.cap)
+        result["warm_start"] = None if args.warm_start is None else dict(path=str(args.warm_start), sha256=sha(args.warm_start))
+        result["axial"], text = run_dragon(args.runtime, work, AXIAL_WARM if args.warm_start else AXIAL, "axial",
+                                           env, args.cap)
         m = re.findall(r"FLU2DR-TERM OUTER-GATE=(\w+) IEXTF=\s*(\d+).*?KEFF=\s*([0-9.Ee+-]+)", text)
         result.update(outer_gate=m[-1][0], outers=int(m[-1][1]), keff=float(m[-1][2]))
         white = re.findall(r"AXMAT-WHITE-APPLY GROUP=(\d+) TRACE-FACTOR=\s*([0-9.Ee+-]+)", text)
