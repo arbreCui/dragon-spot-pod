@@ -14714,6 +14714,19 @@
         "sha256": "2cbd0e073c41fb0a7b5a65f5253c3957cbbec3021a0820aaecd89b66ca9345af"
       },
       "added_20261126": "AAA round-42 wall-incident reconstruction module (constants calibrated on AAA same-model 3D MG OpenMC)"
+    },
+    {
+      "path": "runtime/a1b2a3/overlay/FLU2DR64_CKPT.f",
+      "size_bytes": 58907,
+      "sha256": "caa29d49deac8fe210c32901c9638003c71ac7ce695434f782ae028e78cce66c",
+      "destination": "overlay/FLU2DR64_CKPT.f",
+      "role": "dragon_overlay",
+      "object": "FLU2DR64_CKPT.o",
+      "origin": {
+        "path": "src/FLU2DR64.f",
+        "sha256": "df3cfcb6c320f62afe91b6c63563173e4b510d1b142afb9baa2594d80d18db67"
+      },
+      "added_20261127": "src/FLU2DR64.f plus opt-in SPOT_AXIAL_CHECKPOINT=1 outer-cap checkpoint (no abort) for segmented continuation"
     }
   ],
   "dragon_link_order": [
@@ -14779,6 +14792,7 @@
     "overlay/axmat_white_trace_model.o",
     "overlay/SPOF64_AXMAT_WHITE.o",
     "overlay/aaa_wall_reconstruction.o",
+    "overlay/FLU2DR64_CKPT.o",
     "src/libDragon.a",
     "Trivac/src/libTrivac.a",
     "Utilib/src/libUtilib.a",
@@ -14793,13 +14807,13 @@
     "overlay/SPOBVX64.o"
   ],
   "summary": {
-    "source_rows": 1484,
-    "unique_source_files": 1475,
-    "source_bytes_counting_rows": 14581235,
-    "explicit_dragon_overlay_objects": 70,
+    "source_rows": 1485,
+    "unique_source_files": 1476,
+    "source_bytes_counting_rows": 14640142,
+    "explicit_dragon_overlay_objects": 71,
     "base_source_rows": 1411,
     "overlay_historical_source_content_pins_matched": 67,
-    "note_20261126": "70 overlays = the 67 historically pinned overlays (three of them edited on 2026-11-26) plus SPOF64_AXMAT_WHITE, axmat_white_trace_model and aaa_wall_reconstruction; overlay_historical_source_content_pins_matched refers to the original 67."
+    "note_20261126": "71 overlays = the 67 historically pinned overlays (three of them edited on 2026-11-26) plus SPOF64_AXMAT_WHITE, axmat_white_trace_model aaa_wall_reconstruction and FLU2DR64_CKPT; overlay_historical_source_content_pins_matched refers to the original 67."
   },
   "build_policy": {
     "transport_executed": false,
