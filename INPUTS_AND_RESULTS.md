@@ -122,6 +122,24 @@ CE 中两端真空泄漏只值 91 pcm（反射端 k = 1.49561 ± 0.00033）。�
 
 结论：偏差不局限于界面。确定论的轴向迁移在各处都偏强（白壁迹核的侧壁各向同性化偏弱或等效），在 AAA 表现为端面逃逸偏多，在 A—B—A 表现为平面间交换偏多和 A 平面内衰减偏慢。修正方向是把 AAA 第 42 轮的壁面入射重建移植到 A1—B2—A3 路线，并为 B 平面提供方向权重。[对照汇总](validation/artifacts/a1b2a3-interface-20261126/interface_summary.json)・[逐格数据](validation/artifacts/a1b2a3-interface-20261126/compare.json)・[CE 计分](validation/artifacts/a1b2a3-interface-20261126/ce_interface_run1.json)・[对照脚本](validation/a1b2a3_reference/interface_compare.py)・[CE 脚本](validation/a1b2a3_reference/a1b2a3_interface_ce.py)
 
+### B 平面单独标定壁面常数后：A1—B2—A3 结果不变（+25 pcm），B 与 A 的常数在统计内相同（11 月 27 日）
+
+**标注：壁面常数来自蒙特卡罗标定；A 平面用 AAA 常数，B 平面用 BBB 常数，其中 B 的方向系数沿用 AAA 的 SPOT 试算曲线插值（近似）。**
+
+先恢复丢失的标定工具。重写的薄层分析（validation/axial_material/wall_strip_constants.py）用 AAA 存档 strips.tsv 逐位复现流幅常数 1.461890278197467、中间八层蒙特卡罗 E/T 0.35794872095482，块重采样 90% 区间 [1.4496, 1.4736] 与原记录 [1.4498, 1.4744] 一致。重写的多群库生成（shared_mgxs_build.py）从 AAA 工厂宏观截面重建存档 mgxs.h5，除散射表舍入（≤ 4×10⁻¹⁶）外逐数组相同；用 A1—B2—A3 宏观截面的 A 混合物重建也相同。薄层计分程序的源码已丢失，沿用存档可执行文件。
+
+BBB：用 A1—B2—A3 的 B 混合物建三层全 B 的同模型多群库，几何、计分与 AAA 相同。7 个独立种子并行，每个 60 分钟（30 个非活跃批，各得 97—99 个有效批，共 687 批）；同时用新设置跑 1 个 AAA 对照种子（92 批），流幅 1.474 [1.450, 1.502]，覆盖存档值，说明缩短的设置无偏。
+
+| 常数 | A（AAA 存档） | B（BBB，本次） | B 的 90% 区间（10 批分块） |
+|---|---:|---:|---:|
+| 三维 T/J ÷ SPOT T/J（流幅上限） | 1.461890 | 1.463770 | [1.4541, 1.4730] |
+| 中间八层蒙特卡罗 E/T | 0.357949 | 0.357493 | [0.35554, 0.35956] |
+| 方向系数 | 1.130698 | 1.129170（AAA 曲线插值；按比例缩放为 1.129257） | [1.1226, 1.1361] |
+
+B 的两个常数与 A 相差约 0.1%，在统计误差内。用 A/B 分区常数（新开关 SPOT_AAA_WALL_ZONES；不设时逐位复现原解）从借用常数的收敛解热启动，28 次外迭代、312 s 按原门槛收敛：**k = 1.4941188**，相对借用常数结果 −0.003 pcm，相对 CE **+25 pcm**；份额 16.27 / 67.47 / 16.27%，端面逃逸 0.00201、界面电流 0.00820（每 ν 裂变），与借用结果相同。把 B 常数取到 90% 区间两端各跑一次（60 分钟上限处停止，k 已稳定到 5 位）：k = 1.49402 / 1.49421，即 −4.5 / +4.0 pcm。
+
+结论：B 平面借用 A 的壁面常数不影响结果；常数统计不确定度对 k 的影响约 ±4.5 pcm。未解决的近似：B 的方向系数没有用 BBB 自己的 SPOT 试算（试算程序已丢失），而是沿用 AAA 曲线；按两种插值方式差 0.008%。[B 常数](validation/artifacts/bbb-wall-calibration-20261127/b_constants.json)・[A/B 分区结果](validation/artifacts/a1b2a3-wallrecon-20261126/recon_zones_summary.json)・[薄层分析](validation/axial_material/wall_strip_constants.py)・[多群库生成](validation/axial_material/shared_mgxs_build.py)・[BBB 驱动](validation/axial_material/bbb_strip_run.py)
+
 ### A1—B2—A3 接入 AAA 壁面入射重建后收敛：相对 CE +25 pcm，份额差 ≤ 0.2 个百分点（11 月 27 日）
 
 **标注：壁面方向权重取自 AAA 的蒙特卡罗标定，B 平面借用；端层面通量有菱形差分小负值，与基础模型一致。不是纯确定论结果。**
