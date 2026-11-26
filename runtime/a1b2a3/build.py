@@ -75,7 +75,7 @@ def check_sources(root=ROOT, manifest_path=MANIFEST):
              'source content changed: ' + str(relative))
         need(p.suffix.lower() not in ('.o', '.a', '.mod', '.dylib', '.so'), 'binary build input')
     overlays = [r for r in manifest['sources'] if r['role'] == 'dragon_overlay']
-    need(len(overlays) == 70, 'the selected 70 overlay objects are required')
+    need(len(overlays) == 71, 'the selected 71 overlay objects are required')
     objects = []
     for row in overlays:
         obj = clean_relative(row['object'])
@@ -84,8 +84,8 @@ def check_sources(root=ROOT, manifest_path=MANIFEST):
     archives = ['src/libDragon.a', 'Trivac/src/libTrivac.a',
                 'Utilib/src/libUtilib.a', 'Ganlib/src/libGanlib.a']
     link = [str(clean_relative(p)) for p in manifest['dragon_link_order']]
-    need(len(link) == 74 and len(set(link)) == 74 and set(link) == set(objects + archives),
-         'link order must contain exactly the fresh 70 objects and four staged archives')
+    need(len(link) == 75 and len(set(link)) == 75 and set(link) == set(objects + archives),
+         'link order must contain exactly the fresh 71 objects and four staged archives')
     return manifest
 
 
