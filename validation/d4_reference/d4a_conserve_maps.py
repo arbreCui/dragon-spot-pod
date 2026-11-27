@@ -27,12 +27,16 @@ def main():
     ap.add_argument("--first", type=int, default=21)
     ap.add_argument("--last", type=int, default=30)
     ap.add_argument("--start-parent", type=Path, default=None)
-    ap.add_argument("--mode", choices=["1", "3"], default="1",
+    ap.add_argument("--mode", choices=["1", "3", "action"], default="1",
                     help="1: b1-shape closure; 3: per-zone coefficient shift from the parent field")
     ap.add_argument("--prefix", default=None, help="work directory prefix (default cons_map / cons3_map)")
     a = ap.parse_args()
-    os.environ["SPOT_D4A_RADIAL_CONSERVE"] = a.mode
-    prefix = a.prefix or ("cons_map" if a.mode == "1" else "cons3_map")
+    if a.mode == "action":
+        os.environ.pop("SPOT_D4A_RADIAL_CONSERVE", None)
+        os.environ["SPOT_D4A_RADIAL_ACTION"] = str((ROOT / "validation/artifacts/d4a-radial-closure-20261128/projected_action.txt").resolve())
+    else:
+        os.environ["SPOT_D4A_RADIAL_CONSERVE"] = a.mode
+    prefix = a.prefix or {"1": "cons_map", "3": "cons3_map", "action": "act_map"}[a.mode]
     if a.start_parent is not None:
         parent = a.start_parent.resolve()
     elif a.first > 21:
@@ -62,7 +66,7 @@ def main():
         k = [x for x in text.split() if x.startswith("KEFF=")]
         gate = (work / "gate.log").read_text()
         entry = dict(map=n, status=status, seconds=time.monotonic() - t0,
-                     conserve_active=("D4A-RADIAL-CONSERVE" in text), gate_tail=gate.splitlines()[-6:])
+                     conserve_active=("D4A-RADIAL-CONSERVE" in text or "D4A-RADIAL-ACTION ACTIVE" in text), gate_tail=gate.splitlines()[-6:])
         log.append(entry)
         print(json.dumps(entry), flush=True)
         (SERIES / f"{prefix}s_progress.json").write_text(json.dumps(log, indent=1) + "\n")
