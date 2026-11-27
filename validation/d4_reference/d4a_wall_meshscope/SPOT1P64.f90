@@ -332,9 +332,10 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
     wall_option_read=.true.
   endif
   if (wall_region /= 0) then
-    ! 2026-11-27 mesh-scope variant: any uniform mesh of 3k >= 12 cells over 150 cm (the wall
+    ! 2026-11-27 mesh-scope variant: any uniform mesh of 3k >= 12 cells over 150 cm and (2026-11-28)
+    ! any POD rank up to the snapshot count or full rank (the wall
     ! operator is per unit volume and identical in every floor); all other checks unchanged.
-    if (nreg2d /= 132 .or. nfloor < 12 .or. mod(nfloor,3) /= 0 .or. (nmode /= 2 .and. nmode /= nreg2d) .or. &
+    if (nreg2d /= 132 .or. nfloor < 12 .or. mod(nfloor,3) /= 0 .or. (nmode < 1 .or. (nmode > nsnap .and. nmode /= nreg2d)) .or. &
         npq /= 8 .or. nsnap /= 3 .or. nmat /= 18 .or. nsct /= 3 .or. any(ncode /= 1) .or. &
         any(zcode /= 0.0) .or. any(abs(dble(vol1d)-150.0d0/dble(nfloor)) > 1.0d-5)) &
       call XABORT('D4A-WALL-P1: INCOMPATIBLE D4-A SYSTEM.')
