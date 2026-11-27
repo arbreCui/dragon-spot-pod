@@ -69,6 +69,7 @@ def main():
     ap.add_argument("--rss-cap-gib", type=float, default=3.5)
     ap.add_argument("--eps", default="2.0E-6")
     ap.add_argument("--label", default="")
+    ap.add_argument("--runtime", type=Path, default=SERIES / "runtime/Dragon")
     a = ap.parse_args()
     if a.nz % 3:
         raise SystemExit("NZ must be a multiple of 3")
@@ -85,7 +86,7 @@ def main():
                SPOT_D4A_WALL_P1=str((SERIES / "wall_p1.dat").resolve()))
     t0, peak, code = time.monotonic(), 0, None
     with (work / "probe.x2m").open("rb") as stdin, (work / "probe.log").open("xb") as out:
-        proc = subprocess.Popen([str(SERIES / "runtime/Dragon")], cwd=work, stdin=stdin, stdout=out,
+        proc = subprocess.Popen([str(a.runtime.resolve(strict=True))], cwd=work, stdin=stdin, stdout=out,
                                 stderr=subprocess.STDOUT, env=env, start_new_session=True)
         while True:
             try:
@@ -100,7 +101,7 @@ def main():
                     code = "killed"
                     break
     text = (work / "probe.log").read_text(errors="replace")
-    res = dict(nz=a.nz, dz_cm=dz, eps=a.eps, exit=code, seconds=time.monotonic() - t0, peak_rss_mib=peak / 2**20,
+    res = dict(runtime=str(a.runtime), nz=a.nz, dz_cm=dz, eps=a.eps, exit=code, seconds=time.monotonic() - t0, peak_rss_mib=peak / 2**20,
                normal_end="normal end of execution" in text.lower())
     m = re.findall(r"D4A-MAP20-MESH-K\s+([0-9.Ee+-]+)", text)
     if m:
