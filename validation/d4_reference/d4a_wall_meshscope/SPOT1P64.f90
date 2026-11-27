@@ -252,6 +252,8 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
   double precision, allocatable :: wall_modes(:,:),wall_angles(:,:)
   double precision :: mu2_norm
   logical, save :: conserve_read=.false.,radial_conserve=.false.,radial_conserve_flux=.false.,radial_conserve_file=.false.
+  logical, save :: radial_action_on=.false.
+  double precision, allocatable, save :: radial_action(:,:,:,:,:,:)
   double precision, save :: lambda_zone(3,370)=0.0d0
   character(len=1024) :: lambda_path
   integer :: lambda_unit
@@ -467,6 +469,24 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
       radial_conserve=(conserve_status==0 .and. conserve_value(1:1)=='1')
       radial_conserve_flux=(conserve_status==0 .and. conserve_value(1:1)=='2')
       radial_conserve_file=(conserve_status==0 .and. conserve_value(1:1)=='3')
+      ! 2026-11-28 opt-in conservative radial operator: SPOT_D4A_RADIAL_ACTION names a file with
+      ! the reference closed-white directional radial action projected on the rank-2 basis,
+      ! A(n,a,m,b,zone,group) (n fastest).  It replaces the local-coefficient radial term
+      ! mn*radial_m*dn; its angular/regional column sums vanish, so the net radial exchange
+      ! is zero for any flux.  The wall-P1 term is unchanged.  Unset: unchanged.
+      call get_environment_variable('SPOT_D4A_RADIAL_ACTION',lambda_path,status=conserve_status)
+      if (conserve_status==0) then
+        if (npq/=8 .or. nmode/=2 .or. nsnap/=3) call XABORT('SPOT1P: RADIAL ACTION SCOPE (SN8, RANK 2, 3 ZONES).')
+        allocate(radial_action(8,2,8,2,3,370))
+        open(newunit=lambda_unit,file=trim(lambda_path),status='old',action='read',iostat=conserve_status)
+        if (conserve_status/=0) call XABORT('SPOT1P: CANNOT OPEN RADIAL ACTION FILE.')
+        read(lambda_unit,*,iostat=conserve_status) radial_action
+        close(lambda_unit)
+        if (conserve_status/=0 .or. any(.not.ieee_is_finite(radial_action))) &
+          call XABORT('SPOT1P: INVALID RADIAL ACTION FILE.')
+        radial_action_on=.true.
+        write(6,'(A,A)') 'D4A-RADIAL-ACTION ACTIVE ',trim(lambda_path)
+      endif
       if (radial_conserve_file) then
         ! Mode 3 (2026-11-28): fixed per-group, per-zone uniform shift of the local radial
         ! coefficient, lambda(g,zone) = sum V c phi / sum V phi over the zone of a given
@@ -817,7 +837,11 @@ contains
               do il=1,nsct
                 kvalue=kvalue-mn(in,il)*scat_m(ia,ib,il,iz)*dn(il,jn)
               enddo
-              kvalue=kvalue+mn(in,1)*radial_m(ia,ib,iz)*dn(1,jn)
+              if (radial_action_on) then
+                kvalue=kvalue+radial_action(in,ia,jn,ib,mat1d(iz),igroup)
+              else
+                kvalue=kvalue+mn(in,1)*radial_m(ia,ib,iz)*dn(1,jn)
+              endif
               if (wall_region /= 0) kvalue=kvalue+wall_modes(ia,ib)*wall_angles(in,jn)
               if (du(in) > 0.0) then
                 lower(ir,ic,block+1)=0.5d0*h*kvalue
@@ -1051,8 +1075,12 @@ contains
                 amat(ir,ic)=amat(ir,ic)-h*mn(in,il)* &
                   scat_m(ia,ib,il,iz)*dn(il,jn)
               enddo
-              amat(ir,ic)=amat(ir,ic)+h*mn(in,1)* &
-                radial_m(ia,ib,iz)*dn(1,jn)
+              if (radial_action_on) then
+                amat(ir,ic)=amat(ir,ic)+h*radial_action(in,ia,jn,ib,mat1d(iz),igroup)
+              else
+                amat(ir,ic)=amat(ir,ic)+h*mn(in,1)* &
+                  radial_m(ia,ib,iz)*dn(1,jn)
+              endif
               if (wall_region /= 0) amat(ir,ic)=amat(ir,ic)+h*wall_modes(ia,ib)*wall_angles(in,jn)
             enddo
             ic=(ib-first_mode)*npq+in
