@@ -19,7 +19,7 @@ from snapshot_control_preflight import _open_xsm  # noqa: E402
 NG = 370
 
 
-def main(run):
+def main(run, lambda_out=None):
     run = Path(run)
     with _open_xsm(run / "track.xsm") as t:
         key = vector(t, t.root, "KEYFLX", 1) - 1
@@ -63,7 +63,17 @@ def main(run):
                net_band_1_100=float(net[:100].sum() / prod), first_order_pcm=float(-1e5 * net.sum() / prod))
     (run / "radial_net.json").write_text(json.dumps(res, indent=1) + "\n")
     print(json.dumps(res))
+    if lambda_out:
+        # per-group, per-zone uniform coefficient shift that zeroes this field's net exchange
+        lam = np.zeros((NG, 3))
+        for z in range(3):
+            sel = mat1d == z
+            num = np.einsum("gil,il,gil->g", c[:, :, sel], (V * mask)[:, sel], P[:, :, sel])
+            den = np.einsum("il,gil->g", (V * mask)[:, sel], P[:, :, sel])
+            lam[:, z] = np.where(den > 0, num / np.where(den > 0, den, 1.0), 0.0)
+        Path(lambda_out).write_text("\n".join(" ".join(f"{v:.17e}" for v in row) for row in lam) + "\n")
+        print("lambda file", lambda_out, "max |lambda|", float(np.abs(lam).max()))
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)
