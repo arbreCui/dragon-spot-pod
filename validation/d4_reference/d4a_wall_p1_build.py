@@ -25,13 +25,13 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def build(output):
+def build(output, kernel=None):
     expected = json.loads((PROBE / "input_identity.json").read_text())
     base_sha = digest(BASE)
     if base_sha != json.loads((PROBE / "experiment_status.json").read_text())["candidate_sha256"]:
         raise ValueError("The scattering-repair build is not the map-9 binary")
     main = ROOT / "src/DRAGON.o"
-    kernel = ROOT / "src/SPOT1P64.f90"
+    kernel = Path(kernel) if kernel else ROOT / "src/SPOT1P64.f90"
     for path in [main, *LIBS]:
         if digest(path) != expected["protected"][f"${SPOT_ROOT}/{path.relative_to(ROOT)}"]:
             raise ValueError(f"Map-9 link input changed: {path}")
@@ -72,4 +72,6 @@ def build(output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=CASE / "runtime")
-    print(json.dumps(build(parser.parse_args().output), indent=2))
+    parser.add_argument("--kernel", type=Path, default=None, help="alternative SPOT1P64.f90 (default src/)")
+    a = parser.parse_args()
+    print(json.dumps(build(a.output, a.kernel), indent=2))
