@@ -1,0 +1,58 @@
+"""Coupled D4-A Picard maps from CLOSED/20 with the opt-in conservative radial closure in the axial half.
+
+Each map = the existing d4a_wall_picard_step stages: cached radial step (native response tables,
+8 threads) and the axial step with the given runtime (SPOT_D4A_RADIAL_CONSERVE=1 is set here) and the
+unchanged wall-P1 input, followed by the native close and convergence gate.  Work directories are
+d4a-wall-p1-20261121/cons_map<N> (the cached radial tables are located relative to the series).
+
+  python3 d4a_conserve_maps.py --runtime DRAGON --first 21 --last 30
+"""
+import argparse
+import json
+import os
+from pathlib import Path
+import sys
+import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import d4a_wall_picard_step as step  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[2]
+SERIES = ROOT / "validation/artifacts/d4a-wall-p1-20261121"
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--runtime", type=Path, required=True)
+    ap.add_argument("--first", type=int, default=21)
+    ap.add_argument("--last", type=int, default=30)
+    ap.add_argument("--start-parent", type=Path, default=SERIES / "map20")
+    a = ap.parse_args()
+    os.environ["SPOT_D4A_RADIAL_CONSERVE"] = "1"
+    parent = a.start_parent.resolve()
+    if a.first > 21:
+        parent = (SERIES / f"cons_map{a.first - 1}").resolve()
+    log = []
+    for n in range(a.first, a.last + 1):
+        work = SERIES / f"cons_map{n}"
+        t0 = time.monotonic()
+        if not work.exists():
+            step.radial(work, parent, "cached", 8)
+        if not (work / "gate.log").exists():
+            step.axial(work, a.runtime.resolve(strict=True), (SERIES / "wall_p1.dat").resolve())
+        status = step.gate_status(work)
+        text = (work / "axial.log").read_text(errors="replace")
+        k = [x for x in text.split() if x.startswith("KEFF=")]
+        gate = (work / "gate.log").read_text()
+        entry = dict(map=n, status=status, seconds=time.monotonic() - t0,
+                     conserve_active="D4A-RADIAL-CONSERVE ACTIVE" in text, gate_tail=gate.splitlines()[-6:])
+        log.append(entry)
+        print(json.dumps(entry), flush=True)
+        (SERIES / "cons_maps_progress.json").write_text(json.dumps(log, indent=1) + "\n")
+        if status == "VALID_MET":
+            break
+        parent = work.resolve()
+
+
+if __name__ == "__main__":
+    main()
