@@ -26,16 +26,19 @@ def main():
     ap.add_argument("--runtime", type=Path, required=True)
     ap.add_argument("--first", type=int, default=21)
     ap.add_argument("--last", type=int, default=30)
-    ap.add_argument("--start-parent", type=Path, default=SERIES / "map20")
+    ap.add_argument("--start-parent", type=Path, default=None)
     ap.add_argument("--mode", choices=["1", "3"], default="1",
                     help="1: b1-shape closure; 3: per-zone coefficient shift from the parent field")
     ap.add_argument("--prefix", default=None, help="work directory prefix (default cons_map / cons3_map)")
     a = ap.parse_args()
     os.environ["SPOT_D4A_RADIAL_CONSERVE"] = a.mode
     prefix = a.prefix or ("cons_map" if a.mode == "1" else "cons3_map")
-    parent = a.start_parent.resolve()
-    if a.first > 21:
+    if a.start_parent is not None:
+        parent = a.start_parent.resolve()
+    elif a.first > 21:
         parent = (SERIES / f"{prefix}{a.first - 1}").resolve()
+    else:
+        parent = (SERIES / "map20").resolve()
     log = []
     for n in range(a.first, a.last + 1):
         work = SERIES / f"{prefix}{n}"
