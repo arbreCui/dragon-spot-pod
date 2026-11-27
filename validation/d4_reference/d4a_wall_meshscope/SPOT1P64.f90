@@ -251,7 +251,10 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
   logical, save :: wall_option_read=.false.
   double precision, allocatable :: wall_modes(:,:),wall_angles(:,:)
   double precision :: mu2_norm
-  logical, save :: conserve_read=.false.,radial_conserve=.false.
+  logical, save :: conserve_read=.false.,radial_conserve=.false.,radial_conserve_flux=.false.
+  double precision, allocatable, save :: conserve_amp(:,:,:)
+  logical, allocatable, save :: conserve_have(:)
+  double precision :: conserve_mb(nmode),conserve_mm(nmode,nmode),conserve_a(nmode),conserve_den,conserve_lambda
   character(len=8) :: conserve_value
   integer :: conserve_status
   double precision :: conserve_s(nmode),conserve_mass(nmode),conserve_m1
@@ -459,8 +462,51 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
     if (.not.conserve_read) then
       call get_environment_variable('SPOT_D4A_RADIAL_CONSERVE',conserve_value,status=conserve_status)
       radial_conserve=(conserve_status==0 .and. conserve_value(1:1)=='1')
+      radial_conserve_flux=(conserve_status==0 .and. conserve_value(1:1)=='2')
       if (radial_conserve) write(6,'(A)') 'D4A-RADIAL-CONSERVE ACTIVE'
+      if (radial_conserve_flux) write(6,'(A)') 'D4A-RADIAL-CONSERVE FLUX-WEIGHTED ACTIVE'
       conserve_read=.true.
+    endif
+    if (radial_conserve_flux) then
+      ! Mode 2 (2026-11-28): uniform shift of the local coefficient in each floor,
+      ! c_i -> c_i - lambda, lambda = sum_b s_b A_b / sum_b m_b A_b, where A_b are the
+      ! modal amplitudes of this group and floor from the previous call (mode 1 only
+      ! on the first call).  At the fixed point the net exchange of the reconstructed
+      ! flux is exactly zero, and a net gain is removed as extra removal proportional
+      ! to the local flux, so no region flux is driven negative by the correction.
+      if (.not.allocated(conserve_amp)) then
+        allocate(conserve_amp(nmode,nfloor,370),conserve_have(370))
+        conserve_have=.false.
+      endif
+      if (size(conserve_amp,1)/=nmode .or. size(conserve_amp,2)/=nfloor .or. igroup>370) &
+        call XABORT('SPOT1P: CONSERVE STATE SHAPE CHANGED.')
+      do ifloor=1,nfloor
+        isnap=mat1d(ifloor)
+        conserve_s=0.0d0
+        conserve_mb=0.0d0
+        conserve_mm=0.0d0
+        do i=1,nreg2d
+          if (mat(ifloor,i) == 0) cycle
+          wi=weight(i)
+          do b=1,nmode
+            conserve_s(b)=conserve_s(b)+wi*radial2d(i,isnap)*real(basis(i,b),dp)
+            conserve_mb(b)=conserve_mb(b)+wi*real(basis(i,b),dp)
+            do a=1,nmode
+              conserve_mm(a,b)=conserve_mm(a,b)+wi*real(basis(i,a),dp)*real(basis(i,b),dp)
+            enddo
+          enddo
+        enddo
+        conserve_a=0.0d0
+        if (conserve_have(igroup)) then
+          conserve_a=conserve_amp(:,ifloor,igroup)
+        else
+          conserve_a(1)=1.0d0
+        endif
+        conserve_den=dot_product(conserve_mb,conserve_a)
+        if (conserve_den == 0.0d0) call XABORT('SPOT1P: ZERO FLUX IN CONSERVE SHIFT.')
+        conserve_lambda=dot_product(conserve_s,conserve_a)/conserve_den
+        radial_m(:,:,ifloor)=radial_m(:,:,ifloor)-conserve_lambda*conserve_mm
+      enddo
     endif
     if (radial_conserve) then
       do ifloor=1,nfloor
@@ -565,6 +611,10 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
       enddo
     enddo
   enddo
+  if (radial_conserve_flux) then
+    conserve_amp(:,:,igroup)=transpose(modal_flux(1,:,:))
+    conserve_have(igroup)=.true.
+  endif
   modal_cour=0.0d0
   do a=1,nmode
     do iface=1,nfloor+1
