@@ -251,6 +251,10 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
   logical, save :: wall_option_read=.false.
   double precision, allocatable :: wall_modes(:,:),wall_angles(:,:)
   double precision :: mu2_norm
+  logical, save :: conserve_read=.false.,radial_conserve=.false.
+  character(len=8) :: conserve_value
+  integer :: conserve_status
+  double precision :: conserve_s(nmode),conserve_mass(nmode),conserve_m1
 
   if (ielem /= 1 .or. ischm /= 1) &
     call XABORT('SPOT1P: ONLY CONSTANT DIAMOND SPATIAL APPROXIMATION IS SUPPORTED.')
@@ -445,6 +449,41 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
         enddo
       enddo
     enddo
+    ! 2026-11-28 opt-in conservative closure (SPOT_D4A_RADIAL_CONSERVE=1): the local radial
+    ! coefficients come from snapshot shapes, so each reconstructed mode b carries a net
+    ! exchange s_b = sum_i w_i c_i b_ib /= 0.  Remove it along the fundamental radial shape:
+    ! effective exchange c_i phi_i - b_i1 sum_b (s_b/m_1) c_b, i.e.
+    ! radial_m(a,b) -= (s_b/m_1) sum_i w_i b_ia b_i1, so that the net radial exchange of any
+    ! reconstructed flux is exactly zero.  Unset: unchanged.
+    if (.not.conserve_read) then
+      call get_environment_variable('SPOT_D4A_RADIAL_CONSERVE',conserve_value,status=conserve_status)
+      radial_conserve=(conserve_status==0 .and. conserve_value(1:1)=='1')
+      if (radial_conserve) write(6,'(A)') 'D4A-RADIAL-CONSERVE ACTIVE'
+      conserve_read=.true.
+    endif
+    if (radial_conserve) then
+      do ifloor=1,nfloor
+        isnap=mat1d(ifloor)
+        conserve_s=0.0d0
+        conserve_m1=0.0d0
+        conserve_mass=0.0d0
+        do i=1,nreg2d
+          if (mat(ifloor,i) == 0) cycle
+          wi=weight(i)
+          conserve_m1=conserve_m1+wi*real(basis(i,1),dp)
+          do b=1,nmode
+            conserve_s(b)=conserve_s(b)+wi*radial2d(i,isnap)*real(basis(i,b),dp)
+            conserve_mass(b)=conserve_mass(b)+wi*real(basis(i,b),dp)*real(basis(i,1),dp)
+          enddo
+        enddo
+        if (conserve_m1 == 0.0d0) call XABORT('SPOT1P: ZERO FUNDAMENTAL MODE INTEGRAL.')
+        do b=1,nmode
+          do a=1,nmode
+            radial_m(a,b,ifloor)=radial_m(a,b,ifloor)-(conserve_s(b)/conserve_m1)*conserve_mass(a)
+          enddo
+        enddo
+      enddo
+    endif
   endif
 
   ! The boundary and local systems split by radial mode exactly whenever
