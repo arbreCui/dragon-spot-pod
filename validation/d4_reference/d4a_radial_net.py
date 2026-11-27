@@ -30,7 +30,12 @@ def main(run):
     nr = len(vol) // nz
     with _open_xsm(run / "system.xsm") as s:
         groups = directories(s, s.root, "GROUP", NG)
-        radial = np.array([vector(s, g, "RADIAL-OP64").reshape(-1, nr).astype(float) for g in groups])  # (g, zone, region)
+        def f8(d, k):
+            off, n, typ = d[k]
+            if typ != 4:
+                raise ValueError(k)
+            return np.frombuffer(s.read(off, 2 * n), "<f8")
+        radial = np.array([f8(g, "RADIAL-OP64").reshape(-1, nr) for g in groups])   # (g, zone, region)
         rank = vector(s, s.root, "POD-RANK-G", 1)
     with _open_xsm(run / "axial.xsm") as x:
         phi = np.array([np.frombuffer(x.read(a, w), "<f8")[key] for a, w, _ in list_handles(x, x.root, "FLUX64", NG)])
