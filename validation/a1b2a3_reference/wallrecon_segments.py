@@ -96,13 +96,19 @@ def main():
     ap.add_argument("--cap", type=float, default=3600)
     ap.add_argument("--rss-cap-gib", type=float, default=3.5)
     ap.add_argument("--wall-trace", choices=["reconstructed", "unset"], default="reconstructed")
+    ap.add_argument("--inputs", nargs=3, type=Path, metavar=("TRACK", "MACRO", "SYSTEM"),
+                    help="other case inputs (default: the A1-B2-A3 warm60_TC inputs)")
+    ap.add_argument("--out-root", type=Path, default=None)
     a = ap.parse_args()
     runtime = a.runtime.resolve(strict=True)
-    work = OUT / a.label
-    work.mkdir(parents=False, exist_ok=False)
-    for name in ("axial_macro.xsm", "axial_track.xsm"):
-        os.symlink((BASE / name).resolve(strict=True), work / name)
-    shutil.copy2(BASE / "initial_system.xsm", work / "initial_system.xsm")
+    root = (a.out_root or OUT).resolve()
+    work = root / a.label
+    work.mkdir(parents=True, exist_ok=False)
+    track, macro, system = a.inputs if a.inputs else (BASE / "axial_track.xsm", BASE / "axial_macro.xsm",
+                                                     BASE / "initial_system.xsm")
+    os.symlink(Path(track).resolve(strict=True), work / "axial_track.xsm")
+    os.symlink(Path(macro).resolve(strict=True), work / "axial_macro.xsm")
+    shutil.copy2(system, work / "initial_system.xsm")
     shutil.copy2(a.start, work / "ax_start.xsm")
     env = dict(os.environ, OMP_NUM_THREADS="1", SPOT_AXIAL_XS="TC", GFORTRAN_UNBUFFERED_ALL="y",
                SPOT_AXIAL_CHECKPOINT="1")                    # outer-cap iterate saved, labelled not converged
@@ -136,7 +142,7 @@ def main():
     except Exception as exc:
         res["status"] = "FAIL"
         res["error"] = str(exc)
-    (OUT / f"{a.label}.json").write_text(json.dumps(res, indent=1) + "\n")
+    (root / f"{a.label}.json").write_text(json.dumps(res, indent=1) + "\n")
     print(json.dumps({k: v for k, v in res.items() if k != "outer_k"}, indent=1))
 
 
