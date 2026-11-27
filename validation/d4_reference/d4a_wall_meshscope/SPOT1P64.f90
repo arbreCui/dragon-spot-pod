@@ -251,7 +251,10 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
   logical, save :: wall_option_read=.false.
   double precision, allocatable :: wall_modes(:,:),wall_angles(:,:)
   double precision :: mu2_norm
-  logical, save :: conserve_read=.false.,radial_conserve=.false.,radial_conserve_flux=.false.
+  logical, save :: conserve_read=.false.,radial_conserve=.false.,radial_conserve_flux=.false.,radial_conserve_file=.false.
+  double precision, save :: lambda_zone(3,370)=0.0d0
+  character(len=1024) :: lambda_path
+  integer :: lambda_unit
   double precision, allocatable, save :: conserve_amp(:,:,:)
   logical, allocatable, save :: conserve_have(:)
   double precision :: conserve_mb(nmode),conserve_mm(nmode,nmode),conserve_a(nmode),conserve_den,conserve_lambda
@@ -463,9 +466,43 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
       call get_environment_variable('SPOT_D4A_RADIAL_CONSERVE',conserve_value,status=conserve_status)
       radial_conserve=(conserve_status==0 .and. conserve_value(1:1)=='1')
       radial_conserve_flux=(conserve_status==0 .and. conserve_value(1:1)=='2')
+      radial_conserve_file=(conserve_status==0 .and. conserve_value(1:1)=='3')
+      if (radial_conserve_file) then
+        ! Mode 3 (2026-11-28): fixed per-group, per-zone uniform shift of the local radial
+        ! coefficient, lambda(g,zone) = sum V c phi / sum V phi over the zone of a given
+        ! axial field (file SPOT_D4A_RADIAL_LAMBDA, 370 x 3 values, group-major).  The
+        ! operator stays linear within a solve; refreshing lambda from the parent field at
+        ! every Picard map makes the net exchange vanish at the coupled fixed point.
+        call get_environment_variable('SPOT_D4A_RADIAL_LAMBDA',lambda_path,status=conserve_status)
+        if (conserve_status/=0) call XABORT('SPOT1P: SPOT_D4A_RADIAL_LAMBDA REQUIRED FOR MODE 3.')
+        open(newunit=lambda_unit,file=trim(lambda_path),status='old',action='read',iostat=conserve_status)
+        if (conserve_status/=0) call XABORT('SPOT1P: CANNOT OPEN RADIAL LAMBDA FILE.')
+        read(lambda_unit,*,iostat=conserve_status) lambda_zone
+        close(lambda_unit)
+        if (conserve_status/=0 .or. any(.not.ieee_is_finite(lambda_zone))) &
+          call XABORT('SPOT1P: INVALID RADIAL LAMBDA FILE.')
+        write(6,'(A,A)') 'D4A-RADIAL-CONSERVE ZONE-LAMBDA ACTIVE ',trim(lambda_path)
+      endif
       if (radial_conserve) write(6,'(A)') 'D4A-RADIAL-CONSERVE ACTIVE'
       if (radial_conserve_flux) write(6,'(A)') 'D4A-RADIAL-CONSERVE FLUX-WEIGHTED ACTIVE'
       conserve_read=.true.
+    endif
+    if (radial_conserve_file) then
+      if (igroup<1 .or. igroup>370 .or. nsnap/=3) call XABORT('SPOT1P: RADIAL LAMBDA SCOPE.')
+      do ifloor=1,nfloor
+        isnap=mat1d(ifloor)
+        conserve_mm=0.0d0
+        do i=1,nreg2d
+          if (mat(ifloor,i) == 0) cycle
+          wi=weight(i)
+          do b=1,nmode
+            do a=1,nmode
+              conserve_mm(a,b)=conserve_mm(a,b)+wi*real(basis(i,a),dp)*real(basis(i,b),dp)
+            enddo
+          enddo
+        enddo
+        radial_m(:,:,ifloor)=radial_m(:,:,ifloor)-lambda_zone(isnap,igroup)*conserve_mm
+      enddo
     endif
     if (radial_conserve_flux) then
       ! Mode 2 (2026-11-28): uniform shift of the local coefficient in each floor,
