@@ -27,28 +27,42 @@ def main():
     ap.add_argument("--first", type=int, default=21)
     ap.add_argument("--last", type=int, default=30)
     ap.add_argument("--start-parent", type=Path, default=SERIES / "map20")
+    ap.add_argument("--mode", choices=["1", "3"], default="1",
+                    help="1: b1-shape closure; 3: per-zone coefficient shift from the parent field")
+    ap.add_argument("--prefix", default=None, help="work directory prefix (default cons_map / cons3_map)")
     a = ap.parse_args()
-    os.environ["SPOT_D4A_RADIAL_CONSERVE"] = "1"
+    os.environ["SPOT_D4A_RADIAL_CONSERVE"] = a.mode
+    prefix = a.prefix or ("cons_map" if a.mode == "1" else "cons3_map")
     parent = a.start_parent.resolve()
     if a.first > 21:
-        parent = (SERIES / f"cons_map{a.first - 1}").resolve()
+        parent = (SERIES / f"{prefix}{a.first - 1}").resolve()
     log = []
     for n in range(a.first, a.last + 1):
-        work = SERIES / f"cons_map{n}"
+        work = SERIES / f"{prefix}{n}"
         t0 = time.monotonic()
         if not work.exists():
             step.radial(work, parent, "cached", 8)
         if not (work / "gate.log").exists():
+            if a.mode == "3":
+                lam = work / "lambda_inputs"
+                if not lam.exists():
+                    lam.mkdir()
+                    for dst, src in (("track.xsm", "initial_axial_track.xsm"), ("system.xsm", "candidate_system.xsm"),
+                                     ("axial.xsm", "parent_axial_closed.xsm"), ("macro.xsm", "initial_axial_macrolib.xsm")):
+                        os.symlink((work / src).resolve(strict=True), lam / dst)
+                    import d4a_radial_net
+                    d4a_radial_net.main(lam, lam / "lambda.txt")
+                os.environ["SPOT_D4A_RADIAL_LAMBDA"] = str((lam / "lambda.txt").resolve())
             step.axial(work, a.runtime.resolve(strict=True), (SERIES / "wall_p1.dat").resolve())
         status = step.gate_status(work)
         text = (work / "axial.log").read_text(errors="replace")
         k = [x for x in text.split() if x.startswith("KEFF=")]
         gate = (work / "gate.log").read_text()
         entry = dict(map=n, status=status, seconds=time.monotonic() - t0,
-                     conserve_active="D4A-RADIAL-CONSERVE ACTIVE" in text, gate_tail=gate.splitlines()[-6:])
+                     conserve_active=("D4A-RADIAL-CONSERVE" in text), gate_tail=gate.splitlines()[-6:])
         log.append(entry)
         print(json.dumps(entry), flush=True)
-        (SERIES / "cons_maps_progress.json").write_text(json.dumps(log, indent=1) + "\n")
+        (SERIES / f"{prefix}s_progress.json").write_text(json.dumps(log, indent=1) + "\n")
         if status == "VALID_MET":
             break
         parent = work.resolve()
