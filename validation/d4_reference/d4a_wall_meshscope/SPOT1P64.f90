@@ -503,6 +503,14 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
           conserve_a(1)=1.0d0
         endif
         conserve_den=dot_product(conserve_mb,conserve_a)
+        ! A lagged amplitude set with a non-positive or non-finite zone integral (e.g. a
+        ! still-zero group flux) carries no usable shape: fall back to mode 1 alone.
+        if ((.not.ieee_is_finite(conserve_den)) .or. conserve_den <= 0.0d0 .or. &
+            any(.not.ieee_is_finite(conserve_a))) then
+          conserve_a=0.0d0
+          conserve_a(1)=1.0d0
+          conserve_den=conserve_mb(1)
+        endif
         if (conserve_den == 0.0d0) call XABORT('SPOT1P: ZERO FLUX IN CONSERVE SHIFT.')
         conserve_lambda=dot_product(conserve_s,conserve_a)/conserve_den
         radial_m(:,:,ifloor)=radial_m(:,:,ifloor)-conserve_lambda*conserve_mm
