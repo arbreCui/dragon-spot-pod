@@ -26,15 +26,15 @@ ROOT = Path(__file__).resolve().parents[2]
 ART = ROOT / "validation/artifacts"
 BASE = ART / "a1b2a3-native-whitetrace-20261126/warm60_TC"
 OUT = ART / "a1b2a3-wallrecon-20261126"
-DECK = """XSM_FILE AXTRACK :: FILE './axial_track.xsm' ;
-XSM_FILE MACRO :: FILE './axial_macro.xsm' ;
+DECK = """XSM_FILE {track} :: FILE './axial_track.xsm' ;
+XSM_FILE {macro} :: FILE './axial_macro.xsm' ;
 XSM_FILE SYSTEM_NEXT :: FILE './initial_system.xsm' ;
 XSM_FILE AX_START :: FILE './ax_start.xsm' ;
 XSM_FILE AX_OUT :: FILE './ax_current.xsm' ;
 LINKED_LIST AX_CURRENT ;
 MODULE FLU: END: ;
 AX_CURRENT := AX_START ;
-AX_CURRENT := FLU: AX_CURRENT MACRO AXTRACK SYSTEM_NEXT ::
+AX_CURRENT := FLU: AX_CURRENT {macro} {track} SYSTEM_NEXT ::
   EDIT 1 TYPE K B1 SIGS EXTE {outers} 5.00000000E-08 REBA OFF
   ACCE 3 0
   UNKT 5.00000000E-08 THER 740 5.00000000E-08 ;
@@ -42,16 +42,16 @@ AX_OUT := AX_CURRENT ;
 ECHO "WALLRECON-SEGMENT-COMPLETE" ;
 END: ; QUIT "LIST" .
 """
-POST = """XSM_FILE AXTRACK :: FILE './axial_track.xsm' ;
-XSM_FILE MACRO :: FILE './axial_macro.xsm' ;
+POST = """XSM_FILE {track} :: FILE './axial_track.xsm' ;
+XSM_FILE {macro} :: FILE './axial_macro.xsm' ;
 XSM_FILE SYSTEM_NEXT :: FILE './initial_system.xsm' ;
 XSM_FILE AX_IN :: FILE './ax_current.xsm' ;
 XSM_FILE AX_OUT :: FILE './ax_final.xsm' ;
 LINKED_LIST AX_CURRENT ;
 MODULE SPOGBAL: SPOSTATE: END: ;
 AX_CURRENT := AX_IN ;
-AX_CURRENT := SPOGBAL: AX_CURRENT AXTRACK SYSTEM_NEXT MACRO :: ;
-AX_CURRENT := SPOSTATE: AX_CURRENT AXTRACK SYSTEM_NEXT MACRO :: ;
+AX_CURRENT := SPOGBAL: AX_CURRENT {track} SYSTEM_NEXT {macro} :: ;
+AX_CURRENT := SPOSTATE: AX_CURRENT {track} SYSTEM_NEXT {macro} :: ;
 AX_OUT := AX_CURRENT ;
 ECHO "WALLRECON-POST-COMPLETE" ;
 END: ; QUIT "LIST" .
@@ -99,6 +99,7 @@ def main():
     ap.add_argument("--inputs", nargs=3, type=Path, metavar=("TRACK", "MACRO", "SYSTEM"),
                     help="other case inputs (default: the A1-B2-A3 warm60_TC inputs)")
     ap.add_argument("--out-root", type=Path, default=None)
+    ap.add_argument("--names", default="MACRO,AXTRACK", help="deck object names of the macrolib and the track")
     a = ap.parse_args()
     runtime = a.runtime.resolve(strict=True)
     root = (a.out_root or OUT).resolve()
@@ -121,7 +122,7 @@ def main():
                label="wall direction weights from AAA MC calibration, B plane borrowed; end-layer face fluxes "
                      "have small diamond-difference negatives, as in the base model")
     try:
-        res["flu"], text = run(runtime, work, "segment", DECK.format(outers=a.outers), env, a.cap,
+        res["flu"], text = run(runtime, work, "segment", DECK.format(outers=a.outers, macro=a.names.split(",")[0], track=a.names.split(",")[1]), env, a.cap,
                                a.rss_cap_gib * 2**30)
         res["outer_k"] = [float(x) for x in re.findall(r"FLU2DR: BUCKLING=.*?K-EFFECTIVE\s*=\s*([0-9.Ee+-]+)", text)]
         m = re.findall(r"FLU2DR-TERM OUTER-GATE=(\w+) IEXTF=\s*(\d+).*?KEFF=\s*([0-9.Ee+-]+).*?EEXT=\s*([0-9.Ee+-]+)", text)
@@ -134,7 +135,7 @@ def main():
         res["end_layer_note_groups"] = text.count("AAA-WALL-FACE-END-LAYER-NOTE")
         res["ax_current_sha256"] = sha(work / "ax_current.xsm")
         if res.get("outer_gate") == "PASS":
-            res["post"], _ = run(runtime, work, "post", POST, env, 900, a.rss_cap_gib * 2**30)
+            res["post"], _ = run(runtime, work, "post", POST.format(macro=a.names.split(",")[0], track=a.names.split(",")[1]), env, 900, a.rss_cap_gib * 2**30)
             sys.path.append(str(ROOT / "validation/a1b2a3_reference"))
             from native_whitetrace_rerun import plane_shares
             res["plane_shares_percent"], res["min_scalar_flux"] = plane_shares(work)
