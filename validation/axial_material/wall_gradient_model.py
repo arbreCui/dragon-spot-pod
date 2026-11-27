@@ -348,6 +348,7 @@ def main():
     ap.add_argument("--weights", type=Path, help="json with per-group J weights (key 'J_group')")
     ap.add_argument("--axial", nargs=3, type=Path, metavar=("TRACK", "MACRO", "AXIAL"),
                     help="SPOT axial solution for the group pooling weights")
+    ap.add_argument("--layers", default="2,10", help="12-layer index range [lo,hi) of the pooled middle layers")
     ap.add_argument("--fine", action="store_true", help="n_az 48, spacing 0.004, 12 polar (default 24/0.008/8)")
     ap.add_argument("--wall-quad", default="24,48,16", help="wall points, in-plane angles, polar points")
     ap.add_argument("--json", type=Path)
@@ -376,7 +377,7 @@ def main():
                quadrature=dict(fine=a.fine, wall=a.wall_quad))
     w = None
     if a.axial:
-        w, kax = group_currents(*a.axial)
+        w, kax = group_currents(*a.axial, layers=tuple(int(x) for x in a.layers.split(",")))
         res["weights_source"] = [str(x) for x in a.axial]
         res["J_group"] = w.tolist()
     elif a.weights:
