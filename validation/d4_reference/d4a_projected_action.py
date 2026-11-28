@@ -11,7 +11,7 @@ Conservation check: sum_i w_i A[(n,i),(m,j)] summed over n (with the ordinate we
 
 Output (Fortran-readable text, one value per line, in the order A(n,a,m,b,zone,group) with n fastest):
   validation/artifacts/d4a-radial-closure-20261128/projected_action.txt (+ .json summary)
-  python3 d4a_projected_action.py [--groups 1-370]
+  python3 d4a_projected_action.py [--work CLOSED_MAP_DIR] [--out FILE] [--groups 1-370]
 """
 import argparse
 import json
@@ -31,9 +31,12 @@ OUT = ART / "d4a-radial-closure-20261128"
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--groups", default=f"1-{NG}")
+    ap.add_argument("--work", type=Path, default=None,
+                    help="CLOSED map directory whose geometry and rank-2 basis are used (default: the wall-P1 map20)")
+    ap.add_argument("--out", type=Path, default=OUT / "projected_action.txt")
     a = ap.parse_args()
     g0, g1 = (int(x) for x in a.groups.split("-"))
-    mg = Multigroup(load_all_tracks=False)
+    mg = Multigroup(load_all_tracks=False) if a.work is None else Multigroup(work=a.work.resolve(), load_all_tracks=False)
     base = mg.base
     na, nr = len(base.mu), len(base.area)
     w = base.area / base.area.sum()
@@ -54,12 +57,13 @@ def main():
             cons.append(float(np.abs(col).max() / max(np.abs(A[z]).max(), 1e-300)))
         if (g + 1) % 37 == 0:
             print(f"group {g+1} done, {time.time()-t0:.0f} s", flush=True)
-    path = OUT / "projected_action.txt"
+    path = a.out
     np.savetxt(path, P.ravel(), fmt="%.17e")
     summary = dict(groups=[g0, g1], na=na, nr=nr, zones=nzone, mu=base.mu.tolist(), dn0=base.dn[0].tolist(),
                    conservation_max_relative=max(cons) if cons else None, seconds=time.time() - t0,
                    layout="A(n,a,m,b,zone,group), n fastest; rows (n,a) test, columns (m,b) trial")
-    (OUT / "projected_action.json").write_text(json.dumps(summary, indent=1) + "\n")
+    summary["work"] = str(a.work) if a.work else "d4a-wall-p1-20261121/map20"
+    path.with_suffix(".json").write_text(json.dumps(summary, indent=1) + "\n")
     print(json.dumps(summary)[:1000])
 
 
