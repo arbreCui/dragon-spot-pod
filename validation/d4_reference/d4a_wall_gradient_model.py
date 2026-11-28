@@ -1,0 +1,131 @@
+"""D4-A white-wall correction from a first-order axial-gradient model on the 2-D cross section (2026-11-28).
+
+SPOT's D4-A white-wall P1 term removes the incident axial momentum at the side wall, estimated from the
+outer-sodium (region 127) angular flux taken as uniform in azimuth.  Near a white wall the neutrons moving
+outward carry the axial gradient information, while those just returned by the wall carry none (white return
+has no odd part), so the region average under-estimates the outgoing odd flux at the wall.
+
+Same model as validation/axial_material/wall_gradient_model.py (AAA / A1-B2-A3): psi = psi0 f(z) + f'(z) psi1,
+sin(theta) d psi1/dt + sigma psi1 = -mu psi0, white walls (psi1 enters with zero).  psi0 is the 2-D plane
+solution on the original SAL tracks with the archived CLOSED/20 plane source (external + within-group
+scattering - axial leakage, transport-corrected total) and white walls.  For each plane z, group g and polar
+node p the wall factor is
+
+  C = (cos-weighted mean outgoing psi1 at the wall) / (region-127 mean psi1)
+
+which is the factor by which SPOT's wall-P1 removal under-estimates the true incident momentum (C = 1 means
+the outer-sodium average is exact).  Output: validation/artifacts/d4a-wall-gradient-20261128/wall_factor.json
+and wall_factor.txt (Fortran order: per group 1..370, plane 1..3: four values, |mu| ascending).
+"""
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import time
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from d4a_3d_reference_xs import directories, vector  # noqa: E402
+from d4a_group1_fixed_source import load_group1  # noqa: E402
+from d4a_map9_leakage import ART, MAP, _open_xsm  # noqa: E402
+from d4a_native_radial_table import rays  # noqa: E402
+from d4a_white_radial_response import NF, NG, NR, SERIES, read_white_response  # noqa: E402
+
+KERNEL = Path(__file__).with_name("d4a_wall_gradient_tracks.cpp")
+TRACK = MAP / "initial_radial_track.bin"
+OUT = ART / "d4a-wall-gradient-20261128"
+WALL = 126   # zero-based region 127, the outer sodium that touches the twelve wall half-faces
+DT = np.dtype([("Jsrc", "<f8", NF), ("M", "<f8", (NF, NF)), ("E1src", "<f8", NF), ("E1face", "<f8", (NF, NF)),
+               ("R1src", "<f8"), ("R1face", "<f8", NF), ("R0src", "<f8"), ("R0face", "<f8", NF),
+               ("exit_measure", "<f8", NF), ("region_measure", "<f8")])
+
+
+def write_factor(C, mu, path):
+    """Fortran order wall_factor(4, 3, 370): one line per (group, zone), group outer, |mu| ascending."""
+    order = np.argsort(mu)
+    with path.open("w") as f:
+        for g in range(C.shape[1]):
+            for z in range(3):
+                f.write(" ".join(f"{v:.12e}" for v in C[z, g, order]) + "\n")
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    data = load_group1()
+    _, skip, count, _ = rays(TRACK, None, False)
+    with _open_xsm(SERIES / "map20" / "closed_snapshots.xsm") as x:
+        t = directories(x, x.root, "TRACK", 3)[0]
+        mu = -vector(x, t, "XMU$MCCG").astype(float)
+        secant = vector(x, t, "ZMU$MCCG").astype(float)
+    np.testing.assert_allclose(secant, 1/np.sqrt(1-mu**2), rtol=1e-6)
+    w_axial = data.angle_weight[data.mu > 0]
+    np.testing.assert_allclose(data.mu[data.mu > 0], mu, rtol=1e-6)
+    t0 = time.time()
+    sig = np.empty((3, NG, NR))
+    src = np.empty((3, NG, NR))
+    for z in range(3):
+        for g in range(NG):
+            r = read_white_response(z + 1, g + 1)
+            sig[z, g], src[z, g] = r.total_xs, r.saved_source
+    t_read = time.time() - t0
+    with TemporaryDirectory() as d:
+        d = Path(d)
+        exe = d / "sweep"
+        subprocess.run(["c++", "-O3", "-std=c++17", "-pthread", str(KERNEL), "-o", str(exe)], check=True)
+        inp = d / "in.bin"
+        with inp.open("wb") as f:
+            np.array([3 * NG, len(mu)], "<i4").tofile(f)
+            secant.astype("<f8").tofile(f)
+            mu.astype("<f8").tofile(f)
+            np.stack([sig, src], axis=2).reshape(3 * NG, 2 * NR).astype("<f8").tofile(f)
+        t1 = time.time()
+        subprocess.run([str(exe), str(TRACK), str(inp), str(d / "out.bin"), str(skip), str(count), str(WALL)], check=True)
+        t_sweep = time.time() - t1
+        res = np.fromfile(d / "out.bin", DT).reshape(3, NG, len(mu))
+    # white walls: psi_in(f) = sum_p W_p Jout_p(f) / sum_p W_p exit_measure_p(f), W_p = w_p sin(theta_p)
+    W = w_axial * np.sqrt(1 - mu**2)
+    C = np.empty((3, NG, len(mu)))
+    C0 = np.empty_like(C)
+    albedo_check = []
+    for z in range(3):
+        for g in range(NG):
+            o = res[z, g]
+            F = np.einsum("p,pf->f", W, o["exit_measure"])
+            A = np.einsum("p,pfk->fk", W, o["M"]) / F[:, None]
+            b = np.einsum("p,pf->f", W, o["Jsrc"]) / F
+            psi_in = np.linalg.solve(np.eye(NF) - A, b)
+            albedo_check.append(float(np.abs(A.sum(1)).max()))
+            for p in range(len(mu)):
+                e1 = o["E1src"][p] + o["E1face"][p] @ psi_in
+                r1 = o["R1src"][p] + o["R1face"][p] @ psi_in
+                e0 = o["Jsrc"][p] + o["M"][p] @ psi_in
+                r0 = o["R0src"][p] + o["R0face"][p] @ psi_in
+                exit_mean1 = e1.sum() / o["exit_measure"][p].sum()
+                # region integral uses the 3-D path; convert to projected-length (area) measure
+                reg_mean1 = r1[()] / secant[p] / o["region_measure"][p]
+                C[z, g, p] = exit_mean1 / reg_mean1
+                C0[z, g, p] = (e0.sum() / o["exit_measure"][p].sum()) / (r0[()] / secant[p] / o["region_measure"][p])
+    # flux-weighted summaries with the plane flux of region 127 and the SPOT wall weights
+    phi127 = np.array([[read_white_response(z + 1, g + 1).saved_flux[WALL] for g in range(NG)] for z in range(3)])
+    wall_w = w_axial * mu * np.sqrt(1 - mu**2)
+    wavg = [float(np.einsum("g,gp,p->", phi127[z], C[z], wall_w) / (phi127[z].sum() * wall_w.sum())) for z in range(3)]
+    summary = dict(
+        planes=3, groups=NG, polar_mu=mu.tolist(), secant=secant.tolist(),
+        wall_factor_flux_weighted_by_plane=wavg,
+        wall_factor_range=[float(C.min()), float(C.max())],
+        psi0_exit_over_region_range=[float(C0.min()), float(C0.max())],
+        white_return_row_sum_max=max(albedo_check),
+        read_s=t_read, sweep_s=t_sweep,
+        model="psi1: sin(theta) dpsi1/dt + sigma psi1 = -mu psi0; white walls; psi0 from archived CLOSED/20 plane source",
+    )
+    np.save(OUT / "wall_factor.npy", C)
+    np.save(OUT / "psi0_exit_over_region.npy", C0)
+    write_factor(C, mu, OUT / "wall_factor.txt")
+    (OUT / "wall_factor.json").write_text(json.dumps(summary, indent=1) + "\n")
+    print(json.dumps(summary, indent=1))
+
+
+if __name__ == "__main__":
+    main()

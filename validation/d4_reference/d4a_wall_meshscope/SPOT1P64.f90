@@ -251,6 +251,14 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
   logical, save :: wall_option_read=.false.
   double precision, allocatable :: wall_modes(:,:),wall_angles(:,:)
   double precision :: mu2_norm
+  ! 2026-11-28 opt-in wall factor (SPOT_D4A_WALL_FACTOR file: per zone 1..3, group 1..370, four values for
+  ! the |mu| nodes in ascending order; SPOT_D4A_WALL_SCALE: one uniform factor).  Multiplies the incident
+  ! axial momentum that the white-wall P1 term removes.  Unset: unchanged.
+  logical, save :: wall_factor_read=.false.,wall_factor_on=.false.
+  double precision, allocatable, save :: wall_factor(:,:,:)
+  double precision, save :: wall_scale_uniform=1.0d0
+  double precision :: wall_mu_nodes(4)
+  integer :: wall_node(8)
   logical, save :: conserve_read=.false.,radial_conserve=.false.,radial_conserve_flux=.false.,radial_conserve_file=.false.
   logical, save :: radial_action_on=.false.
   double precision, allocatable, save :: radial_action(:,:,:,:,:,:)
@@ -363,6 +371,22 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
           sqrt(1.0d0-dble(du(m))**2)/acos(-1.0d0)
       enddo
     enddo
+    if (.not.wall_factor_read) then
+      call read_d4a_wall_factor()
+      wall_factor_read=.true.
+    endif
+    if (wall_factor_on) then
+      wall_mu_nodes=0.0d0
+      do m=1,npq
+        if (du(m) > 0.0) then
+          n=count(du(1:npq) > 0.0 .and. du(1:npq) < du(m))+1
+          wall_mu_nodes(n)=dble(du(m))
+        endif
+      enddo
+      do m=1,npq
+        wall_node(m)=minloc(abs(wall_mu_nodes-abs(dble(du(m)))),1)
+      enddo
+    endif
   endif
   mass_m=0.0d0
   total_m=0.0d0
@@ -720,6 +744,35 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
 
 contains
 
+  subroutine read_d4a_wall_factor()
+    character(len=1024) :: fpath
+    integer :: stat,unit
+    call get_environment_variable('SPOT_D4A_WALL_SCALE',fpath,status=stat)
+    if (stat == 0) then
+      read(fpath,*,iostat=stat) wall_scale_uniform
+      if (stat /= 0 .or. .not.ieee_is_finite(wall_scale_uniform) .or. wall_scale_uniform <= 0.0d0) &
+        call XABORT('D4A-WALL-FACTOR: INVALID SPOT_D4A_WALL_SCALE.')
+      allocate(wall_factor(4,3,370))
+      wall_factor=wall_scale_uniform
+      wall_factor_on=.true.
+      write(6,'(A,F14.8)') 'D4A-WALL-FACTOR UNIFORM ',wall_scale_uniform
+    endif
+    call get_environment_variable('SPOT_D4A_WALL_FACTOR',fpath,status=stat)
+    if (stat == 0) then
+      if (wall_factor_on) call XABORT('D4A-WALL-FACTOR: SET ONLY ONE OF SCALE AND FACTOR FILE.')
+      if (npq /= 8) call XABORT('D4A-WALL-FACTOR: SN8 EXPECTED.')
+      allocate(wall_factor(4,3,370))
+      open(newunit=unit,file=trim(fpath),status='old',action='read',iostat=stat)
+      if (stat /= 0) call XABORT('D4A-WALL-FACTOR: CANNOT OPEN FILE.')
+      read(unit,*,iostat=stat) wall_factor
+      close(unit)
+      if (stat /= 0 .or. any(.not.ieee_is_finite(wall_factor)) .or. any(wall_factor <= 0.0d0)) &
+        call XABORT('D4A-WALL-FACTOR: INVALID FILE.')
+      wall_factor_on=.true.
+      write(6,'(A,A)') 'D4A-WALL-FACTOR FILE ',trim(fpath)
+    endif
+  end subroutine read_d4a_wall_factor
+
   subroutine read_d4a_wall_option()
     character(:), allocatable :: config
     integer :: path_size,stat,unit
@@ -842,7 +895,13 @@ contains
               else
                 kvalue=kvalue+mn(in,1)*radial_m(ia,ib,iz)*dn(1,jn)
               endif
-              if (wall_region /= 0) kvalue=kvalue+wall_modes(ia,ib)*wall_angles(in,jn)
+              if (wall_region /= 0) then
+                if (wall_factor_on) then
+                  kvalue=kvalue+wall_modes(ia,ib)*wall_angles(in,jn)*wall_factor(wall_node(jn),mat1d(iz),igroup)
+                else
+                  kvalue=kvalue+wall_modes(ia,ib)*wall_angles(in,jn)
+                endif
+              endif
               if (du(in) > 0.0) then
                 lower(ir,ic,block+1)=0.5d0*h*kvalue
                 diagonal(ir,ic,block+1)=0.5d0*h*kvalue
@@ -1081,7 +1140,13 @@ contains
                 amat(ir,ic)=amat(ir,ic)+h*mn(in,1)* &
                   radial_m(ia,ib,iz)*dn(1,jn)
               endif
-              if (wall_region /= 0) amat(ir,ic)=amat(ir,ic)+h*wall_modes(ia,ib)*wall_angles(in,jn)
+              if (wall_region /= 0) then
+                if (wall_factor_on) then
+                  amat(ir,ic)=amat(ir,ic)+h*wall_modes(ia,ib)*wall_angles(in,jn)*wall_factor(wall_node(jn),mat1d(iz),igroup)
+                else
+                  amat(ir,ic)=amat(ir,ic)+h*wall_modes(ia,ib)*wall_angles(in,jn)
+                endif
+              endif
             enddo
             ic=(ib-first_mode)*npq+in
             amat(ir,ic)=amat(ir,ic)+2.0d0*real(du(in),dp)* &
