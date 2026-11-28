@@ -39,3 +39,18 @@ bit-identical to the production runtime (checked on the 12-cell CLOSED/20 probe)
 | Rank-2 directional reference, 96 layers | 1.2989622 | −243.6 |
 
 Recommended value: **≈ −231 pcm** (96 layers / mesh limit), inside the original 558.65 pcm allowance.
+
+## Wall factor for the white-wall P1 term (2026-11-29)
+
+- `SPOT_D4A_WALL_FACTOR=/abs/path/wall_factor_homcal.txt` multiplies the incident axial momentum that the
+  white-wall P1 term removes (Fortran order `(4 |mu| ascending, 3 zones, 370 groups)`); `SPOT_D4A_WALL_SCALE=x`
+  applies one uniform factor instead. Unset: unchanged.
+- Factor generation: `python3 validation/d4_reference/d4a_wall_gradient_model.py` (about 2 min). This writes
+  `validation/artifacts/d4a-wall-gradient-20261128/wall_factor.npy` (the raw 2-D first-order factor C).
+  The homogeneous-calibrated file is `C_eff = 1 + 0.445 (C - 1)` (see INPUTS_AND_RESULTS, 11 月 29 日).
+- Coupled maps: `SPOT_D4A_WALL_FACTOR=... python3 validation/d4_reference/d4a_conserve_maps.py --runtime DIR/Dragon --mode action --axial-eps 5.0E-9 --prefix wf_map --first 21 --last 26`
+
+| Case | k | vs CE (pcm) |
+|---|---:|---:|
+| Frozen radial, 96 layers, action + C_eff | 1.3024766 | −35.8 |
+| Coupled, 12 layers, action + C_eff (gate MET at map 22) | 1.3018468 | −73.0 |
