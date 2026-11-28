@@ -27,15 +27,30 @@ OUT = DIAG / "mesh"
 
 
 class FineMultigroup(Multigroup):
-    def __init__(self, parts):
+    def __init__(self, parts, wall_factor=None):
         super().__init__(load_all_tracks=True)
         self.parts = parts
+        # 2026-11-29 optional per-group wall-P1 factor (zone average of a (3, 370) array); None: unchanged
+        self.wall_factor = None if wall_factor is None else np.nan_to_num(np.load(wall_factor), nan=1.0).mean(axis=0)
         rep = lambda a, axis: np.repeat(a, parts, axis=axis)  # noqa: E731
         self.materials = rep(self.materials, 1)
         self.volume = rep(self.volume, 1) / parts
         self.mixes = [(mix, self.materials == mix) for mix in np.unique(self.materials)]
         self.base = split_layers(self.base, parts)
         self.saved_moments = rep(self.saved_moments, -1)
+
+
+def _scaled(load_group):
+    def wrapper(self, g, *a, **kw):
+        data = load_group(self, g, *a, **kw)
+        if getattr(self, "wall_factor", None) is not None:
+            from dataclasses import replace
+            data = replace(data, wall_angles=data.wall_angles * float(self.wall_factor[g]))
+        return data
+    return wrapper
+
+
+FineMultigroup.load_group = _scaled(Multigroup.load_group)
 
 
 def end_leakage(mg, moments, k, rank2):
@@ -99,10 +114,12 @@ def main():
     ap.add_argument("--budget-min", type=float, default=30)
     ap.add_argument("--start", default=None, help="npz with moments on the refined mesh (or a coarser one, see --start-repeat) and k")
     ap.add_argument("--start-repeat", type=int, default=1, help="repeat each start sub-layer this many times")
+    ap.add_argument("--wall-factor", default=None, help="npy (3, 370) wall-P1 factor; zone-averaged per group")
+    ap.add_argument("--label", default="")
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     t0 = time.perf_counter()
-    mg = FineMultigroup(args.parts)
+    mg = FineMultigroup(args.parts, args.wall_factor)
     rank2 = args.rank == "rank2"
     if args.start:
         with np.load(args.start) as z:
@@ -112,23 +129,25 @@ def main():
     else:
         with np.load(MG_OUT / f"{args.rank}_converged.npz") as z:      # 12-layer converged start, repeated
             start, k0 = np.repeat(z["moments"], args.parts, axis=-1), float(z["k"])
-    with (OUT / f"history_{args.rank}_{12 * args.parts}.jsonl").open("a") as log:
+    with (OUT / f"history_{args.rank}_{12 * args.parts}{args.label}.jsonl").open("a") as log:
         moments, k, history, converged = eigen(mg, rank2, start, k0, budget_s=args.budget_min * 60,
                                                label=f"{args.rank}_{12 * args.parts}", log=log)
     solve_s = time.perf_counter() - t0
     t1 = time.perf_counter()
-    if args.start:
+    if args.start and converged:
         checks, cells, leak = final_pass(mg, moments, k, rank2)
         balance = dict(leak, **checks)
+    elif args.start:
+        balance, cells = dict(note="not converged in this segment; no final pass"), None
     else:
         balance, cells = end_leakage(mg, moments, k, rank2), None
     sh = shares(mg, moments)
     report = dict(layers=12 * args.parts, rank=args.rank, k=k, converged=converged, outers=len(history),
-                  start=args.start, history=history, zone_nufission_share=sh["zone"].tolist(),
+                  start=args.start, wall_factor=args.wall_factor, history=history, zone_nufission_share=sh["zone"].tolist(),
                   region_nufission_share=sh["region"].tolist(), balance=balance,
                   solve_wall_s=solve_s, final_pass_wall_s=time.perf_counter() - t1,
                   mean_outer_s=float(np.mean([h["sweep_s"] for h in history])), wall_s=time.perf_counter() - t0)
-    path = OUT / f"eigen_{args.rank}_{12 * args.parts}_{time.strftime('%Y%m%dT%H%M%S')}.json"
+    path = OUT / f"eigen_{args.rank}_{12 * args.parts}{args.label}_{time.strftime('%Y%m%dT%H%M%S')}.json"
     path.write_text(json.dumps(report, indent=2) + "\n")
     np.savez(path.with_suffix(".npz"), moments=moments, k=k, **({} if cells is None else dict(cell_mean=cells)))
     print(json.dumps({k: v for k, v in report.items() if k != "history"}))
