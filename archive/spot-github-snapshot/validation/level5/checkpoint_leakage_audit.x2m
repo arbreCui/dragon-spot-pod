@@ -1,0 +1,22 @@
+****************************************************************
+* SPOD Level 5: fixed-checkpoint LEAK1D arithmetic audit.      *
+****************************************************************
+
+XSM_FILE CHECK_ARCH :: FILE './level5_pre_return.xsm' ;
+XSM_FILE FLUX_1E6 :: FILE './solver_1e6.xsm' ;
+XSM_FILE FLUX_5E7 :: FILE './solver_5e7.xsm' ;
+XSM_FILE TRACK_ARCH :: FILE './solver_track.xsm' ;
+
+LINKED_LIST SNAP ;
+
+MODULE SPOLEQA: RECOVER: END: ;
+
+* Recover the state-six radial input saved before its formal SPOLEAK return.
+* All four SPOLEQA entries are read-only and no LCM output is created.
+SNAP := RECOVER: CHECK_ARCH :: ITEM 1 ;
+ECHO "LEVEL5-LEAKAGE-AUDIT-BEGIN" ;
+SPOLEQA: SNAP FLUX_1E6 FLUX_5E7 TRACK_ARCH ;
+ECHO "LEVEL5-LEAKAGE-AUDIT-COMPLETE" ;
+
+END: ;
+QUIT "LIST" .

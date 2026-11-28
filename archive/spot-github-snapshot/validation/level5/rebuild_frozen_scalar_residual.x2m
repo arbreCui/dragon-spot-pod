@@ -1,0 +1,35 @@
+****************************************************************
+* Rebuild frozen x8/x9 macrolibs and rank-one SPOD systems.    *
+* RECOVER, lossless SPOLIB, and assembly only: no solve/update. *
+****************************************************************
+
+XSM_FILE PRE8_ARCH :: FILE './state8_pre_return.xsm' ;
+XSM_FILE PRE9_ARCH :: FILE './state9_pre_return.xsm' ;
+XSM_FILE TRACK_AX :: FILE './solver_track.xsm' ;
+XSM_FILE MAC8_ARCH :: FILE './basis8_macrolib.xsm' ;
+XSM_FILE SYS8_ARCH :: FILE './basis8_system.xsm' ;
+XSM_FILE MAC9_ARCH :: FILE './basis9_macrolib.xsm' ;
+XSM_FILE SYS9_ARCH :: FILE './basis9_system.xsm' ;
+
+LINKED_LIST SNAP MACROLIB8 MACROLIB9 SYSTEM8 SYSTEM9 ;
+
+MODULE RECOVER: SPOLIB: ASM: DELETE: END: ;
+
+SNAP := RECOVER: PRE8_ARCH :: ITEM 1 ;
+MACROLIB8 := SPOLIB: SNAP :: ;
+SYSTEM8 := ASM: MACROLIB8 TRACK_AX SNAP :: EDIT 1 SPOD 1 ;
+MAC8_ARCH := MACROLIB8 ;
+SYS8_ARCH := SYSTEM8 ;
+ECHO "LEVEL5-FROZEN-SCALAR-STATE8-COMPLETE" ;
+SNAP MACROLIB8 SYSTEM8 := DELETE: SNAP MACROLIB8 SYSTEM8 ;
+
+SNAP := RECOVER: PRE9_ARCH :: ITEM 1 ;
+MACROLIB9 := SPOLIB: SNAP :: ;
+SYSTEM9 := ASM: MACROLIB9 TRACK_AX SNAP :: EDIT 1 SPOD 1 ;
+MAC9_ARCH := MACROLIB9 ;
+SYS9_ARCH := SYSTEM9 ;
+ECHO "LEVEL5-FROZEN-SCALAR-STATE9-COMPLETE" ;
+
+ECHO "LEVEL5-FROZEN-SCALAR-REBUILD-COMPLETE" ;
+END: ;
+QUIT "LIST" .

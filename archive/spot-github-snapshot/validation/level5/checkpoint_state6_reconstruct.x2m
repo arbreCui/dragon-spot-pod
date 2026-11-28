@@ -1,0 +1,33 @@
+****************************************************************
+* Level 5: deterministic reconstruction of completed state 6.  *
+****************************************************************
+
+XSM_FILE CHECK_ARCH :: FILE './level5_pre_return.xsm' ;
+XSM_FILE AX6_ARCH :: FILE './solver_5e7.xsm' ;
+XSM_FILE TRACK_AX :: FILE './solver_track.xsm' ;
+XSM_FILE STATE6_ARCH :: FILE './state6_complete.xsm' ;
+
+LINKED_LIST SNAP ;
+
+MODULE RECOVER: SPOLEAK: BACKUP: GREP: END: ;
+
+REAL k6 leak6 ;
+
+* The formal checkpoint was written immediately before its state-six
+* SPOLEAK return.  The published 5e-7 axial flux and fixed axial track have
+* already been bound to that formal return by the leakage arithmetic audit.
+SNAP := RECOVER: CHECK_ARCH :: ITEM 1 ;
+GREP: AX6_ARCH :: GETVAL 'K-EFFECTIVE' 1 >>k6<< ;
+
+ECHO "LEVEL5-DIRECT-MAP-STATE6-BEGIN" ;
+SNAP := SPOLEAK: SNAP AX6_ARCH TRACK_AX :: >>leak6<< ;
+ECHO "LEVEL5-DIRECT-MAP-STATE6" k6 leak6 ;
+
+* Preserve the completed physical map input before projection or a new solve.
+* Its inherited SPOT-R-* diagnostics are not claimed to reproduce the
+* unavailable historical post-SPOCONV archive; the map does not consume them.
+STATE6_ARCH := BACKUP: SNAP :: LIST 1 ITEM 1 ;
+ECHO "LEVEL5-DIRECT-MAP-STATE6-COMPLETE" ;
+
+END: ;
+QUIT "LIST" .

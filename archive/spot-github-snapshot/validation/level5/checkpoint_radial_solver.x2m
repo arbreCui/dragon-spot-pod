@@ -1,0 +1,131 @@
+****************************************************************
+* Level 5: state-six radial fixed-source tolerance diagnostic. *
+****************************************************************
+
+SEQ_ASCII glow_rnr :: FILE './irena_pincell.dat' ;
+SEQ_BINARY TRACK_f ;
+
+XSM_FILE CHECK_ARCH :: FILE './level5_pre_return.xsm' ;
+XSM_FILE AX_ARCH :: FILE './solver_1e6.xsm' ;
+XSM_FILE BASE_ARCH :: FILE './radial_1e6.xsm' ;
+XSM_FILE HALF_ARCH :: FILE './radial_5e7.xsm' ;
+
+LINKED_LIST SNAP SNAP_H SOURCE_ARCH SOURCE_H CLONE_ARCH
+            GEOM_AX TRKAX TRACK FLUX ;
+
+MODULE GEO: SPOT: SALT: MCCGT: SPOLEAK: SPOPROJ: SPOCONV:
+       BACKUP: RECOVER: GREP: DELETE: END: ;
+PROCEDURE SpotRefFS ;
+
+* The run script changes this literal only after the probe checker has
+* established that all six independent radial solves reached their requested
+* stopping criteria.
+INTEGER compare_mode := 0 ;
+INTEGER isnap ;
+REAL eps_base := 1.0E-6 ;
+REAL eps_half := 5.0E-7 ;
+REAL keff leak_err fs_l2 fs_rbal fs_min ;
+DOUBLE cl_rho cl_leak cl_phi ;
+DOUBLE cmp_rho cmp_leak cmp_phi ;
+
+IF compare_mode 0 = THEN
+  ECHO "LEVEL5-RADIAL-BASE-EPS-OUT/UNK/THER"
+    eps_base eps_base eps_base ;
+  ECHO "LEVEL5-RADIAL-HALF-EPS-OUT/UNK/THER"
+    eps_half eps_half eps_half ;
+
+  * Recover the state-six radial input and reconstruct only deterministic
+  * tracking objects.  No material, cross section, or snapshot is rebuilt.
+  SNAP := RECOVER: CHECK_ARCH :: ITEM 1 ;
+  GEOM_AX := GEO: :: CAR1D 3
+    X- VOID X+ VOID
+    MIX 1 2 3
+    MESHX 0.0 50.0 100.0 150.0
+    SPLITX 20 20 20 ;
+  TRKAX := SPOT: GEOM_AX SNAP ::
+    EDIT 1 MAXR 2500 TITL 'SPOD state-six radial tolerance probe'
+    ALLG DIAM 0 SN 8 SCAT 3 ;
+
+  * The checkpoint precedes its leakage return.  Complete that deterministic
+  * return with the accepted state-six axial flux, then restrict the very same
+  * axial eigenvector into all three planes.
+  GREP: AX_ARCH :: GETVAL 'K-EFFECTIVE' 1 >>keff<< ;
+  SNAP := SPOLEAK: SNAP AX_ARCH TRKAX :: >>leak_err<< ;
+  SNAP := SPOPROJ: SNAP AX_ARCH TRKAX :: ;
+  ECHO "LEVEL5-RADIAL-COMMON-SOURCE" keff leak_err ;
+
+  * SpotPlaneFS needs the original radial sequential tracking.  Recreate it
+  * directly from the unchanged geometry input using the production settings.
+  TRACK TRACK_f := SALT: glow_rnr ::
+    EDIT 0 ANIS 1 TISO 48 100.0 LONG ;
+  TRACK := MCCGT: TRACK TRACK_f ::
+    EDIT 0 GAUS 4 AAC 80 TMT STIS 1 EPSI 1E-5 MCU 10000 ;
+
+  * Serialize the projected source once, recover two independent copies, and
+  * prove that their complete active-cell fields are exactly identical.  Both
+  * copies are then discarded and freshly recovered before either solve.
+  SNAP_H := SNAP ;
+  SOURCE_ARCH := BACKUP: SNAP :: LIST 1 ITEM 1 ;
+  SOURCE_H := BACKUP: SNAP_H :: LIST 1 ITEM 1 ;
+  SNAP SNAP_H := DELETE: SNAP SNAP_H ;
+  SNAP := RECOVER: SOURCE_ARCH :: ITEM 1 ;
+  SNAP_H := RECOVER: SOURCE_H :: ITEM 1 ;
+  CLONE_ARCH := BACKUP: SNAP :: LIST 1 ITEM 1 ;
+  SNAP_H := SPOCONV: SNAP_H CLONE_ARCH :: ;
+  GREP: SNAP_H :: GETVAL 'SPOT-R-RHO' 1 >>cl_rho<< ;
+  GREP: SNAP_H :: GETVAL 'SPOT-R-LEAK' 1 >>cl_leak<< ;
+  GREP: SNAP_H :: GETVAL 'SPOT-R-PHI' 1 >>cl_phi<< ;
+  ECHO "LEVEL5-RADIAL-CLONE" cl_rho cl_leak cl_phi ;
+  SNAP SNAP_H := DELETE: SNAP SNAP_H ;
+  SNAP := RECOVER: SOURCE_ARCH :: ITEM 1 ;
+  SNAP_H := RECOVER: SOURCE_H :: ITEM 1 ;
+  SOURCE_ARCH SOURCE_H CLONE_ARCH := DELETE:
+    SOURCE_ARCH SOURCE_H CLONE_ARCH ;
+
+  * Each call creates three new L_FLUX solutions from the identical projected
+  * SNAP.  SpotPlaneFS applies its argument explicitly to EXTE/UNKT/THER.
+  ECHO "LEVEL5-RADIAL-BASE-BEGIN" ;
+  SNAP := SpotRefFS SNAP TRACK TRACK_f :: <<keff>> <<eps_base>> ;
+  EVALUATE isnap := 0 ;
+  WHILE isnap 3 < DO
+    EVALUATE isnap := isnap 1 + ;
+    FLUX := RECOVER: SNAP :: ITEM <<isnap>> ;
+    GREP: FLUX :: GETVAL 'SPOT-FS-L2' 1 >>fs_l2<< ;
+    GREP: FLUX :: GETVAL 'SPOT-FS-RBAL' 1 >>fs_rbal<< ;
+    GREP: FLUX :: GETVAL 'SPOT-FS-MIN' 1 >>fs_min<< ;
+    ECHO "LEVEL5-RADIAL-BASE-PLANE" isnap fs_l2 fs_rbal fs_min ;
+    FLUX := DELETE: FLUX ;
+  ENDWHILE ;
+  ECHO "LEVEL5-RADIAL-BASE-END" ;
+  * Keep the baseline as the one-item BACKUP layout expected by SPOCONV.
+  BASE_ARCH := BACKUP: SNAP :: LIST 1 ITEM 1 ;
+
+  ECHO "LEVEL5-RADIAL-HALF-BEGIN" ;
+  SNAP_H := SpotRefFS SNAP_H TRACK TRACK_f :: <<keff>> <<eps_half>> ;
+  EVALUATE isnap := 0 ;
+  WHILE isnap 3 < DO
+    EVALUATE isnap := isnap 1 + ;
+    FLUX := RECOVER: SNAP_H :: ITEM <<isnap>> ;
+    GREP: FLUX :: GETVAL 'SPOT-FS-L2' 1 >>fs_l2<< ;
+    GREP: FLUX :: GETVAL 'SPOT-FS-RBAL' 1 >>fs_rbal<< ;
+    GREP: FLUX :: GETVAL 'SPOT-FS-MIN' 1 >>fs_min<< ;
+    ECHO "LEVEL5-RADIAL-HALF-PLANE" isnap fs_l2 fs_rbal fs_min ;
+    FLUX := DELETE: FLUX ;
+  ENDWHILE ;
+  ECHO "LEVEL5-RADIAL-HALF-END" ;
+  * Save the tighter result directly; no comparison is accepted in probe mode.
+  HALF_ARCH := SNAP_H ;
+  ECHO "LEVEL5-RADIAL-PROBE-COMPLETE" ;
+ELSE
+  * This branch runs only after the probe checker accepts all six solves.
+  ECHO "LEVEL5-RADIAL-COMPARE-BEGIN" ;
+  HALF_ARCH := SPOCONV: HALF_ARCH BASE_ARCH :: ;
+  GREP: HALF_ARCH :: GETVAL 'SPOT-R-RHO' 1 >>cmp_rho<< ;
+  GREP: HALF_ARCH :: GETVAL 'SPOT-R-LEAK' 1 >>cmp_leak<< ;
+  GREP: HALF_ARCH :: GETVAL 'SPOT-R-PHI' 1 >>cmp_phi<< ;
+  ECHO "LEVEL5-RADIAL-COMPARE" cmp_rho cmp_leak cmp_phi ;
+  ECHO "LEVEL5-CHECKPOINT-RADIAL-SOLVER-COMPLETE" ;
+ENDIF ;
+
+END: ;
+QUIT "LIST" .

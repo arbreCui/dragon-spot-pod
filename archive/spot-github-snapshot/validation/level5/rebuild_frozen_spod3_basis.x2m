@@ -1,0 +1,34 @@
+****************************************************************
+* Rebuild the two frozen three-mode SPOD systems without solve. *
+****************************************************************
+
+XSM_FILE PRE8_ARCH :: FILE './state8_pre_return.xsm' ;
+XSM_FILE PRE9_ARCH :: FILE './state9_pre_return.xsm' ;
+XSM_FILE TRACK_AX :: FILE './solver_track.xsm' ;
+XSM_FILE BASIS8_ARCH :: FILE './basis8_spod3_system.xsm' ;
+XSM_FILE BASIS9_ARCH :: FILE './basis9_spod3_system.xsm' ;
+
+LINKED_LIST SNAP MACROLIB8 MACROLIB9 SYSTEM8 SYSTEM9 ;
+
+MODULE RECOVER: SPOLIB: ASM: DELETE: END: ;
+
+* The pre-return archives contain the three completed radial fixed-source
+* snapshots used at frozen states x8 and x9.  This replay only recovers those
+* snapshots, constructs the lossless macrolib, and assembles all three POD
+* modes.  It performs no radial or axial transport solve and no feedback.
+SNAP := RECOVER: PRE8_ARCH :: ITEM 1 ;
+MACROLIB8 := SPOLIB: SNAP :: ;
+SYSTEM8 := ASM: MACROLIB8 TRACK_AX SNAP :: EDIT 1 SPOD 3 ;
+BASIS8_ARCH := SYSTEM8 ;
+ECHO "LEVEL5-FROZEN-SPOD3-STATE8-COMPLETE" ;
+SNAP MACROLIB8 SYSTEM8 := DELETE: SNAP MACROLIB8 SYSTEM8 ;
+
+SNAP := RECOVER: PRE9_ARCH :: ITEM 1 ;
+MACROLIB9 := SPOLIB: SNAP :: ;
+SYSTEM9 := ASM: MACROLIB9 TRACK_AX SNAP :: EDIT 1 SPOD 3 ;
+BASIS9_ARCH := SYSTEM9 ;
+ECHO "LEVEL5-FROZEN-SPOD3-STATE9-COMPLETE" ;
+
+ECHO "LEVEL5-FROZEN-SPOD3-REBUILD-COMPLETE" ;
+END: ;
+QUIT "LIST" .

@@ -1,0 +1,82 @@
+****************************************************************
+* Frozen x9 local online response: SPOD rank 1 versus rank 2.  *
+* Base source is rank 1/probe; the runner changes one literal. *
+****************************************************************
+
+XSM_FILE STATE8_ARCH :: FILE './state8_complete.xsm' ;
+XSM_FILE AX8_ARCH :: FILE './state8_axial.xsm' ;
+XSM_FILE TRACK_AX :: FILE './solver_track.xsm' ;
+XSM_FILE S9PRE_ARCH :: FILE './state9_pre_return.xsm' ;
+XSM_FILE MACROLIB3 :: FILE './basis9_macrolib.xsm' ;
+XSM_FILE SYS9_ARCH :: FILE './state9_system.xsm' ;
+XSM_FILE AX9_ARCH :: FILE './state9_axial.xsm' ;
+XSM_FILE STATE9_ARCH :: FILE './state9_complete.xsm' ;
+
+LINKED_LIST SNAP SYSTEM_AX AX9 ;
+
+MODULE ASM: FLU: SPOLEAK: SPOGBAL: SPOCONV:
+       BACKUP: RECOVER: GREP: END: ;
+
+* These are the only literals from which the runner derives the four decks.
+INTEGER selected_rnk := 1 ;
+INTEGER compare_mode := 0 ;
+REAL solver_eps := 5.0E-7 ;
+
+REAL k8 k9 leak9 gbal9 gmax9 pmin9 nmas9 ;
+INTEGER non9 ;
+DOUBLE res_rho res_leak res_phi ;
+
+IF compare_mode 0 = THEN
+  ECHO "LEVEL5-RANK-RESPONSE-SOLVER-EPS-OUT/UNK/THER"
+    solver_eps solver_eps solver_eps ;
+  ECHO "LEVEL5-RANK-RESPONSE-SELECTED-RANK" selected_rnk ;
+  ECHO "LEVEL5-RANK-RESPONSE-PROBE-BEGIN" ;
+
+  * The common radial state has already been solved and frozen.  Rank enters
+  * only through this SPOD prefix request and the following axial solve.
+  SNAP := RECOVER: S9PRE_ARCH :: ITEM 1 ;
+  GREP: AX8_ARCH :: GETVAL 'K-EFFECTIVE' 1 >>k8<< ;
+  SYSTEM_AX := ASM: MACROLIB3 TRACK_AX SNAP ::
+    EDIT 1 SPOD <<selected_rnk>> ;
+
+  ECHO "LEVEL5-RANK-RESPONSE-AXIAL-BEGIN" ;
+  * B1 below is the existing FLU curvature option, not POD mode one.
+  AX9 := FLU: MACROLIB3 TRACK_AX SYSTEM_AX ::
+    EDIT -3 TYPE K B1 SIGS EXTE 500 <<solver_eps>>
+    UNKT <<solver_eps>> THER <<solver_eps>> ;
+  ECHO "LEVEL5-RANK-RESPONSE-AXIAL-FLU-END" ;
+
+  AX9 := SPOGBAL: AX9 TRACK_AX SYSTEM_AX :: ;
+  GREP: AX9 :: GETVAL 'K-EFFECTIVE' 1 >>k9<< ;
+  GREP: AX9 :: GETVAL 'SPOT-GBAL' 1 >>gbal9<< ;
+  GREP: AX9 :: GETVAL 'SPOT-GBAL-MAX' 1 >>gmax9<< ;
+  GREP: AX9 :: GETVAL 'SPOT-PHI-MIN' 1 >>pmin9<< ;
+  GREP: AX9 :: GETVAL 'SPOT-NEG-MAS' 1 >>nmas9<< ;
+  GREP: AX9 :: GETVAL 'SPOT-PHI-NON' 1 >>non9<< ;
+  ECHO "LEVEL5-RANK-RESPONSE-AXIAL-END"
+    selected_rnk k9 gbal9 gmax9 pmin9 nmas9 non9 ;
+
+  SYS9_ARCH := SYSTEM_AX ;
+  AX9_ARCH := AX9 ;
+  ECHO "LEVEL5-RANK-RESPONSE-PROBE-COMPLETE" ;
+ELSE
+  * This branch is enabled only after the matching probe has passed.  It
+  * performs no solve and applies one direct leakage/convergence return.
+  ECHO "LEVEL5-RANK-RESPONSE-SELECTED-RANK" selected_rnk ;
+  ECHO "LEVEL5-RANK-RESPONSE-RETURN-BEGIN" ;
+  SNAP := RECOVER: S9PRE_ARCH :: ITEM 1 ;
+  GREP: AX8_ARCH :: GETVAL 'K-EFFECTIVE' 1 >>k8<< ;
+  GREP: AX9_ARCH :: GETVAL 'K-EFFECTIVE' 1 >>k9<< ;
+  SNAP := SPOLEAK: SNAP AX9_ARCH TRACK_AX :: >>leak9<< ;
+  SNAP := SPOCONV: SNAP STATE8_ARCH :: ;
+  STATE9_ARCH := BACKUP: SNAP :: LIST 1 ITEM 1 ;
+  GREP: SNAP :: GETVAL 'SPOT-R-RHO' 1 >>res_rho<< ;
+  GREP: SNAP :: GETVAL 'SPOT-R-LEAK' 1 >>res_leak<< ;
+  GREP: SNAP :: GETVAL 'SPOT-R-PHI' 1 >>res_phi<< ;
+  ECHO "LEVEL5-RANK-RESPONSE-RESULT"
+    k8 k9 leak9 res_rho res_leak res_phi ;
+  ECHO "LEVEL5-RANK-RESPONSE-RETURN-COMPLETE" ;
+ENDIF ;
+
+END: ;
+QUIT "LIST" .
