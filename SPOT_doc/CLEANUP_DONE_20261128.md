@@ -1,0 +1,138 @@
+# Cleanup done (2026-11-28)
+
+Approved by J in the project thread (2026-11-28 09:50 UTC): permanent deletion of the five result groups listed in `SPOT_doc/CLEANUP_CANDIDATES_20261128.md`, non-code files only, keeping the generated `.c2m/.x2m` input decks.
+
+- Files deleted: 1204 (rm, not recoverable).
+- Space freed: 20.54 GiB by file size (disk free went from 252.4 GB to 273.9 GB on the data volume).
+- Code-extension files kept in place: 132 generated DRAGON decks (`axial.x2m`, `radial.x2m`, `SpotStepR64.c2m`, `segment.x2m`, `probe.x2m`, `initial.x2m`, `case_setup.x2m`, `solve.x2m`, `post.x2m`), 155 KB.
+- Nothing tracked by git and nothing cited by `INPUTS_AND_RESULTS.md` was inside (re-checked before deleting). Kept as listed: `cons_map27`, `cons_map31`, `act_tight_map21-22`, `cons3_maps_progress.json`, the optional `candidate_*.xsm` staging files, and the outside-repo build folders.
+
+## Entries (size before deletion)
+
+| Group | Path | MB | Deleted files |
+|---|---|---:|---:|
+| A1-B2-A3 interface | `validation/artifacts/a1b2a3-interface-20261126/ce_interface` | 0.7 | 8 |
+| A1-B2-A3 interface | `validation/artifacts/a1b2a3-interface-20261126/ce_interface_smoke2` | 0.8 | 8 |
+| A1-B2-A3 interface | `validation/artifacts/a1b2a3-interface-20261126/ce_interface_smoke2.json` | 0.1 | 1 |
+| A1-B2-A3 residual | `validation/artifacts/a1b2a3-residual-20261126/ce_kinf_A` | 0.0 | 2 |
+| A1-B2-A3 residual | `validation/artifacts/a1b2a3-residual-20261126/ce_kinf_A.driver.log` | 0.0 | 1 |
+| A1-B2-A3 residual | `validation/artifacts/a1b2a3-residual-20261126/ce_kinf_B` | 0.0 | 2 |
+| A1-B2-A3 residual | `validation/artifacts/a1b2a3-residual-20261126/ce_kinf_B.driver.log` | 0.0 | 1 |
+| A1-B2-A3 residual | `validation/artifacts/a1b2a3-residual-20261126/factory_nz24` | 0.8 | 3 |
+| A1-B2-A3 residual | `validation/artifacts/a1b2a3-residual-20261126/factory_nz24.json` | 0.0 | 1 |
+| A1-B2-A3 residual | `validation/artifacts/a1b2a3-residual-20261126/factory_nz24_run2` | 1.0 | 4 |
+| A1-B2-A3 residual | `validation/artifacts/a1b2a3-residual-20261126/factory_nz24_run2.json` | 0.0 | 1 |
+| A1-B2-A3 residual | `validation/artifacts/a1b2a3-residual-20261126/factory_nz24_run3` | 102.9 | 10 |
+| A1-B2-A3 residual | `validation/artifacts/a1b2a3-residual-20261126/factory_nz24_run3.driver.log` | 0.0 | 1 |
+| A1-B2-A3 residual | `validation/artifacts/a1b2a3-residual-20261126/factory_nz24_run3.json` | 0.0 | 1 |
+| A1-B2-A3 wall reconstruction | `validation/artifacts/a1b2a3-wallrecon-20261126/bitcheck_rt5` | 24.3 | 6 |
+| A1-B2-A3 wall reconstruction | `validation/artifacts/a1b2a3-wallrecon-20261126/bitcheck_rt5.driver.log` | 0.0 | 1 |
+| A1-B2-A3 wall reconstruction | `validation/artifacts/a1b2a3-wallrecon-20261126/bitcheck_rt5.json` | 0.0 | 1 |
+| A1-B2-A3 wall reconstruction | `validation/artifacts/a1b2a3-wallrecon-20261126/bitcheck_rt6` | 24.3 | 6 |
+| A1-B2-A3 wall reconstruction | `validation/artifacts/a1b2a3-wallrecon-20261126/bitcheck_rt6.driver.log` | 0.0 | 1 |
+| A1-B2-A3 wall reconstruction | `validation/artifacts/a1b2a3-wallrecon-20261126/bitcheck_rt6.json` | 0.0 | 1 |
+| A1-B2-A3 wall reconstruction | `validation/artifacts/a1b2a3-wallrecon-20261126/diag_recon_PN_180s` | 11.9 | 13 |
+| A1-B2-A3 wall reconstruction | `validation/artifacts/a1b2a3-wallrecon-20261126/diag_recon_PN_180s.driver.log` | 0.0 | 1 |
+| A1-B2-A3 wall reconstruction | `validation/artifacts/a1b2a3-wallrecon-20261126/diag_recon_PN_180s.json` | 0.0 | 1 |
+| A1-B2-A3 wall reconstruction | `validation/artifacts/a1b2a3-wallrecon-20261126/recon2_TC` | 11.9 | 13 |
+| A1-B2-A3 wall reconstruction | `validation/artifacts/a1b2a3-wallrecon-20261126/recon2_TC.driver.log` | 0.0 | 1 |
+| A1-B2-A3 wall reconstruction | `validation/artifacts/a1b2a3-wallrecon-20261126/recon2_TC.json` | 0.0 | 1 |
+| A1-B2-A3 wall reconstruction | `validation/artifacts/a1b2a3-wallrecon-20261126/recon_TC` | 11.9 | 13 |
+| A1-B2-A3 wall reconstruction | `validation/artifacts/a1b2a3-wallrecon-20261126/recon_TC.driver.log` | 0.0 | 1 |
+| A1-B2-A3 wall reconstruction | `validation/artifacts/a1b2a3-wallrecon-20261126/recon_TC.json` | 0.0 | 1 |
+| A1-B2-A3 wall reconstruction | `validation/artifacts/a1b2a3-wallrecon-20261126/runtime_wallrecon` | 13.5 | 7 |
+| A1-B2-A3 wall reconstruction | `validation/artifacts/a1b2a3-wallrecon-20261126/runtime_wallrecon2` | 13.5 | 7 |
+| A1-B2-A3 wall reconstruction | `validation/artifacts/a1b2a3-wallrecon-20261126/runtime_wallrecon3` | 13.5 | 7 |
+| A1-B2-A3 wall reconstruction | `validation/artifacts/a1b2a3-wallrecon-20261126/runtime_wallrecon4` | 13.5 | 7 |
+| A1-B2-A3 wall reconstruction | `validation/artifacts/a1b2a3-wallrecon-20261126/runtime_wallrecon5` | 13.7 | 7 |
+| A1-B2-A3 wall reconstruction | `validation/artifacts/a1b2a3-wallrecon-20261126/segtest2_default` | 24.3 | 6 |
+| A1-B2-A3 wall reconstruction | `validation/artifacts/a1b2a3-wallrecon-20261126/segtest2_default.json` | 0.0 | 1 |
+| A1-B2-A3 wall reconstruction | `validation/artifacts/a1b2a3-wallrecon-20261126/segtest2_default_cont` | 35.5 | 8 |
+| A1-B2-A3 wall reconstruction | `validation/artifacts/a1b2a3-wallrecon-20261126/segtest2_default_cont.json` | 0.0 | 1 |
+| A1-B2-A3 wall reconstruction | `validation/artifacts/a1b2a3-wallrecon-20261126/segtest_default` | 13.3 | 6 |
+| A1-B2-A3 wall reconstruction | `validation/artifacts/a1b2a3-wallrecon-20261126/segtest_default.json` | 0.0 | 1 |
+| A1-B2-A3 white-trace | `validation/artifacts/a1b2a3-native-whitetrace-20261126/old_runtime_baseline` | 0.0 | 9 |
+| A1-B2-A3 white-trace | `validation/artifacts/a1b2a3-native-whitetrace-20261126/old_runtime_baseline.json` | 0.0 | 1 |
+| A1-B2-A3 white-trace | `validation/artifacts/a1b2a3-native-whitetrace-20261126/warm2_TC` | 11.9 | 13 |
+| A1-B2-A3 white-trace | `validation/artifacts/a1b2a3-native-whitetrace-20261126/warm2_TC.driver.log` | 0.0 | 1 |
+| A1-B2-A3 white-trace | `validation/artifacts/a1b2a3-native-whitetrace-20261126/warm2_TC.json` | 0.0 | 1 |
+| A1-B2-A3 white-trace | `validation/artifacts/a1b2a3-native-whitetrace-20261126/warm_TC` | 11.9 | 13 |
+| A1-B2-A3 white-trace | `validation/artifacts/a1b2a3-native-whitetrace-20261126/warm_TC.json` | 0.0 | 1 |
+| A1-B2-A3 white-trace | `validation/artifacts/a1b2a3-native-whitetrace-20261126/whitetrace_PN` | 0.9 | 12 |
+| A1-B2-A3 white-trace | `validation/artifacts/a1b2a3-native-whitetrace-20261126/whitetrace_PN.json` | 0.0 | 1 |
+| A1-B2-A3 white-trace | `validation/artifacts/a1b2a3-native-whitetrace-20261126/whitetrace_TC` | 0.9 | 12 |
+| A1-B2-A3 white-trace | `validation/artifacts/a1b2a3-native-whitetrace-20261126/whitetrace_TC.json` | 0.0 | 1 |
+| BBB calibration | `validation/artifacts/bbb-wall-calibration-20261127/smoke_seed1` | 25.0 | 11 |
+| D4-A closure runtimes superseded (keep runtime_rankscope, runtime_action) | `validation/artifacts/d4a-radial-closure-20261128/runtime_conserve` | 8.8 | 2 |
+| D4-A closure runtimes superseded (keep runtime_rankscope, runtime_action) | `validation/artifacts/d4a-radial-closure-20261128/runtime_conserve2` | 8.8 | 2 |
+| D4-A closure runtimes superseded (keep runtime_rankscope, runtime_action) | `validation/artifacts/d4a-radial-closure-20261128/runtime_conserve2b` | 8.8 | 2 |
+| D4-A closure runtimes superseded (keep runtime_rankscope, runtime_action) | `validation/artifacts/d4a-radial-closure-20261128/runtime_conserve3` | 8.8 | 2 |
+| D4-A mesh probes | `validation/artifacts/d4a-map20-axial-mesh-20261127/nz12` | 0.0 | 5 |
+| D4-A mesh probes | `validation/artifacts/d4a-map20-axial-mesh-20261127/nz12.json` | 0.0 | 1 |
+| D4-A mesh probes | `validation/artifacts/d4a-map20-axial-mesh-20261127/nz12_c2_on` | 14.8 | 5 |
+| D4-A mesh probes | `validation/artifacts/d4a-map20-axial-mesh-20261127/nz12_c2_on.json` | 0.0 | 1 |
+| D4-A mesh probes | `validation/artifacts/d4a-map20-axial-mesh-20261127/nz12_c2_unset` | 60.2 | 7 |
+| D4-A mesh probes | `validation/artifacts/d4a-map20-axial-mesh-20261127/nz12_c2_unset.json` | 0.0 | 1 |
+| D4-A mesh probes | `validation/artifacts/d4a-map20-axial-mesh-20261127/nz12_c2b_on` | 14.8 | 5 |
+| D4-A mesh probes | `validation/artifacts/d4a-map20-axial-mesh-20261127/nz12_c2b_on.json` | 0.0 | 1 |
+| D4-A mesh probes | `validation/artifacts/d4a-map20-axial-mesh-20261127/nz12_c3_unset` | 60.2 | 7 |
+| D4-A mesh probes | `validation/artifacts/d4a-map20-axial-mesh-20261127/nz12_c3_unset.json` | 0.0 | 1 |
+| D4-A mesh probes | `validation/artifacts/d4a-map20-axial-mesh-20261127/nz12_dbg` | 15.1 | 5 |
+| D4-A mesh probes | `validation/artifacts/d4a-map20-axial-mesh-20261127/nz12_dbg.json` | 0.0 | 1 |
+| D4-A mesh probes | `validation/artifacts/d4a-map20-axial-mesh-20261127/nz12_src` | 57.2 | 5 |
+| D4-A mesh probes | `validation/artifacts/d4a-map20-axial-mesh-20261127/nz12_src.json` | 0.0 | 1 |
+| D4-A mesh probes | `validation/artifacts/d4a-map20-axial-mesh-20261127/nz24_r2` | 0.0 | 5 |
+| D4-A mesh probes | `validation/artifacts/d4a-map20-axial-mesh-20261127/nz24_r2.json` | 0.0 | 1 |
+| D4-A mesh probes | `validation/artifacts/d4a-map20-axial-mesh-20261127/nz96_c2_on` | 18.5 | 5 |
+| D4-A mesh probes | `validation/artifacts/d4a-map20-axial-mesh-20261127/nz96_c2_on.json` | 0.0 | 1 |
+| D4-A mesh probes | `validation/artifacts/d4a-map20-axial-mesh-20261127/runtime_src` | 8.8 | 2 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/cons_acc31` | 300.9 | 11 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/cons_acc38` | 300.9 | 11 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/cons_acc38r` | 300.9 | 11 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/cons_acc_map32` | 632.3 | 26 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/cons_acc_map33` | 632.3 | 26 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/cons_acc_map34` | 632.3 | 26 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/cons_acc_map35` | 632.3 | 26 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/cons_acc_map36` | 632.3 | 26 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/cons_acc_map37` | 632.3 | 26 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/cons_acc_map38` | 632.3 | 26 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/cons_acc_map39` | 632.3 | 26 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/cons_acc_map40` | 632.3 | 26 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/cons_acc_map41` | 632.3 | 26 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/cons_acc_map42` | 632.3 | 26 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/cons_acc_maps_progress.json` | 0.0 | 1 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/act_map21` | 632.3 | 26 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/act_map22` | 632.3 | 26 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/act_map23` | 632.3 | 26 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/act_map24` | 632.3 | 26 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/act_map25` | 632.3 | 26 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/act_map26` | 632.3 | 26 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/act_map27` | 632.3 | 26 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/cons_map21` | 632.3 | 26 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/cons_map22` | 632.3 | 26 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/cons_map23` | 632.3 | 26 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/cons_map24` | 632.3 | 26 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/cons_map25` | 632.3 | 26 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/cons_map26` | 632.3 | 26 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/cons_map28` | 632.3 | 26 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/cons_map29` | 632.3 | 26 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/cons_map30` | 632.3 | 26 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/cons3_map21` | 632.3 | 32 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/cons3_map22` | 632.3 | 32 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/cons3_map23` | 632.3 | 32 |
+| D4-A wall-P1 series | `validation/artifacts/d4a-wall-p1-20261121/cons3_map24` | 265.1 | 27 |
+| Wall-gradient model | `validation/artifacts/wall-gradient-model-20261127/aaa_compat_default` | 11.9 | 6 |
+| Wall-gradient model | `validation/artifacts/wall-gradient-model-20261127/aaa_det_r2_seg1` | 54.9 | 6 |
+| Wall-gradient model | `validation/artifacts/wall-gradient-model-20261127/aaa_det_r2_seg1.driver.log` | 0.0 | 1 |
+| Wall-gradient model | `validation/artifacts/wall-gradient-model-20261127/aaa_det_r2_seg1.json` | 0.0 | 1 |
+| Wall-gradient model | `validation/artifacts/wall-gradient-model-20261127/aaa_det_seg1` | 54.7 | 6 |
+| Wall-gradient model | `validation/artifacts/wall-gradient-model-20261127/aaa_det_seg1.driver.log` | 0.0 | 1 |
+| Wall-gradient model | `validation/artifacts/wall-gradient-model-20261127/aaa_det_seg1.json` | 0.0 | 1 |
+| Wall-gradient model | `validation/artifacts/wall-gradient-model-20261127/aaa_mc_r2_seg1` | 55.2 | 6 |
+| Wall-gradient model | `validation/artifacts/wall-gradient-model-20261127/aaa_mc_r2_seg1.driver.log` | 0.0 | 1 |
+| Wall-gradient model | `validation/artifacts/wall-gradient-model-20261127/aaa_mc_r2_seg1.json` | 0.0 | 1 |
+| Wall-gradient model | `validation/artifacts/wall-gradient-model-20261127/aaa_mc_seg1` | 54.9 | 6 |
+| Wall-gradient model | `validation/artifacts/wall-gradient-model-20261127/aaa_mc_seg1.driver.log` | 0.0 | 1 |
+| Wall-gradient model | `validation/artifacts/wall-gradient-model-20261127/aaa_mc_seg1.json` | 0.0 | 1 |
+
+The full list of deleted file paths is in the session log; the per-entry table above is the record kept in git.
