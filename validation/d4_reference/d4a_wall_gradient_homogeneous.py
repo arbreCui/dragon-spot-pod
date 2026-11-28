@@ -28,11 +28,11 @@ OUT = Path(__file__).resolve().parents[2] / "validation/artifacts/d4a-wall-gradi
 TOTAL, SCATTER = 0.3177160444021162, 0.3109079676883125
 
 
-def main(scales, splits):
+def main(scales, splits, order=8):
     OUT.mkdir(parents=True, exist_ok=True)
     base = load_group1()
     geo, _ = setup()
-    data = homogeneous_data(base, 8, TOTAL, SCATTER)
+    data = homogeneous_data(base, order, TOTAL, SCATTER)
     mu_pos = data.mu[data.mu > 0]
     w_pos = data.angle_weight[data.mu > 0]
     with TemporaryDirectory() as d:
@@ -48,10 +48,12 @@ def main(scales, splits):
             dc = replace(data, wall_angles=data.wall_angles * c) if c > 0 else replace(data, wall_perimeter_cm=0.0)
             fine = split_layers(dc, split)
             r = leakage(fine, *solve_with_weights(fine, action, exponential_weights(fine)))
-            res[f"layers{12*split}_C{c}"] = r["leakage_fraction"]
-            print(12 * split, c, r["leakage_fraction"], flush=True)
-    (OUT / "wall_scale_leakage.json").write_text(json.dumps(dict(results=res, openmc_white=0.13199754, openmc_reflective=0.13964240), indent=1) + "\n")
+            res[f"sn{order}_layers{12*split}_C{c}"] = r["leakage_fraction"]
+            print(order, 12 * split, c, r["leakage_fraction"], flush=True)
+    path = OUT / ("wall_scale_leakage.json" if order == 8 and splits == [32] else f"wall_scale_leakage_sn{order}_{'-'.join(str(12*x) for x in splits)}.json")
+    path.write_text(json.dumps(dict(results=res, openmc_white=0.13199754, openmc_reflective=0.13964240), indent=1) + "\n")
 
 
 if __name__ == "__main__":
-    main([float(x) for x in sys.argv[1].split(",")], [int(x) for x in sys.argv[2].split(",")])
+    main([float(x) for x in sys.argv[1].split(",")], [int(x) for x in sys.argv[2].split(",")],
+         int(sys.argv[3]) if len(sys.argv) > 3 else 8)
