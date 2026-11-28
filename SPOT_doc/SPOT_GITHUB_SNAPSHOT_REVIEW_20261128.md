@@ -10,7 +10,7 @@ The archive SHA-256 is `2970052a0b6cdab79d6008099bed65a68fd9c17b73c4be32b67e3774
 | Copy | Where | State checked today | Verified? |
 |---|---|---|---|
 | Local | `_recovery/backups/GitHub/SPOT-GitHub/parts` (411 chunks) | All 411 chunks streamed. Every chunk's size and SHA-256 match `BACKUP_MANIFEST.json`, and so does the SHA-256 of the whole concatenated archive. The zstd stream and tar decoded to the end without error | **Yes** (this is the copy that would be deleted) |
-| GitHub release | private repo `arbreCui/dragon-reset-backup-20261014`, release id 414113775, tag name `spot-snapshot-20261016` | The repo exists and the SSH key can read it (`git ls-remote` lists `main` and the tags `snapshot-20261014`, `njoy-openmc-20261015`, `nuclear-required-20261015`). There is **no `spot-snapshot-20261016` tag**, which fits the Oct 15 receipt (`REMOTE_VERIFICATION.json`): the release is a **draft** (`release_draft: true`, URL `…/releases/tag/untagged-aaf139ae41d7b34a87bf`), so it has no git tag. That receipt recorded 439/439 assets, server-verified. Listing the assets needs an authenticated GitHub API call: the unauthenticated API returns 404 (private), and the local `gh` (`${HOME}/Projects/_tools/gh/bin/gh`) is not logged in | **No, not today** (needs auth) |
+| GitHub release | private repo `arbreCui/dragon-reset-backup-20261014`, release id 414113775, tag `spot-snapshot-20261016` | Checked 2026-11-28 13:05 UTC through the authenticated GitHub API (J logged `gh` in as arbreCui). The release is **published** (not a draft; published 2026-10-15 23:41 UTC; the tag `refs/tags/spot-snapshot-20261016` exists). It has 506 assets, all in state `uploaded`. **All 438 files of `DELIVERY_MANIFEST.json` (the 411 archive chunks plus 27 manifests and restore tools) are present, and each one's size and server-computed SHA-256 digest match the manifest; none are missing or mismatched.** The other 68 assets are later receipts and supplements | **Yes** |
 | iCloud | `~/Library/Mobile Documents/com~apple~CloudDocs/SPOTResetBackup-20261016` (the v1 layout of 28 parts) | All 28 parts present, sizes match its `BACKUP_MANIFEST.json` (51,731,644,981 bytes in total). The archive SHA-256 in that manifest is the same as above, and `CONTENT_MANIFEST.jsonl` is byte-identical to the local one. The parts and 3 of the 4 assets are **dataless placeholders** (cloud-only, 0 blocks on disk). That they appear as placeholders on the reinstalled machine shows the items exist on the iCloud server, but their contents were not read. The Oct 16 receipt (`ICLOUD_POST_PUBLICATION_STATUS.json`) still reported `cloud_upload_complete: false` at that time | **No** (hashing needs the 48 GB downloaded) |
 
 ## 2. Unique code
@@ -35,19 +35,16 @@ The 26 backup and restore tool scripts that sit next to the archive in `SPOT-Git
 
 ## 3. Can the snapshot be deleted?
 
-**Not yet.** The snapshot's unique code is now in the repository (298 files committed; the 19 obsolete files are
-extracted next to it), but **no independent copy has been verified today**. The rule ("two independent verified
-copies, or the unique code in the repo plus one verified copy") is therefore not met.
+**Yes, by the agreed rule:** its unique code is now in the repository (298 files committed under
+`archive/spot-github-snapshot/`), and one independent copy is verified: the GitHub release, where all 411 chunks and
+all 27 manifest and tool files match by size and by server SHA-256. The local copy is verified as well, so the
+GitHub copy has been checked against a known-good original.
 
-Either of these would make it a **yes**:
-
-1. **GitHub release check:** J logs in with `${HOME}/Projects/_tools/gh/bin/gh auth login` (or provides a
-   token with read access to `arbreCui/dragon-reset-backup-20261014`). I then list the draft release's 439 assets
-   and compare the name, size and server SHA-256 digest of each of the 411 chunks with `DELIVERY_MANIFEST.json`.
-   Read-only.
-2. **iCloud check:** J approves downloading the 28 iCloud parts (about 48 GB; about 279 GB is free) so I can hash
-   them against the iCloud `BACKUP_MANIFEST.json`, and then evicting them again to cloud-only.
-
-Also to weigh: besides code, the snapshot holds all old results (about 150 GB of logical content). Once the local
-copy is gone, the cloud copies are the only source for those, and the GitHub copy is a *draft* release that has no
-tag.
+Caveats:
+- The 19 obsolete code files are not in the repository. They remain in the GitHub copy and in
+  `~/spot-snapshot-extract-20261128`.
+- The iCloud copy is still unverified (cloud-only placeholders). After deletion, the GitHub release is the only
+  verified full copy of the old results (about 150 GB of logical content).
+- Restoring from GitHub needs `download_spot_backup.py` / `restore_spot.py` (included in the release assets) plus
+  `zstd`. The `gh` login on this Mac (account arbreCui, keyring) stays until J runs `gh auth logout` or revokes it on GitHub.
+- Nothing has been deleted; deleting `_recovery/backups/GitHub/SPOT-GitHub` (48.7 GB) needs J's confirmation.
