@@ -1,0 +1,89 @@
+****************************************************************
+* SPOD Level 5: fourth fixed-operator LEAK1D tolerance halving.*
+****************************************************************
+
+XSM_FILE CHECK_ARCH :: FILE './level5_pre_return.xsm' ;
+XSM_FILE FLUX_125E9 :: FILE './sixteenth_125e9.xsm' ;
+XSM_FILE FLUX_625E10 :: FILE './sixteenth_625e10.xsm' ;
+XSM_FILE TRACK_ARCH :: FILE './sixteenth_track.xsm' ;
+
+LINKED_LIST SNAP GEOM_AX TRKAX MACROLIB3 SYSTEM_AX
+            FLUX_EIGHTH FLUX_FINE ;
+
+MODULE GEO: ASM: FLU: SPOT: SPOLIB: SPOGBAL: SPOLEQA: GREP:
+       RECOVER: END: ;
+
+* Comparison remains disabled until both fresh solves pass every strict gate.
+INTEGER compare_mode := 0 ;
+REAL eps_eighth := 1.25E-7 ;
+REAL eps_625e10 := 6.25E-8 ;
+REAL k_eighth gb_eighth gm_eighth pmin_eighth nmas_eighth ;
+REAL k_fine gb_fine gm_fine pmin_fine nmas_fine ;
+INTEGER non_eighth non_fine ;
+
+* Exactly the checkpoint and rank-one construction frozen by the published
+* eighth-tolerance artifact.  This diagnostic advances no coupled state.
+SNAP := RECOVER: CHECK_ARCH :: ITEM 1 ;
+
+IF compare_mode 0 = THEN
+  MACROLIB3 := SPOLIB: SNAP :: ;
+
+  GEOM_AX := GEO: :: CAR1D 3
+    X- VOID X+ VOID
+    MIX 1 2 3
+    MESHX 0.0 50.0 100.0 150.0
+    SPLITX 20 20 20 ;
+  TRKAX := SPOT: GEOM_AX SNAP ::
+    EDIT 1 MAXR 2500 TITL 'SPOD state-six solver sensitivity'
+    ALLG DIAM 0 SN 8 SCAT 3 ;
+  SYSTEM_AX := ASM: MACROLIB3 TRKAX SNAP :: EDIT 1 SPOD 1 ;
+
+  ECHO "LEVEL5-SIXTEENTH-SELECTED-RANK" 1 ;
+  ECHO "LEVEL5-SIXTEENTH-EIGHTH-EPS-OUT/UNK/INR"
+    eps_eighth eps_eighth eps_eighth ;
+  ECHO "LEVEL5-SIXTEENTH-EPS-OUT/UNK/INR"
+    eps_625e10 eps_625e10 eps_625e10 ;
+
+  ECHO "LEVEL5-SIXTEENTH-EIGHTH-BEGIN" ;
+  FLUX_EIGHTH := FLU: MACROLIB3 TRKAX SYSTEM_AX ::
+    EDIT 1 TYPE K B1 SIGS EXTE 500 <<eps_eighth>>
+    UNKT <<eps_eighth>> THER <<eps_eighth>> ;
+  ECHO "LEVEL5-SIXTEENTH-EIGHTH-FLU-END" ;
+  FLUX_EIGHTH := SPOGBAL: FLUX_EIGHTH TRKAX SYSTEM_AX :: ;
+  GREP: FLUX_EIGHTH :: GETVAL 'K-EFFECTIVE' 1 >>k_eighth<< ;
+  GREP: FLUX_EIGHTH :: GETVAL 'SPOT-GBAL' 1 >>gb_eighth<< ;
+  GREP: FLUX_EIGHTH :: GETVAL 'SPOT-GBAL-MAX' 1 >>gm_eighth<< ;
+  GREP: FLUX_EIGHTH :: GETVAL 'SPOT-PHI-MIN' 1 >>pmin_eighth<< ;
+  GREP: FLUX_EIGHTH :: GETVAL 'SPOT-NEG-MAS' 1 >>nmas_eighth<< ;
+  GREP: FLUX_EIGHTH :: GETVAL 'SPOT-PHI-NON' 1 >>non_eighth<< ;
+  ECHO "LEVEL5-SIXTEENTH-EIGHTH-END" k_eighth gb_eighth gm_eighth
+    pmin_eighth nmas_eighth non_eighth ;
+  FLUX_125E9 := FLUX_EIGHTH ;
+
+  ECHO "LEVEL5-SIXTEENTH-BEGIN" ;
+  FLUX_FINE := FLU: MACROLIB3 TRKAX SYSTEM_AX ::
+    EDIT 1 TYPE K B1 SIGS EXTE 500 <<eps_625e10>>
+    UNKT <<eps_625e10>> THER <<eps_625e10>> ;
+  ECHO "LEVEL5-SIXTEENTH-FLU-END" ;
+  FLUX_FINE := SPOGBAL: FLUX_FINE TRKAX SYSTEM_AX :: ;
+  GREP: FLUX_FINE :: GETVAL 'K-EFFECTIVE' 1 >>k_fine<< ;
+  GREP: FLUX_FINE :: GETVAL 'SPOT-GBAL' 1 >>gb_fine<< ;
+  GREP: FLUX_FINE :: GETVAL 'SPOT-GBAL-MAX' 1 >>gm_fine<< ;
+  GREP: FLUX_FINE :: GETVAL 'SPOT-PHI-MIN' 1 >>pmin_fine<< ;
+  GREP: FLUX_FINE :: GETVAL 'SPOT-NEG-MAS' 1 >>nmas_fine<< ;
+  GREP: FLUX_FINE :: GETVAL 'SPOT-PHI-NON' 1 >>non_fine<< ;
+  ECHO "LEVEL5-SIXTEENTH-END" k_fine gb_fine gm_fine
+    pmin_fine nmas_fine non_fine ;
+  FLUX_625E10 := FLUX_FINE ;
+  TRACK_ARCH := TRKAX ;
+
+  ECHO "LEVEL5-SIXTEENTH-PROBE-COMPLETE" ;
+ELSE
+  * SPOLEQA is read-only and may execute only after both strict acceptances.
+  ECHO "LEVEL5-SIXTEENTH-LEAKAGE-BEGIN" ;
+  SPOLEQA: SNAP FLUX_125E9 FLUX_625E10 TRACK_ARCH ;
+  ECHO "LEVEL5-SIXTEENTH-LEAKAGE-COMPLETE" ;
+ENDIF ;
+
+END: ;
+QUIT "LIST" .

@@ -1,0 +1,131 @@
+****************************************************************
+* SPOD Level 5: direct, unrelaxed closed 2D/1D iterations.      *
+****************************************************************
+
+SEQ_ASCII glow_rnr :: FILE './irena_pincell.dat' ;
+SEQ_BINARY TRACK_f ;
+
+LINKED_LIST TRACK MICROLIB2 SYSTEM FLUX SNAP
+            GEOM_AX TRKAX MACROLIB3 SYSTEM_AX AXFLUX
+            PREV_ARCH ;
+XSM_FILE CHECK_ARCH :: FILE './level5_pre_return.xsm' ;
+
+MODULE GEO: ASM: FLU: SPOT: SPOLEAK: SPOGBAL: SPOPROJ: SPOCONV: BACKUP:
+       GREP: DELETE: END: ;
+PROCEDURE SpotSnapBld SpotLibrary SpotRefFS rnr_cc rnr_interpol ;
+
+REAL T_clad := 620.0 ;
+REAL T_Na := 475.0 ;
+REAL solver_eps := 5.0E-7 ;
+ECHO "LEVEL5-SOLVER-EPS-OUT/UNK/THER" solver_eps solver_eps solver_eps ;
+ECHO "LEVEL5-SELECTED-RANK" 1 ;
+
+* Build the same three independent radial snapshots as Level 3.
+MICROLIB2 SYSTEM FLUX TRACK TRACK_f := SpotSnapBld glow_rnr ::
+  650.0 <<T_clad>> <<T_Na>> <<solver_eps>> ;
+SNAP := BACKUP: TRACK :: LIST 3 ITEM 1 ;
+SNAP := BACKUP: SNAP MICROLIB2 :: ITEM 1 ;
+SNAP := BACKUP: SNAP SYSTEM :: ITEM 1 ;
+SNAP := BACKUP: SNAP FLUX :: ITEM 1 ;
+MICROLIB2 SYSTEM FLUX TRACK TRACK_f := DELETE:
+  MICROLIB2 SYSTEM FLUX TRACK TRACK_f ;
+
+MICROLIB2 SYSTEM FLUX TRACK TRACK_f := SpotSnapBld glow_rnr ::
+  750.0 <<T_clad>> <<T_Na>> <<solver_eps>> ;
+SNAP := BACKUP: SNAP TRACK :: ITEM 2 ;
+SNAP := BACKUP: SNAP MICROLIB2 :: ITEM 2 ;
+SNAP := BACKUP: SNAP SYSTEM :: ITEM 2 ;
+SNAP := BACKUP: SNAP FLUX :: ITEM 2 ;
+MICROLIB2 SYSTEM FLUX TRACK TRACK_f := DELETE:
+  MICROLIB2 SYSTEM FLUX TRACK TRACK_f ;
+
+MICROLIB2 SYSTEM FLUX TRACK TRACK_f := SpotSnapBld glow_rnr ::
+  850.0 <<T_clad>> <<T_Na>> <<solver_eps>> ;
+SNAP := BACKUP: SNAP TRACK :: ITEM 3 ;
+SNAP := BACKUP: SNAP MICROLIB2 :: ITEM 3 ;
+SNAP := BACKUP: SNAP SYSTEM :: ITEM 3 ;
+SNAP := BACKUP: SNAP FLUX :: ITEM 3 ;
+MICROLIB2 SYSTEM FLUX := DELETE: MICROLIB2 SYSTEM FLUX ;
+
+GEOM_AX := GEO: :: CAR1D 3
+  X- VOID X+ VOID
+  MIX 1 2 3
+  MESHX 0.0 50.0 100.0 150.0
+  SPLITX 20 20 20 ;
+TRKAX := SPOT: GEOM_AX SNAP ::
+  EDIT 1 MAXR 2500 TITL 'Modal SPOD Level 5 direct iteration'
+  ALLG DIAM 0 SN 8 SCAT 3 ;
+
+MACROLIB3 := SpotLibrary SNAP :: ;
+
+REAL keff gbal gbal_group leak_error ;
+DOUBLE res_rho res_leak res_phi ;
+INTEGER iter max_returns := 0 6 ;
+
+* State zero uses the independently selected one-mode radial trial space.
+SYSTEM_AX := ASM: MACROLIB3 TRKAX SNAP :: EDIT 1 SPOD 1 ;
+ECHO "LEVEL5-AXIAL-FLU-BEGIN" iter ;
+AXFLUX := FLU: MACROLIB3 TRKAX SYSTEM_AX ::
+  EDIT -3 TYPE K B1 SIGS EXTE 500 <<solver_eps>>
+  UNKT <<solver_eps>> THER <<solver_eps>> ;
+ECHO "LEVEL5-AXIAL-FLU-END" iter ;
+AXFLUX := SPOGBAL: AXFLUX TRKAX SYSTEM_AX :: ;
+GREP: AXFLUX :: GETVAL 'K-EFFECTIVE' 1 >>keff<< ;
+GREP: AXFLUX :: GETVAL 'SPOT-GBAL' 1 >>gbal<< ;
+GREP: AXFLUX :: GETVAL 'SPOT-GBAL-MAX' 1 >>gbal_group<< ;
+* The archive is the radial state that generated this successful axial
+* solution.  It is written before SPOLEAK changes the returned leakage.
+CHECK_ARCH := BACKUP: SNAP :: LIST 1 ITEM 1 ;
+ECHO "LEVEL5-CHECKPOINT" iter ;
+SNAP := SPOLEAK: SNAP AXFLUX TRKAX :: >>leak_error<< ;
+ECHO "LEVEL5-STATE" iter keff gbal gbal_group leak_error ;
+* This independent in-memory list stores the complete state after the direct
+* leakage return.  It does not change the persistent pre-return checkpoint.
+PREV_ARCH := BACKUP: SNAP :: LIST 1 ITEM 1 ;
+
+* Six direct fixed-point iterations. The freshly integrated leakage is
+* stored exactly; SPOLEAK has no damping or relaxation input.
+WHILE iter max_returns < DO
+  EVALUATE iter := iter 1 + ;
+  ECHO "LEVEL5-ITER-BEGIN" iter ;
+
+  * Restrict the current global flux before forming F phi_old / keff.
+  SNAP := SPOPROJ: SNAP AXFLUX TRKAX :: ;
+
+  * Synchronous plane update using the restricted global source.
+  SNAP := SpotRefFS SNAP TRACK TRACK_f :: <<keff>> <<solver_eps>> ;
+
+  * Rebuild POD/LEAK2D and return to the axial eigenvalue solve.
+  SYSTEM_AX AXFLUX := DELETE: SYSTEM_AX AXFLUX ;
+  SYSTEM_AX := ASM: MACROLIB3 TRKAX SNAP :: EDIT 1 SPOD 1 ;
+  ECHO "LEVEL5-AXIAL-FLU-BEGIN" iter ;
+  AXFLUX := FLU: MACROLIB3 TRKAX SYSTEM_AX ::
+    EDIT -3 TYPE K B1 SIGS EXTE 500 <<solver_eps>>
+    UNKT <<solver_eps>> THER <<solver_eps>> ;
+  ECHO "LEVEL5-AXIAL-FLU-END" iter ;
+  AXFLUX := SPOGBAL: AXFLUX TRKAX SYSTEM_AX :: ;
+  GREP: AXFLUX :: GETVAL 'K-EFFECTIVE' 1 >>keff<< ;
+  GREP: AXFLUX :: GETVAL 'SPOT-GBAL' 1 >>gbal<< ;
+  GREP: AXFLUX :: GETVAL 'SPOT-GBAL-MAX' 1 >>gbal_group<< ;
+
+  CHECK_ARCH := BACKUP: CHECK_ARCH SNAP :: ITEM 1 ;
+  ECHO "LEVEL5-CHECKPOINT" iter ;
+
+  * Direct axial-to-radial update with no adjustable coefficient.
+  SNAP := SPOLEAK: SNAP AXFLUX TRKAX :: >>leak_error<< ;
+  ECHO "LEVEL5-STATE" iter keff gbal gbal_group leak_error ;
+
+  * Compare two adjacent completed direct-map states before replacing the
+  * previous-state archive.  SPOCONV removes one global eigenvector scale.
+  SNAP := SPOCONV: SNAP PREV_ARCH :: ;
+  GREP: SNAP :: GETVAL 'SPOT-R-RHO' 1 >>res_rho<< ;
+  GREP: SNAP :: GETVAL 'SPOT-R-LEAK' 1 >>res_leak<< ;
+  GREP: SNAP :: GETVAL 'SPOT-R-PHI' 1 >>res_phi<< ;
+  ECHO "LEVEL5-RESIDUAL" iter res_rho res_leak res_phi ;
+  PREV_ARCH := BACKUP: PREV_ARCH SNAP :: ITEM 1 ;
+  ECHO "LEVEL5-ITER-END" iter ;
+ENDWHILE ;
+
+ECHO "LEVEL5-UNRELAXED-COMPLETE" max_returns ;
+END: ;
+QUIT "LIST" .

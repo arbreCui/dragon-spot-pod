@@ -1,0 +1,92 @@
+****************************************************************
+* SPOD Level 5: fixed-operator LEAK1D tolerance-halving audit. *
+****************************************************************
+
+XSM_FILE CHECK_ARCH :: FILE './level5_pre_return.xsm' ;
+XSM_FILE FLUX_5E7 :: FILE './quarter_5e7.xsm' ;
+XSM_FILE FLUX_25E8 :: FILE './quarter_25e8.xsm' ;
+XSM_FILE TRACK_ARCH :: FILE './quarter_track.xsm' ;
+
+LINKED_LIST SNAP GEOM_AX TRKAX MACROLIB3 SYSTEM_AX
+            FLUX_HALF FLUX_QUARTER ;
+
+MODULE GEO: ASM: FLU: SPOT: SPOLIB: SPOGBAL: SPOLEQA: GREP:
+       RECOVER: END: ;
+
+* The runner changes this literal only after its strict probe checker has
+* established that both fresh FLU solves reached all three requested controls.
+INTEGER compare_mode := 0 ;
+REAL eps_half := 5.0E-7 ;
+REAL eps_quarter := 2.5E-7 ;
+REAL k_half gb_half gm_half pmin_half nmas_half ;
+REAL k_quarter gb_quarter gm_quarter pmin_quarter nmas_quarter ;
+INTEGER non_half non_quarter ;
+
+* This is the same pre-return checkpoint and the same rank-one construction
+* used by checkpoint_solver.x2m.  No coupled state is advanced here.
+SNAP := RECOVER: CHECK_ARCH :: ITEM 1 ;
+
+IF compare_mode 0 = THEN
+  MACROLIB3 := SPOLIB: SNAP :: ;
+
+  GEOM_AX := GEO: :: CAR1D 3
+    X- VOID X+ VOID
+    MIX 1 2 3
+    MESHX 0.0 50.0 100.0 150.0
+    SPLITX 20 20 20 ;
+  TRKAX := SPOT: GEOM_AX SNAP ::
+    EDIT 1 MAXR 2500 TITL 'SPOD state-six solver sensitivity'
+    ALLG DIAM 0 SN 8 SCAT 3 ;
+  SYSTEM_AX := ASM: MACROLIB3 TRKAX SNAP :: EDIT 1 SPOD 1 ;
+
+  ECHO "LEVEL5-QUARTER-SELECTED-RANK" 1 ;
+  ECHO "LEVEL5-QUARTER-HALF-EPS-OUT/UNK/INR"
+    eps_half eps_half eps_half ;
+  ECHO "LEVEL5-QUARTER-EPS-OUT/UNK/INR"
+    eps_quarter eps_quarter eps_quarter ;
+
+  * Two new L_FLUX objects deliberately use the same initialization path.
+  ECHO "LEVEL5-QUARTER-HALF-BEGIN" ;
+  FLUX_HALF := FLU: MACROLIB3 TRKAX SYSTEM_AX ::
+    EDIT 1 TYPE K B1 SIGS EXTE 500 <<eps_half>>
+    UNKT <<eps_half>> THER <<eps_half>> ;
+  ECHO "LEVEL5-QUARTER-HALF-FLU-END" ;
+  FLUX_HALF := SPOGBAL: FLUX_HALF TRKAX SYSTEM_AX :: ;
+  GREP: FLUX_HALF :: GETVAL 'K-EFFECTIVE' 1 >>k_half<< ;
+  GREP: FLUX_HALF :: GETVAL 'SPOT-GBAL' 1 >>gb_half<< ;
+  GREP: FLUX_HALF :: GETVAL 'SPOT-GBAL-MAX' 1 >>gm_half<< ;
+  GREP: FLUX_HALF :: GETVAL 'SPOT-PHI-MIN' 1 >>pmin_half<< ;
+  GREP: FLUX_HALF :: GETVAL 'SPOT-NEG-MAS' 1 >>nmas_half<< ;
+  GREP: FLUX_HALF :: GETVAL 'SPOT-PHI-NON' 1 >>non_half<< ;
+  ECHO "LEVEL5-QUARTER-HALF-END" k_half gb_half gm_half
+    pmin_half nmas_half non_half ;
+  FLUX_5E7 := FLUX_HALF ;
+
+  ECHO "LEVEL5-QUARTER-BEGIN" ;
+  FLUX_QUARTER := FLU: MACROLIB3 TRKAX SYSTEM_AX ::
+    EDIT 1 TYPE K B1 SIGS EXTE 500 <<eps_quarter>>
+    UNKT <<eps_quarter>> THER <<eps_quarter>> ;
+  ECHO "LEVEL5-QUARTER-FLU-END" ;
+  FLUX_QUARTER := SPOGBAL: FLUX_QUARTER TRKAX SYSTEM_AX :: ;
+  GREP: FLUX_QUARTER :: GETVAL 'K-EFFECTIVE' 1 >>k_quarter<< ;
+  GREP: FLUX_QUARTER :: GETVAL 'SPOT-GBAL' 1 >>gb_quarter<< ;
+  GREP: FLUX_QUARTER :: GETVAL 'SPOT-GBAL-MAX' 1 >>gm_quarter<< ;
+  GREP: FLUX_QUARTER :: GETVAL 'SPOT-PHI-MIN' 1 >>pmin_quarter<< ;
+  GREP: FLUX_QUARTER :: GETVAL 'SPOT-NEG-MAS' 1 >>nmas_quarter<< ;
+  GREP: FLUX_QUARTER :: GETVAL 'SPOT-PHI-NON' 1 >>non_quarter<< ;
+  ECHO "LEVEL5-QUARTER-END" k_quarter gb_quarter gm_quarter
+    pmin_quarter nmas_quarter non_quarter ;
+  FLUX_25E8 := FLUX_QUARTER ;
+  TRACK_ARCH := TRKAX ;
+
+  ECHO "LEVEL5-QUARTER-PROBE-COMPLETE" ;
+ELSE
+  * SPOLEQA is read-only.  This branch is forbidden unless the probe checker
+  * has accepted strict terminal states for both archived solves.
+  ECHO "LEVEL5-QUARTER-LEAKAGE-BEGIN" ;
+  SPOLEQA: SNAP FLUX_5E7 FLUX_25E8 TRACK_ARCH ;
+  ECHO "LEVEL5-QUARTER-LEAKAGE-COMPLETE" ;
+ENDIF ;
+
+END: ;
+QUIT "LIST" .

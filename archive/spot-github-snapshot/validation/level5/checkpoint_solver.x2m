@@ -1,0 +1,98 @@
+****************************************************************
+* SPOD Level 5: fixed-state rank-one FLU sensitivity audit.    *
+****************************************************************
+
+XSM_FILE CHECK_ARCH :: FILE './level5_pre_return.xsm' ;
+XSM_FILE BASE_ARCH :: FILE './solver_1e6.xsm' ;
+XSM_FILE HALF_ARCH :: FILE './solver_5e7.xsm' ;
+XSM_FILE TRACK_ARCH :: FILE './solver_track.xsm' ;
+
+LINKED_LIST SNAP GEOM_AX TRKAX MACROLIB3 SYSTEM_AX
+            FLUX_BASE FLUX_HALF ;
+
+MODULE GEO: ASM: FLU: SPOT: SPOLIB: SPOGBAL: SPOCOMP: GREP:
+       RECOVER: END: ;
+
+* The run script changes this literal to one only after the probe checker
+* has established that both FLU solves reached their requested tolerances.
+INTEGER compare_mode := 0 ;
+REAL eps_base := 1.0E-6 ;
+REAL eps_half := 5.0E-7 ;
+REAL k_base gb_base gm_base pmin_base nmas_base ;
+REAL k_half gb_half gm_half pmin_half nmas_half ;
+INTEGER non_base non_half ;
+DOUBLE cmp_phi cmp_src cmp_rho ;
+
+IF compare_mode 0 = THEN
+  * Recover the last solved radial input before its SPOLEAK return.  Both
+  * axial solves below therefore see exactly the same SNAP, track, macrolib,
+  * rank-one system, mesh, and initialization path.
+  SNAP := RECOVER: CHECK_ARCH :: ITEM 1 ;
+  MACROLIB3 := SPOLIB: SNAP :: ;
+
+  GEOM_AX := GEO: :: CAR1D 3
+    X- VOID X+ VOID
+    MIX 1 2 3
+    MESHX 0.0 50.0 100.0 150.0
+    SPLITX 20 20 20 ;
+  TRKAX := SPOT: GEOM_AX SNAP ::
+    EDIT 1 MAXR 2500 TITL 'SPOD state-six solver sensitivity'
+    ALLG DIAM 0 SN 8 SCAT 3 ;
+  SYSTEM_AX := ASM: MACROLIB3 TRKAX SNAP :: EDIT 1 SPOD 1 ;
+
+  ECHO "LEVEL5-SOLVER-SELECTED-RANK" 1 ;
+  ECHO "LEVEL5-SOLVER-BASE-EPS-OUT/UNK/THER"
+    eps_base eps_base eps_base ;
+  ECHO "LEVEL5-SOLVER-HALF-EPS-OUT/UNK/THER"
+    eps_half eps_half eps_half ;
+
+  * FLUX_BASE is a newly created L_FLUX.  It is not reused as the initial
+  * guess for FLUX_HALF.
+  ECHO "LEVEL5-SOLVER-BASE-BEGIN" ;
+  FLUX_BASE := FLU: MACROLIB3 TRKAX SYSTEM_AX ::
+    EDIT 1 TYPE K B1 SIGS EXTE 500 <<eps_base>>
+    UNKT <<eps_base>> THER <<eps_base>> ;
+  ECHO "LEVEL5-SOLVER-BASE-FLU-END" ;
+  FLUX_BASE := SPOGBAL: FLUX_BASE TRKAX SYSTEM_AX :: ;
+  GREP: FLUX_BASE :: GETVAL 'K-EFFECTIVE' 1 >>k_base<< ;
+  GREP: FLUX_BASE :: GETVAL 'SPOT-GBAL' 1 >>gb_base<< ;
+  GREP: FLUX_BASE :: GETVAL 'SPOT-GBAL-MAX' 1 >>gm_base<< ;
+  GREP: FLUX_BASE :: GETVAL 'SPOT-PHI-MIN' 1 >>pmin_base<< ;
+  GREP: FLUX_BASE :: GETVAL 'SPOT-NEG-MAS' 1 >>nmas_base<< ;
+  GREP: FLUX_BASE :: GETVAL 'SPOT-PHI-NON' 1 >>non_base<< ;
+  ECHO "LEVEL5-SOLVER-BASE-END" k_base gb_base gm_base
+    pmin_base nmas_base non_base ;
+  BASE_ARCH := FLUX_BASE ;
+
+  * FLUX_HALF is another newly created L_FLUX on the identical operator.
+  ECHO "LEVEL5-SOLVER-HALF-BEGIN" ;
+  FLUX_HALF := FLU: MACROLIB3 TRKAX SYSTEM_AX ::
+    EDIT 1 TYPE K B1 SIGS EXTE 500 <<eps_half>>
+    UNKT <<eps_half>> THER <<eps_half>> ;
+  ECHO "LEVEL5-SOLVER-HALF-FLU-END" ;
+  FLUX_HALF := SPOGBAL: FLUX_HALF TRKAX SYSTEM_AX :: ;
+  GREP: FLUX_HALF :: GETVAL 'K-EFFECTIVE' 1 >>k_half<< ;
+  GREP: FLUX_HALF :: GETVAL 'SPOT-GBAL' 1 >>gb_half<< ;
+  GREP: FLUX_HALF :: GETVAL 'SPOT-GBAL-MAX' 1 >>gm_half<< ;
+  GREP: FLUX_HALF :: GETVAL 'SPOT-PHI-MIN' 1 >>pmin_half<< ;
+  GREP: FLUX_HALF :: GETVAL 'SPOT-NEG-MAS' 1 >>nmas_half<< ;
+  GREP: FLUX_HALF :: GETVAL 'SPOT-PHI-NON' 1 >>non_half<< ;
+  ECHO "LEVEL5-SOLVER-HALF-END" k_half gb_half gm_half
+    pmin_half nmas_half non_half ;
+  HALF_ARCH := FLUX_HALF ;
+  TRACK_ARCH := TRKAX ;
+
+  ECHO "LEVEL5-SOLVER-PROBE-COMPLETE" ;
+ELSE
+  * This branch is run only after the probe checker accepts both solves.
+  ECHO "LEVEL5-SOLVER-COMPARE-BEGIN" ;
+  BASE_ARCH := SPOCOMP: BASE_ARCH HALF_ARCH TRACK_ARCH :: ;
+  GREP: BASE_ARCH :: GETVAL 'SPOT-CMP-PHI' 1 >>cmp_phi<< ;
+  GREP: BASE_ARCH :: GETVAL 'SPOT-CMP-SRC' 1 >>cmp_src<< ;
+  GREP: BASE_ARCH :: GETVAL 'SPOT-CMP-RHO' 1 >>cmp_rho<< ;
+  ECHO "LEVEL5-SOLVER-COMPARE" cmp_phi cmp_src cmp_rho ;
+  ECHO "LEVEL5-CHECKPOINT-SOLVER-COMPLETE" ;
+ENDIF ;
+
+END: ;
+QUIT "LIST" .

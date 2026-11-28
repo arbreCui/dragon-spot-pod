@@ -1,0 +1,128 @@
+****************************************************************
+* Level 5: one direct, unrelaxed checkpoint map x6 -> x7.      *
+****************************************************************
+
+SEQ_ASCII glow_rnr :: FILE './irena_pincell.dat' ;
+SEQ_BINARY TRACK_f ;
+
+XSM_FILE STATE6_ARCH :: FILE './state6_complete.xsm' ;
+XSM_FILE AX6_ARCH :: FILE './solver_5e7.xsm' ;
+XSM_FILE TRACK_AX :: FILE './solver_track.xsm' ;
+XSM_FILE S7PRE_ARCH :: FILE './state7_pre_return.xsm' ;
+XSM_FILE AX7_ARCH :: FILE './state7_axial.xsm' ;
+XSM_FILE STATE7_ARCH :: FILE './state7_complete.xsm' ;
+
+LINKED_LIST SNAP MACROLIB3 SYSTEM_AX AX7 TRACK TRACK_NEW FLUX ;
+
+MODULE SPOLIB: ASM: FLU: SALT: MCCGT: SPOLEAK: SPOGBAL:
+       SPOPROJ: SPOCONV: BACKUP: RECOVER: GREP: DELETE: ABORT: END: ;
+PROCEDURE SpotRefFS ;
+
+* The runner changes this literal to one only after every probe FLU call has
+* passed all three strict 5e-7 stopping controls.
+INTEGER compare_mode := 0 ;
+INTEGER isnap nsnap ;
+REAL solver_eps := 5.0E-7 ;
+REAL k6 k7 leak7 gbal7 gmax7 pmin7 nmas7 ;
+REAL fs_l2 fs_rbal fs_min ;
+INTEGER non7 ;
+DOUBLE res_rho res_leak res_phi ;
+
+IF compare_mode 0 = THEN
+  ECHO "LEVEL5-DIRECT-MAP-SOLVER-EPS-OUT/UNK/THER"
+    solver_eps solver_eps solver_eps ;
+  ECHO "LEVEL5-DIRECT-MAP-SELECTED-RANK" 1 ;
+  ECHO "LEVEL5-DIRECT-MAP-STEP-BEGIN" ;
+
+  * x6 is the accepted deterministic reconstruction of the formal state-six
+  * physical map input.  SPOLIB only concatenates unchanged macrolibraries;
+  * inherited SPOT-R-* diagnostic fields are not consumed by this map.
+  SNAP := RECOVER: STATE6_ARCH :: ITEM 1 ;
+  GREP: AX6_ARCH :: GETVAL 'K-EFFECTIVE' 1 >>k6<< ;
+  MACROLIB3 := SPOLIB: SNAP :: ;
+  GREP: SNAP :: GETVAL 'LISTDIM' 1 >>nsnap<< ;
+  IF nsnap 3 = THEN
+    ECHO "LEVEL5-DIRECT-MAP-RADIAL-COUNT" nsnap ;
+  ELSE
+    ECHO "LEVEL5-DIRECT-MAP-INVALID-RADIAL-COUNT" nsnap ;
+    ABORT: ;
+  ENDIF ;
+
+  * Restrict the state-six axial eigenvector, then perform exactly the same
+  * synchronous three-plane frozen-fission update as the formal direct map.
+  SNAP := SPOPROJ: SNAP AX6_ARCH TRACK_AX :: ;
+
+  * Recover the unchanged production radial L_TRACK from snapshot 3 directly.
+  * Only its unavailable sequential companion is rebuilt from the frozen
+  * geometry input with the original SALT/MCCGT settings.
+  TRACK := RECOVER: SNAP :: ITEM 3 ;
+  TRACK_NEW TRACK_f := SALT: glow_rnr ::
+    EDIT 0 ANIS 1 TISO 48 100.0 LONG ;
+  TRACK_NEW := MCCGT: TRACK_NEW TRACK_f ::
+    EDIT 0 GAUS 4 AAC 80 TMT STIS 1 EPSI 1E-5 MCU 10000 ;
+  TRACK_NEW := DELETE: TRACK_NEW ;
+
+  ECHO "LEVEL5-DIRECT-MAP-RADIAL-BEGIN" ;
+  SNAP := SpotRefFS SNAP TRACK TRACK_f :: <<k6>> <<solver_eps>> ;
+  EVALUATE isnap := 0 ;
+  WHILE isnap 3 < DO
+    EVALUATE isnap := isnap 1 + ;
+    FLUX := RECOVER: SNAP :: ITEM <<isnap>> ;
+    GREP: FLUX :: GETVAL 'SPOT-FS-L2' 1 >>fs_l2<< ;
+    GREP: FLUX :: GETVAL 'SPOT-FS-RBAL' 1 >>fs_rbal<< ;
+    GREP: FLUX :: GETVAL 'SPOT-FS-MIN' 1 >>fs_min<< ;
+    ECHO "LEVEL5-DIRECT-MAP-RADIAL-PLANE"
+      isnap fs_l2 fs_rbal fs_min ;
+    FLUX := DELETE: FLUX ;
+  ENDWHILE ;
+  ECHO "LEVEL5-DIRECT-MAP-RADIAL-END" ;
+
+  * Reuse the frozen formal axial track, retain rank one, and start one fresh
+  * axial eigenvalue solve at the unchanged formal 5e-7 controls.
+  SYSTEM_AX := ASM: MACROLIB3 TRACK_AX SNAP :: EDIT 1 SPOD 1 ;
+  ECHO "LEVEL5-DIRECT-MAP-AXIAL-BEGIN" ;
+  AX7 := FLU: MACROLIB3 TRACK_AX SYSTEM_AX ::
+    EDIT -3 TYPE K B1 SIGS EXTE 500 <<solver_eps>>
+    UNKT <<solver_eps>> THER <<solver_eps>> ;
+  ECHO "LEVEL5-DIRECT-MAP-AXIAL-FLU-END" ;
+  AX7 := SPOGBAL: AX7 TRACK_AX SYSTEM_AX :: ;
+  GREP: AX7 :: GETVAL 'K-EFFECTIVE' 1 >>k7<< ;
+  GREP: AX7 :: GETVAL 'SPOT-GBAL' 1 >>gbal7<< ;
+  GREP: AX7 :: GETVAL 'SPOT-GBAL-MAX' 1 >>gmax7<< ;
+  GREP: AX7 :: GETVAL 'SPOT-PHI-MIN' 1 >>pmin7<< ;
+  GREP: AX7 :: GETVAL 'SPOT-NEG-MAS' 1 >>nmas7<< ;
+  GREP: AX7 :: GETVAL 'SPOT-PHI-NON' 1 >>non7<< ;
+  ECHO "LEVEL5-DIRECT-MAP-AXIAL-END"
+    k7 gbal7 gmax7 pmin7 nmas7 non7 ;
+
+  * Match the formal checkpoint position: save SNAP after the successful
+  * axial solve but before the new direct SPOLEAK return.
+  S7PRE_ARCH := BACKUP: SNAP :: LIST 1 ITEM 1 ;
+  AX7_ARCH := AX7 ;
+  ECHO "LEVEL5-DIRECT-MAP-PROBE-COMPLETE" ;
+ELSE
+  * This branch is read only until the two direct state updates below.  It is
+  * forbidden unless the external checker has accepted the probe terminals.
+  ECHO "LEVEL5-DIRECT-MAP-COMPARE-BEGIN" ;
+  SNAP := RECOVER: S7PRE_ARCH :: ITEM 1 ;
+  GREP: AX6_ARCH :: GETVAL 'K-EFFECTIVE' 1 >>k6<< ;
+  GREP: AX7_ARCH :: GETVAL 'K-EFFECTIVE' 1 >>k7<< ;
+
+  * Complete x7 with the original direct return; no coefficient is available.
+  SNAP := SPOLEAK: SNAP AX7_ARCH TRACK_AX :: >>leak7<< ;
+
+  * Compare adjacent completed states with the established scale-invariant
+  * definitions.  This records one local map step, not a convergence proof.
+  SNAP := SPOCONV: SNAP STATE6_ARCH :: ;
+  * Preserve the same post-SPOCONV state layout used by formal PREV_ARCH.
+  STATE7_ARCH := BACKUP: SNAP :: LIST 1 ITEM 1 ;
+  GREP: SNAP :: GETVAL 'SPOT-R-RHO' 1 >>res_rho<< ;
+  GREP: SNAP :: GETVAL 'SPOT-R-LEAK' 1 >>res_leak<< ;
+  GREP: SNAP :: GETVAL 'SPOT-R-PHI' 1 >>res_phi<< ;
+  ECHO "LEVEL5-DIRECT-MAP-RESULT"
+    k6 k7 leak7 res_rho res_leak res_phi ;
+  ECHO "LEVEL5-DIRECT-MAP-COMPARE-COMPLETE" ;
+ENDIF ;
+
+END: ;
+QUIT "LIST" .

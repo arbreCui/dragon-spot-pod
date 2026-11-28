@@ -1,0 +1,148 @@
+****************************************************************
+* SPOD Level 5: fixed-state rank-one/full-physical comparison.  *
+****************************************************************
+
+XSM_FILE CHECK_ARCH :: FILE './level5_pre_return.xsm' ;
+XSM_FILE POD_FLX_A :: FILE './basis_rank1_flux.xsm' ;
+XSM_FILE PHY_FLX_A :: FILE './basis_phys8_flux.xsm' ;
+LINKED_LIST SNAP SOURCE_ARCH POD_LEAK_AR
+            GEOM_F TRK_F MACROLIB3 SYS1 SYS8 FLX1 FLX8 ;
+
+MODULE GEO: ASM: FLU: SPOT: SPOLIB: SPOGBAL: SPOPHYS: SPOCOMP:
+       SPOLEAK: SPOCONV: BACKUP: RECOVER: DELETE: GREP: END: ;
+
+* The successfully solved radial input was archived before its SPOLEAK return.
+* No projection, radial transport update, or outer return is performed here.
+* Induced leakage is evaluated only on disposable recovered copies.  Recover
+* the one checkpoint slot saved after each successful axial solve.
+SNAP := RECOVER: CHECK_ARCH :: ITEM 1 ;
+
+* Serialize the recovered state once, recover a second independent copy, and
+* prove exact identity before either branch is allowed to induce new leakage.
+SOURCE_ARCH := BACKUP: SNAP :: LIST 1 ITEM 1 ;
+SNAP := DELETE: SNAP ;
+SNAP := RECOVER: CHECK_ARCH :: ITEM 1 ;
+DOUBLE clone_rho clone_leak clone_phi ;
+SNAP := SPOCONV: SNAP SOURCE_ARCH :: ;
+GREP: SNAP :: GETVAL 'SPOT-R-RHO' 1 >>clone_rho<< ;
+GREP: SNAP :: GETVAL 'SPOT-R-LEAK' 1 >>clone_leak<< ;
+GREP: SNAP :: GETVAL 'SPOT-R-PHI' 1 >>clone_phi<< ;
+ECHO "LEVEL5-BASIS-CLONE" clone_rho clone_leak clone_phi ;
+SNAP := DELETE: SNAP ;
+SNAP := RECOVER: CHECK_ARCH :: ITEM 1 ;
+SOURCE_ARCH := DELETE: SOURCE_ARCH ;
+
+MACROLIB3 := SPOLIB: SNAP :: ;
+
+GEOM_F := GEO: :: CAR1D 3
+  X- VOID X+ VOID
+  MIX 1 2 3
+  MESHX 0.0 50.0 100.0 150.0
+  SPLITX 20 20 20 ;
+ECHO "LEVEL5-BASIS-MESH-CELLS" 20 20 20 ;
+TRK_F := SPOT: GEOM_F SNAP ::
+  EDIT 1 MAXR 2500 TITL 'SPOD last-state physical-basis diagnostic'
+  ALLG DIAM 0 SN 8 SCAT 3 ;
+
+* SYS8 is an exact copy of the selected rank-one system except for the
+* deterministic complete
+* volume-orthonormal radial coordinate basis and its basis metadata.
+SYS1 := ASM: MACROLIB3 TRK_F SNAP :: EDIT 1 SPOD 1 ;
+SYS8 := SPOPHYS: SYS1 :: ;
+
+REAL flu_eps := 5.0E-7 ;
+ECHO "LEVEL5-BASIS-SOLVER-EPS-OUT/UNK/THER" flu_eps flu_eps flu_eps ;
+ECHO "LEVEL5-BASIS-SELECTED-RANK" 1 ;
+REAL k1 gb1 ga1 gs1 pmin1 pmax1 prat1 nmas1 ;
+REAL ngmas1 ngwgt1 ngfrc1 ncabs1 ncrel1 ;
+INTEGER non1 mgrp1 mreg1 nggrp1 ;
+REAL k8 gb8 ga8 gs8 pmin8 pmax8 prat8 nmas8 ;
+REAL ngmas8 ngwgt8 ngfrc8 ncabs8 ncrel8 ;
+INTEGER non8 mgrp8 mreg8 nggrp8 ;
+
+FLX1 := FLU: MACROLIB3 TRK_F SYS1 ::
+  EDIT -3 TYPE K B1 SIGS EXTE 500 <<flu_eps>>
+  UNKT <<flu_eps>> THER <<flu_eps>> ;
+FLX1 := SPOGBAL: FLX1 TRK_F SYS1 :: ;
+GREP: FLX1 :: GETVAL 'K-EFFECTIVE' 1 >>k1<< ;
+GREP: FLX1 :: GETVAL 'SPOT-GBAL' 1 >>gb1<< ;
+GREP: FLX1 :: GETVAL 'SPOT-GB-ABS' 1 >>ga1<< ;
+GREP: FLX1 :: GETVAL 'SPOT-GB-SUM' 1 >>gs1<< ;
+GREP: FLX1 :: GETVAL 'SPOT-PHI-MIN' 1 >>pmin1<< ;
+GREP: FLX1 :: GETVAL 'SPOT-PHI-MAX' 1 >>pmax1<< ;
+GREP: FLX1 :: GETVAL 'SPOT-PHI-RAT' 1 >>prat1<< ;
+GREP: FLX1 :: GETVAL 'SPOT-NEG-MAS' 1 >>nmas1<< ;
+GREP: FLX1 :: GETVAL 'SPOT-PHI-NON' 1 >>non1<< ;
+GREP: FLX1 :: GETVAL 'SPOT-PHI-MGR' 1 >>mgrp1<< ;
+GREP: FLX1 :: GETVAL 'SPOT-PHI-MRG' 1 >>mreg1<< ;
+GREP: FLX1 :: GETVAL 'SPOT-NG-GRP' 1 >>nggrp1<< ;
+GREP: FLX1 :: GETVAL 'SPOT-NG-MAS' 1 >>ngmas1<< ;
+GREP: FLX1 :: GETVAL 'SPOT-NG-WGT' 1 >>ngwgt1<< ;
+GREP: FLX1 :: GETVAL 'SPOT-NG-FRC' 1 >>ngfrc1<< ;
+GREP: FLX1 :: GETVAL 'SPOT-NC-ABS' 1 >>ncabs1<< ;
+GREP: FLX1 :: GETVAL 'SPOT-NC-REL' 1 >>ncrel1<< ;
+ECHO "LEVEL5-BASIS-POD1-KBAL" k1 gb1 ga1 gs1 ;
+ECHO "LEVEL5-BASIS-POD1-PHI" pmin1 pmax1 prat1 nmas1
+  non1 mgrp1 mreg1 ;
+ECHO "LEVEL5-BASIS-POD1-DNEG" nggrp1 ngmas1 ngwgt1 ngfrc1
+  ncabs1 ncrel1 ;
+POD_FLX_A := FLX1 ;
+
+FLX8 := FLU: MACROLIB3 TRK_F SYS8 ::
+  EDIT -3 TYPE K B1 SIGS EXTE 500 <<flu_eps>>
+  UNKT <<flu_eps>> THER <<flu_eps>> ;
+FLX8 := SPOGBAL: FLX8 TRK_F SYS8 :: ;
+GREP: FLX8 :: GETVAL 'K-EFFECTIVE' 1 >>k8<< ;
+GREP: FLX8 :: GETVAL 'SPOT-GBAL' 1 >>gb8<< ;
+GREP: FLX8 :: GETVAL 'SPOT-GB-ABS' 1 >>ga8<< ;
+GREP: FLX8 :: GETVAL 'SPOT-GB-SUM' 1 >>gs8<< ;
+GREP: FLX8 :: GETVAL 'SPOT-PHI-MIN' 1 >>pmin8<< ;
+GREP: FLX8 :: GETVAL 'SPOT-PHI-MAX' 1 >>pmax8<< ;
+GREP: FLX8 :: GETVAL 'SPOT-PHI-RAT' 1 >>prat8<< ;
+GREP: FLX8 :: GETVAL 'SPOT-NEG-MAS' 1 >>nmas8<< ;
+GREP: FLX8 :: GETVAL 'SPOT-PHI-NON' 1 >>non8<< ;
+GREP: FLX8 :: GETVAL 'SPOT-PHI-MGR' 1 >>mgrp8<< ;
+GREP: FLX8 :: GETVAL 'SPOT-PHI-MRG' 1 >>mreg8<< ;
+GREP: FLX8 :: GETVAL 'SPOT-NG-GRP' 1 >>nggrp8<< ;
+GREP: FLX8 :: GETVAL 'SPOT-NG-MAS' 1 >>ngmas8<< ;
+GREP: FLX8 :: GETVAL 'SPOT-NG-WGT' 1 >>ngwgt8<< ;
+GREP: FLX8 :: GETVAL 'SPOT-NG-FRC' 1 >>ngfrc8<< ;
+GREP: FLX8 :: GETVAL 'SPOT-NC-ABS' 1 >>ncabs8<< ;
+GREP: FLX8 :: GETVAL 'SPOT-NC-REL' 1 >>ncrel8<< ;
+ECHO "LEVEL5-BASIS-PHYS8-KBAL" k8 gb8 ga8 gs8 ;
+ECHO "LEVEL5-BASIS-PHYS8-PHI" pmin8 pmax8 prat8 nmas8
+  non8 mgrp8 mreg8 ;
+ECHO "LEVEL5-BASIS-PHYS8-DNEG" nggrp8 ngmas8 ngwgt8 ngfrc8
+  ncabs8 ncrel8 ;
+PHY_FLX_A := FLX8 ;
+
+* Compare the two fresh axial solutions on the same tracking.  SPOCOMP uses
+* one complete volume-L1 normalization per field, never a plane/group fit.
+DOUBLE cmp_rho cmp_phi cmp_source ;
+FLX1 := SPOCOMP: FLX1 FLX8 TRK_F :: ;
+GREP: FLX1 :: GETVAL 'SPOT-CMP-RHO' 1 >>cmp_rho<< ;
+GREP: FLX1 :: GETVAL 'SPOT-CMP-PHI' 1 >>cmp_phi<< ;
+GREP: FLX1 :: GETVAL 'SPOT-CMP-SRC' 1 >>cmp_source<< ;
+ECHO "LEVEL5-BASIS-AXIAL-DIST" cmp_rho cmp_phi cmp_source ;
+
+* Induce LEAK1D independently from the common read-only radial state.  The
+* first branch is serialized, the original checkpoint is freshly recovered,
+* and only then is the physical-eight branch evaluated.  No induced leakage
+* is returned to the production checkpoint or to an outer iteration.
+REAL leak_change1 leak_change8 ;
+SNAP := SPOLEAK: SNAP FLX1 TRK_F :: >>leak_change1<< ;
+POD_LEAK_AR := BACKUP: SNAP :: LIST 1 ITEM 1 ;
+SNAP := DELETE: SNAP ;
+SNAP := RECOVER: CHECK_ARCH :: ITEM 1 ;
+SNAP := SPOLEAK: SNAP FLX8 TRK_F :: >>leak_change8<< ;
+DOUBLE leak_rho leak_dist leak_phi ;
+SNAP := SPOCONV: SNAP POD_LEAK_AR :: ;
+GREP: SNAP :: GETVAL 'SPOT-R-RHO' 1 >>leak_rho<< ;
+GREP: SNAP :: GETVAL 'SPOT-R-LEAK' 1 >>leak_dist<< ;
+GREP: SNAP :: GETVAL 'SPOT-R-PHI' 1 >>leak_phi<< ;
+ECHO "LEVEL5-BASIS-LEAK-DIST" leak_change1 leak_change8
+  leak_rho leak_dist leak_phi ;
+
+ECHO "LEVEL5-CHECKPOINT-BASIS-COMPLETE" ;
+END: ;
+QUIT "LIST" .

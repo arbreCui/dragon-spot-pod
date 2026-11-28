@@ -1,0 +1,13 @@
+****************************************************************
+* Read-only saved arrays. No FLU/ASM/transport operation.       *
+****************************************************************
+XSM_FILE TRACK :: FILE './track.xsm' ;
+XSM_FILE AX :: FILE './axial.xsm' ;
+SEQ_BINARY TRACK_BIN :: FILE './track.bin' ;
+SEQ_BINARY FLUX_BIN :: FILE './flux64.bin' ;
+MODULE END: ;
+TRACK_BIN := TRACK ;
+FLUX_BIN := AX :: STEP UP 'FLUX64' ;
+ECHO "D4A-SAVED-BOTTOM-ANGLE-EXPORT-COMPLETE" ;
+END: ;
+QUIT "LIST" .

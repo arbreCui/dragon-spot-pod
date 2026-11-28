@@ -1,0 +1,88 @@
+****************************************************************
+* Compare rank-resolved active-cell scalar solution shapes.    *
+****************************************************************
+
+XSM_FILE T4_R1 :: FILE './t4_rank1.xsm' ;
+XSM_FILE T5_R1 :: FILE './t5_rank1.xsm' ;
+XSM_FILE T6_R1 :: FILE './t6_rank1.xsm' ;
+XSM_FILE H_R1 :: FILE './half_rank1.xsm' ;
+XSM_FILE T4_R2 :: FILE './t4_rank2.xsm' ;
+XSM_FILE T5_R2 :: FILE './t5_rank2.xsm' ;
+XSM_FILE T6_R2 :: FILE './t6_rank2.xsm' ;
+XSM_FILE H_R2 :: FILE './half_rank2.xsm' ;
+XSM_FILE T4_R3 :: FILE './t4_rank3.xsm' ;
+XSM_FILE T5_R3 :: FILE './t5_rank3.xsm' ;
+XSM_FILE T6_R3 :: FILE './t6_rank3.xsm' ;
+XSM_FILE H_R3 :: FILE './half_rank3.xsm' ;
+XSM_FILE TRACK :: FILE './rank_track.xsm' ;
+
+MODULE SPOCOMP: GREP: END: ;
+DOUBLE rho45 phi45 src45 rho56 phi56 src56 rho6h phi6h src6h ;
+REAL k4 k5 k6 kh ;
+
+GREP: T4_R1 :: GETVAL 'K-EFFECTIVE' 1 >>k4<< ;
+GREP: T5_R1 :: GETVAL 'K-EFFECTIVE' 1 >>k5<< ;
+GREP: T6_R1 :: GETVAL 'K-EFFECTIVE' 1 >>k6<< ;
+GREP: H_R1 :: GETVAL 'K-EFFECTIVE' 1 >>kh<< ;
+ECHO "RANK-TOL-INPUT-K" 1 k4 k5 k6 kh ;
+
+GREP: T4_R2 :: GETVAL 'K-EFFECTIVE' 1 >>k4<< ;
+GREP: T5_R2 :: GETVAL 'K-EFFECTIVE' 1 >>k5<< ;
+GREP: T6_R2 :: GETVAL 'K-EFFECTIVE' 1 >>k6<< ;
+GREP: H_R2 :: GETVAL 'K-EFFECTIVE' 1 >>kh<< ;
+ECHO "RANK-TOL-INPUT-K" 2 k4 k5 k6 kh ;
+
+GREP: T4_R3 :: GETVAL 'K-EFFECTIVE' 1 >>k4<< ;
+GREP: T5_R3 :: GETVAL 'K-EFFECTIVE' 1 >>k5<< ;
+GREP: T6_R3 :: GETVAL 'K-EFFECTIVE' 1 >>k6<< ;
+GREP: H_R3 :: GETVAL 'K-EFFECTIVE' 1 >>kh<< ;
+ECHO "RANK-TOL-INPUT-K" 3 k4 k5 k6 kh ;
+
+T4_R1 := SPOCOMP: T4_R1 T5_R1 TRACK :: ;
+GREP: T4_R1 :: GETVAL 'SPOT-CMP-PHI' 1 >>phi45<< ;
+GREP: T4_R1 :: GETVAL 'SPOT-CMP-SRC' 1 >>src45<< ;
+GREP: T4_R1 :: GETVAL 'SPOT-CMP-RHO' 1 >>rho45<< ;
+T5_R1 := SPOCOMP: T5_R1 T6_R1 TRACK :: ;
+GREP: T5_R1 :: GETVAL 'SPOT-CMP-PHI' 1 >>phi56<< ;
+GREP: T5_R1 :: GETVAL 'SPOT-CMP-SRC' 1 >>src56<< ;
+GREP: T5_R1 :: GETVAL 'SPOT-CMP-RHO' 1 >>rho56<< ;
+T6_R1 := SPOCOMP: T6_R1 H_R1 TRACK :: ;
+GREP: T6_R1 :: GETVAL 'SPOT-CMP-PHI' 1 >>phi6h<< ;
+GREP: T6_R1 :: GETVAL 'SPOT-CMP-SRC' 1 >>src6h<< ;
+GREP: T6_R1 :: GETVAL 'SPOT-CMP-RHO' 1 >>rho6h<< ;
+ECHO "RANK-TOL-DIST" 1 rho45 phi45 src45 rho56 phi56 src56
+  rho6h phi6h src6h ;
+
+T4_R2 := SPOCOMP: T4_R2 T5_R2 TRACK :: ;
+GREP: T4_R2 :: GETVAL 'SPOT-CMP-PHI' 1 >>phi45<< ;
+GREP: T4_R2 :: GETVAL 'SPOT-CMP-SRC' 1 >>src45<< ;
+GREP: T4_R2 :: GETVAL 'SPOT-CMP-RHO' 1 >>rho45<< ;
+T5_R2 := SPOCOMP: T5_R2 T6_R2 TRACK :: ;
+GREP: T5_R2 :: GETVAL 'SPOT-CMP-PHI' 1 >>phi56<< ;
+GREP: T5_R2 :: GETVAL 'SPOT-CMP-SRC' 1 >>src56<< ;
+GREP: T5_R2 :: GETVAL 'SPOT-CMP-RHO' 1 >>rho56<< ;
+T6_R2 := SPOCOMP: T6_R2 H_R2 TRACK :: ;
+GREP: T6_R2 :: GETVAL 'SPOT-CMP-PHI' 1 >>phi6h<< ;
+GREP: T6_R2 :: GETVAL 'SPOT-CMP-SRC' 1 >>src6h<< ;
+GREP: T6_R2 :: GETVAL 'SPOT-CMP-RHO' 1 >>rho6h<< ;
+ECHO "RANK-TOL-DIST" 2 rho45 phi45 src45 rho56 phi56 src56
+  rho6h phi6h src6h ;
+
+T4_R3 := SPOCOMP: T4_R3 T5_R3 TRACK :: ;
+GREP: T4_R3 :: GETVAL 'SPOT-CMP-PHI' 1 >>phi45<< ;
+GREP: T4_R3 :: GETVAL 'SPOT-CMP-SRC' 1 >>src45<< ;
+GREP: T4_R3 :: GETVAL 'SPOT-CMP-RHO' 1 >>rho45<< ;
+T5_R3 := SPOCOMP: T5_R3 T6_R3 TRACK :: ;
+GREP: T5_R3 :: GETVAL 'SPOT-CMP-PHI' 1 >>phi56<< ;
+GREP: T5_R3 :: GETVAL 'SPOT-CMP-SRC' 1 >>src56<< ;
+GREP: T5_R3 :: GETVAL 'SPOT-CMP-RHO' 1 >>rho56<< ;
+T6_R3 := SPOCOMP: T6_R3 H_R3 TRACK :: ;
+GREP: T6_R3 :: GETVAL 'SPOT-CMP-PHI' 1 >>phi6h<< ;
+GREP: T6_R3 :: GETVAL 'SPOT-CMP-SRC' 1 >>src6h<< ;
+GREP: T6_R3 :: GETVAL 'SPOT-CMP-RHO' 1 >>rho6h<< ;
+ECHO "RANK-TOL-DIST" 3 rho45 phi45 src45 rho56 phi56 src56
+  rho6h phi6h src6h ;
+
+ECHO "RANK-TOL-DIST-COMPLETE" ;
+END: ;
+QUIT "LIST" .

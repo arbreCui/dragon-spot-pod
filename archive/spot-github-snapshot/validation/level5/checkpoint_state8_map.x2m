@@ -1,0 +1,117 @@
+****************************************************************
+* Level 5: one direct, unrelaxed continuation x7 -> x8.        *
+****************************************************************
+
+SEQ_ASCII glow_rnr :: FILE './irena_pincell.dat' ;
+SEQ_BINARY TRACK_f ;
+
+XSM_FILE STATE7_ARCH :: FILE './state7_complete.xsm' ;
+XSM_FILE AX7_ARCH :: FILE './state7_axial.xsm' ;
+XSM_FILE TRACK_AX :: FILE './solver_track.xsm' ;
+XSM_FILE S8PRE_ARCH :: FILE './state8_pre_return.xsm' ;
+XSM_FILE AX8_ARCH :: FILE './state8_axial.xsm' ;
+XSM_FILE STATE8_ARCH :: FILE './state8_complete.xsm' ;
+
+LINKED_LIST SNAP MACROLIB3 SYSTEM_AX AX8 TRACK TRACK_NEW FLUX ;
+
+MODULE SPOLIB: ASM: FLU: SALT: MCCGT: SPOLEAK: SPOGBAL:
+       SPOPROJ: SPOCONV: BACKUP: RECOVER: GREP: DELETE: ABORT: END: ;
+PROCEDURE SpotRefFS ;
+
+* The runner changes only this literal after all four probe solves pass
+* their three strict 5e-7 terminal tests.
+INTEGER compare_mode := 0 ;
+INTEGER isnap nsnap ;
+REAL solver_eps := 5.0E-7 ;
+REAL k7 k8 leak8 gbal8 gmax8 pmin8 nmas8 ;
+REAL fs_l2 fs_rbal fs_min ;
+INTEGER non8 ;
+DOUBLE res_rho res_leak res_phi ;
+
+IF compare_mode 0 = THEN
+  ECHO "LEVEL5-STATE8-SOLVER-EPS-OUT/UNK/THER"
+    solver_eps solver_eps solver_eps ;
+  ECHO "LEVEL5-STATE8-SELECTED-RANK" 1 ;
+  ECHO "LEVEL5-STATE8-STEP-BEGIN" ;
+
+  * The completed x7 archive is the physical output of the independently
+  * checked x6 -> x7 map.  Stored residual diagnostics are not map inputs.
+  SNAP := RECOVER: STATE7_ARCH :: ITEM 1 ;
+  GREP: AX7_ARCH :: GETVAL 'K-EFFECTIVE' 1 >>k7<< ;
+  MACROLIB3 := SPOLIB: SNAP :: ;
+  GREP: SNAP :: GETVAL 'LISTDIM' 1 >>nsnap<< ;
+  IF nsnap 3 = THEN
+    ECHO "LEVEL5-STATE8-RADIAL-COUNT" nsnap ;
+  ELSE
+    ECHO "LEVEL5-STATE8-INVALID-RADIAL-COUNT" nsnap ;
+    ABORT: ;
+  ENDIF ;
+
+  * Apply the same synchronous rank-one map, with no under-relaxation or
+  * fitted closure coefficient.
+  SNAP := SPOPROJ: SNAP AX7_ARCH TRACK_AX :: ;
+
+  * Recover the production radial L_TRACK from snapshot 3.  Rebuild only
+  * the sequential companion with the frozen Level-5 SALT/MCCGT settings.
+  TRACK := RECOVER: SNAP :: ITEM 3 ;
+  TRACK_NEW TRACK_f := SALT: glow_rnr ::
+    EDIT 0 ANIS 1 TISO 48 100.0 LONG ;
+  TRACK_NEW := MCCGT: TRACK_NEW TRACK_f ::
+    EDIT 0 GAUS 4 AAC 80 TMT STIS 1 EPSI 1E-5 MCU 10000 ;
+  TRACK_NEW := DELETE: TRACK_NEW ;
+
+  ECHO "LEVEL5-STATE8-RADIAL-BEGIN" ;
+  SNAP := SpotRefFS SNAP TRACK TRACK_f :: <<k7>> <<solver_eps>> ;
+  EVALUATE isnap := 0 ;
+  WHILE isnap 3 < DO
+    EVALUATE isnap := isnap 1 + ;
+    FLUX := RECOVER: SNAP :: ITEM <<isnap>> ;
+    GREP: FLUX :: GETVAL 'SPOT-FS-L2' 1 >>fs_l2<< ;
+    GREP: FLUX :: GETVAL 'SPOT-FS-RBAL' 1 >>fs_rbal<< ;
+    GREP: FLUX :: GETVAL 'SPOT-FS-MIN' 1 >>fs_min<< ;
+    ECHO "LEVEL5-STATE8-RADIAL-PLANE"
+      isnap fs_l2 fs_rbal fs_min ;
+    FLUX := DELETE: FLUX ;
+  ENDWHILE ;
+  ECHO "LEVEL5-STATE8-RADIAL-END" ;
+
+  SYSTEM_AX := ASM: MACROLIB3 TRACK_AX SNAP :: EDIT 1 SPOD 1 ;
+  ECHO "LEVEL5-STATE8-AXIAL-BEGIN" ;
+  AX8 := FLU: MACROLIB3 TRACK_AX SYSTEM_AX ::
+    EDIT -3 TYPE K B1 SIGS EXTE 500 <<solver_eps>>
+    UNKT <<solver_eps>> THER <<solver_eps>> ;
+  ECHO "LEVEL5-STATE8-AXIAL-FLU-END" ;
+  AX8 := SPOGBAL: AX8 TRACK_AX SYSTEM_AX :: ;
+  GREP: AX8 :: GETVAL 'K-EFFECTIVE' 1 >>k8<< ;
+  GREP: AX8 :: GETVAL 'SPOT-GBAL' 1 >>gbal8<< ;
+  GREP: AX8 :: GETVAL 'SPOT-GBAL-MAX' 1 >>gmax8<< ;
+  GREP: AX8 :: GETVAL 'SPOT-PHI-MIN' 1 >>pmin8<< ;
+  GREP: AX8 :: GETVAL 'SPOT-NEG-MAS' 1 >>nmas8<< ;
+  GREP: AX8 :: GETVAL 'SPOT-PHI-NON' 1 >>non8<< ;
+  ECHO "LEVEL5-STATE8-AXIAL-END"
+    k8 gbal8 gmax8 pmin8 nmas8 non8 ;
+
+  * Preserve the pre-return radial state and the fresh direct axial root.
+  S8PRE_ARCH := BACKUP: SNAP :: LIST 1 ITEM 1 ;
+  AX8_ARCH := AX8 ;
+  ECHO "LEVEL5-STATE8-PROBE-COMPLETE" ;
+ELSE
+  * This branch is enabled only by the runner after the probe checker passes.
+  * It contains no solve and performs the direct x8 return exactly once.
+  ECHO "LEVEL5-STATE8-COMPARE-BEGIN" ;
+  SNAP := RECOVER: S8PRE_ARCH :: ITEM 1 ;
+  GREP: AX7_ARCH :: GETVAL 'K-EFFECTIVE' 1 >>k7<< ;
+  GREP: AX8_ARCH :: GETVAL 'K-EFFECTIVE' 1 >>k8<< ;
+  SNAP := SPOLEAK: SNAP AX8_ARCH TRACK_AX :: >>leak8<< ;
+  SNAP := SPOCONV: SNAP STATE7_ARCH :: ;
+  STATE8_ARCH := BACKUP: SNAP :: LIST 1 ITEM 1 ;
+  GREP: SNAP :: GETVAL 'SPOT-R-RHO' 1 >>res_rho<< ;
+  GREP: SNAP :: GETVAL 'SPOT-R-LEAK' 1 >>res_leak<< ;
+  GREP: SNAP :: GETVAL 'SPOT-R-PHI' 1 >>res_phi<< ;
+  ECHO "LEVEL5-STATE8-RESULT"
+    k7 k8 leak8 res_rho res_leak res_phi ;
+  ECHO "LEVEL5-STATE8-COMPARE-COMPLETE" ;
+ENDIF ;
+
+END: ;
+QUIT "LIST" .

@@ -1,0 +1,17 @@
+****************************************************************
+* Reuse the verified corrected axial seed; NO transport solve.
+* Raw TYPE-K snapshots remain guesses, never certified responses.
+****************************************************************
+XSM_FILE RAW_IN :: FILE './d4a_snapshots.xsm' ;
+XSM_FILE AX_IN :: FILE './d4a_seed_axial.xsm' ;
+XSM_FILE TRACK_AX :: FILE './initial_axial_track.xsm' ;
+XSM_FILE SEED_OUT :: FILE './d4a_seed_snapshots.xsm' ;
+LINKED_LIST SNAP ;
+MODULE SPOLEAK: END: ;
+REAL leak_change ;
+SNAP := RAW_IN ;
+SNAP := SPOLEAK: SNAP AX_IN TRACK_AX :: >>leak_change<< ;
+SEED_OUT := SNAP ;
+ECHO "D4A-SCATTERING-SEED-PREPARED-NO-TRANSPORT" leak_change ;
+END: ;
+QUIT "LIST" .

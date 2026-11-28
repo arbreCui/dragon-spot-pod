@@ -1,0 +1,89 @@
+****************************************************************
+* SPOD Level 5: fixed-operator LEAK1D precision saturation test.*
+****************************************************************
+
+XSM_FILE CHECK_ARCH :: FILE './level5_pre_return.xsm' ;
+XSM_FILE FLUX_BASE :: FILE './saturation_base.xsm' ;
+XSM_FILE FLUX_FINE :: FILE './saturation_fine.xsm' ;
+XSM_FILE TRACK_ARCH :: FILE './saturation_track.xsm' ;
+
+LINKED_LIST SNAP GEOM_AX TRKAX MACROLIB3 SYSTEM_AX
+            BASE_SOLVE FINE_SOLVE ;
+
+MODULE GEO: ASM: FLU: SPOT: SPOLIB: SPOGBAL: SPOLEQA: GREP:
+       RECOVER: END: ;
+
+* Comparison remains disabled until both fresh solves pass every strict gate.
+INTEGER compare_mode := 0 ;
+REAL eps_base := 6.25E-8 ;
+REAL eps_fine := 3.125E-8 ;
+REAL k_base gb_base gm_base pmin_base nmas_base ;
+REAL k_fine gb_fine gm_fine pmin_fine nmas_fine ;
+INTEGER non_base non_fine ;
+
+* Exactly the checkpoint and rank-one construction frozen by the published
+* sixteenth-tolerance artifact.  This diagnostic advances no coupled state.
+SNAP := RECOVER: CHECK_ARCH :: ITEM 1 ;
+
+IF compare_mode 0 = THEN
+  MACROLIB3 := SPOLIB: SNAP :: ;
+
+  GEOM_AX := GEO: :: CAR1D 3
+    X- VOID X+ VOID
+    MIX 1 2 3
+    MESHX 0.0 50.0 100.0 150.0
+    SPLITX 20 20 20 ;
+  TRKAX := SPOT: GEOM_AX SNAP ::
+    EDIT 1 MAXR 2500 TITL 'SPOD state-six solver sensitivity'
+    ALLG DIAM 0 SN 8 SCAT 3 ;
+  SYSTEM_AX := ASM: MACROLIB3 TRKAX SNAP :: EDIT 1 SPOD 1 ;
+
+  ECHO "LEVEL5-SATURATION-SELECTED-RANK" 1 ;
+  ECHO "LEVEL5-SATURATION-BASE-EPS-OUT/UNK/INR"
+    eps_base eps_base eps_base ;
+  ECHO "LEVEL5-SATURATION-FINE-EPS-OUT/UNK/INR"
+    eps_fine eps_fine eps_fine ;
+
+  ECHO "LEVEL5-SATURATION-BASE-BEGIN" ;
+  BASE_SOLVE := FLU: MACROLIB3 TRKAX SYSTEM_AX ::
+    EDIT 1 TYPE K B1 SIGS EXTE 500 <<eps_base>>
+    UNKT <<eps_base>> THER <<eps_base>> ;
+  ECHO "LEVEL5-SATURATION-BASE-FLU-END" ;
+  BASE_SOLVE := SPOGBAL: BASE_SOLVE TRKAX SYSTEM_AX :: ;
+  GREP: BASE_SOLVE :: GETVAL 'K-EFFECTIVE' 1 >>k_base<< ;
+  GREP: BASE_SOLVE :: GETVAL 'SPOT-GBAL' 1 >>gb_base<< ;
+  GREP: BASE_SOLVE :: GETVAL 'SPOT-GBAL-MAX' 1 >>gm_base<< ;
+  GREP: BASE_SOLVE :: GETVAL 'SPOT-PHI-MIN' 1 >>pmin_base<< ;
+  GREP: BASE_SOLVE :: GETVAL 'SPOT-NEG-MAS' 1 >>nmas_base<< ;
+  GREP: BASE_SOLVE :: GETVAL 'SPOT-PHI-NON' 1 >>non_base<< ;
+  ECHO "LEVEL5-SATURATION-BASE-END" k_base gb_base gm_base
+    pmin_base nmas_base non_base ;
+  FLUX_BASE := BASE_SOLVE ;
+
+  ECHO "LEVEL5-SATURATION-FINE-BEGIN" ;
+  FINE_SOLVE := FLU: MACROLIB3 TRKAX SYSTEM_AX ::
+    EDIT 1 TYPE K B1 SIGS EXTE 500 <<eps_fine>>
+    UNKT <<eps_fine>> THER <<eps_fine>> ;
+  ECHO "LEVEL5-SATURATION-FINE-FLU-END" ;
+  FINE_SOLVE := SPOGBAL: FINE_SOLVE TRKAX SYSTEM_AX :: ;
+  GREP: FINE_SOLVE :: GETVAL 'K-EFFECTIVE' 1 >>k_fine<< ;
+  GREP: FINE_SOLVE :: GETVAL 'SPOT-GBAL' 1 >>gb_fine<< ;
+  GREP: FINE_SOLVE :: GETVAL 'SPOT-GBAL-MAX' 1 >>gm_fine<< ;
+  GREP: FINE_SOLVE :: GETVAL 'SPOT-PHI-MIN' 1 >>pmin_fine<< ;
+  GREP: FINE_SOLVE :: GETVAL 'SPOT-NEG-MAS' 1 >>nmas_fine<< ;
+  GREP: FINE_SOLVE :: GETVAL 'SPOT-PHI-NON' 1 >>non_fine<< ;
+  ECHO "LEVEL5-SATURATION-FINE-END" k_fine gb_fine gm_fine
+    pmin_fine nmas_fine non_fine ;
+  FLUX_FINE := FINE_SOLVE ;
+  TRACK_ARCH := TRKAX ;
+
+  ECHO "LEVEL5-SATURATION-PROBE-COMPLETE" ;
+ELSE
+  * SPOLEQA is read-only and may execute only after both strict acceptances.
+  ECHO "LEVEL5-SATURATION-LEAKAGE-BEGIN" ;
+  SPOLEQA: SNAP FLUX_BASE FLUX_FINE TRACK_ARCH ;
+  ECHO "LEVEL5-SATURATION-LEAKAGE-COMPLETE" ;
+ENDIF ;
+
+END: ;
+QUIT "LIST" .

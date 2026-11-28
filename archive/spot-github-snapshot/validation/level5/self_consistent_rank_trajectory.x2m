@@ -1,0 +1,194 @@
+****************************************************************
+* Level 5: direct self-consistent rank trajectory x0 through x9.*
+****************************************************************
+
+SEQ_BINARY TRACK_f :: FILE './initial_radial_track.bin' ;
+
+XSM_FILE SNAP_SEED :: FILE './initial_snapshots.xsm' ;
+XSM_FILE TRACK_AX :: FILE './initial_axial_track.xsm' ;
+XSM_FILE MACROLIB3 :: FILE './initial_axial_macrolib.xsm' ;
+
+XSM_FILE TRACE_ARCH :: FILE './trajectory_trace.xsm' ;
+XSM_FILE STATE6_ARCH :: FILE './state6_complete.xsm' ;
+XSM_FILE AX7_ARCH :: FILE './state7_axial.xsm' ;
+XSM_FILE S8PRE_ARCH :: FILE './state8_pre_return.xsm' ;
+XSM_FILE AX8_ARCH :: FILE './state8_axial.xsm' ;
+XSM_FILE S9PRE_ARCH :: FILE './state9_pre_return.xsm' ;
+XSM_FILE SYS9_ARCH :: FILE './state9_system.xsm' ;
+XSM_FILE AX9_ARCH :: FILE './state9_axial.xsm' ;
+XSM_FILE STATE9_ARCH :: FILE './state9_complete.xsm' ;
+
+LINKED_LIST SNAP TRACK SYSTEM_AX AXFLUX FLUX
+            PRE_RETURN PREV_ARCH ;
+
+MODULE ASM: FLU: SPOLEAK: SPOGBAL: SPOPROJ: SPOCONV:
+       BACKUP: RECOVER: GREP: DELETE: ABORT: END: ;
+PROCEDURE SpotRefFS ;
+
+* The runner derives the treatment deck by changing only this initialization.
+INTEGER spod_rank := 1 ;
+REAL solver_eps := 5.0E-7 ;
+
+INTEGER iter max_returns := 0 9 ;
+INTEGER isnap nsnap trace_item ;
+REAL keff gbal gbal_group pmin nmas leak_error ;
+INTEGER nonpositive ;
+REAL fs_l2 fs_rbal fs_min fs_qsum ;
+DOUBLE res_rho res_leak res_phi ;
+
+ECHO "LEVEL5-TRAJECTORY-BEGIN" ;
+ECHO "LEVEL5-TRAJECTORY-SOLVER-EPS-OUT/UNK/THER"
+  solver_eps solver_eps solver_eps ;
+ECHO "LEVEL5-TRAJECTORY-SELECTED-RANK" spod_rank ;
+ECHO "LEVEL5-TRAJECTORY-FIXED-WINDOW" iter max_returns ;
+
+* Recover the common rank-neutral seed before any rank-selected assembly.
+SNAP := RECOVER: SNAP_SEED :: ITEM 1 ;
+TRACK := RECOVER: SNAP :: ITEM 3 ;
+GREP: SNAP :: GETVAL 'LISTDIM' 1 >>nsnap<< ;
+IF nsnap 3 = THEN
+  ECHO "LEVEL5-TRAJECTORY-RADIAL-COUNT" nsnap ;
+ELSE
+  ECHO "LEVEL5-TRAJECTORY-INVALID-RADIAL-COUNT" nsnap ;
+  ABORT: ;
+ENDIF ;
+
+****************************************************************
+* State x0: one fresh axial solve and one direct leakage return.*
+****************************************************************
+ECHO "LEVEL5-TRAJECTORY-STATE-BEGIN" iter ;
+SYSTEM_AX := ASM: MACROLIB3 TRACK_AX SNAP ::
+  EDIT 1 SPOD <<spod_rank>> ;
+ECHO "LEVEL5-TRAJECTORY-AXIAL-FLU-BEGIN" iter ;
+AXFLUX := FLU: MACROLIB3 TRACK_AX SYSTEM_AX ::
+  EDIT -3 TYPE K B1 SIGS EXTE 500 <<solver_eps>>
+  UNKT <<solver_eps>> THER <<solver_eps>> ;
+ECHO "LEVEL5-TRAJECTORY-AXIAL-FLU-END" iter ;
+AXFLUX := SPOGBAL: AXFLUX TRACK_AX SYSTEM_AX :: ;
+GREP: AXFLUX :: GETVAL 'K-EFFECTIVE' 1 >>keff<< ;
+GREP: AXFLUX :: GETVAL 'SPOT-GBAL' 1 >>gbal<< ;
+GREP: AXFLUX :: GETVAL 'SPOT-GBAL-MAX' 1 >>gbal_group<< ;
+GREP: AXFLUX :: GETVAL 'SPOT-PHI-MIN' 1 >>pmin<< ;
+GREP: AXFLUX :: GETVAL 'SPOT-NEG-MAS' 1 >>nmas<< ;
+GREP: AXFLUX :: GETVAL 'SPOT-PHI-NON' 1 >>nonpositive<< ;
+ECHO "LEVEL5-TRAJECTORY-AXIAL-BALANCE"
+  iter keff gbal gbal_group ;
+ECHO "LEVEL5-TRAJECTORY-AXIAL-POSITIVITY"
+  iter pmin nmas nonpositive ;
+
+* Keep the pre-return checkpoint distinct from every completed state.
+PRE_RETURN := BACKUP: SNAP :: LIST 1 ITEM 1 ;
+ECHO "LEVEL5-TRAJECTORY-PRE-RETURN" iter ;
+SNAP := SPOLEAK: SNAP AXFLUX TRACK_AX :: >>leak_error<< ;
+ECHO "LEVEL5-TRAJECTORY-DIRECT-RETURN" iter leak_error ;
+ECHO "LEVEL5-STATE" iter keff gbal gbal_group leak_error ;
+
+* The trace begins with completed x0; PREV_ARCH is an independent copy.
+TRACE_ARCH := BACKUP: SNAP :: LIST 10 ITEM 1 ;
+PREV_ARCH := BACKUP: SNAP :: LIST 1 ITEM 1 ;
+ECHO "LEVEL5-TRAJECTORY-STATE-END"
+  iter keff gbal gbal_group pmin nmas nonpositive leak_error ;
+
+****************************************************************
+* Fixed direct-map returns x1 through x9, without early stop.   *
+****************************************************************
+WHILE iter max_returns < DO
+  EVALUATE iter := iter 1 + ;
+  ECHO "LEVEL5-TRAJECTORY-STATE-BEGIN" iter ;
+
+* Restrict the preceding physical axial flux, then perform the three
+* synchronous radial fixed-source plane solves at the preceding keff.
+  SNAP := SPOPROJ: SNAP AXFLUX TRACK_AX :: ;
+  ECHO "LEVEL5-TRAJECTORY-RADIAL-BEGIN" iter ;
+  SNAP := SpotRefFS SNAP TRACK TRACK_f :: <<keff>> <<solver_eps>> ;
+
+  EVALUATE isnap := 0 ;
+  WHILE isnap 3 < DO
+    EVALUATE isnap := isnap 1 + ;
+    FLUX := RECOVER: SNAP :: ITEM <<isnap>> ;
+    GREP: FLUX :: GETVAL 'SPOT-FS-L2' 1 >>fs_l2<< ;
+    GREP: FLUX :: GETVAL 'SPOT-FS-RBAL' 1 >>fs_rbal<< ;
+    GREP: FLUX :: GETVAL 'SPOT-FS-MIN' 1 >>fs_min<< ;
+    GREP: FLUX :: GETVAL 'SPOT-FS-QSUM' 1 >>fs_qsum<< ;
+    ECHO "LEVEL5-TRAJECTORY-RADIAL-PLANE"
+      iter isnap fs_l2 fs_rbal fs_min fs_qsum ;
+    FLUX := DELETE: FLUX ;
+  ENDWHILE ;
+  ECHO "LEVEL5-TRAJECTORY-RADIAL-END" iter ;
+
+* Delete the preceding axial objects and form one completely fresh solve.
+  SYSTEM_AX AXFLUX := DELETE: SYSTEM_AX AXFLUX ;
+  SYSTEM_AX := ASM: MACROLIB3 TRACK_AX SNAP ::
+    EDIT 1 SPOD <<spod_rank>> ;
+  ECHO "LEVEL5-TRAJECTORY-AXIAL-FLU-BEGIN" iter ;
+  AXFLUX := FLU: MACROLIB3 TRACK_AX SYSTEM_AX ::
+    EDIT -3 TYPE K B1 SIGS EXTE 500 <<solver_eps>>
+    UNKT <<solver_eps>> THER <<solver_eps>> ;
+  ECHO "LEVEL5-TRAJECTORY-AXIAL-FLU-END" iter ;
+  AXFLUX := SPOGBAL: AXFLUX TRACK_AX SYSTEM_AX :: ;
+  GREP: AXFLUX :: GETVAL 'K-EFFECTIVE' 1 >>keff<< ;
+  GREP: AXFLUX :: GETVAL 'SPOT-GBAL' 1 >>gbal<< ;
+  GREP: AXFLUX :: GETVAL 'SPOT-GBAL-MAX' 1 >>gbal_group<< ;
+  GREP: AXFLUX :: GETVAL 'SPOT-PHI-MIN' 1 >>pmin<< ;
+  GREP: AXFLUX :: GETVAL 'SPOT-NEG-MAS' 1 >>nmas<< ;
+  GREP: AXFLUX :: GETVAL 'SPOT-PHI-NON' 1 >>nonpositive<< ;
+  ECHO "LEVEL5-TRAJECTORY-AXIAL-BALANCE"
+    iter keff gbal gbal_group ;
+  ECHO "LEVEL5-TRAJECTORY-AXIAL-POSITIVITY"
+    iter pmin nmas nonpositive ;
+
+* Archive the solved radial state before applying its direct return.
+  PRE_RETURN := BACKUP: PRE_RETURN SNAP :: ITEM 1 ;
+  ECHO "LEVEL5-TRAJECTORY-PRE-RETURN" iter ;
+  IF iter 7 = THEN
+    AX7_ARCH := AXFLUX ;
+    ECHO "LEVEL5-TRAJECTORY-X7-AXIAL-SAVED" ;
+  ENDIF ;
+  IF iter 8 = THEN
+    S8PRE_ARCH := BACKUP: SNAP :: LIST 1 ITEM 1 ;
+    AX8_ARCH := AXFLUX ;
+    ECHO "LEVEL5-TRAJECTORY-X8-PRE-RETURN-SAVED" ;
+  ENDIF ;
+  IF iter 9 = THEN
+    S9PRE_ARCH := BACKUP: SNAP :: LIST 1 ITEM 1 ;
+    SYS9_ARCH := SYSTEM_AX ;
+    AX9_ARCH := AXFLUX ;
+    ECHO "LEVEL5-TRAJECTORY-X9-PRE-RETURN-SAVED" ;
+  ENDIF ;
+
+* Apply the direct update exactly; no coefficient or relaxation is present.
+  SNAP := SPOLEAK: SNAP AXFLUX TRACK_AX :: >>leak_error<< ;
+  ECHO "LEVEL5-TRAJECTORY-DIRECT-RETURN" iter leak_error ;
+  ECHO "LEVEL5-STATE" iter keff gbal gbal_group leak_error ;
+
+* The accepted reconstructed-x6 control is the completed physical state
+* immediately before the residual records of this return are installed.
+  IF iter 6 = THEN
+    STATE6_ARCH := BACKUP: SNAP :: LIST 1 ITEM 1 ;
+    ECHO "LEVEL5-TRAJECTORY-X6-COMPLETE-SAVED" ;
+  ENDIF ;
+
+* Compare adjacent completed states and retain the binary64 residuals.
+  SNAP := SPOCONV: SNAP PREV_ARCH :: ;
+  GREP: SNAP :: GETVAL 'SPOT-R-RHO' 1 >>res_rho<< ;
+  GREP: SNAP :: GETVAL 'SPOT-R-LEAK' 1 >>res_leak<< ;
+  GREP: SNAP :: GETVAL 'SPOT-R-PHI' 1 >>res_phi<< ;
+  ECHO "LEVEL5-TRAJECTORY-RESIDUAL"
+    iter res_rho res_leak res_phi ;
+  ECHO "LEVEL5-RESIDUAL" iter res_rho res_leak res_phi ;
+
+  EVALUATE trace_item := iter 1 + ;
+  TRACE_ARCH := BACKUP: TRACE_ARCH SNAP :: ITEM <<trace_item>> ;
+  PREV_ARCH := BACKUP: PREV_ARCH SNAP :: ITEM 1 ;
+
+  IF iter 9 = THEN
+    STATE9_ARCH := BACKUP: SNAP :: LIST 1 ITEM 1 ;
+    ECHO "LEVEL5-TRAJECTORY-X9-COMPLETE-SAVED" ;
+  ENDIF ;
+  ECHO "LEVEL5-TRAJECTORY-STATE-END"
+    iter keff gbal gbal_group pmin nmas nonpositive leak_error ;
+ENDWHILE ;
+
+ECHO "LEVEL5-TRAJECTORY-WINDOW-COMPLETE" max_returns ;
+END: ;
+QUIT "LIST" .

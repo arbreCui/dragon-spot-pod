@@ -1,0 +1,61 @@
+****************************************************************
+* SPOD Level 5: recover last state and compare nested meshes.   *
+****************************************************************
+
+XSM_FILE CHECK_ARCH :: FILE './level5_pre_return.xsm' ;
+LINKED_LIST SNAP GEOM_C GEOM_F TRK_C TRK_F MACROLIB3
+            SYS_C SYS_F FLX_C FLX_F ;
+
+MODULE GEO: ASM: FLU: SPOT: SPOLIB: SPOGBAL: SPOMESH: GREP:
+       RECOVER: END: ;
+
+* The checkpoint was written after a successful axial solve and before its
+* SPOLEAK return; it is a solved pre-return radial input state.
+* Recover the single repeatedly saved checkpoint slot.  A projection
+* failure cannot damage it because it was written after the preceding
+* successful axial solve and before the corresponding leakage return.
+SNAP := RECOVER: CHECK_ARCH :: ITEM 1 ;
+MACROLIB3 := SPOLIB: SNAP :: ;
+
+GEOM_C := GEO: :: CAR1D 3
+  X- VOID X+ VOID
+  MIX 1 2 3
+  MESHX 0.0 50.0 100.0 150.0
+  SPLITX 20 20 20 ;
+TRK_C := SPOT: GEOM_C SNAP ::
+  EDIT 1 MAXR 2500 TITL 'SPOD checkpoint coarse mesh'
+  ALLG DIAM 0 SN 8 SCAT 3 ;
+
+GEOM_F := GEO: :: CAR1D 3
+  X- VOID X+ VOID
+  MIX 1 2 3
+  MESHX 0.0 50.0 100.0 150.0
+  SPLITX 40 40 40 ;
+TRK_F := SPOT: GEOM_F SNAP ::
+  EDIT 1 MAXR 2500 TITL 'SPOD checkpoint fine mesh'
+  ALLG DIAM 0 SN 8 SCAT 3 ;
+
+REAL flu_eps := 5.0E-7 ;
+ECHO "LEVEL5-MESH-SOLVER-EPS-OUT/UNK/THER" flu_eps flu_eps flu_eps ;
+ECHO "LEVEL5-MESH-SELECTED-RANK" 1 ;
+REAL kc kf ;
+
+SYS_C := ASM: MACROLIB3 TRK_C SNAP :: EDIT 1 SPOD 1 ;
+FLX_C := FLU: MACROLIB3 TRK_C SYS_C ::
+  EDIT -3 TYPE K B1 SIGS EXTE 500 <<flu_eps>>
+  UNKT <<flu_eps>> THER <<flu_eps>> ;
+FLX_C := SPOGBAL: FLX_C TRK_C SYS_C :: ;
+GREP: FLX_C :: GETVAL 'K-EFFECTIVE' 1 >>kc<< ;
+
+SYS_F := ASM: MACROLIB3 TRK_F SNAP :: EDIT 1 SPOD 1 ;
+FLX_F := FLU: MACROLIB3 TRK_F SYS_F ::
+  EDIT -3 TYPE K B1 SIGS EXTE 500 <<flu_eps>>
+  UNKT <<flu_eps>> THER <<flu_eps>> ;
+FLX_F := SPOGBAL: FLX_F TRK_F SYS_F :: ;
+GREP: FLX_F :: GETVAL 'K-EFFECTIVE' 1 >>kf<< ;
+
+FLX_C := SPOMESH: FLX_C TRK_C FLX_F TRK_F :: ;
+ECHO "LEVEL5-CHECKPOINT-K" kc kf ;
+ECHO "LEVEL5-CHECKPOINT-MESH-COMPLETE" ;
+END: ;
+QUIT "LIST" .

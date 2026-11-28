@@ -1,0 +1,92 @@
+****************************************************************
+* Level 4: one frozen-snapshot refinement arm.                 *
+*                                                              *
+* The runner replaces the @...@ tokens from cases.tsv.         *
+* This deck performs one SPOLIB construction, one SPOT axial   *
+* tracking, one rank-selected assembly, and one axial FLU.     *
+* It contains no radial solve, feedback, relaxation or fitted  *
+* parameter.                                                   *
+****************************************************************
+
+XSM_FILE SNAP :: FILE './snapshots.xsm' ;
+XSM_FILE FLUX_ARCH :: FILE './flux.xsm' ;
+XSM_FILE SYSTEM_ARCH :: FILE './system.xsm' ;
+XSM_FILE TRACK_ARCH :: FILE './track.xsm' ;
+
+LINKED_LIST GEOM_AX TRKAX MACROLIB3 SYSTEM FLUX ;
+
+MODULE GEO: SPOT: SPOLIB: ASM: FLU: SPOGBAL: SPORATE:
+       GREP: ABORT: END: ;
+
+INTEGER case_no := @CASE_NO@ ;
+INTEGER nsnapshot := @NSNAPSHOT@ ;
+INTEGER rank_spod := @RANK@ ;
+INTEGER split_ax := @SPLIT@ ;
+INTEGER sn_order := @SN@ ;
+INTEGER nsnap_read ;
+REAL axial_eps := @EPSILON@ ;
+
+REAL keff gbal gbal_max modal_bal phi_min phi_max phi_ratio ;
+INTEGER nnonpositive ;
+
+GREP: SNAP :: GETVAL 'LISTDIM' 1 >>nsnap_read<< ;
+IF nsnap_read nsnapshot = THEN
+  ECHO "L4-ARM-CONFIG" case_no nsnapshot rank_spod split_ax
+    sn_order axial_eps ;
+ELSE
+  ECHO "L4-ARM-INVALID-SNAPSHOT-COUNT" case_no nsnapshot nsnap_read ;
+  ABORT: ;
+ENDIF ;
+
+ECHO "L4-ARM-BEGIN" case_no ;
+MACROLIB3 := SPOLIB: SNAP :: ;
+
+IF nsnapshot 3 = THEN
+  GEOM_AX := GEO: :: CAR1D 3
+    X- VOID X+ VOID
+    MIX 1 2 3
+    MESHX 0.0 50.0 100.0 150.0
+    SPLITX <<split_ax>> <<split_ax>> <<split_ax>> ;
+ELSEIF nsnapshot 5 = THEN
+  GEOM_AX := GEO: :: CAR1D 3
+    X- VOID X+ VOID
+    MIX 1 3 5
+    MESHX 0.0 50.0 100.0 150.0
+    SPLITX <<split_ax>> <<split_ax>> <<split_ax>> ;
+ELSE
+  ECHO "L4-ARM-INVALID-SNAPSHOT-SET" case_no nsnapshot ;
+  ABORT: ;
+ENDIF ;
+
+TRKAX := SPOT: GEOM_AX SNAP ::
+  EDIT 1 MAXR 2500 TITL 'Level-4 OpenMC-blind refinement arm'
+  ALLG DIAM 0 SN <<sn_order>> SCAT 3 ;
+
+SYSTEM := ASM: MACROLIB3 TRKAX SNAP ::
+  EDIT 1 SPOD <<rank_spod>> ;
+FLUX := FLU: MACROLIB3 TRKAX SYSTEM ::
+  EDIT -3 TYPE K B1 SIGS EXTE 500 <<axial_eps>>
+  UNKT <<axial_eps>> THER <<axial_eps>> ;
+FLUX := SPOGBAL: FLUX TRKAX SYSTEM MACROLIB3 :: ;
+ECHO "SPOD-FINAL-SOURCE-AUDIT" 1 ;
+
+GREP: FLUX :: GETVAL 'K-EFFECTIVE' 1 >>keff<< ;
+GREP: FLUX :: GETVAL 'SPOT-GBAL' 1 >>gbal<< ;
+GREP: FLUX :: GETVAL 'SPOT-GBAL-MAX' 1 >>gbal_max<< ;
+GREP: FLUX :: GETVAL 'SPOT-MBAL' 1 >>modal_bal<< ;
+GREP: FLUX :: GETVAL 'SPOT-PHI-MIN' 1 >>phi_min<< ;
+GREP: FLUX :: GETVAL 'SPOT-PHI-MAX' 1 >>phi_max<< ;
+GREP: FLUX :: GETVAL 'SPOT-PHI-RAT' 1 >>phi_ratio<< ;
+GREP: FLUX :: GETVAL 'SPOT-PHI-NON' 1 >>nnonpositive<< ;
+ECHO "L4-ARM-METRICS" keff gbal gbal_max modal_bal phi_min
+  phi_ratio nnonpositive ;
+
+SPORATE: FLUX TRKAX MACROLIB3 ;
+ECHO "L4-ARM-END" case_no ;
+
+FLUX_ARCH := FLUX ;
+SYSTEM_ARCH := SYSTEM ;
+TRACK_ARCH := TRKAX ;
+ECHO "L4-ARM-COMPLETE" case_no ;
+END: ;
+QUIT "LIST" .

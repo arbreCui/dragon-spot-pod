@@ -1,0 +1,86 @@
+****************************************************************
+* Level 5: common rank-neutral self-consistent trajectory seed. *
+****************************************************************
+
+SEQ_ASCII glow_rnr :: FILE './irena_pincell.dat' ;
+SEQ_BINARY TRACK_f ;
+
+XSM_FILE SNAP_SEED :: FILE './initial_snapshots.xsm' ;
+XSM_FILE TRACK_SEED :: FILE './initial_axial_track.xsm' ;
+XSM_FILE MACRO_SEED :: FILE './initial_axial_macrolib.xsm' ;
+
+LINKED_LIST TRACK MICROLIB2 SYSTEM FLUX SNAP
+            GEOM_AX TRKAX MACROLIB3 ;
+
+MODULE GEO: SPOT: BACKUP: DELETE: END: ;
+PROCEDURE SpotSnapBld SpotLibrary rnr_cc rnr_interpol ;
+
+REAL T_clad := 620.0 ;
+REAL T_Na := 475.0 ;
+REAL solver_eps := 5.0E-7 ;
+
+ECHO "LEVEL5-SEED-BEGIN" ;
+ECHO "LEVEL5-SEED-SOLVER-EPS-OUT/UNK/THER"
+  solver_eps solver_eps solver_eps ;
+
+ECHO "LEVEL5-SEED-SNAPSHOT-BEGIN" 1 650.0 ;
+MICROLIB2 SYSTEM FLUX TRACK TRACK_f := SpotSnapBld glow_rnr ::
+  650.0 <<T_clad>> <<T_Na>> <<solver_eps>> ;
+SNAP := BACKUP: TRACK :: LIST 3 ITEM 1 ;
+SNAP := BACKUP: SNAP MICROLIB2 :: ITEM 1 ;
+SNAP := BACKUP: SNAP SYSTEM :: ITEM 1 ;
+SNAP := BACKUP: SNAP FLUX :: ITEM 1 ;
+ECHO "LEVEL5-SEED-SNAPSHOT-END" 1 650.0 ;
+MICROLIB2 SYSTEM FLUX TRACK TRACK_f := DELETE:
+  MICROLIB2 SYSTEM FLUX TRACK TRACK_f ;
+
+ECHO "LEVEL5-SEED-SNAPSHOT-BEGIN" 2 750.0 ;
+MICROLIB2 SYSTEM FLUX TRACK TRACK_f := SpotSnapBld glow_rnr ::
+  750.0 <<T_clad>> <<T_Na>> <<solver_eps>> ;
+SNAP := BACKUP: SNAP TRACK :: ITEM 2 ;
+SNAP := BACKUP: SNAP MICROLIB2 :: ITEM 2 ;
+SNAP := BACKUP: SNAP SYSTEM :: ITEM 2 ;
+SNAP := BACKUP: SNAP FLUX :: ITEM 2 ;
+ECHO "LEVEL5-SEED-SNAPSHOT-END" 2 750.0 ;
+MICROLIB2 SYSTEM FLUX TRACK TRACK_f := DELETE:
+  MICROLIB2 SYSTEM FLUX TRACK TRACK_f ;
+
+ECHO "LEVEL5-SEED-SNAPSHOT-BEGIN" 3 850.0 ;
+MICROLIB2 SYSTEM FLUX TRACK TRACK_f := SpotSnapBld glow_rnr ::
+  850.0 <<T_clad>> <<T_Na>> <<solver_eps>> ;
+SNAP := BACKUP: SNAP TRACK :: ITEM 3 ;
+SNAP := BACKUP: SNAP MICROLIB2 :: ITEM 3 ;
+SNAP := BACKUP: SNAP SYSTEM :: ITEM 3 ;
+SNAP := BACKUP: SNAP FLUX :: ITEM 3 ;
+ECHO "LEVEL5-SEED-SNAPSHOT-END" 3 850.0 ;
+MICROLIB2 SYSTEM FLUX := DELETE: MICROLIB2 SYSTEM FLUX ;
+
+* Preserve the already generated third track only after both temporary
+* lifetimes have completed; this declaration changes no file byte.
+SEQ_BINARY TRACK_f :: FILE './TRACK_f' ;
+ECHO "LEVEL5-SEED-RADIAL-TRACK-BOUND" ;
+
+ECHO "LEVEL5-SEED-AXIAL-TRACK-BEGIN" ;
+GEOM_AX := GEO: :: CAR1D 3
+  X- VOID X+ VOID
+  MIX 1 2 3
+  MESHX 0.0 50.0 100.0 150.0
+  SPLITX 20 20 20 ;
+TRKAX := SPOT: GEOM_AX SNAP ::
+  EDIT 1 MAXR 2500 TITL 'SPOD state-six solver sensitivity'
+  ALLG DIAM 0 SN 8 SCAT 3 ;
+ECHO "LEVEL5-SEED-AXIAL-TRACK-END" ;
+
+ECHO "LEVEL5-SEED-AXIAL-MACROLIB-BEGIN" ;
+MACROLIB3 := SpotLibrary SNAP :: ;
+ECHO "LEVEL5-SEED-AXIAL-MACROLIB-END" ;
+
+ECHO "LEVEL5-SEED-OUTPUT-BEGIN" ;
+SNAP_SEED := BACKUP: SNAP :: LIST 1 ITEM 1 ;
+TRACK_SEED := TRKAX ;
+MACRO_SEED := MACROLIB3 ;
+ECHO "LEVEL5-SEED-OUTPUT-END" ;
+
+ECHO "LEVEL5-SEED-COMPLETE" ;
+END: ;
+QUIT "LIST" .

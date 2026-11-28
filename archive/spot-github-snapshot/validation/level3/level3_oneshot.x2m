@@ -1,0 +1,96 @@
+****************************************************************
+* Level 3: one-shot rank-1 Galerkin-SPOD baseline.             *
+*                                                              *
+* Fresh 2D snapshots are generated offline.  The online path   *
+* contains one projected axial eigenvalue solve and no         *
+* axial-to-radial feedback or online radial transport solve.   *
+****************************************************************
+
+SEQ_ASCII glow_rnr :: FILE './irena_pincell.dat' ;
+SEQ_BINARY TRACK_f ;
+XSM_FILE R1_ARCH :: FILE './level3_oneshot_rank1.xsm' ;
+XSM_FILE SNAP_ARCH :: FILE './level3_oneshot_snapshots.xsm' ;
+XSM_FILE TRACK_ARCH :: FILE './level3_oneshot_track.xsm' ;
+
+LINKED_LIST TRACK MICROLIB2 SYSTEM FLUX SNAP
+            GEOM_AX TRKAX MACROLIB3 FLX_R1 ;
+
+MODULE GEO: SPOT: SPORATE: BACKUP: DELETE: GREP: END: ;
+PROCEDURE SpotSnapBld SpotLibrary SpotSolve rnr_cc rnr_interpol ;
+
+REAL T_clad := 620.0 ;
+REAL T_Na := 475.0 ;
+REAL solver_eps := 5.0E-7 ;
+REAL bal_limit := 5.0E-4 ;
+ECHO "LEVEL3-ONESHOT-SOLVER-EPS-OUT/UNK/THER"
+  solver_eps solver_eps solver_eps ;
+ECHO "LEVEL3-ONESHOT-BALANCE-LIMIT" bal_limit ;
+
+ECHO "LEVEL3-ONESHOT-SNAPSHOT-BEGIN" 1 ;
+MICROLIB2 SYSTEM FLUX TRACK TRACK_f := SpotSnapBld glow_rnr ::
+  650.0 <<T_clad>> <<T_Na>> <<solver_eps>> ;
+SNAP := BACKUP: TRACK :: LIST 3 ITEM 1 ;
+SNAP := BACKUP: SNAP MICROLIB2 :: ITEM 1 ;
+SNAP := BACKUP: SNAP SYSTEM :: ITEM 1 ;
+SNAP := BACKUP: SNAP FLUX :: ITEM 1 ;
+MICROLIB2 SYSTEM FLUX TRACK TRACK_f := DELETE:
+  MICROLIB2 SYSTEM FLUX TRACK TRACK_f ;
+ECHO "LEVEL3-ONESHOT-SNAPSHOT-END" 1 ;
+
+ECHO "LEVEL3-ONESHOT-SNAPSHOT-BEGIN" 2 ;
+MICROLIB2 SYSTEM FLUX TRACK TRACK_f := SpotSnapBld glow_rnr ::
+  750.0 <<T_clad>> <<T_Na>> <<solver_eps>> ;
+SNAP := BACKUP: SNAP TRACK :: ITEM 2 ;
+SNAP := BACKUP: SNAP MICROLIB2 :: ITEM 2 ;
+SNAP := BACKUP: SNAP SYSTEM :: ITEM 2 ;
+SNAP := BACKUP: SNAP FLUX :: ITEM 2 ;
+MICROLIB2 SYSTEM FLUX TRACK TRACK_f := DELETE:
+  MICROLIB2 SYSTEM FLUX TRACK TRACK_f ;
+ECHO "LEVEL3-ONESHOT-SNAPSHOT-END" 2 ;
+
+ECHO "LEVEL3-ONESHOT-SNAPSHOT-BEGIN" 3 ;
+MICROLIB2 SYSTEM FLUX TRACK TRACK_f := SpotSnapBld glow_rnr ::
+  850.0 <<T_clad>> <<T_Na>> <<solver_eps>> ;
+SNAP := BACKUP: SNAP TRACK :: ITEM 3 ;
+SNAP := BACKUP: SNAP MICROLIB2 :: ITEM 3 ;
+SNAP := BACKUP: SNAP SYSTEM :: ITEM 3 ;
+SNAP := BACKUP: SNAP FLUX :: ITEM 3 ;
+MICROLIB2 SYSTEM FLUX TRACK TRACK_f := DELETE:
+  MICROLIB2 SYSTEM FLUX TRACK TRACK_f ;
+ECHO "LEVEL3-ONESHOT-SNAPSHOT-END" 3 ;
+
+GEOM_AX := GEO: :: CAR1D 3
+  X- VOID X+ VOID
+  MIX 1 2 3
+  MESHX 0.0 50.0 100.0 150.0
+  SPLITX 20 20 20 ;
+TRKAX := SPOT: GEOM_AX SNAP ::
+  EDIT 1 MAXR 2500 TITL 'Rank-1 one-shot Galerkin-SPOD'
+  ALLG DIAM 0 SN 8 SCAT 3 ;
+MACROLIB3 := SpotLibrary SNAP :: ;
+
+REAL k_r1 gbal_r1 gbal_grp_r1 mbalance_r1 ;
+REAL phmin_r1 phrat_r1 ;
+INTEGER nneg_r1 ;
+
+ECHO "LEVEL3-ONESHOT-AXIAL-BEGIN" ;
+FLX_R1 := SpotSolve SNAP TRKAX MACROLIB3 :: 1 <<solver_eps>> ;
+ECHO "LEVEL3-ONESHOT-AXIAL-END" ;
+GREP: FLX_R1 :: GETVAL 'K-EFFECTIVE' 1 >>k_r1<< ;
+GREP: FLX_R1 :: GETVAL 'SPOT-GBAL' 1 >>gbal_r1<< ;
+GREP: FLX_R1 :: GETVAL 'SPOT-GBAL-MAX' 1 >>gbal_grp_r1<< ;
+GREP: FLX_R1 :: GETVAL 'SPOT-MBAL' 1 >>mbalance_r1<< ;
+GREP: FLX_R1 :: GETVAL 'SPOT-PHI-MIN' 1 >>phmin_r1<< ;
+GREP: FLX_R1 :: GETVAL 'SPOT-PHI-RAT' 1 >>phrat_r1<< ;
+GREP: FLX_R1 :: GETVAL 'SPOT-PHI-NON' 1 >>nneg_r1<< ;
+ECHO "LEVEL3-ONESHOT-BALANCE" gbal_r1 gbal_grp_r1 mbalance_r1 ;
+ECHO "LEVEL3-ONESHOT-POS" phmin_r1 phrat_r1 nneg_r1 ;
+ECHO "LEVEL3-R1-END" k_r1 ;
+SPORATE: FLX_R1 TRKAX MACROLIB3 ;
+
+R1_ARCH := FLX_R1 ;
+SNAP_ARCH := SNAP ;
+TRACK_ARCH := TRKAX ;
+ECHO "LEVEL3-ONESHOT-COMPLETE" k_r1 ;
+END: ;
+QUIT "LIST" .
