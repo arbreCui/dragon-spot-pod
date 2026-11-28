@@ -61,6 +61,8 @@ def main():
     area = data.area
     rows = np.arange(na) * NR + wall
     C = np.full((3, NG), np.nan)
+    C2 = np.full((3, NG), np.nan)
+    J2_1 = np.empty((3, NG))
     J0 = np.empty((3, NG)); J1 = np.empty((3, NG)); JT = np.empty((3, NG))
     for g in range(NG):
         action = mg.action(g)
@@ -91,6 +93,32 @@ def main():
                     X = y0 - Z @ np.linalg.solve(small, KW @ y0[rows])
                 return float(np.sum(weight_j * X.reshape(na, NR)))
             J0[z, g], J1[z, g], JT[z, g] = current(0.0), current(1.0), j_true
+            # the same problem in SPOT's own rank-2 representation (Galerkin projection on the POD basis)
+            b = mg.basis[g]
+            wr = area / area.sum()
+            trial = np.kron(np.eye(na), b)
+            test = np.kron(np.eye(na), b.T * wr)
+            Hp = test @ h @ trial
+            Wfull = np.zeros_like(h)
+            Wfull.reshape(na, NR, na, NR)[:, wall, :, wall] = KW
+            Wp = test @ Wfull @ trial
+            rp = test @ rhs
+
+            def current2(c):
+                X = trial @ np.linalg.solve(Hp + c * Wp, rp)
+                return float(np.sum(weight_j * X.reshape(na, NR)))
+            J2_1[z, g] = current2(1.0)
+            lo2, hi2 = 0.0, 20.0
+            f0, f1 = current2(lo2) - j_true, current2(hi2) - j_true
+            if f0 * f1 < 0:
+                for _ in range(60):
+                    mid = 0.5 * (lo2 + hi2)
+                    fm = current2(mid) - j_true
+                    if fm * f0 > 0:
+                        lo2, f0 = mid, fm
+                    else:
+                        hi2 = mid
+                C2[z, g] = 0.5 * (lo2 + hi2)
             lo, hi = 0.0, 20.0
             flo, fhi = current(lo) - j_true, current(hi) - j_true
             if flo * fhi > 0:
@@ -111,10 +139,17 @@ def main():
                    chain_factor_flux_weighted_by_plane=[float(np.sum(phi127[z][ok[z]] * C[z][ok[z]]) / phi127[z][ok[z]].sum()) for z in range(3)],
                    chain_factor_median=float(np.nanmedian(C)), chain_factor_range=[float(np.nanmin(C)), float(np.nanmax(C))],
                    current_C0_over_true_flux_weighted=[float(np.sum(phi127[z] * J0[z] / JT[z]) / phi127[z].sum()) for z in range(3)],
+                   rank2_chain_factor_flux_weighted_by_plane=[float(np.nansum(phi127[z] * C2[z]) / phi127[z][~np.isnan(C2[z])].sum()) for z in range(3)],
+                   rank2_chain_factor_median=float(np.nanmedian(C2)), rank2_chain_factor_range=[float(np.nanmin(C2)), float(np.nanmax(C2))],
+                   rank2_no_root=int(np.isnan(C2).sum()),
+                   rank2_current_C1_over_true_flux_weighted=[float(np.sum(phi127[z] * J2_1[z] / JT[z]) / phi127[z].sum()) for z in range(3)],
                    current_C1_over_true_flux_weighted=[float(np.sum(phi127[z] * J1[z] / JT[z]) / phi127[z].sum()) for z in range(3)])
     np.save(m.OUT / "wall_factor_chain.npy", C)
     Cf = np.where(ok, C, 1.0)
     m.write_factor(np.repeat(Cf[:, :, None], len(mu), axis=2), mu, m.OUT / "wall_factor_chain.txt")
+    np.save(m.OUT / "wall_factor_chain_rank2.npy", C2)
+    C2f = np.where(np.isnan(C2), 1.0, C2)
+    m.write_factor(np.repeat(C2f[:, :, None], len(mu), axis=2), mu, m.OUT / "wall_factor_chain_rank2.txt")
     (m.OUT / "wall_factor_chain.json").write_text(json.dumps(summary, indent=1) + "\n")
     print(json.dumps(summary, indent=1))
 
