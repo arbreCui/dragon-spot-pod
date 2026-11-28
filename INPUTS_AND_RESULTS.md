@@ -6,7 +6,7 @@ SPOT 要回答的是：用固定径向 POD 基底耦合二维径向与一维轴�
 
 | 算例 | 已有结果 | 精度与待解决的问题 |
 | --- | --- | --- |
-| D4-A 组件 | SPOT 第 20 轮（12 轴层）按原标准收敛；方向分辨多群参考在 96 轴层收敛，全秩 k = 1.3000037，rank 2 k = 1.2989622 | SPOT 相对 CE −149.19 pcm，其中约 +120 pcm 来自径向局部系数的非守恒增益（换成守恒的区间径向算子后冻结径向 12 层 −270.7 pcm、96 层 −231.8 pcm，与 rank 2 方向分辨参考差 12 pcm）；轴向网格误差约 −43 pcm（冻结径向 96 层外推 −105.7 pcm）。参考解相对三维 −118 pcm、相对 CE −182 pcm；POD 截断（rank 2 − 全秩）−62 pcm 反应性。[11 月 24—26 日结果](#update-20261126)・[SPOT 第 20 轮](#d4a-wall-p1-converged)・[三维参考](#d4a-independent-3d) |
+| D4-A 组件 | SPOT 第 20 轮（12 轴层）按原标准收敛；方向分辨多群参考在 96 轴层收敛，全秩 k = 1.3000037，rank 2 k = 1.2989622 | SPOT 相对 CE −149.19 pcm，其中约 +120 pcm 来自径向局部系数的非守恒增益（换成守恒的区间径向算子后耦合 12 层收敛到 −270.7 pcm、96 层 −231.8 pcm，推荐值约 −231 pcm，与 rank 2 方向分辨参考差 12 pcm）；轴向网格误差约 −43 pcm（冻结径向 96 层外推 −105.7 pcm）。参考解相对三维 −118 pcm、相对 CE −182 pcm；POD 截断（rank 2 − 全秩）−62 pcm 反应性。[11 月 24—26 日结果](#update-20261126)・[SPOT 第 20 轮](#d4a-wall-p1-converged)・[三维参考](#d4a-independent-3d) |
 | 均匀 AAA | 共同 370 群模型、48 轴层、SN32、rank 1。重建白壁入射角通量后，第 42 轮收敛，原 CE 的 48 格 ν 裂变份额 3% 门槛通过 | 对 CE，下、上端出射强度仍分别低 5.71%、6.26%。完整粒子平衡尚待独立核验 |
 | 异质 A1—B2—A3 | 白壁迹核：k = 1.4845961（相对 CE −405 pcm）。壁面入射重建、常数由栅元一阶梯度输运确定论计算：k = 1.4941633；CE 参考 k = 1.49357 ± 0.00016 | 确定论重建解相对 CE +27 pcm，份额 16.25 / 67.49 / 16.25%（CE 16.07 / 67.52 / 16.41），端面逃逸和界面电流与 CE 相差 ≤ 3%；与蒙特卡罗标定常数结果差 2 pcm；同方法 AAA +27 pcm。[11 月 24—27 日结果](#update-20261126) |
 
@@ -150,6 +150,16 @@ CE 中两端真空泄漏只值 91 pcm（反射端 k = 1.49561 ± 0.00033）。�
 \* 96 层 FLU 正常收敛，随后 SPOSTATE 因某区标量通量非正而拒绝：沿 b₁ 扣回的修正可能在低通量区产生负值，分配方式需要改进。耦合迭代第 25 轮起 k 稳定到 10⁻⁸，RRHO、RA 通过，RLEAK 停在约 5×10⁻⁶（门槛 5×10⁻⁷），未正式收敛。
 
 结论：现在 D4-A 的 −149 pcm（网格极限 −106 pcm）里含约 +180 pcm 来自径向闭合非守恒的增益。去掉它（守恒闭合）并计入网格修正（冻结径向 12→96 层约 +40 pcm），SPOT 相对 CE 约为 −290 pcm，仍在原 558.65 pcm 允许值内；剩余偏差主要是端面泄漏偏多（约 −290 pcm，见上文逐项平衡）。守恒闭合本身改变了平面份额（中段 −0.11 个百分点）。[汇总](validation/artifacts/d4a-radial-closure-20261128/summary.json)・[逐项分解](validation/artifacts/d4a-radial-closure-20261128/breakdown.json)・[分解脚本](validation/d4_reference/d4a_radial_closure_breakdown.py)・[净交换计算](validation/d4_reference/d4a_radial_net.py)・[守恒闭合核](validation/d4_reference/d4a_wall_meshscope/SPOT1P64.f90)・[耦合驱动](validation/d4_reference/d4a_conserve_maps.py)
+
+### D4-A 守恒径向算子的耦合收敛与生产用法（11 月 28 日）
+
+**“慢模态”的来源。** 守恒算子、方式 1 闭合乃至生产第 20 轮，每一轮的轴向 FLU 都只做 2 次外迭代就停（例如第 27 轮 EEXT 1.2×10⁻⁷、EUNK 1.2×10⁻⁶，都已低于 2×10⁻⁶ 的停止门槛）。所以每轮 k 只前进两次外迭代，看起来像慢衰减的 Picard 模态，实际是轴向本征迭代没解透。用守恒算子后，轴向问题不再依赖径向快照（只用固定基底、截面和白壁项），只要把轴向 FLU 门槛收紧到 5×10⁻⁹：第 21 轮 29 次外迭代，第 22 轮 4 次，**第 22 轮按原门槛收敛（VALID_MET）**：RRHO 6.5×10⁻⁹、RLEAK 7.3×10⁻⁸、RA 2.1×10⁻⁸，k = **1.2985050**，相对 CE **−270.7 pcm**，与冻结径向 12 层探针一致到 10⁻⁷。
+
+由于轴向本征问题与径向快照无关，冻结径向 96 层结果（1.2991615，−231.8 pcm）就是耦合 96 层的轴向本征值；按生产链的二阶网格比（0.25）外推到网格极限约 1.29917（约 −231 pcm）。
+
+**推荐的 D4-A 结果：约 −231 pcm**（96 层 / 网格极限，守恒径向算子），在原 558.65 pcm 允许值内，与 rank 2 方向分辨参考（−243.6 pcm）相差约 12 pcm。
+
+**用法**（详见 [CONSERVATIVE_RADIAL_ACTION.md](validation/d4_reference/CONSERVATIVE_RADIAL_ACTION.md)）：用 `d4a_wall_p1_build.py --kernel validation/d4_reference/d4a_wall_meshscope/SPOT1P64.f90` 构建运行库；用 `d4a_projected_action.py --work <CLOSED 目录>` 生成投影算子（约 10 秒）；设 `SPOT_D4A_RADIAL_ACTION=<文件>` 后运行轴向半步，Picard 轮用 `d4a_conserve_maps.py --mode action --axial-eps 5.0E-9`。不设开关时与生产运行库逐位相同。
 
 ### D4-A 守恒径向算子：冻结径向 96 层 −231.8 pcm，与 rank 2 方向分辨参考相差 12 pcm（11 月 28 日）
 
