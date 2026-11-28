@@ -17,6 +17,8 @@
 //   R0src, R0face[12]        same for psi0
 //   exit_measure[12]         sum of w over exits at each face
 //   region_measure           sum over wall-region segments of w*projected length
+//   A1src, A1face[12], A0src, A0face[12], all_measure: the same over all regions (whole cross section)
+// A unit psi1 entering at a face evolves exactly like a unit psi0 (M, R0face, A0face give its effect).
 #include <array>
 #include <cmath>
 #include <cstdint>
@@ -43,6 +45,7 @@ std::vector<char> record(FILE *f) {
 struct Out {
     double Jsrc[nf], M[nf][nf], E1src[nf], E1face[nf][nf], R1src, R1face[nf], R0src, R0face[nf];
     double exit_measure[nf], region_measure;
+    double A1src, A1face[nf], A0src, A0face[nf], all_measure;   // all regions
 };
 // g1=(1-e^-t)/t, g2=(1-e^-t-t e^-t)/t^2, g4=(t-1+e^-t)/t^2, g3=(1/t-2(1-e^-t)/t^2+e^-t/t)
 void coeffs(long double t, long double &E, long double &g1, long double &g2, long double &g3, long double &g4) {
@@ -117,6 +120,14 @@ int main(int argc, char **argv) {
                         const long double h = sec*tr.len[j], s = sigma[r], t = s*h, qq = q[r];
                         long double E, g1, g2, g3, g4;
                         coeffs(t, E, g1, g2, g3, g4);
+                        {
+                            long double I0b = b0*h*g1;
+                            long double I1a = a1*h*g1 - m*(a0*h*h*g2 + qq*h*h*h*(t > 0 ? g3/t : 1.0L/6)),
+                                        I1b = b1*h*g1 - m*(b0*h*h*g2);
+                            o.A1src += tr.w*static_cast<double>(I1a); o.A1face[fin] += tr.w*static_cast<double>(I1b);
+                            o.A0src += tr.w*static_cast<double>(a0*h*g1 + qq*h*h*g4); o.A0face[fin] += tr.w*static_cast<double>(I0b);
+                            o.all_measure += tr.w*tr.len[j];
+                        }
                         if (r == wall) {
                             // integrals over the segment
                             long double I0a = a0*h*g1 + qq*h*h*g4, I0b = b0*h*g1;
