@@ -165,3 +165,26 @@ Kept: the not-deletable backups (SPOT-GitHub, SPOT-supplement, SPOT-priority, SP
 ## SPOT-GitHub snapshot (2026-11-28, third deletion)
 
 Approved by J in the project thread (2026-11-28 13:32 UTC). Deleted `${HOME}/Projects/_recovery/backups/GitHub/SPOT-GitHub` (48.71 GiB, rm, not recoverable locally). Before deleting: the local 411 chunks and the whole archive (SHA-256 `2970052a…7386fa`) were verified; its 298 useful unique code files were committed under `archive/spot-github-snapshot/` (19 obsolete ones are in `~/spot-snapshot-extract-20261128`); and the private GitHub release `arbreCui/dragon-reset-backup-20261014` / `spot-snapshot-20261016` was verified (all 438 delivery files match by size and server SHA-256). The GitHub release is now the verified full copy; the iCloud copy `SPOTResetBackup-20261016` remains (not hash-verified). See `SPOT_doc/SPOT_GITHUB_SNAPSHOT_REVIEW_20261128.md`. Free space on the data volume: 279.2 GB to 330.3 GB.
+
+## Small reinstall backups and the snapshot extract (2026-11-28, fourth deletion)
+
+Approved by J in the project thread (2026-11-28 14:35 UTC), noting that SPOTSupplement-20261022 is left only in iCloud and that its upload receipt existed only on this machine. Deleted 2.82 GiB (rm, not recoverable). Free space on the data volume went from 326.8 GB to 329.8 GB.
+
+Checks done before deleting:
+
+- The 9 unique backup and restore scripts were committed under `archive/spot-backup-tools/` (7e11eb35).
+- 0 unique code files were left, including the unbundled git pack, the lost-found objects and the bundles.
+- SPOT-supplement and SPOT-priority are fully covered by the GitHub release `spot-snapshot-20261016` (SHA-256 on the server).
+- SPOTResetBackup-20261016: 9 files are on GitHub; its `BACKUP_MANIFEST.json` and `README.txt` (v1) are identical to the iCloud copies.
+- SPOTSupplement-20261022: 17 of its 18 files are identical in iCloud. `DELIVERY_UPLOAD_STATUS.json` (6 KB) existed only here.
+- The 19 obsolete code files of the extract folder are in the verified release archive (path and SHA-256 in `CONTENT_MANIFEST.jsonl`).
+
+| Path | KB |
+|---|---:|
+| `${HOME}/Projects/_recovery/backups/GitHub/SPOT-supplement` | 2585200 |
+| `${HOME}/Projects/_recovery/backups/GitHub/SPOT-priority` | 172660 |
+| `${HOME}/Projects/_recovery/backups/SPOTResetBackup-20261016` | 148708 |
+| `${HOME}/Projects/_recovery/backups/SPOTSupplement-20261022` | 47380 |
+| `${HOME}/spot-snapshot-extract-20261128` | 4028 |
+
+Kept: `_tools/` (including `_tools/spot`), the iCloud copies, `~/spot-backups`, and the DRAGON/OpenMC backups.
