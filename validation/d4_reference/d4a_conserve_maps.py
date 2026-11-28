@@ -29,6 +29,8 @@ def main():
     ap.add_argument("--start-parent", type=Path, default=None)
     ap.add_argument("--mode", choices=["1", "3", "action"], default="1",
                     help="1: b1-shape closure; 3: per-zone coefficient shift from the parent field")
+    ap.add_argument("--axial-eps", default=None,
+                    help="tighter FLU tolerance for the axial step (replaces solver_eps 2.0E-6 in axial.x2m)")
     ap.add_argument("--prefix", default=None, help="work directory prefix (default cons_map / cons3_map)")
     a = ap.parse_args()
     if a.mode == "action":
@@ -50,6 +52,12 @@ def main():
         if not work.exists():
             step.radial(work, parent, "cached", 8)
         if not (work / "gate.log").exists():
+            if a.axial_eps and not (work / "axial.log").exists():
+                deck = (work / "axial.x2m").read_text()
+                old = "REAL solver_eps := 2.0E-6 ;"
+                if old not in deck:
+                    raise SystemExit("unexpected axial deck")
+                (work / "axial.x2m").write_text(deck.replace(old, f"REAL solver_eps := {a.axial_eps} ;"))
             if a.mode == "3":
                 lam = work / "lambda_inputs"
                 if not lam.exists():
