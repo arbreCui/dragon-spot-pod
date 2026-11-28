@@ -136,3 +136,28 @@ Approved by J in the project thread (2026-11-28 09:50 UTC): permanent deletion o
 | Wall-gradient model | `validation/artifacts/wall-gradient-model-20261127/aaa_mc_seg1.json` | 0.0 | 1 |
 
 The full list of deleted file paths is in the session log; the per-entry table above is the record kept in git.
+
+## Outside-repo folders (2026-11-28, second deletion)
+
+Approved by J in the project thread (2026-11-28 12:18 UTC): permanent deletion of the deletable group in `SPOT_doc/CODEX_FOLDERS_CANDIDATES_20261128.md`. The code-uniqueness check was re-run right before deleting: every code file in these folders is in the repository (0 unique); both git histories had every commit present. Freed 4.48 GiB (rm, not recoverable).
+
+| Path | KB |
+|---|---:|
+| `${SPOT_BUILD_ROOT}/spot-a1b2a3-facediag-build-20261126` | 138240 |
+| `${SPOT_BUILD_ROOT}/spot-a1b2a3-wallrecon-build-20261126` | 138252 |
+| `${SPOT_BUILD_ROOT}/spot-a1b2a3-wallrecon2-build-20261126` | 138260 |
+| `${SPOT_BUILD_ROOT}/spot-a1b2a3-wallrecon3-build-20261126` | 138264 |
+| `${SPOT_BUILD_ROOT}/spot-a1b2a3-wallrecon4-build-20261127` | 138272 |
+| `${SPOT_BUILD_ROOT}/spot-a1b2a3-wallrecon5-build-20261127` | 138804 |
+| `${SPOT_BUILD_ROOT}/spot-a1b2a3-wallrecon6-build-20261127` | 138808 |
+| `${SPOT_BUILD_ROOT}/spot-a1b2a3-whiterefl-build-20261126` | 138172 |
+| `${SPOT_BUILD_ROOT}/spot-a1b2a3-whitetrace-build-20261126` | 138180 |
+| `${HOME}/Projects/_recovery/build/spot` | 140164 |
+| `${HOME}/Projects/_recovery/build/spot-iterative` | 177744 |
+| `${HOME}/Projects/_recovery/restored/spot-git-recovery` | 2879380 |
+| `${HOME}/Projects/_recovery/backups/SPOTSupplement-20261026` | 250868 |
+| `${HOME}/Projects/_recovery/backups/GitHub/SPOT-source-controls` | 56 |
+
+Note: the archived Oct-20 preflight script `validation/artifacts/a1b2a3-local-preflight-20261020/runtime/derive_runtime.py` hard-codes `_recovery/build/spot-iterative/sources/make_route_contract.f90`; the identical file is tracked as `validation/iterative/make_route_contract.f90`.
+
+Kept: the not-deletable backups (SPOT-GitHub, SPOT-supplement, SPOT-priority, SPOTResetBackup-20261016, SPOTSupplement-20261022), `_tools/spot`, `~/.codex`, the iCloud copies, and `~/spot-backups`.
