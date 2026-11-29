@@ -46,25 +46,29 @@ def collapsed():
     phi = mg.saved_moments[:, 0]
     vol = mg.volume
     nG = len(EDGES) - 1
-    tot = np.zeros((6, nG)); S = np.zeros((6, 2, nG, nG))
+    tot = np.zeros((6, nG)); S = np.zeros((6, 2, nG, nG)); Fm = np.zeros((6, nG, nG))
     for typ in range(6):
         cells = (mg.materials % 6) == typ
-        w = np.zeros(NG); tw = np.zeros(NG); sw = np.zeros((2, NG, NG))
+        w = np.zeros(NG); tw = np.zeros(NG); sw = np.zeros((2, NG, NG)); fw = np.zeros((NG, NG))
         for mix in np.unique(mg.materials[cells]):
             c = mg.materials == mix
             wm = (phi[:, c] * vol[c]).sum(axis=1)
             w += wm; tw += mg.total[mix] * wm
             sw += np.stack([mg.scatter[mix, :, :, l] * wm[:, None] for l in (0, 1)])
+            fw += mg.fission[mix] * wm[:, None]
         for G in range(nG):
             a, b = EDGES[G], EDGES[G + 1]
             tot[typ, G] = tw[a:b].sum() / w[a:b].sum()
             for H in range(nG):
                 c_, d_ = EDGES[H], EDGES[H + 1]
                 S[typ, :, G, H] = sw[:, a:b, c_:d_].sum(axis=(1, 2)) / w[a:b].sum()
+                Fm[typ, G, H] = fw[a:b, c_:d_].sum() / w[a:b].sum()
     with np.load(SCR / "physics.npz") as f:
         q370 = f["q"][1]
     chi = np.array([q370[EDGES[G]:EDGES[G + 1]].sum() for G in range(nG)])
     chi /= chi.sum()
+    global FISSION
+    FISSION = Fm
     return mg, tot, S, chi, mg.materials[:, 5] % 6
 
 
@@ -100,12 +104,18 @@ def chain(args, mg, tot, S, chi, mat_type):
         scale = np.zeros(nG)
     vol = fine.area[:, None] * fine.height[None, :]
     t0 = time.time()
+    keff = args.k0
+    if args.eigen and not args.start:
+        mom[:, 0] = fuel[None, :, None]
     for it in range(args.iterations):
         old = mom.copy()
         leak = np.zeros(nG); cells_mid = []
         for G in range(nG):
             src = np.zeros((3, NR, nz))
-            src[0] += chi[G] * fuel[:, None]
+            if args.eigen:
+                src[0] += sum(FISSION[mat_type, H, G][:, None] * mom[H, 0] for H in range(nG)) / keff
+            else:
+                src[0] += chi[G] * fuel[:, None]
             for H in range(nG):
                 if H == G:
                     continue
@@ -120,15 +130,22 @@ def chain(args, mg, tot, S, chi, mat_type):
             leak[G] = -dG.area @ cur[0] + dG.area @ cur[-1]
             cells_mid.append(np.einsum("a,ar->r", dG.angle_weight, cells[nz // 2]))
         q_total = float(np.sum(vol * fuel[:, None]))
+        if args.eigen:
+            prod_old = sum(np.sum(vol * FISSION[mat_type, H, :].sum(axis=1)[:, None] * old[H, 0]) for H in range(nG))
+            prod_new = sum(np.sum(vol * FISSION[mat_type, H, :].sum(axis=1)[:, None] * mom[H, 0]) for H in range(nG))
+            keff_new = keff * prod_new / prod_old if prod_old > 0 else keff
+            q_total = prod_new / keff_new          # source per generation = production / k
+            dk = keff_new - keff; keff = keff_new
+            print(f"  k {keff:.7f} dk {dk:.2e}", flush=True)
         change = float(np.abs(mom - old).max() / np.abs(mom).max())
         print(f"iteration {it + 1} leakage {leak.sum() / q_total:.6f} by group {(leak / q_total).round(5).tolist()} change {change:.2e} {time.time() - t0:.0f}s", flush=True)
-        np.savez(OUT / f"chain_{args.factor}_moments.npz", moments=mom)
-        if change < 1e-6:
+        np.savez(OUT / f"chain_{args.factor}{'_eigen' if args.eigen else ''}_moments.npz", moments=mom, k=keff)
+        if (not args.eigen and change < 1e-6) or (args.eigen and abs(dk) < 1e-6 and change < 1e-5):
             break
     phi_mid = np.array(cells_mid)
-    res = dict(factor=args.factor, scale=scale.tolist(), leakage=float(leak.sum() / q_total), leakage_by_group=(leak / q_total).tolist(),
+    res = dict(eigen=bool(args.eigen), k=keff, factor=args.factor, scale=scale.tolist(), leakage=float(leak.sum() / q_total), leakage_by_group=(leak / q_total).tolist(),
                iterations=it + 1, change=change, seconds=time.time() - t0)
-    if args.factor == "one":
+    if args.factor == "one" and not args.eigen:
         # chain-matched factor per group from the converged C=1 field (mid-plane flux and sources)
         _, skip, count, _ = __import__("d4a_native_radial_table").rays(wgm.TRACK, None, False)
         from d4a_3d_reference_xs import directories, vector
@@ -200,9 +217,58 @@ def mc(args, tot, S, chi):
                 leakage_se=float(leak.std(ddof=1) / np.sqrt(len(leak))), removal=float(tl[:, 5].mean()))
 
 
+def mc_eigen(args, tot, S, chi):
+    """Power iteration with the archived kernel and update law (raw tallies, controls zeroed)."""
+    from d4a_3d_iterations import action, metrics, parse_grid, source_law, update
+    from d4a_3d_prepare import OUT as OUT3
+    phys = OUT / "physics_eigen"; phys.mkdir(parents=True, exist_ok=True)
+    nm, nG = 18, tot.shape[1]
+    total = np.ones((nm, NG)); s0 = np.zeros((nm, NG, NG)); s1 = np.zeros((nm, NG, NG))
+    nub = np.zeros((nm, NG)); spec = np.zeros((3, NG, NG))
+    for mix in range(nm):
+        total[mix, :nG] = tot[mix % 6]
+        s0[mix, :nG, :nG] = S[mix % 6, 0]; s1[mix, :nG, :nG] = S[mix % 6, 1]
+        nub[mix, :nG] = FISSION[mix % 6].sum(axis=1)
+    for z in range(3):
+        row = FISSION[3].sum(axis=1)
+        spec[z, :nG, :nG] = np.divide(FISSION[3], row[:, None], out=np.zeros((nG, nG)), where=row[:, None] > 0)
+    q = np.zeros((3, NG)); q[:, :nG] = chi
+    with (phys / "physics.bin").open("wb") as f:
+        for a in (total, s0, s1, nub, nub, q):
+            np.ascontiguousarray(a, "<f8").tofile(f)
+    np.savez_compressed(phys / "physics.npz", q=q, fspectrum=spec)
+    shutil.copy(SCR / "adjoint.bin", phys / "adjoint.bin")
+    mesh = parse_grid("96:25:4:2")
+    law = source_law(mesh, q, json.loads((OUT3 / "geometry.json").read_text())["pin_orbit_multiplicities"])
+    state = law.copy()
+    work = OUT / "mc_work"; work.mkdir(exist_ok=True)
+    log = []
+    for gen in range(args.generations):
+        seeds = [int(np.random.SeedSequence([20261129, 13, gen, r]).generate_state(1, dtype=np.uint64)[0]) for r in range(args.replicas)]
+
+        def one(seed):
+            (inc, t), = action(SCR / "histories_action", phys, [mesh], [state], [law], seed, args.histories, work)
+            t = t.copy(); t[6:] = 0.0
+            return inc, t
+        with ThreadPoolExecutor(args.workers) as pool:
+            outs = list(pool.map(one, seeds))
+        reps = []
+        for i_, t_ in outs:
+            _, r_ = update(state, i_, t_, spec, law, mesh, 1.0)
+            reps.append([r_["controlled"][0], r_["controlled"][1] + r_["controlled"][2]])
+        reps = np.array(reps)
+        inc = np.mean([o[0] for o in outs], axis=0); tal = np.mean([o[1] for o in outs], axis=0)
+        state, rec = update(state, inc, tal, spec, law, mesh, 1.0)
+        entry = dict(generation=gen + 1, k=rec["controlled"][0], leakage=rec["controlled"][1] + rec["controlled"][2],
+                     k_se=float(reps[:, 0].std(ddof=1) / np.sqrt(len(reps))), leak_se=float(reps[:, 1].std(ddof=1) / np.sqrt(len(reps))))
+        log.append(entry)
+        print(json.dumps(entry), flush=True)
+    return dict(log=log)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("mode", choices=["chain", "mc"])
+    ap.add_argument("mode", choices=["chain", "mc", "mc_eigen"])
     ap.add_argument("--factor", choices=["one", "matched", "zero"], default="one")
     ap.add_argument("--factors", default=str(OUT / "matched_factors.json"))
     ap.add_argument("--start", default=None)
@@ -210,12 +276,17 @@ def main():
     ap.add_argument("--histories", type=int, default=5000000)
     ap.add_argument("--replicas", type=int, default=6)
     ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--eigen", action="store_true")
+    ap.add_argument("--k0", type=float, default=1.0)
+    ap.add_argument("--generations", type=int, default=12)
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     mg, tot, S, chi, mat_type = collapsed()
     out = dict(edges=EDGES, chi=chi.tolist(), total=tot.tolist())
-    out["result"] = chain(args, mg, tot, S, chi, mat_type) if args.mode == "chain" else mc(args, tot, S, chi)
-    path = OUT / f"result_{args.mode}_{args.factor if args.mode == 'chain' else 'mc'}_{time.strftime('%H%M%S')}.json"
+    out["result"] = (chain(args, mg, tot, S, chi, mat_type) if args.mode == "chain" else
+                     mc(args, tot, S, chi) if args.mode == "mc" else mc_eigen(args, tot, S, chi))
+    tag = (args.factor + ("_eigen" if args.eigen else "")) if args.mode == "chain" else args.mode
+    path = OUT / f"result_{args.mode}_{tag}_{time.strftime('%H%M%S')}.json"
     path.write_text(json.dumps(out, indent=1) + "\n")
     print(json.dumps(out["result"], indent=1))
 
