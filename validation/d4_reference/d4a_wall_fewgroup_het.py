@@ -241,6 +241,18 @@ def mc_eigen(args, tot, S, chi):
     mesh = parse_grid("96:25:4:2")
     law = source_law(mesh, q, json.loads((OUT3 / "geometry.json").read_text())["pin_orbit_multiplicities"])
     state = law.copy()
+    if args.init_chain:
+        # axial fission-source shape from a converged chain eigen solution (384 layers -> 96 bins)
+        with np.load(args.init_chain) as z:
+            mom = z["moments"]
+        _, _, _, mat_type = None, None, None, None
+        from d4a_multigroup_directional import Multigroup
+        mt = Multigroup(load_all_tracks=False).materials[:, 5] % 6
+        prod = sum((FISSION[mt, H, :].sum(axis=1)[:, None] * mom[H, 0]).sum(axis=0) for H in range(nG))
+        prod = prod.reshape(96, -1).sum(axis=1)
+        wz = np.repeat(prod / prod.mean(), state.shape[0] // 96)
+        state = state * wz[:, None]
+        state /= state.sum()
     work = OUT / "mc_work"; work.mkdir(exist_ok=True)
     log = []
     for gen in range(args.generations):
@@ -279,6 +291,7 @@ def main():
     ap.add_argument("--eigen", action="store_true")
     ap.add_argument("--k0", type=float, default=1.0)
     ap.add_argument("--generations", type=int, default=12)
+    ap.add_argument("--init-chain", default=None)
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     mg, tot, S, chi, mat_type = collapsed()
