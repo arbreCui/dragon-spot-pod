@@ -45,36 +45,41 @@ def collapsed():
     mg = Multigroup(load_all_tracks=False)
     phi = mg.saved_moments[:, 0]                       # (g, r, z)
     vol = mg.volume
-    sig, sca = {}, {}
+    sig, sca, sp1 = {}, {}, {}
     for typ in range(6):
         cells = (mg.materials % 6) == typ
         mixes = np.unique(mg.materials[cells])
-        w = np.zeros(NG); st = 0.0; ss = 0.0
+        w = np.zeros(NG); st = 0.0; ss = 0.0; s1 = 0.0
         for mix in mixes:
             c = mg.materials == mix
             wm = (phi[:, c] * vol[c]).sum(axis=1)
             w += wm
             st += (mg.total[mix] * wm).sum()
             ss += (mg.scatter[mix, :, :, 0].sum(axis=1) * wm).sum()
-        sig[typ], sca[typ] = st / w.sum(), ss / w.sum()
+            s1 += (mg.scatter[mix, :, :, 1].sum(axis=1) * wm).sum()
+        sig[typ], sca[typ], sp1[typ] = st / w.sum(), ss / w.sum(), s1 / w.sum()
     mat_type = mg.materials[:, 5] % 6                  # region material type (same in every zone here)
-    return mg, sig, sca, mat_type
+    return mg, sig, sca, sp1, mat_type
 
 
-def chain(args, mg, sig, sca, mat_type):
+def chain(args, mg, sig, sca, mat_type, sp1=None):
+    """sp1 given: D4-A treatment of linear anisotropy, i.e. radial action and first-order sweep with the
+    transport-corrected total sigma - Sigma_s1 (P0 only), axial solve with the original total and P0 + P1."""
     base = mg.base
     st = np.array([sig[t] for t in mat_type]); ss = np.array([sca[t] for t in mat_type])
+    s1 = np.zeros_like(st) if sp1 is None else np.array([sp1[t] for t in mat_type])
+    st_tr, ss_tr = st - s1, ss - s1
     fuel = (mat_type == 3).astype(float)
     shape = base.total.shape
     data = replace(base, total=np.repeat(st[:, None], shape[1], 1),
-                   self_scatter=np.stack([np.repeat(ss[:, None], shape[1], 1), np.zeros(shape), np.zeros(shape)]),
+                   self_scatter=np.stack([np.repeat(ss[:, None], shape[1], 1), np.repeat(s1[:, None], shape[1], 1), np.zeros(shape)]),
                    source=np.stack([np.repeat(fuel[:, None], shape[1], 1), np.zeros(shape), np.zeros(shape)]))
     geo, _ = setup()
     mu_pos = data.mu[data.mu > 0]; w_pos = data.angle_weight[data.mu > 0]
     with TemporaryDirectory() as d:
         b = Path(d) / "r"
         subprocess.run(["c++", "-O3", "-std=c++17", "-ffp-contract=off", str(TRACE_KERNEL), "-o", str(b)], check=True)
-        raw, sin = kernel_response(b, geo, Path(d), mu_pos, st)
+        raw, sin = kernel_response(b, geo, Path(d), mu_pos, st_tr)
     tr = trace_for(raw, sin, w_pos, geo["data"].area, geo["surface"], "native"); tr.mu_abs = mu_pos
     action = close_white(data, tr).action
     res = {}
@@ -91,7 +96,7 @@ def chain(args, mg, sig, sca, mat_type):
         if c == 1.0:
             phi_mid = np.einsum("a,ar->r", data.angle_weight, cells[cells.shape[0] // 2])
     # chain-matched factor for this case: true first-order sweep with q = fuel + scattering of phi_mid
-    q = fuel + ss * phi_mid
+    q = fuel + ss_tr * phi_mid
     _, skip, count, _ = __import__("d4a_native_radial_table").rays(wgm.TRACK, None, False)
     from d4a_3d_reference_xs import directories, vector
     from d4a_map9_leakage import _open_xsm
@@ -103,7 +108,7 @@ def chain(args, mg, sig, sca, mat_type):
         subprocess.run(["c++", "-O3", "-std=c++17", "-pthread", str(wgm.KERNEL), "-o", str(exe)], check=True)
         with (d / "in").open("wb") as f:
             np.array([1, 4], "<i4").tofile(f); sec.astype("<f8").tofile(f); mu.astype("<f8").tofile(f)
-            np.r_[st, q].astype("<f8").tofile(f)
+            np.r_[st_tr, q].astype("<f8").tofile(f)
         subprocess.run([str(exe), str(wgm.TRACK), str(d / "in"), str(d / "o"), str(skip), str(count), str(wgm.WALL)], check=True)
         o = np.fromfile(d / "o", wgm.DT).reshape(4)
     W = w_pos * np.sqrt(1 - mu**2)
@@ -116,7 +121,7 @@ def chain(args, mg, sig, sca, mat_type):
     area = data.area
     psi0 = phi_mid * (a0.mean() / (area @ phi_mid / area.sum()))
     kappa = data.wall_perimeter_cm / area[data.wall_region]
-    cm, j0, j1 = match(action[0], st, psi0, data.mu, data.angle_weight, area, data.wall_region, kappa, data.wall_angles, j_true)
+    cm, j0, j1 = match(action[0], st_tr, psi0, data.mu, data.angle_weight, area, data.wall_region, kappa, data.wall_angles, j_true)
     res["chain_matched_C"] = cm
     res["J_chain_C0_over_true"] = j0 / j_true; res["J_chain_C1_over_true"] = j1 / j_true
     print("chain-matched C", cm, flush=True)
@@ -127,15 +132,20 @@ def chain(args, mg, sig, sca, mat_type):
     return res
 
 
-def mc(args, sig, sca):
+def mc(args, sig, sca, sp1=None, transport_corrected=False, label="physics"):
     from d4a_3d_iterations import action, parse_grid, source_law
     from d4a_3d_prepare import OUT as OUT3
-    phys = OUT / "physics"
+    phys = OUT / label
     phys.mkdir(parents=True, exist_ok=True)
     nm = 18
     total = np.ones((nm, NG)); s0 = np.zeros((nm, NG, NG)); s1 = np.zeros((nm, NG, NG))
     for mix in range(nm):
-        total[mix, 0] = sig[mix % 6]; s0[mix, 0, 0] = sca[mix % 6]
+        t1, c1 = sig[mix % 6], sca[mix % 6]
+        if sp1 is not None and transport_corrected:
+            t1, c1 = t1 - sp1[mix % 6], c1 - sp1[mix % 6]
+        elif sp1 is not None:
+            s1[mix, 0, 0] = sp1[mix % 6]
+        total[mix, 0] = t1; s0[mix, 0, 0] = c1
     q = np.zeros((3, NG)); q[:, 0] = 1.0
     with (phys / "physics.bin").open("wb") as f:
         for a in (total, s0, s1, np.zeros((nm, NG)), np.zeros((nm, NG)), q):
@@ -161,14 +171,19 @@ def mc(args, sig, sca):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("mode", choices=["chain", "mc", "both"])
+    ap.add_argument("mode", choices=["chain", "mc", "both", "p1"])
     ap.add_argument("--histories", type=int, default=500000)
     ap.add_argument("--replicas", type=int, default=6)
     ap.add_argument("--workers", type=int, default=6)
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    mg, sig, sca, mat_type = collapsed()
-    out = dict(collapsed_total={int(k): v for k, v in sig.items()}, collapsed_scatter={int(k): v for k, v in sca.items()})
+    mg, sig, sca, sp1, mat_type = collapsed()
+    out = dict(collapsed_total={int(k): v for k, v in sig.items()}, collapsed_scatter={int(k): v for k, v in sca.items()},
+               collapsed_p1={int(k): v for k, v in sp1.items()})
+    if args.mode == "p1":
+        out["mc_3d_p1"] = mc(args, sig, sca, sp1, False, "physics_p1")
+        out["mc_3d_transport_corrected"] = mc(args, sig, sca, sp1, True, "physics_tc")
+        out["chain_384_p1"] = chain(args, mg, sig, sca, mat_type, sp1)
     if args.mode in ("chain", "both"):
         out["chain_384"] = chain(args, mg, sig, sca, mat_type)
     if args.mode in ("mc", "both"):
