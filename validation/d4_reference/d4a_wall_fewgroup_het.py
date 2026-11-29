@@ -1,0 +1,224 @@
+"""Few-group heterogeneous D4-A check of the white-wall factor with cross-group P1 coupling (2026-11-29).
+
+Same problem as d4a_wall_onegroup_het.py (real D4-A geometry and tracks, fixed source in the fuel, white side
+walls, vacuum ends, middle-zone data in all zones) but with G broad groups: totals, P0 and P1 transfer matrices
+collapsed per material with the CLOSED/20 flux, source spectrum from the fission birth proposal.
+  chain: D4-A treatment per group (radial action and first-order sweep with sigma_tr = sigma - sum_G' S1(G->G'),
+         P0 only; axial solve with the original total and all P0 + P1 transfers), Gauss-Seidel over groups,
+         384 layers; wall factor C_G = 0, 1 or chain-matched per group.
+  mc:    archived 3-D kernel with the G-group physics (full P0 + P1 kernel), raw leakage tallies.
+  python3 d4a_wall_fewgroup_het.py mc | chain --factor one|matched|zero [--start NPZ]
+"""
+import os
+for _n in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_n, "6")
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import time
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import d4a_wall_gradient_model as wgm  # noqa: E402
+from d4a_wall_chain_match import match  # noqa: E402
+from d4a_group1_directional_exchange import close_white  # noqa: E402
+from d4a_group1_directional_tracks import KERNEL as TRACE_KERNEL  # noqa: E402
+from d4a_homogeneous_check import kernel_response, trace_for  # noqa: E402
+from d4a_reference_diagnosis import exponential_weights, solve_with_weights, split_layers  # noqa: E402
+from probe_directional_tracks_timing import setup  # noqa: E402
+
+OUT = wgm.OUT / "fewgroup_het"
+NR, NG = 132, 370
+EDGES = [0, 100, 200, 300, 370]
+SCR = Path("${SPOT_SCRATCH}/d4a3d")
+
+
+def collapsed():
+    from d4a_multigroup_directional import Multigroup
+    mg = Multigroup(load_all_tracks=False)
+    phi = mg.saved_moments[:, 0]
+    vol = mg.volume
+    nG = len(EDGES) - 1
+    tot = np.zeros((6, nG)); S = np.zeros((6, 2, nG, nG))
+    for typ in range(6):
+        cells = (mg.materials % 6) == typ
+        w = np.zeros(NG); tw = np.zeros(NG); sw = np.zeros((2, NG, NG))
+        for mix in np.unique(mg.materials[cells]):
+            c = mg.materials == mix
+            wm = (phi[:, c] * vol[c]).sum(axis=1)
+            w += wm; tw += mg.total[mix] * wm
+            sw += np.stack([mg.scatter[mix, :, :, l] * wm[:, None] for l in (0, 1)])
+        for G in range(nG):
+            a, b = EDGES[G], EDGES[G + 1]
+            tot[typ, G] = tw[a:b].sum() / w[a:b].sum()
+            for H in range(nG):
+                c_, d_ = EDGES[H], EDGES[H + 1]
+                S[typ, :, G, H] = sw[:, a:b, c_:d_].sum(axis=(1, 2)) / w[a:b].sum()
+    with np.load(SCR / "physics.npz") as f:
+        q370 = f["q"][1]
+    chi = np.array([q370[EDGES[G]:EDGES[G + 1]].sum() for G in range(nG)])
+    chi /= chi.sum()
+    return mg, tot, S, chi, mg.materials[:, 5] % 6
+
+
+def chain(args, mg, tot, S, chi, mat_type):
+    base = mg.base
+    nG = tot.shape[1]
+    sig = tot[mat_type].T                                   # (G, r)
+    Sr = S[mat_type]                                        # (r, l, G, H)
+    s1out = Sr[:, 1].sum(axis=2).T                          # (G, r) total P1 out-scatter
+    sig_tr = sig - s1out
+    fuel = (mat_type == 3).astype(float)
+    geo, _ = setup()
+    mu_pos = base.mu[base.mu > 0]; w_pos = base.angle_weight[base.mu > 0]
+    actions = []
+    with TemporaryDirectory() as d:
+        b = Path(d) / "r"
+        subprocess.run(["c++", "-O3", "-std=c++17", "-ffp-contract=off", str(TRACE_KERNEL), "-o", str(b)], check=True)
+        for G in range(nG):
+            raw, sin = kernel_response(b, geo, Path(d), mu_pos, sig_tr[G])
+            tr = trace_for(raw, sin, w_pos, geo["data"].area, geo["surface"], "native"); tr.mu_abs = mu_pos
+            actions.append(close_white(base, tr).action)
+    fine = split_layers(base, 32)
+    nz = len(fine.height)
+    if args.start:
+        with np.load(args.start) as z:
+            mom = z["moments"]
+    else:
+        mom = np.zeros((nG, 3, NR, nz))
+    scale = np.ones(nG)
+    if args.factor == "matched":
+        scale = np.array(json.loads(Path(args.factors).read_text())["C"])
+    elif args.factor == "zero":
+        scale = np.zeros(nG)
+    vol = fine.area[:, None] * fine.height[None, :]
+    t0 = time.time()
+    for it in range(args.iterations):
+        old = mom.copy()
+        leak = np.zeros(nG); cells_mid = []
+        for G in range(nG):
+            src = np.zeros((3, NR, nz))
+            src[0] += chi[G] * fuel[:, None]
+            for H in range(nG):
+                if H == G:
+                    continue
+                for l in (0, 1):
+                    src[l] += Sr[:, l, H, G][:, None] * mom[H, l]
+            self_s = np.stack([np.repeat(Sr[:, l, G, G][:, None], nz, 1) for l in (0, 1)] + [np.zeros((NR, nz))])
+            dG = replace(fine, total=np.repeat(sig[G][:, None], nz, 1), self_scatter=self_s, source=src)
+            dG = replace(dG, wall_angles=dG.wall_angles * scale[G]) if scale[G] > 0 else replace(dG, wall_perimeter_cm=0.0)
+            faces, cells = solve_with_weights(dG, actions[G], exponential_weights(dG))
+            mom[G] = np.einsum("la,zar->lrz", dG.dn, cells)
+            cur = np.einsum("a,far->fr", dG.angle_weight * dG.mu, faces)
+            leak[G] = -dG.area @ cur[0] + dG.area @ cur[-1]
+            cells_mid.append(np.einsum("a,ar->r", dG.angle_weight, cells[nz // 2]))
+        q_total = float(np.sum(vol * fuel[:, None]))
+        change = float(np.abs(mom - old).max() / np.abs(mom).max())
+        print(f"iteration {it + 1} leakage {leak.sum() / q_total:.6f} by group {(leak / q_total).round(5).tolist()} change {change:.2e} {time.time() - t0:.0f}s", flush=True)
+        np.savez(OUT / f"chain_{args.factor}_moments.npz", moments=mom)
+        if change < 1e-6:
+            break
+    phi_mid = np.array(cells_mid)
+    res = dict(factor=args.factor, scale=scale.tolist(), leakage=float(leak.sum() / q_total), leakage_by_group=(leak / q_total).tolist(),
+               iterations=it + 1, change=change, seconds=time.time() - t0)
+    if args.factor == "one":
+        # chain-matched factor per group from the converged C=1 field (mid-plane flux and sources)
+        _, skip, count, _ = __import__("d4a_native_radial_table").rays(wgm.TRACK, None, False)
+        from d4a_3d_reference_xs import directories, vector
+        from d4a_map9_leakage import _open_xsm
+        with _open_xsm(wgm.SERIES / "map20" / "closed_snapshots.xsm") as x:
+            t = directories(x, x.root, "TRACK", 3)[0]
+            mu = -vector(x, t, "XMU$MCCG").astype(float); sec = vector(x, t, "ZMU$MCCG").astype(float)
+        qs = []
+        for G in range(nG):
+            q = chi[G] * fuel + sum(Sr[:, 0, H, G] * phi_mid[H] for H in range(nG) if H != G) + (Sr[:, 0, G, G] - s1out[G]) * phi_mid[G]
+            qs.append(q)
+        with TemporaryDirectory() as d:
+            d = Path(d); exe = d / "s"
+            subprocess.run(["c++", "-O3", "-std=c++17", "-pthread", str(wgm.KERNEL), "-o", str(exe)], check=True)
+            with (d / "in").open("wb") as f:
+                np.array([nG, 4], "<i4").tofile(f); sec.astype("<f8").tofile(f); mu.astype("<f8").tofile(f)
+                for G in range(nG):
+                    np.r_[sig_tr[G], qs[G]].astype("<f8").tofile(f)
+            subprocess.run([str(exe), str(wgm.TRACK), str(d / "in"), str(d / "o"), str(skip), str(count), str(wgm.WALL)], check=True)
+            oo = np.fromfile(d / "o", wgm.DT).reshape(nG, 4)
+        W = w_pos * np.sqrt(1 - mu**2)
+        node = np.array([int(np.argmin(abs(mu - abs(v)))) for v in base.mu])
+        area = base.area; kappa = base.wall_perimeter_cm / area[base.wall_region]
+        C = []
+        for G in range(nG):
+            o = oo[G]
+            F = np.einsum("p,pf->f", W, o["exit_measure"])
+            pin = np.linalg.solve(np.eye(12) - np.einsum("p,pfk->fk", W, o["M"]) / F[:, None], np.einsum("p,pf->f", W, o["Jsrc"]) / F)
+            jt = np.array([(o["A1src"][p] + o["A1face"][p] @ pin) / sec[p] / o["all_measure"][p] for p in range(4)])
+            a0 = np.array([(o["A0src"][p] + o["A0face"][p] @ pin) / sec[p] / o["all_measure"][p] for p in range(4)])
+            j_true = float(np.sum(base.angle_weight * np.abs(base.mu) * jt[node]))
+            psi0 = phi_mid[G] * (a0.mean() / (area @ phi_mid[G] / area.sum()))
+            cm, _, _ = match(actions[G][0], sig_tr[G], psi0, base.mu, base.angle_weight, area, base.wall_region, kappa, base.wall_angles, j_true)
+            C.append(cm)
+        res["C"] = C
+        (OUT / "matched_factors.json").write_text(json.dumps(dict(C=C), indent=1) + "\n")
+        print("chain-matched C by group", C, flush=True)
+    return res
+
+
+def mc(args, tot, S, chi):
+    from d4a_3d_iterations import action, parse_grid, source_law
+    from d4a_3d_prepare import OUT as OUT3
+    phys = OUT / "physics"; phys.mkdir(parents=True, exist_ok=True)
+    nm, nG = 18, tot.shape[1]
+    total = np.ones((nm, NG)); s0 = np.zeros((nm, NG, NG)); s1 = np.zeros((nm, NG, NG))
+    for mix in range(nm):
+        total[mix, :nG] = tot[mix % 6]
+        s0[mix, :nG, :nG] = S[mix % 6, 0]; s1[mix, :nG, :nG] = S[mix % 6, 1]
+    q = np.zeros((3, NG)); q[:, :nG] = chi
+    with (phys / "physics.bin").open("wb") as f:
+        for a in (total, s0, s1, np.zeros((nm, NG)), np.zeros((nm, NG)), q):
+            np.ascontiguousarray(a, "<f8").tofile(f)
+    np.savez_compressed(phys / "physics.npz", q=q, fspectrum=np.zeros((3, NG, NG)))
+    shutil.copy(SCR / "adjoint.bin", phys / "adjoint.bin")
+    mesh = parse_grid("96:25:4:2")
+    law = source_law(mesh, q, json.loads((OUT3 / "geometry.json").read_text())["pin_orbit_multiplicities"])
+    seeds = [int(np.random.SeedSequence([20261129, 11, r]).generate_state(1, dtype=np.uint64)[0]) for r in range(args.replicas)]
+    work = OUT / "mc_work"; work.mkdir(exist_ok=True)
+
+    def one(seed):
+        (_, t), = action(SCR / "histories_action", phys, [mesh], [law], [law], seed, args.histories, work)
+        return t
+    t0 = time.time()
+    with ThreadPoolExecutor(args.workers) as pool:
+        tl = np.array(list(pool.map(one, seeds)))
+    leak = tl[:, 0] + tl[:, 1]
+    return dict(histories=args.histories * args.replicas, seconds=time.time() - t0, leakage=float(leak.mean()),
+                leakage_se=float(leak.std(ddof=1) / np.sqrt(len(leak))), removal=float(tl[:, 5].mean()))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("mode", choices=["chain", "mc"])
+    ap.add_argument("--factor", choices=["one", "matched", "zero"], default="one")
+    ap.add_argument("--factors", default=str(OUT / "matched_factors.json"))
+    ap.add_argument("--start", default=None)
+    ap.add_argument("--iterations", type=int, default=40)
+    ap.add_argument("--histories", type=int, default=5000000)
+    ap.add_argument("--replicas", type=int, default=6)
+    ap.add_argument("--workers", type=int, default=6)
+    args = ap.parse_args()
+    OUT.mkdir(parents=True, exist_ok=True)
+    mg, tot, S, chi, mat_type = collapsed()
+    out = dict(edges=EDGES, chi=chi.tolist(), total=tot.tolist())
+    out["result"] = chain(args, mg, tot, S, chi, mat_type) if args.mode == "chain" else mc(args, tot, S, chi)
+    path = OUT / f"result_{args.mode}_{args.factor if args.mode == 'chain' else 'mc'}_{time.strftime('%H%M%S')}.json"
+    path.write_text(json.dumps(out, indent=1) + "\n")
+    print(json.dumps(out["result"], indent=1))
+
+
+if __name__ == "__main__":
+    main()
