@@ -34,9 +34,11 @@ from d4a_homogeneous_check import kernel_response, trace_for  # noqa: E402
 from d4a_reference_diagnosis import exponential_weights, solve_with_weights, split_layers  # noqa: E402
 from probe_directional_tracks_timing import setup  # noqa: E402
 
-OUT = wgm.OUT / "fewgroup_het"
 NR, NG = 132, 370
-EDGES = [0, 100, 200, 300, 370]
+# 2026-11-29: D4A_FG_N=<n> selects n equal-width broad groups (default: the original 4-group edges)
+_N = int(os.environ.get("D4A_FG_N", "4"))
+EDGES = [0, 100, 200, 300, 370] if _N == 4 else [int(round(x)) for x in np.linspace(0, NG, _N + 1)]
+OUT = wgm.OUT / ("fewgroup_het" if _N == 4 else f"fewgroup_het_n{_N}")
 SCR = Path("${SPOT_SCRATCH}/d4a3d")
 
 
@@ -89,7 +91,12 @@ def chain(args, mg, tot, S, chi, mat_type):
         for G in range(nG):
             raw, sin = kernel_response(b, geo, Path(d), mu_pos, sig_tr[G])
             tr = trace_for(raw, sin, w_pos, geo["data"].area, geo["surface"], "native"); tr.mu_abs = mu_pos
-            actions.append(close_white(base, tr).action)
+            act = close_white(base, tr).action
+            # zones are identical here: keep one copy on disk, memory-mapped (memory for many groups)
+            apath = OUT / f"action_g{G:03d}.npy"
+            np.save(apath, act[0])
+            actions.append(apath)      # loaded per use (keeps the resident set small)
+            del act, raw, tr
     fine = split_layers(base, 32)
     nz = len(fine.height)
     if args.start:
@@ -124,7 +131,9 @@ def chain(args, mg, tot, S, chi, mat_type):
             self_s = np.stack([np.repeat(Sr[:, l, G, G][:, None], nz, 1) for l in (0, 1)] + [np.zeros((NR, nz))])
             dG = replace(fine, total=np.repeat(sig[G][:, None], nz, 1), self_scatter=self_s, source=src)
             dG = replace(dG, wall_angles=dG.wall_angles * scale[G]) if scale[G] > 0 else replace(dG, wall_perimeter_cm=0.0)
-            faces, cells = solve_with_weights(dG, actions[G], exponential_weights(dG))
+            a0 = np.load(actions[G])
+            faces, cells = solve_with_weights(dG, np.broadcast_to(a0, (3, *a0.shape)), exponential_weights(dG))
+            del a0
             mom[G] = np.einsum("la,zar->lrz", dG.dn, cells)
             cur = np.einsum("a,far->fr", dG.angle_weight * dG.mu, faces)
             leak[G] = -dG.area @ cur[0] + dG.area @ cur[-1]
@@ -178,7 +187,7 @@ def chain(args, mg, tot, S, chi, mat_type):
             a0 = np.array([(o["A0src"][p] + o["A0face"][p] @ pin) / sec[p] / o["all_measure"][p] for p in range(4)])
             j_true = float(np.sum(base.angle_weight * np.abs(base.mu) * jt[node]))
             psi0 = phi_mid[G] * (a0.mean() / (area @ phi_mid[G] / area.sum()))
-            cm, _, _ = match(actions[G][0], sig_tr[G], psi0, base.mu, base.angle_weight, area, base.wall_region, kappa, base.wall_angles, j_true)
+            cm, _, _ = match(np.load(actions[G]), sig_tr[G], psi0, base.mu, base.angle_weight, area, base.wall_region, kappa, base.wall_angles, j_true)
             C.append(cm)
         res["C"] = C
         (OUT / "matched_factors.json").write_text(json.dumps(dict(C=C), indent=1) + "\n")
