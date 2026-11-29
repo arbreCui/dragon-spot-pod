@@ -23,6 +23,7 @@ class GroupResponse:
     total_xs: np.ndarray      # transport total from the group-specific MOC SYSTEM
     saved_source: np.ndarray  # external + (within-group scattering - axial leakage) * saved flux
     saved_flux: np.ndarray
+    leak: object = None       # 2026-11-29: the archived axial leakage coefficient LEAK1D64 used in saved_source
 
 
 def read_white_response(plane, group, series=SERIES):
@@ -85,7 +86,7 @@ def read_white_response(plane, group, series=SERIES):
         source = saved_values("SOUR") + (physical_s0[mat].astype(float) - leak) * flux
     with _open_xsm(work / "initial_axial_track.xsm") as x:
         np.testing.assert_array_equal(area, vector(x, x.root, "AREA2D"))
-    return GroupResponse(response, area, xs_header[6:][mat].astype(float), source, flux)
+    return GroupResponse(response, area, xs_header[6:][mat].astype(float), source, flux, leak)
 
 
 def balance(data):
