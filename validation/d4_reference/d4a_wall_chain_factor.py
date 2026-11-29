@@ -42,6 +42,8 @@ def main():
         for g in range(NG):
             r = read_white_response(z + 1, g + 1)
             sig[z, g], src[z, g], flux[z, g] = r.total_xs, r.saved_source, r.saved_flux
+            if os.environ.get("D4A_FACTOR_NO_LEAK"):      # 2026-11-29 variant: in-plane source without the axial-leakage term
+                src[z, g] = src[z, g] + np.asarray(r.leak) * r.saved_flux
     with TemporaryDirectory() as d:
         d = Path(d)
         exe = d / "sweep"
@@ -144,6 +146,11 @@ def main():
                    rank2_no_root=int(np.isnan(C2).sum()),
                    rank2_current_C1_over_true_flux_weighted=[float(np.sum(phi127[z] * J2_1[z] / JT[z]) / phi127[z].sum()) for z in range(3)],
                    current_C1_over_true_flux_weighted=[float(np.sum(phi127[z] * J1[z] / JT[z]) / phi127[z].sum()) for z in range(3)])
+    sfx = "_noleak" if os.environ.get("D4A_FACTOR_NO_LEAK") else ""
+    if sfx:
+        np.save(m.OUT / "wall_factor_chain_noleak.npy", C); np.save(m.OUT / "wall_factor_chain_rank2_noleak.npy", C2)
+        (m.OUT / "wall_factor_chain_noleak.json").write_text(json.dumps(summary, indent=1) + "\n")
+        print(json.dumps(summary, indent=1)); return
     np.save(m.OUT / "wall_factor_chain.npy", C)
     Cf = np.where(ok, C, 1.0)
     m.write_factor(np.repeat(Cf[:, :, None], len(mu), axis=2), mu, m.OUT / "wall_factor_chain.txt")
