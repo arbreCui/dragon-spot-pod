@@ -37,6 +37,7 @@ from probe_directional_tracks_timing import setup  # noqa: E402
 NR, NG = 132, 370
 # 2026-11-29: D4A_FG_N=<n> selects n equal-width broad groups (default: the original 4-group edges)
 _N = int(os.environ.get("D4A_FG_N", "4"))
+NG_LARGE = _N > 100        # many groups: keep the moment field in float32 (memory; 0.23 GB at 370 groups)
 EDGES = [0, 100, 200, 300, 370] if _N == 4 else [int(round(x)) for x in np.linspace(0, NG, _N + 1)]
 OUT = wgm.OUT / ("fewgroup_het" if _N == 4 else f"fewgroup_het_n{_N}")
 SCR = Path("${SPOT_SCRATCH}/d4a3d")
@@ -74,12 +75,53 @@ def collapsed():
     return mg, tot, S, chi, mg.materials[:, 5] % 6
 
 
+def solve_lean(data, radial_action, wleft):
+    """d4a_reference_diagnosis.solve_with_weights with the per-layer reflection blocks stored in float32
+    (memory 0.85 instead of 1.7 GB at 384 layers); emission vectors and all arithmetic stay float64."""
+    from scipy.linalg import solve
+    nz, na, nr = len(data.height), len(data.mu), len(data.area)
+    plus = np.repeat(data.mu > 0, nr); minus = ~plus
+    nn, np_ = minus.sum(), plus.sum()
+    bottom_emission = np.zeros(np_); bottom_reflection = np.zeros((np_, nn))
+    em, refl = [], []
+    region = np.arange(nr); diagonal = np.diag_indices(na * nr); streaming = np.repeat(data.mu, nr)
+    for z, dz in enumerate(data.height):
+        h = np.array(radial_action[data.zones[z]], dtype=float, copy=True)
+        h[diagonal] += np.tile(data.total[:, z], na)
+        h4 = h.reshape(na, nr, na, nr)
+        scatter = np.einsum("al,lr,lb->arb", data.mn, data.self_scatter[:, :, z], data.dn)
+        h4[:, region, :, region] -= scatter.transpose(1, 0, 2)
+        wall = data.wall_region
+        h4[:, wall, :, wall] += (data.wall_perimeter_cm / data.area[wall]) * data.wall_angles
+        low = h * wleft[z].ravel(); high = h - low
+        low[diagonal] -= streaming / dz; high[diagonal] += streaming / dz
+        source = (data.mn @ data.source[:, :, z]).ravel()
+        lp = low[:, plus]
+        mat = np.column_stack((low[:, minus] + lp @ bottom_reflection, high[:, plus]))
+        rhs = np.column_stack((source - lp @ bottom_emission, -high[:, minus]))
+        response = solve(mat, rhs, assume_a="gen", check_finite=True)
+        em.append(response[:, 0].copy()); refl.append(response[:, 1:].astype(np.float32))
+        bottom_emission = response[nn:, 0]; bottom_reflection = response[nn:, 1:]
+        del response, mat, rhs, h, low, high
+    modal = np.zeros((nz + 1, na * nr))
+    for z in reversed(range(nz)):
+        outgoing = em[z] + refl[z].astype(np.float64) @ modal[z + 1, minus]
+        modal[z, minus], modal[z + 1, plus] = outgoing[:nn], outgoing[nn:]
+    faces = modal.reshape(nz + 1, na, nr)
+    cells = wleft * faces[:-1] + (1 - wleft) * faces[1:]
+    return faces, cells
+
+
 def chain(args, mg, tot, S, chi, mat_type):
     base = mg.base
     nG = tot.shape[1]
     sig = tot[mat_type].T                                   # (G, r)
-    Sr = S[mat_type]                                        # (r, l, G, H)
-    s1out = Sr[:, 1].sum(axis=2).T                          # (G, r) total P1 out-scatter
+    class _Sr:                                              # lazy (r, l, G, H) view: S[mat_type] is 0.3 GB at 370 groups
+        def __getitem__(self, key):
+            r, l, G, H = key
+            return S[mat_type, l, G, H] if r == slice(None) else S[mat_type[r], l, G, H]
+    Sr = _Sr()
+    s1out = S[mat_type, 1].sum(axis=2).T                    # (G, r) total P1 out-scatter
     sig_tr = sig - s1out
     fuel = (mat_type == 3).astype(float)
     geo, _ = setup()
@@ -89,21 +131,28 @@ def chain(args, mg, tot, S, chi, mat_type):
         b = Path(d) / "r"
         subprocess.run(["c++", "-O3", "-std=c++17", "-ffp-contract=off", str(TRACE_KERNEL), "-o", str(b)], check=True)
         for G in range(nG):
+            apath = OUT / f"action_g{G:03d}.npy"
+            if apath.exists():                 # 2026-11-29: reuse the cached action of an earlier segment
+                actions.append(apath)
+                continue
             raw, sin = kernel_response(b, geo, Path(d), mu_pos, sig_tr[G])
             tr = trace_for(raw, sin, w_pos, geo["data"].area, geo["surface"], "native"); tr.mu_abs = mu_pos
             act = close_white(base, tr).action
             # zones are identical here: keep one copy on disk, memory-mapped (memory for many groups)
-            apath = OUT / f"action_g{G:03d}.npy"
             np.save(apath, act[0])
             actions.append(apath)      # loaded per use (keeps the resident set small)
             del act, raw, tr
     fine = split_layers(base, 32)
     nz = len(fine.height)
+    leak = np.zeros(nG); phi_mid = np.zeros((nG, NR))
     if args.start:
         with np.load(args.start) as z:
-            mom = z["moments"]
+            mom = z["moments"].astype(np.float32 if NG_LARGE else np.float64)
+            if "leak" in z.files and (args.groups or args.factors_only):
+                leak, phi_mid = z["leak"].copy(), z["phi_mid"].copy()
     else:
-        mom = np.zeros((nG, 3, NR, nz))
+        mom = np.zeros((nG, 3, NR, nz), np.float32 if NG_LARGE else np.float64)
+    g_lo, g_hi = (int(x) for x in args.groups.split(":")) if args.groups else (0, nG)
     scale = np.ones(nG)
     if args.factor == "matched":
         scale = np.array(json.loads(Path(args.factors).read_text())["C"])
@@ -114,30 +163,35 @@ def chain(args, mg, tot, S, chi, mat_type):
     keff = args.k0
     if args.eigen and not args.start:
         mom[:, 0] = fuel[None, :, None]
-    for it in range(args.iterations):
-        old = mom.copy()
-        leak = np.zeros(nG); cells_mid = []
-        for G in range(nG):
+    q_total = float(np.sum(vol * fuel[:, None])); change = float("nan"); it = 0
+    for it in range(0 if args.factors_only else args.iterations):
+        old = mom.copy() if args.eigen else None
+        maxdiff = 0.0
+        for G in range(g_lo, g_hi):
             src = np.zeros((3, NR, nz))
             if args.eigen:
                 src[0] += sum(FISSION[mat_type, H, G][:, None] * mom[H, 0] for H in range(nG)) / keff
             else:
                 src[0] += chi[G] * fuel[:, None]
-            for H in range(nG):
-                if H == G:
-                    continue
-                for l in (0, 1):
-                    src[l] += Sr[:, l, H, G][:, None] * mom[H, l]
+            for l in (0, 1):
+                T = S[mat_type, l, :, G].copy()                  # (r, H) transfers into G
+                T[:, G] = 0.0
+                src[l] += np.einsum("rh,hrz->rz", T, mom[:, l], dtype=np.float64)
             self_s = np.stack([np.repeat(Sr[:, l, G, G][:, None], nz, 1) for l in (0, 1)] + [np.zeros((NR, nz))])
             dG = replace(fine, total=np.repeat(sig[G][:, None], nz, 1), self_scatter=self_s, source=src)
             dG = replace(dG, wall_angles=dG.wall_angles * scale[G]) if scale[G] > 0 else replace(dG, wall_perimeter_cm=0.0)
             a0 = np.load(actions[G])
-            faces, cells = solve_with_weights(dG, np.broadcast_to(a0, (3, *a0.shape)), exponential_weights(dG))
+            solver = solve_lean if (NG_LARGE or os.environ.get("D4A_LEAN")) else solve_with_weights
+            faces, cells = solver(dG, np.broadcast_to(a0, (3, *a0.shape)), exponential_weights(dG))
             del a0
-            mom[G] = np.einsum("la,zar->lrz", dG.dn, cells)
+            newG = np.einsum("la,zar->lrz", dG.dn, cells)
+            maxdiff = max(maxdiff, float(np.abs(newG - mom[G]).max()))
+            mom[G] = newG
             cur = np.einsum("a,far->fr", dG.angle_weight * dG.mu, faces)
             leak[G] = -dG.area @ cur[0] + dG.area @ cur[-1]
-            cells_mid.append(np.einsum("a,ar->r", dG.angle_weight, cells[nz // 2]))
+            phi_mid[G] = np.einsum("a,ar->r", dG.angle_weight, cells[nz // 2])
+            if args.groups and (G - g_lo) % 10 == 9:
+                np.savez(OUT / f"chain_{args.factor}_segment.npz", moments=mom, k=keff, leak=leak, phi_mid=phi_mid, done=G + 1)
         q_total = float(np.sum(vol * fuel[:, None]))
         if args.eigen:
             prod_old = sum(np.sum(vol * FISSION[mat_type, H, :].sum(axis=1)[:, None] * old[H, 0]) for H in range(nG))
@@ -146,12 +200,15 @@ def chain(args, mg, tot, S, chi, mat_type):
             q_total = prod_new / keff_new          # source per generation = production / k
             dk = keff_new - keff; keff = keff_new
             print(f"  k {keff:.7f} dk {dk:.2e}", flush=True)
-        change = float(np.abs(mom - old).max() / np.abs(mom).max())
+        change = maxdiff / float(np.abs(mom).max())
         print(f"iteration {it + 1} leakage {leak.sum() / q_total:.6f} by group {(leak / q_total).round(5).tolist()} change {change:.2e} {time.time() - t0:.0f}s", flush=True)
-        np.savez(OUT / f"chain_{args.factor}{'_eigen' if args.eigen else ''}_moments.npz", moments=mom, k=keff)
+        np.savez(OUT / f"chain_{args.factor}{'_eigen' if args.eigen else ''}_moments.npz", moments=mom, k=keff, leak=leak, phi_mid=phi_mid)
+        if args.groups:
+            np.savez(OUT / f"chain_{args.factor}_segment.npz", moments=mom, k=keff, leak=leak, phi_mid=phi_mid, done=g_hi)
+            print(f"segment groups {g_lo}:{g_hi} done; leakage so far {leak.sum() / q_total:.6f}", flush=True)
+            return dict(segment=[g_lo, g_hi], leakage=float(leak.sum() / q_total), change=change)
         if (not args.eigen and change < 1e-6) or (args.eigen and abs(dk) < 1e-6 and change < 1e-5):
             break
-    phi_mid = np.array(cells_mid)
     res = dict(eigen=bool(args.eigen), k=keff, factor=args.factor, scale=scale.tolist(), leakage=float(leak.sum() / q_total), leakage_by_group=(leak / q_total).tolist(),
                iterations=it + 1, change=change, seconds=time.time() - t0)
     if args.factor == "one" and not args.eigen:
@@ -212,7 +269,8 @@ def mc(args, tot, S, chi):
     shutil.copy(SCR / "adjoint.bin", phys / "adjoint.bin")
     mesh = parse_grid("96:25:4:2")
     law = source_law(mesh, q, json.loads((OUT3 / "geometry.json").read_text())["pin_orbit_multiplicities"])
-    seeds = [int(np.random.SeedSequence([20261129, 11, r]).generate_state(1, dtype=np.uint64)[0]) for r in range(args.replicas)]
+    tag = int(os.environ.get("D4A_MC_SEED_TAG", "11"))     # 2026-11-30: independent replica sets for extra MC runs
+    seeds = [int(np.random.SeedSequence([20261129, tag, r]).generate_state(1, dtype=np.uint64)[0]) for r in range(args.replicas)]
     work = OUT / "mc_work"; work.mkdir(exist_ok=True)
 
     def one(seed):
@@ -301,6 +359,8 @@ def main():
     ap.add_argument("--k0", type=float, default=1.0)
     ap.add_argument("--generations", type=int, default=12)
     ap.add_argument("--init-chain", default=None)
+    ap.add_argument("--groups", default=None, help="a:b process only groups a..b-1 in this run (segmented Gauss-Seidel sweep)")
+    ap.add_argument("--factors-only", action="store_true")
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     mg, tot, S, chi, mat_type = collapsed()
