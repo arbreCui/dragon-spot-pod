@@ -191,7 +191,7 @@ def chain(args, mg, tot, S, chi, mat_type):
             leak[G] = -dG.area @ cur[0] + dG.area @ cur[-1]
             phi_mid[G] = np.einsum("a,ar->r", dG.angle_weight, cells[nz // 2])
             if args.groups and (G - g_lo) % 10 == 9:
-                np.savez(OUT / f"chain_{args.factor}_segment.npz", moments=mom, k=keff, leak=leak, phi_mid=phi_mid, done=G + 1)
+                np.savez(OUT / f"chain_{args.factor}{args.tag}_segment.npz", moments=mom, k=keff, leak=leak, phi_mid=phi_mid, done=G + 1)
         q_total = float(np.sum(vol * fuel[:, None]))
         if args.eigen:
             prod_old = sum(np.sum(vol * FISSION[mat_type, H, :].sum(axis=1)[:, None] * old[H, 0]) for H in range(nG))
@@ -202,9 +202,9 @@ def chain(args, mg, tot, S, chi, mat_type):
             print(f"  k {keff:.7f} dk {dk:.2e}", flush=True)
         change = maxdiff / float(np.abs(mom).max())
         print(f"iteration {it + 1} leakage {leak.sum() / q_total:.6f} by group {(leak / q_total).round(5).tolist()} change {change:.2e} {time.time() - t0:.0f}s", flush=True)
-        np.savez(OUT / f"chain_{args.factor}{'_eigen' if args.eigen else ''}_moments.npz", moments=mom, k=keff, leak=leak, phi_mid=phi_mid)
+        np.savez(OUT / f"chain_{args.factor}{args.tag}{'_eigen' if args.eigen else ''}_moments.npz", moments=mom, k=keff, leak=leak, phi_mid=phi_mid)
         if args.groups:
-            np.savez(OUT / f"chain_{args.factor}_segment.npz", moments=mom, k=keff, leak=leak, phi_mid=phi_mid, done=g_hi)
+            np.savez(OUT / f"chain_{args.factor}{args.tag}_segment.npz", moments=mom, k=keff, leak=leak, phi_mid=phi_mid, done=g_hi)
             print(f"segment groups {g_lo}:{g_hi} done; leakage so far {leak.sum() / q_total:.6f}", flush=True)
             return dict(segment=[g_lo, g_hi], leakage=float(leak.sum() / q_total), change=change)
         if (not args.eigen and change < 1e-6) or (args.eigen and abs(dk) < 1e-6 and change < 1e-5):
@@ -377,6 +377,7 @@ def main():
     ap.add_argument("--init-chain", default=None)
     ap.add_argument("--groups", default=None, help="a:b process only groups a..b-1 in this run (segmented Gauss-Seidel sweep)")
     ap.add_argument("--factors-only", action="store_true")
+    ap.add_argument("--tag", default="", help="suffix for segment/moment/result files (keeps earlier runs)")
     ap.add_argument("--coupled-factors", action="store_true", help="with --factor one: group-coupled matching (d4a_wall_coupled.py) -> matched_factors_coupled.json")
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -385,7 +386,7 @@ def main():
     out["result"] = (chain(args, mg, tot, S, chi, mat_type) if args.mode == "chain" else
                      mc(args, tot, S, chi) if args.mode == "mc" else mc_eigen(args, tot, S, chi))
     tag = (args.factor + ("_eigen" if args.eigen else "")) if args.mode == "chain" else args.mode
-    path = OUT / f"result_{args.mode}_{tag}_{time.strftime('%H%M%S')}.json"
+    path = OUT / f"result_{args.mode}_{tag}{args.tag}_{time.strftime('%H%M%S')}.json"
     path.write_text(json.dumps(out, indent=1) + "\n")
     print(json.dumps(out["result"], indent=1))
 
