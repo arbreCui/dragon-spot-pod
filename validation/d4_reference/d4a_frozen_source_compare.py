@@ -1,0 +1,150 @@
+"""D4-A full-rank chain vs 3-D MC with the same frozen fission source (2026-11-30).
+
+The converged 3-D fission source (9-update pooled reference state, grid 96:25:4:2, cell x birth group) is used
+as a fixed external source in both:
+  * the 3-D continuous-geometry MC kernel (action mode, archived physics and control variates), and
+  * the 96-layer full-rank directional reference with the full-rank chain-matched wall factor (no fission;
+    Gauss-Seidel group sweeps with all P0-P2 transfers, iterated until the moments converge).
+Orbit o of the 3-D source maps to the SAL fuel region of that orbit (pin crosswalk); rings and azimuths are summed.
+If the leakage then agrees, the full-rank gap comes from the eigenvalue source shape; if not, from transport.
+  python3 d4a_frozen_source_compare.py mc | chain [--start NPZ] [--budget-min 50]
+"""
+import os
+for _n in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_n, "6")
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import csv
+import json
+from pathlib import Path
+import sys
+import time
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from d4a_map9_leakage import ART  # noqa: E402
+
+OUT = ART / "d4a-wall-gradient-20261128" / "frozen_source"
+SRC = ART / "d4a-independent-3d-20261121" / "more-updates-20261129" / "source_after_gen9.npz"
+SCR = Path("${SPOT_SCRATCH}/d4a3d")
+CROSS = ART / "d4a-mesh12-map9-pin-diagnostic-20260929" / "pin_crosswalk.csv"
+NG, NR = 370, 132
+
+
+def source_state():
+    with np.load(SRC) as z:
+        return z["source"].copy()                     # (96*25*4*2, 370), sums to 1
+
+
+def orbit_regions():
+    """3-D orbit index -> SAL region (zero-based), from the pin crosswalk."""
+    m = {}
+    for row in csv.DictReader(open(CROSS)):
+        x, y = float(row["ce_x_cm"]), float(row["ce_y_cm"])
+        q = round(x / (1.07 * np.cos(np.pi / 6))); r = round(y / 1.07 - 0.5 * q)
+        ring = max(abs(q), abs(r), abs(q + r)); minor = min(abs(q), abs(r), abs(q + r))
+        o = (ring + 1) * (ring + 1) // 4 + minor
+        reg = int(row["radial_region"]) - 1
+        if m.setdefault(o, reg) != reg:
+            raise ValueError(f"orbit {o} spans two SAL regions")
+    if sorted(m) != list(range(25)):
+        raise ValueError("expected 25 orbits")
+    return np.array([m[o] for o in range(25)])
+
+
+def mc(args):
+    from d4a_3d_iterations import action, metrics, parse_grid, source_law, update
+    from d4a_3d_prepare import OUT as OUT3
+    mesh = parse_grid("96:25:4:2")
+    with np.load(SCR / "physics.npz") as f:
+        q, spec = f["q"], f["fspectrum"]
+    law = source_law(mesh, q, json.loads((OUT3 / "geometry.json").read_text())["pin_orbit_multiplicities"])
+    state = source_state()
+    seeds = [int(np.random.SeedSequence([20261130, 5, r]).generate_state(1, dtype=np.uint64)[0]) for r in range(args.replicas)]
+    work = OUT / "mc_work"; work.mkdir(parents=True, exist_ok=True)
+
+    def one(seed):
+        (inc, t), = action(SCR / "histories_action", SCR, [mesh], [state], [law], seed, args.histories, work)
+        _, rec = update(state, inc, t, spec, law, mesh, 1.0)
+        c = rec["controlled"]                          # [k, leak_b, leak_t, rate_l, rate_m, rate_u, removal]
+        return [c[1] + c[2], c[3], c[4], c[5], c[0]]
+    t0 = time.time()
+    with ThreadPoolExecutor(args.workers) as pool:
+        r = np.array(list(pool.map(one, seeds)))
+    m, se = r.mean(axis=0), r.std(axis=0, ddof=1) / np.sqrt(len(r))
+    nu = m[1:4].sum()
+    return dict(histories=args.histories * args.replicas, seconds=time.time() - t0, leakage=float(m[0]), leakage_se=float(se[0]),
+                zone_rate_share=(m[1:4] / nu).tolist(), production_per_source=float(m[4]), production_se=float(se[4]))
+
+
+def chain(args):
+    from dataclasses import replace
+    from d4a_group1_directional_axial import solve_directional
+    from d4a_multigroup_mesh import FineMultigroup
+    mg = FineMultigroup(8, str(ART / "d4a-wall-gradient-20261128" / "wall_factor_chain.npy"), lazy_tracks=True)
+    nz = mg.materials.shape[1]
+    if nz != 96:
+        raise ValueError("96 layers expected")
+    regions = orbit_regions()
+    state = source_state().reshape(96, 25, 4 * 2, NG).sum(axis=2)          # (z, orbit, g)
+    ext = np.zeros((NG, NR, nz))
+    for o, reg in enumerate(regions):
+        ext[:, reg, :] = state[:, o, :].T / mg.volume[reg][None, :]       # emission density per cm3
+    if args.start:
+        with np.load(args.start) as z:
+            moments = z["moments"].copy()
+    else:
+        moments = mg.saved_moments.copy()
+    if args.start and "k" in np.load(args.start).files:
+        # eigen field: rescale so that its production equals k per unit source (fixed-source normalization)
+        kk = float(np.load(args.start)["k"])
+        moments *= kk / float(np.sum(mg.volume * mg.production(moments)))
+    zero = np.zeros_like(moments)
+    log = []
+    t0 = time.time()
+    for it in range(args.sweeps):
+        ts = time.time()
+        old0 = moments[:, 0].copy()
+        leak = np.zeros(NG)
+        for g in range(NG):
+            data = mg.load_group(g, moments, zero, 1.0)                   # off-group scattering only (no fission)
+            src = data.source.copy(); src[0] += ext[g]
+            data = replace(data, source=src)
+            faces, cells = solve_directional(data, mg.action(g), None)
+            moments[g] = mg.moments_of(cells)
+            cur = np.einsum("a,far->fr", data.angle_weight * data.mu, faces)
+            leak[g] = -data.area @ cur[0] + data.area @ cur[-1]
+        prod = mg.production(moments)
+        p = mg.volume * prod
+        zones = np.array([p[:, mg.base.zones == z].sum() for z in range(3)])
+        w = mg.volume
+        rel = float(np.sqrt(np.sum(w * (moments[:, 0] - old0) ** 2) / np.sum(w * old0 ** 2)))
+        entry = dict(sweep=it + 1, leakage=float(leak.sum()), production_per_source=float(p.sum()),
+                     zone_rate_share=(zones / zones.sum()).tolist(), flux_rel_change=rel, seconds=time.time() - ts)
+        log.append(entry)
+        print(json.dumps(entry), flush=True)
+        np.savez(OUT / "chain_frozen_moments.npz", moments=moments, log=json.dumps(log))
+        if rel < 2e-6 or (time.time() - t0) / 60 > args.budget_min:
+            break
+    return dict(log=log, converged=bool(log[-1]["flux_rel_change"] < 2e-6))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("mode", choices=["mc", "chain"])
+    ap.add_argument("--start", default=None)
+    ap.add_argument("--sweeps", type=int, default=20)
+    ap.add_argument("--budget-min", type=float, default=40)
+    ap.add_argument("--histories", type=int, default=5000000)
+    ap.add_argument("--replicas", type=int, default=6)
+    ap.add_argument("--workers", type=int, default=6)
+    args = ap.parse_args()
+    OUT.mkdir(parents=True, exist_ok=True)
+    res = mc(args) if args.mode == "mc" else chain(args)
+    (OUT / f"result_{args.mode}_{time.strftime('%H%M%S')}.json").write_text(json.dumps(res, indent=1) + "\n")
+    print(json.dumps(res if args.mode == "mc" else res["log"][-1], indent=1))
+
+
+if __name__ == "__main__":
+    main()
