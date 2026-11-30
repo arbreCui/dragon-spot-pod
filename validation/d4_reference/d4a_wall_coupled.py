@@ -81,42 +81,71 @@ def true_coupled(sig, q, s1, w_pos, iterations=40, tol=2e-4, log=print):
     return jt, a0, X, mu
 
 
+def _bisect(f, target, lo=0.0, hi=20.0):
+    flo, fhi = f(lo) - target, f(hi) - target
+    if flo * fhi > 0:
+        return float("nan")
+    for _ in range(50):
+        mid = 0.5 * (lo + hi); fm = f(mid) - target
+        if fm * flo > 0:
+            lo, flo = mid, fm
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
+
+
 def chain_coupled(actions, sig, psi0, s1, j_true, data, basis=None, sweeps=40, tol=1e-5, log=print):
     """actions: callable g -> (na*R, na*R) closed-white action of this zone; sig, psi0: (G, R); s1: (R, H, G);
     j_true: (G,) true section axial current; basis: (G, R, m) for rank-m Galerkin or None (full rank).
-    Returns C (G,) and the final relative current mismatch."""
+    Block Gauss-Seidel: in every sweep each group's C_g is matched exactly (bisection) with the P1 in-scatter of
+    the other groups' current odd fluxes held fixed; sweeps repeat until C stops changing.
+    Returns C (G,) (NaN where no root in [0, 20]; that group then keeps C = 1 in the field) and the last max |dC|."""
     G, R = sig.shape
     mu, w = data.mu, data.angle_weight
     na = len(mu); wall = data.wall_region
     kappa = data.wall_perimeter_cm / data.area[wall]
     KW = kappa * data.wall_angles
     area = data.area; wj = (w * mu)[:, None] * area[None, :] / area.sum()
-    p1 = 1.5 * np.outer(mu, w * mu)                                     # (na, na) P1 angular coupling
-    C = np.ones(G); X = np.zeros((G, na, R)); active = np.abs(j_true) > 1e-12 * np.abs(j_true).max()
+    p1 = 1.5 * np.outer(mu, w * mu)                                     # (na, na) = mn[:,1] dn[1]
+    rows = np.arange(na) * R + wall
+    C = np.full(G, np.nan); X = np.zeros((G, na, R))
+    active = np.abs(j_true) > 1e-9 * np.abs(j_true).max()
+    dC = float("inf")
     for sw in range(sweeps):
-        Jc = np.zeros(G)
+        Cold = C.copy()
         for g in range(G):
             h = np.array(actions(g), dtype=float, copy=True)
             h[np.diag_indices(na * R)] += np.tile(sig[g], na)
             h4 = h.reshape(na, R, na, R)
             for r in range(R):
                 h4[:, r, :, r] -= s1[r, g, g] * p1
-            h4[:, wall, :, wall] += C[g] * KW
-            Jh = np.einsum("b,hbr->hr", w * mu, X)                      # (G, R)
+            Jh = np.einsum("b,hbr->hr", w * mu, X)                      # (G, R) odd moments of the current fields
             Jh[g] = 0.0
-            ins = 1.5 * np.einsum("rh,hr->r", s1[:, :, g], Jh)           # (R,)
+            ins = 1.5 * np.einsum("rh,hr->r", s1[:, :, g], Jh)
             rhs = (-mu[:, None] * psi0[g][None, :] + mu[:, None] * ins[None, :]).ravel()
             if basis is None:
-                X[g] = np.linalg.solve(h, rhs).reshape(na, R)
+                lu = lu_factor(h)
+                y0 = lu_solve(lu, rhs)
+                U = np.zeros((na * R, na)); U[rows, np.arange(na)] = 1.0
+                Z = lu_solve(lu, U)
+
+                def field(c):
+                    return y0 if c == 0 else y0 - Z @ np.linalg.solve(np.eye(na) / c + KW @ Z[rows], KW @ y0[rows])
             else:
-                b = basis[g]; wr = area / area.sum()
-                trial = np.kron(np.eye(na), b); test = np.kron(np.eye(na), b.T * wr)
-                X[g] = (trial @ np.linalg.solve(test @ h @ trial, test @ rhs)).reshape(na, R)
-            Jc[g] = float(np.sum(wj * X[g]))
-        ratio = np.where(active, Jc / np.where(active, j_true, 1.0), 1.0)
-        mism = float(np.abs(ratio[active] - 1).max())
-        C = np.where(active, np.clip(C * ratio, 0.0, 20.0), C)
-        log(f"  chain coupled sweep {sw + 1}: max |J_chain/J_true - 1| = {mism:.2e}")
-        if mism < tol:
+                bb = basis[g]; wr = area / area.sum()
+                trial = np.kron(np.eye(na), bb); test = np.kron(np.eye(na), bb.T * wr)
+                Wf = np.zeros_like(h); Wf.reshape(na, R, na, R)[:, wall, :, wall] = KW
+                Hp, Wp, rp = test @ h @ trial, test @ Wf @ trial, test @ rhs
+
+                def field(c):
+                    return trial @ np.linalg.solve(Hp + c * Wp, rp)
+            cur = lambda c: float(np.sum(wj * field(c).reshape(na, R)))
+            c = _bisect(cur, j_true[g]) if active[g] else float("nan")
+            C[g] = c
+            X[g] = field(1.0 if np.isnan(c) else c).reshape(na, R)
+        both = ~np.isnan(C) & ~np.isnan(Cold)
+        dC = float(np.abs(C[both] - Cold[both]).max()) if both.any() else float("inf")
+        log(f"  chain coupled sweep {sw + 1}: max |dC| = {dC:.2e}, no root {int(np.isnan(C[active]).sum())}")
+        if dC < tol:
             break
-    return C, mism
+    return C, dC
