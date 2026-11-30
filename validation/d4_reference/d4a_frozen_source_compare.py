@@ -66,16 +66,19 @@ def mc(args):
 
     def one(seed):
         (inc, t), = action(SCR / "histories_action", SCR, [mesh], [state], [law], seed, args.histories, work)
-        _, rec = update(state, inc, t, spec, law, mesh, 1.0)
+        new, rec = update(state, inc, t, spec, law, mesh, 1.0)
         c = rec["controlled"]                          # [k, leak_b, leak_t, rate_l, rate_m, rate_u, removal]
-        return [c[1] + c[2], c[3], c[4], c[5], c[0]]
+        ax = new.reshape(96, -1).sum(axis=1) * c[0]    # next-generation births per source neutron, by layer
+        return [c[1] + c[2], c[3], c[4], c[5], c[0], c[1], c[2], *ax]
     t0 = time.time()
     with ThreadPoolExecutor(args.workers) as pool:
         r = np.array(list(pool.map(one, seeds)))
     m, se = r.mean(axis=0), r.std(axis=0, ddof=1) / np.sqrt(len(r))
     nu = m[1:4].sum()
     return dict(histories=args.histories * args.replicas, seconds=time.time() - t0, leakage=float(m[0]), leakage_se=float(se[0]),
-                zone_rate_share=(m[1:4] / nu).tolist(), production_per_source=float(m[4]), production_se=float(se[4]))
+                zone_rate_share=(m[1:4] / nu).tolist(), production_per_source=float(m[4]), production_se=float(se[4]),
+                leak_bottom=float(m[5]), leak_bottom_se=float(se[5]), leak_top=float(m[6]), leak_top_se=float(se[6]),
+                next_generation_by_layer=m[7:].tolist(), next_generation_by_layer_se=se[7:].tolist())
 
 
 def chain(args):
@@ -106,7 +109,7 @@ def chain(args):
     for it in range(args.sweeps):
         ts = time.time()
         old0 = moments[:, 0].copy()
-        leak = np.zeros(NG)
+        leak = np.zeros(NG); leak_b = np.zeros(NG); leak_t = np.zeros(NG)
         for g in range(NG):
             data = mg.load_group(g, moments, zero, 1.0)                   # off-group scattering only (no fission)
             src = data.source.copy(); src[0] += ext[g]
@@ -115,12 +118,17 @@ def chain(args):
             moments[g] = mg.moments_of(cells)
             cur = np.einsum("a,far->fr", data.angle_weight * data.mu, faces)
             leak[g] = -data.area @ cur[0] + data.area @ cur[-1]
+            leak_b[g] = -data.area @ cur[0]; leak_t[g] = data.area @ cur[-1]
         prod = mg.production(moments)
         p = mg.volume * prod
         zones = np.array([p[:, mg.base.zones == z].sum() for z in range(3)])
         w = mg.volume
         rel = float(np.sqrt(np.sum(w * (moments[:, 0] - old0) ** 2) / np.sum(w * old0 ** 2)))
-        entry = dict(sweep=it + 1, leakage=float(leak.sum()), production_per_source=float(p.sum()),
+        phi = moments[:, 0]
+        ends = {name: (np.einsum("grz,rz->g", phi[:, :, sl], mg.volume[:, sl]) / mg.volume[:, sl].sum()).tolist()
+                for name, sl in (("bottom3", slice(0, 3)), ("middle", slice(46, 50)), ("top3", slice(93, 96)))}
+        entry = dict(sweep=it + 1, leakage=float(leak.sum()), leak_bottom=float(leak_b.sum()), leak_top=float(leak_t.sum()),
+                     next_generation_by_layer=(mg.volume * prod).sum(axis=0).tolist(), end_group_flux=ends, production_per_source=float(p.sum()),
                      zone_rate_share=(zones / zones.sum()).tolist(), flux_rel_change=rel, seconds=time.time() - ts)
         log.append(entry)
         print(json.dumps(entry), flush=True)
