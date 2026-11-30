@@ -211,7 +211,23 @@ def chain(args, mg, tot, S, chi, mat_type):
             break
     res = dict(eigen=bool(args.eigen), k=keff, factor=args.factor, scale=scale.tolist(), leakage=float(leak.sum() / q_total), leakage_by_group=(leak / q_total).tolist(),
                iterations=it + 1, change=change, seconds=time.time() - t0)
-    if args.factor == "one" and not args.eigen:
+    if args.factor == "one" and not args.eigen and args.coupled_factors:
+        # 2026-12-01: group-coupled matching (d4a_wall_coupled.py): original totals, explicit P1 within and between
+        # groups on both sides; per-group C_g fixed point so that every group's section axial current is exact
+        import d4a_wall_coupled as wc
+        s1 = S[mat_type, 1]                                                  # (r, from H, to G)
+        q = np.stack([chi[G] * fuel + sum(Sr[:, 0, H, G] * phi_mid[H] for H in range(nG)) for G in range(nG)])
+        jt, a0, _, mu = wc.true_coupled(sig, q, s1, w_pos, log=lambda m: print(m, flush=True))
+        node = np.array([int(np.argmin(abs(mu - abs(v)))) for v in base.mu])
+        area = base.area
+        j_true = np.array([float(np.sum(base.angle_weight * np.abs(base.mu) * jt[G][node])) for G in range(nG)])
+        psi0 = np.stack([phi_mid[G] * (a0[G].mean() / (area @ phi_mid[G] / area.sum())) for G in range(nG)])
+        C, dC = wc.chain_coupled(lambda G: np.load(actions[G]), sig, psi0, s1, j_true, base, log=lambda m: print(m, flush=True))
+        C = np.where(np.isnan(C), 1.0, C).tolist()
+        res["C_coupled"] = C; res["coupled_last_dC"] = dC
+        (OUT / "matched_factors_coupled.json").write_text(json.dumps(dict(C=C, last_dC=dC), indent=1) + "\n")
+        print("group-coupled chain-matched C by group", C, flush=True)
+    elif args.factor == "one" and not args.eigen:
         # chain-matched factor per group from the converged C=1 field (mid-plane flux and sources)
         _, skip, count, _ = __import__("d4a_native_radial_table").rays(wgm.TRACK, None, False)
         from d4a_3d_reference_xs import directories, vector
@@ -361,6 +377,7 @@ def main():
     ap.add_argument("--init-chain", default=None)
     ap.add_argument("--groups", default=None, help="a:b process only groups a..b-1 in this run (segmented Gauss-Seidel sweep)")
     ap.add_argument("--factors-only", action="store_true")
+    ap.add_argument("--coupled-factors", action="store_true", help="with --factor one: group-coupled matching (d4a_wall_coupled.py) -> matched_factors_coupled.json")
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     mg, tot, S, chi, mat_type = collapsed()
