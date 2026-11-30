@@ -95,18 +95,22 @@ def chain(args):
     from dataclasses import replace
     from d4a_group1_directional_axial import solve_directional
     from d4a_multigroup_mesh import FineMultigroup
-    mg = FineMultigroup(8, str(ART / "d4a-wall-gradient-20261128" / "wall_factor_chain.npy"), lazy_tracks=True)
+    mg = FineMultigroup(args.parts, str(ART / "d4a-wall-gradient-20261128" / "wall_factor_chain.npy"), lazy_tracks=True)
     nz = mg.materials.shape[1]
-    if nz != 96:
-        raise ValueError("96 layers expected")
+    rep = nz // 96
+    if nz % 96:
+        raise ValueError("a multiple of 96 layers expected")
     regions = orbit_regions()
     state = source_state().reshape(96, 25, 4 * 2, NG).sum(axis=2)          # (z, orbit, g)
+    state = np.repeat(state, rep, axis=0) / rep                             # equal split into sub-layers
     ext = np.zeros((NG, NR, nz))
     for o, reg in enumerate(regions):
         ext[:, reg, :] = state[:, o, :].T / mg.volume[reg][None, :]       # emission density per cm3
     if args.start:
         with np.load(args.start) as z:
             moments = z["moments"].copy()
+        if moments.shape[-1] != nz:
+            moments = np.repeat(moments, nz // moments.shape[-1], axis=-1)
     else:
         moments = mg.saved_moments.copy()
     if args.start and "k" in np.load(args.start).files:
@@ -123,6 +127,9 @@ def chain(args):
         for g in range(NG):
             data = mg.load_group(g, moments, zero, 1.0)                   # off-group scattering only (no fission)
             src = data.source.copy(); src[0] += ext[g]
+            if args.no_p1_ends:
+                n = args.no_p1_ends * rep                                   # end layers (in 96-layer units)
+                src[1:, :, :n] = 0.0; src[1:, :, nz - n:] = 0.0            # drop off-group P1/P2 transfers there
             data = replace(data, source=src)
             faces, cells = solve_directional(data, mg.action(g), None)
             moments[g] = mg.moments_of(cells)
@@ -142,7 +149,7 @@ def chain(args):
                      zone_rate_share=(zones / zones.sum()).tolist(), flux_rel_change=rel, seconds=time.time() - ts)
         log.append(entry)
         print(json.dumps(entry), flush=True)
-        np.savez(OUT / "chain_frozen_moments.npz", moments=moments, log=json.dumps(log))
+        np.savez(OUT / f"chain_frozen_moments{args.label}.npz", moments=moments, log=json.dumps(log))
         if rel < 2e-6 or (time.time() - t0) / 60 > args.budget_min:
             break
     return dict(log=log, converged=bool(log[-1]["flux_rel_change"] < 2e-6))
@@ -158,10 +165,13 @@ def main():
     ap.add_argument("--replicas", type=int, default=6)
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--groupwise", action="store_true")
+    ap.add_argument("--parts", type=int, default=8, help="sub-layers per 12.5 cm material layer (8 -> 96 layers)")
+    ap.add_argument("--no-p1-ends", type=int, default=0, help="zero off-group P1/P2 transfer sources in this many end layers")
+    ap.add_argument("--label", default="")
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     res = mc(args) if args.mode == "mc" else chain(args)
-    (OUT / f"result_{args.mode}{'_groupwise' if args.groupwise else ''}_{time.strftime('%H%M%S')}.json").write_text(json.dumps(res, indent=1) + "\n")
+    (OUT / f"result_{args.mode}{'_groupwise' if args.groupwise else ''}{args.label}_{time.strftime('%H%M%S')}.json").write_text(json.dumps(res, indent=1) + "\n")
     print(json.dumps({k: v for k, v in (res if args.mode == "mc" else res["log"][-1]).items() if not isinstance(v, list)}, indent=1))
 
 
