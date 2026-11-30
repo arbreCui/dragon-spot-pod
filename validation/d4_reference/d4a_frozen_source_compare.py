@@ -93,9 +93,10 @@ def mc(args):
 
 def chain(args):
     from dataclasses import replace
-    from d4a_group1_directional_axial import solve_directional
+    from d4a_group1_directional_axial import left_face_weights, solve_directional
+    from d4a_wall_fewgroup_het import solve_lean
     from d4a_multigroup_mesh import FineMultigroup
-    mg = FineMultigroup(args.parts, str(ART / "d4a-wall-gradient-20261128" / "wall_factor_chain.npy"), lazy_tracks=True)
+    mg = FineMultigroup(args.parts, args.wall_factor or str(ART / "d4a-wall-gradient-20261128" / "wall_factor_chain.npy"), lazy_tracks=True)
     nz = mg.materials.shape[1]
     rep = nz // 96
     if nz % 96:
@@ -131,7 +132,10 @@ def chain(args):
                 n = args.no_p1_ends * rep                                   # end layers (in 96-layer units)
                 src[1:, :, :n] = 0.0; src[1:, :, nz - n:] = 0.0            # drop off-group P1/P2 transfers there
             data = replace(data, source=src)
-            faces, cells = solve_directional(data, mg.action(g), None)
+            if args.lean:                                                   # float32 reflection blocks (192 layers: memory)
+                faces, cells = solve_lean(data, mg.action(g), left_face_weights(data))
+            else:
+                faces, cells = solve_directional(data, mg.action(g), None)
             moments[g] = mg.moments_of(cells)
             cur = np.einsum("a,far->fr", data.angle_weight * data.mu, faces)
             leak[g] = -data.area @ cur[0] + data.area @ cur[-1]
@@ -168,6 +172,8 @@ def main():
     ap.add_argument("--parts", type=int, default=8, help="sub-layers per 12.5 cm material layer (8 -> 96 layers)")
     ap.add_argument("--no-p1-ends", type=int, default=0, help="zero off-group P1/P2 transfer sources in this many end layers")
     ap.add_argument("--label", default="")
+    ap.add_argument("--lean", action="store_true", help="float32 per-layer reflection blocks (d4a_wall_fewgroup_het.solve_lean)")
+    ap.add_argument("--wall-factor", default=None, help="wall factor .npy (3, 370); default the per-group full-rank chain-matched one")
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     res = mc(args) if args.mode == "mc" else chain(args)
