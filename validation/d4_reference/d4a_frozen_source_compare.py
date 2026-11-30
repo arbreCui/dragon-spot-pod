@@ -61,7 +61,7 @@ def mc(args):
         q, spec = f["q"], f["fspectrum"]
     law = source_law(mesh, q, json.loads((OUT3 / "geometry.json").read_text())["pin_orbit_multiplicities"])
     state = source_state()
-    seeds = [int(np.random.SeedSequence([20261130, 5, r]).generate_state(1, dtype=np.uint64)[0]) for r in range(args.replicas)]
+    seeds = [int(np.random.SeedSequence([20261130, 7 if args.groupwise else 5, r]).generate_state(1, dtype=np.uint64)[0]) for r in range(args.replicas)]
     work = OUT / "mc_work"; work.mkdir(parents=True, exist_ok=True)
 
     def one(seed):
@@ -69,10 +69,20 @@ def mc(args):
         new, rec = update(state, inc, t, spec, law, mesh, 1.0)
         c = rec["controlled"]                          # [k, leak_b, leak_t, rate_l, rate_m, rate_u, removal]
         ax = new.reshape(96, -1).sum(axis=1) * c[0]    # next-generation births per source neutron, by layer
+        if args.groupwise:
+            # raw fission production by incident group in the bottom and 11th 12.5 cm segments (layers 0-7, 80-87)
+            ig = inc.reshape(96, -1, NG)
+            return [ig[0:8].sum(axis=(0, 1)), ig[80:88].sum(axis=(0, 1)), float(inc.sum())]
         return [c[1] + c[2], c[3], c[4], c[5], c[0], c[1], c[2], *ax]
     t0 = time.time()
     with ThreadPoolExecutor(args.workers) as pool:
-        r = np.array(list(pool.map(one, seeds)))
+        outs = list(pool.map(one, seeds))
+    if args.groupwise:
+        b = np.array([o[0] for o in outs]); e = np.array([o[1] for o in outs]); tot = np.array([o[2] for o in outs])
+        return dict(histories=args.histories * args.replicas, seconds=time.time() - t0, total_raw=float(tot.mean()),
+                    seg1_by_group=b.mean(0).tolist(), seg1_by_group_replicas=b.tolist(),
+                    seg11_by_group=e.mean(0).tolist(), seg11_by_group_replicas=e.tolist())
+    r = np.array(outs)
     m, se = r.mean(axis=0), r.std(axis=0, ddof=1) / np.sqrt(len(r))
     nu = m[1:4].sum()
     return dict(histories=args.histories * args.replicas, seconds=time.time() - t0, leakage=float(m[0]), leakage_se=float(se[0]),
@@ -147,11 +157,12 @@ def main():
     ap.add_argument("--histories", type=int, default=5000000)
     ap.add_argument("--replicas", type=int, default=6)
     ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--groupwise", action="store_true")
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     res = mc(args) if args.mode == "mc" else chain(args)
-    (OUT / f"result_{args.mode}_{time.strftime('%H%M%S')}.json").write_text(json.dumps(res, indent=1) + "\n")
-    print(json.dumps(res if args.mode == "mc" else res["log"][-1], indent=1))
+    (OUT / f"result_{args.mode}{'_groupwise' if args.groupwise else ''}_{time.strftime('%H%M%S')}.json").write_text(json.dumps(res, indent=1) + "\n")
+    print(json.dumps({k: v for k, v in (res if args.mode == "mc" else res["log"][-1]).items() if not isinstance(v, list)}, indent=1))
 
 
 if __name__ == "__main__":
