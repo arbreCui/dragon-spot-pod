@@ -32,13 +32,27 @@ def main():
     ap.add_argument("--axial-eps", default=None,
                     help="tighter FLU tolerance for the axial step (replaces solver_eps 2.0E-6 in axial.x2m)")
     ap.add_argument("--prefix", default=None, help="work directory prefix (default cons_map / cons3_map)")
+    ap.add_argument("--rank3-bootstrap", action="store_true",
+                    help="with --rank3 from a rank-2 parent: the first map compares its state with a copy of itself (SPOXCONV needs the "
+                         "same rank), only to close the epoch; it is labelled BOOTSTRAP and never counts as convergence")
+    ap.add_argument("--rank3", action="store_true",
+                    help="2026-12-02 D4-A main line: rank-3 basis object (SPOD 3 FIXB), rank-3 projected action and wall factor (with --mode action)")
     a = ap.parse_args()
+    basis_object = None
     if a.mode == "action":
         os.environ.pop("SPOT_D4A_RADIAL_CONSERVE", None)
         os.environ["SPOT_D4A_RADIAL_ACTION"] = str((ROOT / "validation/artifacts/d4a-radial-closure-20261128/projected_action.txt").resolve())
+        if a.rank3:
+            r3 = ROOT / "validation/artifacts/d4a-wall-gradient-20261128"
+            os.environ["SPOT_D4A_RADIAL_ACTION"] = str((r3 / "projected_action_rank3_b1_odd_const.txt").resolve(strict=True))
+            os.environ["SPOT_D4A_WALL_FACTOR"] = str((r3 / "wall_factor_chain_rank3_b1_odd_const_coupled.txt").resolve(strict=True))
+            os.environ.pop("SPOT_POD_BASIS_FILE", None)
+            basis_object = (r3 / "basis_rank3_object.xsm").resolve(strict=True)
+    elif a.rank3:
+        raise SystemExit("--rank3 requires --mode action")
     else:
         os.environ["SPOT_D4A_RADIAL_CONSERVE"] = a.mode
-    prefix = a.prefix or {"1": "cons_map", "3": "cons3_map", "action": "act_map"}[a.mode]
+    prefix = a.prefix or ("r3_map" if a.rank3 else {"1": "cons_map", "3": "cons3_map", "action": "act_map"}[a.mode])
     if a.start_parent is not None:
         parent = a.start_parent.resolve()
     elif a.first > 21:
@@ -50,7 +64,7 @@ def main():
         work = SERIES / f"{prefix}{n}"
         t0 = time.monotonic()
         if not work.exists():
-            step.radial(work, parent, "cached", 8)
+            step.radial(work, parent, "cached", 8, basis_object=basis_object)
         if not (work / "gate.log").exists():
             if a.axial_eps and not (work / "axial.log").exists():
                 deck = (work / "axial.x2m").read_text()
@@ -58,6 +72,15 @@ def main():
                 if old not in deck:
                     raise SystemExit("unexpected axial deck")
                 (work / "axial.x2m").write_text(deck.replace(old, f"REAL solver_eps := {a.axial_eps} ;"))
+            if a.rank3_bootstrap and n == a.first and not (work / "axial.log").exists():
+                deck = (work / "axial.x2m").read_text()
+                for o, r in (("LINKED_LIST SNAP AX_CURRENT ;", "LINKED_LIST SNAP AX_CURRENT PARENT_SELF ;"),
+                             ("AX_CURRENT := SPOXCONV: AX_CURRENT PARENT_AX :: ;",
+                              "PARENT_SELF := AX_CURRENT ;\nAX_CURRENT := SPOXCONV: AX_CURRENT PARENT_SELF :: ;")):
+                    if deck.count(o) != 1:
+                        raise SystemExit("unexpected axial deck for the rank-3 bootstrap")
+                    deck = deck.replace(o, r)
+                (work / "axial.x2m").write_text(deck)
             if a.mode == "3":
                 lam = work / "lambda_inputs"
                 if not lam.exists():
@@ -70,6 +93,8 @@ def main():
                 os.environ["SPOT_D4A_RADIAL_LAMBDA"] = str((lam / "lambda.txt").resolve())
             step.axial(work, a.runtime.resolve(strict=True), (SERIES / "wall_p1.dat").resolve())
         status = step.gate_status(work)
+        if a.rank3_bootstrap and n == a.first:
+            status = "BOOTSTRAP (self-compared rank-change map; not a convergence result)"
         text = (work / "axial.log").read_text(errors="replace")
         k = [x for x in text.split() if x.startswith("KEFF=")]
         gate = (work / "gate.log").read_text()
