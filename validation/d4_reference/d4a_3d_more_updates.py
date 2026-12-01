@@ -42,6 +42,9 @@ def main():
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--seed", type=int, default=29112026)
     ap.add_argument("--budget-min", type=float, default=50)
+    ap.add_argument("--start", type=Path, default=None, help="2026-12-01: npz (key --start-key) to start from instead of reference_source update_2")
+    ap.add_argument("--start-key", default="source")
+    ap.add_argument("--save-sources", action="store_true", help="2026-12-01: save every generation's source to OUT/sources/gen###.npz")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
@@ -55,8 +58,12 @@ def main():
             state = z["source"].copy()
             log = json.loads(z["log"].item())
     else:
-        with np.load(OUT / "reference_source.npz") as z:
-            state = z["update_2"].copy()
+        if a.start is not None:
+            with np.load(a.start) as z:
+                state = z[a.start_key].copy()
+        else:
+            with np.load(OUT / "reference_source.npz") as z:
+                state = z["update_2"].copy()
         log = []
     for gen in range(len(log), a.generations):
         if (time.time() - t0) / 60 > a.budget_min:
@@ -95,6 +102,9 @@ def main():
         tmp = a.out / "state.tmp.npz"
         np.savez_compressed(tmp, source=state, log=json.dumps(log))
         tmp.replace(ck)
+        if a.save_sources:
+            (a.out / "sources").mkdir(exist_ok=True)
+            np.savez(a.out / "sources" / f"gen{gen + 1:03d}.npz", source=state)
         print(json.dumps({k: v for k, v in entry.items() if k != "seeds"}), flush=True)
     (a.out / "log.json").write_text(json.dumps(log, indent=1) + "\n")
 
