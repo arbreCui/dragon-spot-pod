@@ -29,10 +29,17 @@ def main():
     ap.add_argument("--rank", choices=["full", "rank2"], default="full")
     ap.add_argument("--wall-factor", default=None)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--basis-npy", default=None, help="replacement Galerkin basis (G, R, m) for --rank rank2")
+    ap.add_argument("--test-basis-npy", default=None, help="Petrov-Galerkin test basis (G, R, m) for --rank rank2")
     a = ap.parse_args()
     from d4a_group1_directional_axial import audit_directional, solve_directional
     t0 = time.time()
-    mg = FineMultigroup(a.parts, a.wall_factor, lazy_tracks=True)
+    mg = FineMultigroup(a.parts, a.wall_factor, lazy_tracks=True, basis=a.basis_npy)
+    if a.test_basis_npy:
+        import d4a_group1_directional_axial as ax
+        tb = np.load(a.test_basis_npy).astype(float)
+        for g in range(370):
+            ax.TEST_BASES[np.ascontiguousarray(mg.basis[g], dtype=float).tobytes()] = tb[g]
     with np.load(a.state) as z:
         moments = z["moments"].copy()
         k = float(z["k"]) if a.k is None else a.k
