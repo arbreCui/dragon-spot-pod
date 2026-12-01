@@ -21,6 +21,14 @@ def left_face_weights(data):
     return weights
 
 
+# 2026-12-01: optional Petrov-Galerkin test spaces, keyed by the trial basis bytes (empty: Bubnov-Galerkin, unchanged)
+TEST_BASES = {}
+
+
+def test_basis_for(basis):
+    return TEST_BASES.get(np.ascontiguousarray(basis, dtype=float).tobytes(), basis) if TEST_BASES else basis
+
+
 def solve_directional(data, radial_action, basis=None):
     """Eliminate one layer at a time with zero imposed incoming flux at each end.
 
@@ -35,7 +43,7 @@ def solve_directional(data, radial_action, basis=None):
     modes = nr if basis is None else basis.shape[1]
     if basis is not None:
         trial = np.kron(np.eye(na), basis)
-        test = np.kron(np.eye(na), basis.T * (data.area/data.area.sum()))
+        test = np.kron(np.eye(na), test_basis_for(basis).T * (data.area/data.area.sum()))
     plus = np.repeat(data.mu > 0, modes)
     minus = ~plus
     nn, np_ = minus.sum(), plus.sum()
