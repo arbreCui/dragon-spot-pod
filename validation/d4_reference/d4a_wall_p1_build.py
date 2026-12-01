@@ -25,7 +25,7 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def build(output, kernel=None):
+def build(output, kernel=None, spoasm=None):
     expected = json.loads((PROBE / "input_identity.json").read_text())
     base_sha = digest(BASE)
     if base_sha != json.loads((PROBE / "experiment_status.json").read_text())["candidate_sha256"]:
@@ -45,7 +45,9 @@ def build(output, kernel=None):
         source_hashes = {}
         for name in (*OVERRIDES, kernel.name):
             local = tmp / name
-            if name in OVERRIDES:
+            if name == "SPOASM.f" and spoasm:          # 2026-12-01: alternative SPOASM.f (opt-in basis override)
+                local.write_bytes(Path(spoasm).read_bytes())
+            elif name in OVERRIDES:
                 local.write_bytes(subprocess.check_output(
                     ["git", "show", f"{VERSION}:src/{name}"], cwd=ROOT))
                 if digest(local) != expected["sources_inputs"][f"${SPOT_ROOT}/src/{name}"]:
@@ -62,7 +64,8 @@ def build(output, kernel=None):
                 "source_sha256": source_hashes, "compiler": fc,
                 "compiler_version": subprocess.check_output([fc, "--version"], text=True).splitlines()[0],
                 "compile_flags": flags, "links": {str(p.relative_to(ROOT)): digest(p) for p in [main,*LIBS]},
-                "runtime_sha256": digest(binary), "enable": "SPOT_D4A_WALL_P1"}
+                "runtime_sha256": digest(binary), "enable": "SPOT_D4A_WALL_P1",
+                "spoasm": str(spoasm) if spoasm else "map-9 commit"}
         output.mkdir(exist_ok=False)
         binary.replace(output / "Dragon")
         (output / "build.json").write_text(json.dumps(note, indent=2) + "\n")
@@ -73,5 +76,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=CASE / "runtime")
     parser.add_argument("--kernel", type=Path, default=None, help="alternative SPOT1P64.f90 (default src/)")
+    parser.add_argument("--spoasm", type=Path, default=None, help="alternative SPOASM.f (default: the map-9 commit's)")
     a = parser.parse_args()
-    print(json.dumps(build(a.output, a.kernel), indent=2))
+    print(json.dumps(build(a.output, a.kernel, a.spoasm), indent=2))

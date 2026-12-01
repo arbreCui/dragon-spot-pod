@@ -500,8 +500,10 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
       ! is zero for any flux.  The wall-P1 term is unchanged.  Unset: unchanged.
       call get_environment_variable('SPOT_D4A_RADIAL_ACTION',lambda_path,status=conserve_status)
       if (conserve_status==0) then
-        if (npq/=8 .or. nmode/=2 .or. nsnap/=3) call XABORT('SPOT1P: RADIAL ACTION SCOPE (SN8, RANK 2, 3 ZONES).')
-        allocate(radial_action(8,2,8,2,3,370))
+        ! 2026-12-01: rank 2 or 3 (rank 3 with the opt-in replacement basis, SPOT_POD_BASIS_FILE)
+        if (npq/=8 .or. (nmode/=2 .and. nmode/=3) .or. nsnap/=3) &
+          call XABORT('SPOT1P: RADIAL ACTION SCOPE (SN8, RANK 2 OR 3, 3 ZONES).')
+        allocate(radial_action(8,nmode,8,nmode,3,370))
         open(newunit=lambda_unit,file=trim(lambda_path),status='old',action='read',iostat=conserve_status)
         if (conserve_status/=0) call XABORT('SPOT1P: CANNOT OPEN RADIAL ACTION FILE.')
         read(lambda_unit,*,iostat=conserve_status) radial_action
