@@ -172,7 +172,9 @@ def radial_execution(series, mode, threads):
     return binary, {"SPOT_D4A_RESPONSE_DIR": str(tables.resolve())}, binding
 
 
-def radial(work, parent=MAP, mode="original", threads=1):
+def radial(work, parent=MAP, mode="original", threads=1, basis_object=None):
+    """basis_object (2026-12-02, optional): FIXB basis object of another rank (e.g. the rank-3 D4-A main line);
+    the radial deck then uses SPOD <rank> FIXB with it.  None: unchanged."""
     epoch = closed_epoch(parent) + 1
     for name in ("closed_axial.xsm", "closed_snapshots.xsm", "initial_radial_track.bin",
                  "basis_reference.xsm", "initial_axial_track.xsm", "initial_axial_macrolib.xsm",
@@ -188,12 +190,18 @@ def radial(work, parent=MAP, mode="original", threads=1):
     (work / "radial_bindings.json").write_text(json.dumps(binding, indent=2) + "\n")
     for name in ("initial_radial_track.bin", "basis_reference.xsm", "initial_axial_track.xsm",
                  "initial_axial_macrolib.xsm", "route_contract.xsm"):
-        (work / name).symlink_to((MAP / name).resolve(strict=True))
+        src = Path(basis_object) if (basis_object and name == "basis_reference.xsm") else MAP / name
+        (work / name).symlink_to(src.resolve(strict=True))
     for name in ("axial", "snapshots"):
         (work / f"parent_{name}_closed.xsm").symlink_to(parent / f"closed_{name}.xsm")
     shutil.copy(RUNTIME / "SpotStepR64.c2m", work / "SpotStepR64.c2m")
     for stage in ("radial", "axial"):
         shutil.copy(RUNTIME / ("d4a_rank2_picard_" + stage + ".x2m"), work / (stage + ".x2m"))
+    if basis_object:
+        deck = (work / "radial.x2m").read_text()
+        if deck.count("SPOD 2 FIXB") != 1:
+            raise ValueError("unexpected radial deck")
+        (work / "radial.x2m").write_text(deck.replace("SPOD 2 FIXB", "SPOD 3 FIXB"))
     run([bound_host(work, "prepare_r64_next_projected"), "parent_axial_closed.xsm", "parent_snapshots_closed.xsm",
          "initial_axial_track.xsm", "route_contract.xsm", "projected_proposal.xsm"], work, "prepare.log")
     if f"SPOT-R64 B2J CLOSED/{epoch-1} -> PROJECTED/{epoch}" not in (work / "prepare.log").read_text().splitlines():

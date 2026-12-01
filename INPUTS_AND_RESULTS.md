@@ -122,6 +122,22 @@ CE 中两端真空泄漏只值 91 pcm（反射端 k = 1.49561 ± 0.00033）。�
 
 结论：偏差不局限于界面。确定论的轴向迁移在各处都偏强（白壁迹核的侧壁各向同性化偏弱或等效），在 AAA 表现为端面逃逸偏多，在 A—B—A 表现为平面间交换偏多和 A 平面内衰减偏慢。修正方向是把 AAA 第 42 轮的壁面入射重建移植到 A1—B2—A3 路线，并为 B 平面提供方向权重。[对照汇总](validation/artifacts/a1b2a3-interface-20261126/interface_summary.json)・[逐格数据](validation/artifacts/a1b2a3-interface-20261126/compare.json)・[CE 计分](validation/artifacts/a1b2a3-interface-20261126/ce_interface_run1.json)・[对照脚本](validation/a1b2a3_reference/interface_compare.py)・[CE 脚本](validation/a1b2a3_reference/a1b2a3_interface_ce.py)
 
+### D4-A 主线改为 SPOT 秩 3 {b₁, 奇形状, 常数}；耦合 12 层收敛 k = 1.3024045（相对 CE −40.1 pcm）（12 月 2 日）
+
+**主线。** D4-A 现在默认用秩 3 基底 {b₁, 一阶奇形状, 常数}、秩 3 守恒径向作用量和按同一投影匹配的群间耦合壁面因子，运行库 `runtime_rank3`。用法见 [D4A_MAIN_LINE.md](validation/d4_reference/D4A_MAIN_LINE.md)，清单与后续见 [CONSOLIDATION_PLAN_20261201.md](SPOT_doc/CONSOLIDATION_PLAN_20261201.md)。
+
+- 输入一键重建：[d4a_rank3_build.py](validation/d4_reference/d4a_rank3_build.py)（奇形状、基底、投影作用量、耦合因子，约 20 min），重建结果与现有 6 个文件逐字节相同。
+- 冻结径向探针默认 `--basis rank3`（`fixb2`、`spodN` 仍可选）。回归：秩 3 12 层 k = 1.302404792906982、`fixb2` 12 层 1.300556082472835，均与之前逐位相同；自 11 月 28 日起 `src/`、`runtime/` 及 A1—B2—A3/AAA 的输入都没有改动，它们的结果不受影响。
+- 耦合链路：链路的投影只接受 FIXB 的 `POD-FIXED` 基底，所以秩 3 改走标准 FIXB：把秩 3 探针写出的 ASM 系统对象作为基底对象（`basis_rank3_object.xsm`），`SPOD 3 FIXB` 的 12 层 k 与基底替换开关逐位相同，径向缓存运行库无需重编。`d4a_conserve_maps.py --rank3`（`d4a_wall_picard_step.radial(..., basis_object=…)`）；从秩 2 的 CLOSED/20 出发时，第 21 轮用 `--rank3-bootstrap`（SPOXCONV 要求同秩，该轮与自身比较，只用于关闭这一轮，标为 BOOTSTRAP，不算收敛）。
+
+| 耦合 12 层（秩 3） | k | 门槛 RRHO / RLEAK / RA | 分类 |
+|---|---:|---|---|
+| 第 21 轮（换秩自举） | 1.3024044855 | 0 / 0 / 0（与自身比较） | BOOTSTRAP |
+| **第 22 轮** | **1.3024044931** | 4.4×10⁻⁹ / 1.6×10⁻⁷ / 4.1×10⁻⁸ | **VALID_MET** |
+| 冻结径向 12 层探针 | 1.3024047929 | | |
+
+第 22 轮相对 CE −40.1 pcm，与冻结径向 12 层相差 0.02 pcm，符合“守恒径向作用量下轴向本征问题与径向快照无关”。按生产链 12→96 层的网格变化（+64 pcm，冻结径向 96 层 1.3030429），96 层主线相对 CE −2.5 pcm、相对收敛的三维参考 +26 pcm。每轮约 7—11 min，峰值 1.05 GB。
+
 ### 三维参考的源收敛：两条源链给出 k = 1.302596 ± 0.000120（相对 CE −28.8 pcm），全秩剩余降到 +19—28 pcm（12 月 2 日）
 
 **标注：三维多群 MC（原内核与物理包），确定论只用于对照。原三维参考（9 次更新，k = 1.301982、泄漏 6.275%）的源没有收敛，误差也被低估。**
