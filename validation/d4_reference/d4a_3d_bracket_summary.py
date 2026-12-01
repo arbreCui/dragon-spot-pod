@@ -36,8 +36,10 @@ def pooled(x):
 
 
 def log_of(d):
-    p = d / "log.json"
-    return json.loads(p.read_text()) if p.exists() else json.loads(np.load(d / "state.npz")["log"].item())
+    """Per-generation log from the checkpoint (updated every generation); log.json is written only at segment ends."""
+    if (d / "state.npz").exists():
+        return json.loads(np.load(d / "state.npz")["log"].item())
+    return json.loads((d / "log.json").read_text())
 
 
 def chain_a():
