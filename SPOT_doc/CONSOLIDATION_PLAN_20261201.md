@@ -117,6 +117,10 @@ Outside the repository: the scratchpad (`${TMPDIR}/${SPOT_SCRATCH}`, 7.4 GB) hol
 `physics.npz`, `adjoint.bin`, `histories_action`) that several scripts read via a hard-coded scratch path.
 That pack must be copied into the repository artifacts (e.g. `d4a-independent-3d-20261121/pack/`) and the
 scripts pointed to it (env or constant) **before** any scratch cleanup; a reboot would otherwise lose it.
+**Done 2026-12-02:** copied (not moved) to `validation/artifacts/d4a-independent-3d-20261121/pack-20261129/`
+(24 files, SHA-256 verified, list in `SHA256SUMS.txt`); `d4a_3d_pack.py` resolves `$SPOT_D4A3D_PACK` → durable copy →
+scratch fallback, used by `d4a_frozen_source_compare.py`, `d4a_wall_fewgroup_het.py`, `d4a_wall_onegroup_het.py`; a frozen-source
+MC smoke run read the kernel and physics from the durable copy. The scratch original is untouched.
 
 ## 5. What would go to spot-main (public, `arbreCui/dragon-spot-pod`)
 
