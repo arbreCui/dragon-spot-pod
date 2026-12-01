@@ -36,6 +36,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--basis", default=None, help="Galerkin basis npy (G, R, m): match only this projected chain (no full rank)")
     ap.add_argument("--tag", default="", help="output suffix with --basis")
+    ap.add_argument("--out-dir", default=None, help="2026-12-01: output directory for the --basis factor (default the wall-gradient artifacts)")
     ap.add_argument("--test-basis", default=None, help="Petrov-Galerkin test basis npy (G, R, m) for the projected chain")
     args = ap.parse_args()
     t0 = time.time()
@@ -73,7 +74,7 @@ def main():
         info[z] = dict(full_last_dC=d1, rank2_last_dC=d2, seconds=time.time() - t0)
         log(f"zone {z + 1} done {time.time() - t0:.0f}s")
     if args.basis:
-        np.save(m.OUT / f"wall_factor_chain_basis{args.tag}_coupled.npy", C2)
+        np.save(Path(args.out_dir or m.OUT) / f"wall_factor_chain_basis{args.tag}_coupled.npy", C2)
         log(json.dumps(dict(basis=args.basis, no_root=int(np.isnan(C2).sum()), zones=info, seconds=time.time() - t0)))
         return
     phi127 = np.stack([np.stack([read_white_response(z + 1, g + 1).saved_flux[m.WALL] for g in range(NG)]) for z in range(3)])
