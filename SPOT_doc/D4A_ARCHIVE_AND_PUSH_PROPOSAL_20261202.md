@@ -19,12 +19,14 @@ averaged 3-D sources and all 3-D chain logs and checkpoints.
 | A3 | few-group intermediate moment fields | 15 | 1.41 GB |
 | A4 | few-group MC work directories and physics copies | 15 | 0.51 GB |
 | A5 | frozen-source intermediate moment fields and MC work | 7 | 1.01 GB |
-| A6 | probe XSM files of non-main-line probes (json/log/x2m kept) | 39 | 2.00 GB |
-| **A total** | | | **11.64 GB** |
+| A6 | probe XSM files of non-main-line probes (json/log/x2m kept; symlinks and the three probes kept by earlier decisions excluded) | 9 | 0.15 GB |
+| **A total** | | | **9.79 GB** |
 | B (optional) | per-generation 3-D source states of the fine-grid, continuation and bracketing chains (averaged sources and logs kept) | 38 | 4.43 GB |
 
 Outside the repository there is nothing left to clean for this work: the session scratchpad was already wiped by the
 system (the 3-D pack had been copied to `validation/artifacts/d4a-independent-3d-20261121/pack-20261129/` first).
+
+Verification before approval (symlinks, hard links, code references, main-line read paths): see the end of the candidate list.
 
 Procedure after approval: delete exactly the listed paths (group A, and group B only if named in the sentence),
 verify that no listed path remains and that no non-listed file disappeared (before/after manifest of
@@ -53,10 +55,10 @@ import; the previous public history is unchanged (fast-forward push, no force).
 ## Proposed approval sentences (for J to type, verbatim or edited)
 
 Deletion (group A only):
-> 批准永久删除 SPOT_doc/D4A_ARCHIVE_CANDIDATES_20261202.txt 中 A1—A6 组列出的可再生成数据（约 11.6 GB），只删非代码文件
+> 批准永久删除 SPOT_doc/D4A_ARCHIVE_CANDIDATES_20261202.txt 中 A1—A6 组列出的可再生成数据（约 9.8 GB），只删非代码文件
 
 Deletion including the optional group B:
-> 批准永久删除 SPOT_doc/D4A_ARCHIVE_CANDIDATES_20261202.txt 中 A1—A6 组和 B 组列出的可再生成数据（约 16.1 GB），只删非代码文件
+> 批准永久删除 SPOT_doc/D4A_ARCHIVE_CANDIDATES_20261202.txt 中 A1—A6 组和 B 组列出的可再生成数据（约 14.2 GB），只删非代码文件
 
 Push:
 > 准推送 spot-main 到公开仓库 arbreCui/dragon-spot-pod，按 SPOT_doc/D4A_ARCHIVE_AND_PUSH_PROPOSAL_20261202.md 第 2 节的路径清理规则，不推送其中列出的排除文件
