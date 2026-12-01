@@ -40,7 +40,7 @@ _N = int(os.environ.get("D4A_FG_N", "4"))
 NG_LARGE = _N > 100        # many groups: keep the moment field in float32 (memory; 0.23 GB at 370 groups)
 EDGES = [0, 100, 200, 300, 370] if _N == 4 else [int(round(x)) for x in np.linspace(0, NG, _N + 1)]
 OUT = wgm.OUT / ("fewgroup_het" if _N == 4 else f"fewgroup_het_n{_N}")
-SCR = Path("${SPOT_SCRATCH}/d4a3d")
+from d4a_3d_pack import PACK as SCR  # noqa: E402  (2026-12-01: durable 3-D physics pack, scratch path only as fallback)
 
 
 def collapsed():
