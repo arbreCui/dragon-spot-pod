@@ -81,6 +81,12 @@ def main():
     ap.add_argument("--runtime", type=Path, default=None, help="default: runtime_rank3 for rank3, the map-20 runtime otherwise")
     a = ap.parse_args()
     rank3_env = {}
+    if a.basis == "rank3fixb":
+        # 2026-12-02 test: the same rank-3 trial space through the standard FIXB path (basis object = the ASM system
+        # written by a rank3 run), as needed by the coupled Picard chain; no SPOT_POD_BASIS_FILE
+        for name, fname in (("SPOT_D4A_RADIAL_ACTION", "projected_action_rank3_b1_odd_const.txt"),
+                            ("SPOT_D4A_WALL_FACTOR", "wall_factor_chain_rank3_b1_odd_const_coupled.txt")):
+            rank3_env[name] = str((RANK3 / fname).resolve(strict=True))
     if a.basis == "rank3":
         # 2026-12-02 D4-A main line: the three opt-in inputs built by d4a_rank3_build.py
         for name, fname in (("SPOT_POD_BASIS_FILE", "basis_rank3_b1_odd_const.txt"),
@@ -88,12 +94,13 @@ def main():
                             ("SPOT_D4A_WALL_FACTOR", "wall_factor_chain_rank3_b1_odd_const_coupled.txt")):
             rank3_env[name] = str((RANK3 / fname).resolve(strict=True))
     if a.runtime is None:
-        a.runtime = RANK3 / "runtime_rank3/Dragon" if a.basis == "rank3" else SERIES / "runtime/Dragon"
+        a.runtime = RANK3 / "runtime_rank3/Dragon" if a.basis.startswith("rank3") else SERIES / "runtime/Dragon"
     if a.nz % 3:
         raise SystemExit("NZ must be a multiple of 3")
     work = OUT / f"nz{a.nz}{a.label}"
     work.mkdir(parents=True, exist_ok=False)
-    for name, src in (("radial.xsm", SERIES / "map21_mesh_probe_radial/candidate_radial.xsm"), ("basis.xsm", MAP / "basis_reference.xsm"),
+    basis_obj = RANK3 / "basis_rank3_object.xsm" if a.basis == "rank3fixb" else MAP / "basis_reference.xsm"
+    for name, src in (("radial.xsm", SERIES / "map21_mesh_probe_radial/candidate_radial.xsm"), ("basis.xsm", basis_obj),
                       ("macro.xsm", MAP / "initial_axial_macrolib.xsm")):
         os.symlink(src.resolve(strict=True), work / name)
     dz = 150.0 / a.nz
@@ -101,6 +108,7 @@ def main():
     mix = [str(1 + (3 * i) // a.nz) for i in range(a.nz)]
     asm = ("SYS := ASM: MAC TRK SNAP BASIS :: EDIT 1 SPOD 2 FIXB ;" if a.basis == "fixb2"
            else "SYS := ASM: MAC TRK SNAP :: EDIT 1 SPOD 3 ;" if a.basis == "rank3"
+           else "SYS := ASM: MAC TRK SNAP BASIS :: EDIT 1 SPOD 3 FIXB ;" if a.basis == "rank3fixb"
            else f"SYS := ASM: MAC TRK SNAP :: EDIT 1 SPOD {int(a.basis[4:])} ;")
     (work / "probe.x2m").write_text(DECK.format(eps=a.eps, nz=a.nz, mesh=rows(mesh, 5), mix=rows(mix, 12), asm=asm))
     env = dict(os.environ, OMP_NUM_THREADS="1", GFORTRAN_UNBUFFERED_ALL="y",
