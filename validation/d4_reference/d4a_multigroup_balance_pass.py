@@ -41,16 +41,28 @@ def main():
     checks = dict(layer_balance=0.0, projected_residual=0.0, negative_cell_angles=0, negative_interior_face_angles=0,
                   nonpositive_scalar_cells=0, negative_outgoing=0, failed_groups=[])
     leak_b = leak_t = absorption = 0.0
+    nz = moments.shape[-1]; nseg = 12
+    zone_of = np.asarray(mg.base.zones)[np.arange(nz) * len(mg.base.zones) // nz] if len(mg.base.zones) != nz else np.asarray(mg.base.zones)
+    gl_b = np.zeros(370); gl_t = np.zeros(370); g_abs_seg = np.zeros((370, nseg)); g_abs_zone = np.zeros((370, 3))
+    g_prod_seg = np.zeros((370, nseg)); g_flux_seg = np.zeros((370, nseg))
     for g in range(370):
         data = mg.load_group(g, moments, moments, k)
         action = mg.action(g)
         basis = data.basis if a.rank == "rank2" else None
         faces, cells = solve_directional(data, action, basis)
         current = np.einsum("a,far->fr", data.angle_weight * data.mu, faces)
-        leak_b += float(-data.area @ current[0]); leak_t += float(data.area @ current[-1])
+        lb, lt = float(-data.area @ current[0]), float(data.area @ current[-1])
+        leak_b += lb; leak_t += lt; gl_b[g], gl_t[g] = lb, lt
         out_total = mg.scatter[mg.materials, g, :, 0].sum(axis=-1)
         phi = np.einsum("a,zar->rz", data.angle_weight, cells)
-        absorption += float(np.sum(mg.volume * (mg.total[mg.materials, g] - out_total) * phi))
+        ab = mg.volume * (mg.total[mg.materials, g] - out_total) * phi           # (r, z)
+        absorption += float(np.sum(ab))
+        g_abs_seg[g] = ab.sum(axis=0).reshape(nseg, -1).sum(axis=1)
+        g_flux_seg[g] = (mg.volume * phi).sum(axis=0).reshape(nseg, -1).sum(axis=1)
+        nuf = mg.fission[mg.materials, g, :].sum(axis=-1)                         # nu-fission of incident group g, (r, z)
+        g_prod_seg[g] = (mg.volume * nuf * phi).sum(axis=0).reshape(nseg, -1).sum(axis=1)
+        for zz in range(3):
+            g_abs_zone[g, zz] = ab[:, zone_of == zz].sum()
         try:
             r = audit_directional(data, action, faces, cells, basis)
         except ValueError as exc:
@@ -70,6 +82,8 @@ def main():
                absorption_over_production=absorption / production, k_balance=production / losses,
                segment_production_share=(seg / seg.sum()).tolist(), checks=checks, seconds=time.time() - t0)
     Path(a.out).write_text(json.dumps(res, indent=1) + "\n")
+    np.savez(Path(a.out).with_suffix(".npz"), leak_bottom=gl_b, leak_top=gl_t, absorption_seg=g_abs_seg, absorption_zone=g_abs_zone,
+             production_seg=g_prod_seg, flux_seg=g_flux_seg, production=production, losses=losses, k=k)
     print(json.dumps({x: v for x, v in res.items() if not isinstance(v, (list, dict))}, indent=1))
 
 

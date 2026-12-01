@@ -27,9 +27,11 @@ OUT = DIAG / "mesh"
 
 
 class FineMultigroup(Multigroup):
-    def __init__(self, parts, wall_factor=None, lazy_tracks=False):
+    def __init__(self, parts, wall_factor=None, lazy_tracks=False, basis=None):
         # lazy_tracks (2026-11-29): load each group's track cache on demand (keeps memory under ~3 GB)
         super().__init__(load_all_tracks=not lazy_tracks)
+        if basis is not None:                     # 2026-12-01: optional replacement Galerkin basis (G, R, m); None: SPOT-X-BASIS
+            self.basis = np.load(basis).astype(float)
         self.parts = parts
         # 2026-11-29 optional per-group wall-P1 factor (zone average of a (3, 370) array); None: unchanged
         self.wall_factor = None if wall_factor is None else np.nan_to_num(np.load(wall_factor), nan=1.0).mean(axis=0)
@@ -118,10 +120,11 @@ def main():
     ap.add_argument("--wall-factor", default=None, help="npy (3, 370) wall-P1 factor; zone-averaged per group")
     ap.add_argument("--label", default="")
     ap.add_argument("--lazy-tracks", action="store_true")
+    ap.add_argument("--basis-npy", default=None, help="replacement Galerkin basis (G, R, m) for --rank rank2 (any m); default SPOT-X-BASIS")
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     t0 = time.perf_counter()
-    mg = FineMultigroup(args.parts, args.wall_factor, args.lazy_tracks)
+    mg = FineMultigroup(args.parts, args.wall_factor, args.lazy_tracks, args.basis_npy)
     rank2 = args.rank == "rank2"
     if args.start:
         with np.load(args.start) as z:
