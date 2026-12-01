@@ -45,6 +45,17 @@ class FineMultigroup(Multigroup):
 
 def _scaled(load_group):
     def wrapper(self, g, *a, **kw):
+        nb = getattr(self, "fission_bin", 1)
+        if nb > 1 and len(a) >= 2 and a[1] is not None:
+            # 2026-12-01: fission emission averaged over bins of nb sub-layers (as the 3-D reference's binned source)
+            key = (id(a[1]), float(np.sum(a[1][:, 0])))
+            cache = getattr(self, "_fission_bin_cache", None)
+            if cache is None or cache[0] != key:          # one binned copy per fission field (per outer)
+                fm = np.array(a[1], copy=True)
+                sh = fm[:, 0].shape
+                fm[:, 0] = np.repeat(fm[:, 0].reshape(*sh[:-1], sh[-1] // nb, nb).mean(axis=-1), nb, axis=-1)
+                self._fission_bin_cache = cache = (key, fm)
+            a = (a[0], cache[1], *a[2:])
         data = load_group(self, g, *a, **kw)
         if getattr(self, "wall_factor", None) is not None:
             from dataclasses import replace
@@ -120,12 +131,15 @@ def main():
     ap.add_argument("--wall-factor", default=None, help="npy (3, 370) wall-P1 factor; zone-averaged per group")
     ap.add_argument("--label", default="")
     ap.add_argument("--lazy-tracks", action="store_true")
+    ap.add_argument("--fission-bin", type=int, default=1, help="average the fission emission over bins of this many sub-layers (default 1: off)")
     ap.add_argument("--test-basis-npy", default=None, help="Petrov-Galerkin test basis (G, R, m) for --rank rank2; default Bubnov-Galerkin")
     ap.add_argument("--basis-npy", default=None, help="replacement Galerkin basis (G, R, m) for --rank rank2 (any m); default SPOT-X-BASIS")
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     t0 = time.perf_counter()
     mg = FineMultigroup(args.parts, args.wall_factor, args.lazy_tracks, args.basis_npy)
+    if args.fission_bin > 1:
+        mg.fission_bin = args.fission_bin
     if args.test_basis_npy:                       # 2026-12-01: Petrov-Galerkin test space per group (default: none)
         import d4a_group1_directional_axial as ax
         tb = np.load(args.test_basis_npy).astype(float)
