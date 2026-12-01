@@ -32,9 +32,14 @@ CROSS = ART / "d4a-mesh12-map9-pin-diagnostic-20260929" / "pin_crosswalk.csv"
 NG, NR = 370, 132
 
 
-def source_state():
-    with np.load(SRC) as z:
-        return z["source"].copy()                     # (96*25*4*2, 370), sums to 1
+def source_state(path=None, key="source"):
+    """(96*25*4*2, 370) source on the 3-D reference birth grid, sums to 1.  Default: the 9-update state;
+    2026-12-01: any saved state (e.g. a generation-averaged source) via --source/--source-key."""
+    with np.load(path or SRC) as z:
+        s = z[key].copy()
+    if s.shape != (96 * 25 * 4 * 2, NG):
+        raise ValueError(f"expected a 96:25:4:2 source, got {s.shape}")
+    return s if path is None else s / s.sum()           # default path unchanged (bitwise)
 
 
 def orbit_regions():
@@ -60,7 +65,7 @@ def mc(args):
     with np.load(SCR / "physics.npz") as f:
         q, spec = f["q"], f["fspectrum"]
     law = source_law(mesh, q, json.loads((OUT3 / "geometry.json").read_text())["pin_orbit_multiplicities"])
-    state = source_state()
+    state = source_state(args.source, args.source_key)
     seeds = [int(np.random.SeedSequence([20261130, 7 if args.groupwise else 5, r]).generate_state(1, dtype=np.uint64)[0]) for r in range(args.replicas)]
     work = OUT / "mc_work"; work.mkdir(parents=True, exist_ok=True)
 
@@ -103,7 +108,7 @@ def chain(args):
     if nz % 96:
         raise ValueError("a multiple of 96 layers expected")
     regions = orbit_regions()
-    state = source_state().reshape(96, 25, 4 * 2, NG).sum(axis=2)          # (z, orbit, g)
+    state = source_state(args.source, args.source_key).reshape(96, 25, 4 * 2, NG).sum(axis=2)          # (z, orbit, g)
     state = np.repeat(state, rep, axis=0) / rep                             # equal split into sub-layers
     ext = np.zeros((NG, NR, nz))
     for o, reg in enumerate(regions):
@@ -181,6 +186,8 @@ def main():
     ap.add_argument("--parts", type=int, default=8, help="sub-layers per 12.5 cm material layer (8 -> 96 layers)")
     ap.add_argument("--no-p1-ends", type=int, default=0, help="zero off-group P1/P2 transfer sources in this many end layers")
     ap.add_argument("--label", default="")
+    ap.add_argument("--source", default=None, help="npz with a 96:25:4:2 source (default: the 9-update state)")
+    ap.add_argument("--source-key", default="source")
     ap.add_argument("--basis-npy", default=None, help="replacement Galerkin basis (G, R, m), e.g. the rank-3 {b1, odd, const}")
     ap.add_argument("--lean", action="store_true", help="float32 per-layer reflection blocks (d4a_wall_fewgroup_het.solve_lean)")
     ap.add_argument("--wall-factor", default=None, help="wall factor .npy (3, 370); default the per-group full-rank chain-matched one")
