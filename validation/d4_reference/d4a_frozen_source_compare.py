@@ -96,7 +96,8 @@ def chain(args):
     from d4a_group1_directional_axial import left_face_weights, solve_directional
     from d4a_wall_fewgroup_het import solve_lean
     from d4a_multigroup_mesh import FineMultigroup
-    mg = FineMultigroup(args.parts, args.wall_factor or str(ART / "d4a-wall-gradient-20261128" / "wall_factor_chain.npy"), lazy_tracks=True)
+    mg = FineMultigroup(args.parts, args.wall_factor or str(ART / "d4a-wall-gradient-20261128" / "wall_factor_chain.npy"), lazy_tracks=True,
+                        basis=args.basis_npy)
     nz = mg.materials.shape[1]
     rep = nz // 96
     if nz % 96:
@@ -132,7 +133,9 @@ def chain(args):
                 n = args.no_p1_ends * rep                                   # end layers (in 96-layer units)
                 src[1:, :, :n] = 0.0; src[1:, :, nz - n:] = 0.0            # drop off-group P1/P2 transfers there
             data = replace(data, source=src)
-            if args.lean:                                                   # float32 reflection blocks (192 layers: memory)
+            if args.basis_npy:                                              # 2026-12-01: Galerkin solve on a replacement basis
+                faces, cells = solve_directional(data, mg.action(g), data.basis)
+            elif args.lean:                                                 # float32 reflection blocks (192 layers: memory)
                 faces, cells = solve_lean(data, mg.action(g), left_face_weights(data))
             else:
                 faces, cells = solve_directional(data, mg.action(g), None)
@@ -142,6 +145,12 @@ def chain(args):
             leak_b[g] = -data.area @ cur[0]; leak_t[g] = data.area @ cur[-1]
         prod = mg.production(moments)
         p = mg.volume * prod
+        nusig = mg.fission.sum(axis=2)                                       # (mix, incident group)
+        segl = nz // 12
+        by_g = {}
+        for name, sl in (("seg1", slice(0, segl)), ("seg11", slice(10 * segl, 11 * segl)), ("seg12", slice(11 * segl, nz))):
+            mats = mg.materials[:, sl]; vol = mg.volume[:, sl]
+            by_g[name] = np.einsum("rzg,grz,rz->g", nusig[mats], moments[:, 0, :, sl], vol).tolist()
         zones = np.array([p[:, mg.base.zones == z].sum() for z in range(3)])
         w = mg.volume
         rel = float(np.sqrt(np.sum(w * (moments[:, 0] - old0) ** 2) / np.sum(w * old0 ** 2)))
@@ -149,7 +158,7 @@ def chain(args):
         ends = {name: (np.einsum("grz,rz->g", phi[:, :, sl], mg.volume[:, sl]) / mg.volume[:, sl].sum()).tolist()
                 for name, sl in (("bottom3", slice(0, 3)), ("middle", slice(46, 50)), ("top3", slice(93, 96)))}
         entry = dict(sweep=it + 1, leakage=float(leak.sum()), leak_bottom=float(leak_b.sum()), leak_top=float(leak_t.sum()),
-                     next_generation_by_layer=(mg.volume * prod).sum(axis=0).tolist(), end_group_flux=ends, production_per_source=float(p.sum()),
+                     next_generation_by_layer=(mg.volume * prod).sum(axis=0).tolist(), end_group_flux=ends, production_by_group=by_g, production_per_source=float(p.sum()),
                      zone_rate_share=(zones / zones.sum()).tolist(), flux_rel_change=rel, seconds=time.time() - ts)
         log.append(entry)
         print(json.dumps(entry), flush=True)
@@ -172,6 +181,7 @@ def main():
     ap.add_argument("--parts", type=int, default=8, help="sub-layers per 12.5 cm material layer (8 -> 96 layers)")
     ap.add_argument("--no-p1-ends", type=int, default=0, help="zero off-group P1/P2 transfer sources in this many end layers")
     ap.add_argument("--label", default="")
+    ap.add_argument("--basis-npy", default=None, help="replacement Galerkin basis (G, R, m), e.g. the rank-3 {b1, odd, const}")
     ap.add_argument("--lean", action="store_true", help="float32 per-layer reflection blocks (d4a_wall_fewgroup_het.solve_lean)")
     ap.add_argument("--wall-factor", default=None, help="wall factor .npy (3, 370); default the per-group full-rank chain-matched one")
     args = ap.parse_args()
