@@ -36,6 +36,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--basis", default=None, help="Galerkin basis npy (G, R, m): match only this projected chain (no full rank)")
     ap.add_argument("--tag", default="", help="output suffix with --basis")
+    ap.add_argument("--test-basis", default=None, help="Petrov-Galerkin test basis npy (G, R, m) for the projected chain")
     args = ap.parse_args()
     t0 = time.time()
     mg = Multigroup(load_all_tracks=False)
@@ -67,7 +68,8 @@ def main():
             log(f"zone {z + 1}: chain coupled, full rank")
             C[z], d1 = wc.chain_coupled(act, sig, psi0, s1, j_true, data, log=log)
         log(f"zone {z + 1}: chain coupled, rank 2")
-        C2[z], d2 = wc.chain_coupled(act, sig, psi0, s1, j_true, data, basis=mg.basis, log=log)
+        C2[z], d2 = wc.chain_coupled(act, sig, psi0, s1, j_true, data, basis=mg.basis, log=log,
+                                     test_basis=None if not args.test_basis else np.load(args.test_basis))
         info[z] = dict(full_last_dC=d1, rank2_last_dC=d2, seconds=time.time() - t0)
         log(f"zone {z + 1} done {time.time() - t0:.0f}s")
     if args.basis:

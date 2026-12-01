@@ -94,7 +94,7 @@ def _bisect(f, target, lo=0.0, hi=20.0):
     return 0.5 * (lo + hi)
 
 
-def chain_coupled(actions, sig, psi0, s1, j_true, data, basis=None, sweeps=40, tol=1e-5, log=print):
+def chain_coupled(actions, sig, psi0, s1, j_true, data, basis=None, sweeps=40, tol=1e-5, log=print, test_basis=None):
     """actions: callable g -> (na*R, na*R) closed-white action of this zone; sig, psi0: (G, R); s1: (R, H, G);
     j_true: (G,) true section axial current; basis: (G, R, m) for rank-m Galerkin or None (full rank).
     Block Gauss-Seidel: in every sweep each group's C_g is matched exactly (bisection) with the P1 in-scatter of
@@ -133,7 +133,8 @@ def chain_coupled(actions, sig, psi0, s1, j_true, data, basis=None, sweeps=40, t
                     return y0 if c == 0 else y0 - Z @ np.linalg.solve(np.eye(na) / c + KW @ Z[rows], KW @ y0[rows])
             else:
                 bb = basis[g]; wr = area / area.sum()
-                trial = np.kron(np.eye(na), bb); test = np.kron(np.eye(na), bb.T * wr)
+                tb = bb if test_basis is None else test_basis[g]       # 2026-12-01: optional Petrov-Galerkin test space
+                trial = np.kron(np.eye(na), bb); test = np.kron(np.eye(na), tb.T * wr)
                 Wf = np.zeros_like(h); Wf.reshape(na, R, na, R)[:, wall, :, wall] = KW
                 Hp, Wp, rp = test @ h @ trial, test @ Wf @ trial, test @ rhs
 

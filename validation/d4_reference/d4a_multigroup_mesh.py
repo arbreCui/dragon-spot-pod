@@ -120,11 +120,17 @@ def main():
     ap.add_argument("--wall-factor", default=None, help="npy (3, 370) wall-P1 factor; zone-averaged per group")
     ap.add_argument("--label", default="")
     ap.add_argument("--lazy-tracks", action="store_true")
+    ap.add_argument("--test-basis-npy", default=None, help="Petrov-Galerkin test basis (G, R, m) for --rank rank2; default Bubnov-Galerkin")
     ap.add_argument("--basis-npy", default=None, help="replacement Galerkin basis (G, R, m) for --rank rank2 (any m); default SPOT-X-BASIS")
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     t0 = time.perf_counter()
     mg = FineMultigroup(args.parts, args.wall_factor, args.lazy_tracks, args.basis_npy)
+    if args.test_basis_npy:                       # 2026-12-01: Petrov-Galerkin test space per group (default: none)
+        import d4a_group1_directional_axial as ax
+        tb = np.load(args.test_basis_npy).astype(float)
+        for g in range(370):
+            ax.TEST_BASES[np.ascontiguousarray(mg.basis[g], dtype=float).tobytes()] = tb[g]
     rank2 = args.rank == "rank2"
     if args.start:
         with np.load(args.start) as z:
