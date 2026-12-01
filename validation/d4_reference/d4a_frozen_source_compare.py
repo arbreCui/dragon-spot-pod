@@ -27,7 +27,7 @@ from d4a_map9_leakage import ART  # noqa: E402
 
 OUT = ART / "d4a-wall-gradient-20261128" / "frozen_source"
 SRC = ART / "d4a-independent-3d-20261121" / "more-updates-20261129" / "source_after_gen9.npz"
-SCR = Path("${SPOT_SCRATCH}/d4a3d")
+from d4a_3d_pack import PACK as SCR  # noqa: E402  (2026-12-01: durable 3-D physics pack, scratch path only as fallback)
 CROSS = ART / "d4a-mesh12-map9-pin-diagnostic-20260929" / "pin_crosswalk.csv"
 NG, NR = 370, 132
 

@@ -37,7 +37,7 @@ from probe_directional_tracks_timing import setup  # noqa: E402
 
 OUT = wgm.OUT / "onegroup_het"
 NR, NG = 132, 370
-SCR = Path("${SPOT_SCRATCH}/d4a3d")
+from d4a_3d_pack import PACK as SCR  # noqa: E402  (2026-12-01: durable 3-D physics pack, scratch path only as fallback)
 
 
 def collapsed():
