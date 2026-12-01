@@ -23,6 +23,7 @@ SERIES = ROOT / "validation/artifacts/d4a-wall-p1-20261121"
 MAP = SERIES / "map20"
 OUT = ROOT / "validation/artifacts/d4a-map20-axial-mesh-20261127"
 CE_K = 1.303084888393
+RANK3 = ROOT / "validation/artifacts/d4a-wall-gradient-20261128"   # rank-3 main-line inputs and runtime_rank3
 
 DECK = """XSM_FILE SNAP :: FILE './radial.xsm' ;
 XSM_FILE BASIS :: FILE './basis.xsm' ;
@@ -73,9 +74,21 @@ def main():
     ap.add_argument("--rss-cap-gib", type=float, default=3.5)
     ap.add_argument("--eps", default="2.0E-6")
     ap.add_argument("--label", default="")
-    ap.add_argument("--basis", default="fixb2", help="fixb2 (production: SPOD 2 FIXB on the reference basis) or spodN (rank N from the radial snapshots, no FIXB)")
-    ap.add_argument("--runtime", type=Path, default=SERIES / "runtime/Dragon")
+    ap.add_argument("--basis", default="rank3",
+                    help="rank3 (main line since 2026-12-02: SPOD 3 with the {b1, odd shape, constant} basis, rank-3 projected radial "
+                         "action and rank-3 coupled wall factor, runtime_rank3), fixb2 (previous production: SPOD 2 FIXB on the "
+                         "reference basis) or spodN (rank N from the radial snapshots, no FIXB)")
+    ap.add_argument("--runtime", type=Path, default=None, help="default: runtime_rank3 for rank3, the map-20 runtime otherwise")
     a = ap.parse_args()
+    rank3_env = {}
+    if a.basis == "rank3":
+        # 2026-12-02 D4-A main line: the three opt-in inputs built by d4a_rank3_build.py
+        for name, fname in (("SPOT_POD_BASIS_FILE", "basis_rank3_b1_odd_const.txt"),
+                            ("SPOT_D4A_RADIAL_ACTION", "projected_action_rank3_b1_odd_const.txt"),
+                            ("SPOT_D4A_WALL_FACTOR", "wall_factor_chain_rank3_b1_odd_const_coupled.txt")):
+            rank3_env[name] = str((RANK3 / fname).resolve(strict=True))
+    if a.runtime is None:
+        a.runtime = RANK3 / "runtime_rank3/Dragon" if a.basis == "rank3" else SERIES / "runtime/Dragon"
     if a.nz % 3:
         raise SystemExit("NZ must be a multiple of 3")
     work = OUT / f"nz{a.nz}{a.label}"
@@ -87,10 +100,11 @@ def main():
     mesh = [f"{i * dz:.8E}" for i in range(a.nz + 1)]
     mix = [str(1 + (3 * i) // a.nz) for i in range(a.nz)]
     asm = ("SYS := ASM: MAC TRK SNAP BASIS :: EDIT 1 SPOD 2 FIXB ;" if a.basis == "fixb2"
+           else "SYS := ASM: MAC TRK SNAP :: EDIT 1 SPOD 3 ;" if a.basis == "rank3"
            else f"SYS := ASM: MAC TRK SNAP :: EDIT 1 SPOD {int(a.basis[4:])} ;")
     (work / "probe.x2m").write_text(DECK.format(eps=a.eps, nz=a.nz, mesh=rows(mesh, 5), mix=rows(mix, 12), asm=asm))
     env = dict(os.environ, OMP_NUM_THREADS="1", GFORTRAN_UNBUFFERED_ALL="y",
-               SPOT_D4A_WALL_P1=str((SERIES / "wall_p1.dat").resolve()))
+               SPOT_D4A_WALL_P1=str((SERIES / "wall_p1.dat").resolve()), **rank3_env)
     t0, peak, code = time.monotonic(), 0, None
     with (work / "probe.x2m").open("rb") as stdin, (work / "probe.log").open("xb") as out:
         proc = subprocess.Popen([str(a.runtime.resolve(strict=True))], cwd=work, stdin=stdin, stdout=out,
@@ -108,7 +122,7 @@ def main():
                     code = "killed"
                     break
     text = (work / "probe.log").read_text(errors="replace")
-    res = dict(runtime=str(a.runtime), basis=a.basis, nz=a.nz, dz_cm=dz, eps=a.eps, exit=code, seconds=time.monotonic() - t0, peak_rss_mib=peak / 2**20,
+    res = dict(runtime=str(a.runtime), basis=a.basis, rank3_inputs=rank3_env, nz=a.nz, dz_cm=dz, eps=a.eps, exit=code, seconds=time.monotonic() - t0, peak_rss_mib=peak / 2**20,
                normal_end="normal end of execution" in text.lower())
     m = re.findall(r"D4A-MAP20-MESH-K\s+([0-9.Ee+-]+)", text)
     if m:
