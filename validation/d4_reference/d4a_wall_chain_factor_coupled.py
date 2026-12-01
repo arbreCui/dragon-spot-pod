@@ -32,8 +32,15 @@ def log(msg):
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--basis", default=None, help="Galerkin basis npy (G, R, m): match only this projected chain (no full rank)")
+    ap.add_argument("--tag", default="", help="output suffix with --basis")
+    args = ap.parse_args()
     t0 = time.time()
     mg = Multigroup(load_all_tracks=False)
+    if args.basis:
+        mg.basis = np.load(args.basis).astype(float)
     data = mg.base
     wpos = data.angle_weight[data.mu > 0]
     area = data.area
@@ -54,12 +61,19 @@ def main():
         j_true = np.array([float(np.sum(data.angle_weight * np.abs(data.mu) * jt[g][node])) for g in range(NG)])
         psi0 = np.stack([flux[g] * (a0[g].mean() / (area @ flux[g] / area.sum())) for g in range(NG)])
         act = lambda g: mg.action(g)[z]
-        log(f"zone {z + 1}: chain coupled, full rank")
-        C[z], d1 = wc.chain_coupled(act, sig, psi0, s1, j_true, data, log=log)
+        if args.basis:
+            d1 = float("nan")
+        else:
+            log(f"zone {z + 1}: chain coupled, full rank")
+            C[z], d1 = wc.chain_coupled(act, sig, psi0, s1, j_true, data, log=log)
         log(f"zone {z + 1}: chain coupled, rank 2")
         C2[z], d2 = wc.chain_coupled(act, sig, psi0, s1, j_true, data, basis=mg.basis, log=log)
         info[z] = dict(full_last_dC=d1, rank2_last_dC=d2, seconds=time.time() - t0)
         log(f"zone {z + 1} done {time.time() - t0:.0f}s")
+    if args.basis:
+        np.save(m.OUT / f"wall_factor_chain_basis{args.tag}_coupled.npy", C2)
+        log(json.dumps(dict(basis=args.basis, no_root=int(np.isnan(C2).sum()), zones=info, seconds=time.time() - t0)))
+        return
     phi127 = np.stack([np.stack([read_white_response(z + 1, g + 1).saved_flux[m.WALL] for g in range(NG)]) for z in range(3)])
 
     def fw(A):
