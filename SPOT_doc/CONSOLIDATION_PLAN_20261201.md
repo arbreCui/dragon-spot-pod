@@ -112,7 +112,7 @@ Regenerable large artifacts (sizes as of 2 Dec):
 | `d4a-wall-gradient-20261128/fewgroup_het_n70`, `_n33`, `fewgroup_het`, `onegroup_het`, `fewgroup_zones` | 0.8 / 0.13 / 0.17 / 0.16 / 0.05 GB | results json | moments npz, physics dirs |
 | `d4a-wall-gradient-20261128/runtime_wallfactor` | 8.8 MB | — | superseded by `runtime_rank3` (bitwise equal when the rank-3 switches are unset) |
 
-Outside the repository: the scratchpad (`${TMPDIR}/${SPOT_SCRATCH}`, 7.4 GB) holds test outputs
+Outside the repository: the session scratchpad (7.4 GB at the time) holds test outputs
 (`fg_test2`–`fg_test6`, 6 GB) that are deletable, and **the 3-D physics pack `d4a3d/`** (`physics.bin`,
 `physics.npz`, `adjoint.bin`, `histories_action`) that several scripts read via a hard-coded scratch path.
 That pack must be copied into the repository artifacts (e.g. `d4a-independent-3d-20261121/pack/`) and the
@@ -127,14 +127,14 @@ MC smoke run read the kernel and physics from the durable copy. The scratch orig
 Commits since the last push (spot-main ≙ `2ea5555b` on this branch): 61 commits, code + docs only
 (artifacts are git-ignored). Path cleaning with the existing rules (`git filter-repo --replace-text`,
 `--replace-message`, `--mailmap`) on the range after `2ea5555b`, then verify `git log -p` of the range has no
-`${HOME}/` or `${TMPDIR}/` strings. New items for the rules:
-- `${TMPDIR}/${SPOT_SCRATCH}` → `${SPOT_SCRATCH}` (appears in
+user-home or temporary-directory paths. New items for the rules:
+- the session scratchpad path → `${SPOT_SCRATCH}` (appears in
   `d4a_frozen_source_compare.py`, `d4a_wall_fewgroup_het.py` and commit messages), better fixed in the code
   first by moving the d4a3d pack (§4);
 - a few `${TMPDIR}/<name>.XXXXXX` mktemp patterns in older messages → `${TMPDIR}/…`;
 - `${HOME}/Projects` → `${SPOT_ROOT}` parent (already covered by `${SPOT_ROOT}` and
   `${HOME}` rules), `${HOME}/spot-snapshot-extract-20261128` → covered by the `${HOME}` rule.
-- Authors: 60 commits `arbreCui@users.noreply.github.com`, 1 `arbreCui@users.noreply.github.com` → the existing mailmap
+- Authors: the local host-name author e-mails → the existing mailmap
   (`arbreCui@users.noreply.github.com`).
 Exclude from the public push (or review first): `SPOT_doc/STORAGE_*`, `CLEANUP_*`, `CODEX_FOLDERS_*` (they
 list local folders and backup locations), as decided for the earlier push.
