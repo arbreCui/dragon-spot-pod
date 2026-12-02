@@ -44,12 +44,11 @@ Path cleaning (in a separate clone, `git filter-repo --refs <base>..spot-main`),
 - `${SPOT_SCRATCH}` → `${SPOT_SCRATCH}`
   (legacy fallback path in `d4a_3d_pack.py`, old scratch paths in commit messages);
 - `${TMPDIR}/` → `${TMPDIR}/` (mktemp and work paths in older messages).
-Authors through the existing mailmap: `arbreCui@users.noreply.github.com`, `arbreCui@users.noreply.github.com` →
-`arbreCui <arbreCui@users.noreply.github.com>`.
+Authors through the existing mailmap: the two local host-name author e-mails → `arbreCui <arbreCui@users.noreply.github.com>`.
 Excluded from the public push (as for the previous push): `SPOT_doc/STORAGE_AUDIT_*`, `SPOT_doc/STORAGE_CLEANUP_*`,
 `SPOT_doc/CLEANUP_*`, `SPOT_doc/CODEX_FOLDERS_*` and `SPOT_doc/D4A_ARCHIVE_CANDIDATES_20261202.txt` (local
 folder/backup listings).
-Checks before pushing: no `${HOME}/` or `${TMPDIR}/` string in `git log -p` of the rewritten range; key scripts
+Checks before pushing: no user-home or temporary-directory path, host name or unapproved e-mail in `git log -p` of the rewritten range; key scripts
 import; the previous public history is unchanged (fast-forward push, no force).
 
 ## Proposed approval sentences (for J to type, verbatim or edited)
