@@ -105,7 +105,9 @@ QUIT "LIST" .
 COMBINE = """XSM_FILE A1 :: FILE './snap_fissile/snapshot.xsm' ;
 XSM_FILE A2 :: FILE './snap_fertile/snapshot.xsm' ;
 XSM_FILE A3 :: FILE './snap_plenum/snapshot.xsm' ;
-XSM_FILE ARCH :: FILE './snapshots.xsm' ;
+XSM_FILE P2 :: FILE './pad_fertile/microlib2.xsm' ;
+XSM_FILE P3 :: FILE './pad_plenum/microlib2.xsm' ;
+XSM_FILE ARCH :: FILE './snapshots_padded.xsm' ;
 LINKED_LIST SNAP TRACK MICROLIB2 SYSTEM FLUX ;
 MODULE BACKUP: RECOVER: DELETE: END: ;
 {body}
@@ -116,9 +118,50 @@ QUIT "LIST" .
 """
 
 
+PAD = ["Pu38 = Pu238", "Pu39 = Pu239", "Pu40 = Pu240", "Pu41 = Pu241", "Pu42 = Pu242", "Am = Am241"]
+
+
+def padded_libonly(kind):
+    """LIB + TONE only, with the missing MOX actinides at zero density so that every snapshot carries the same
+    eight fission components (SPOLIB requires it).  Self-shielded cross sections are unchanged; FLUX, SYSTEM and
+    TRACK of the archive stay those of the full snapshot run."""
+    text = procedure(kind)
+    if kind == "fertile":
+        text = text.replace("    U8 = U238 <<N_U8_f>> 1\n", "    U8 = U238 <<N_U8_f>> 1\n" + "".join(f"    {p} 1.0E-12\n" for p in PAD))
+    else:
+        pure = text.index("MICROLIBP := LIB:")
+        head, tail = text[:pure], text[pure:]
+        # 1e-12 /(b cm), not 0: SPOLIB needs the same records in every snapshot (NFTOT, N4N, N2A from O16);
+        # macroscopic effect ~1e-11
+        tail = tail.replace("    Na4 = Na23 <<N_Na>>\n", "    Na4 = Na23 <<N_Na>>\n    O = O16 1.0E-12\n    U5 = U235 1.0E-12\n    U8 = U238 1.0E-12\n"
+                            + "".join(f"    {p} 1.0E-12\n" for p in PAD), 1)
+        text = head + tail
+    text = re.sub(r"PARAMETER  MICROLIB2 SYSTEM FLUX TRACK TRACK_f glow ::.*?; ;\n",
+                  "PARAMETER  MICROLIB2 glow ::\n  ::: LINKED_LIST MICROLIB2 ;\n  ::: SEQ_ASCII   glow ; ;\n", text, flags=re.S)
+    cut0 = text.index("* Step 2:")
+    cut1 = text.index("MICROLIB := DELETE:") if kind == "fertile" else text.index("MICROLIB MICROLIBP MICROLIB2T := DELETE:")
+    text = text[:cut0] + text[cut1:]
+    if text.count(" 0.0\n") + text.count(" 1.0E-12\n") < 6:
+        raise SystemExit("padding failed")
+    return text
+
+
+PAD_DECK = """SEQ_ASCII glow_rnr :: FILE './geometry.dat' ;
+XSM_FILE LIB_ARCH :: FILE './microlib2.xsm' ;
+LINKED_LIST MICROLIB2 ;
+MODULE END: ;
+PROCEDURE IrenaSnap rnr_cc rnr_interpol ;
+MICROLIB2 := IrenaSnap glow_rnr :: 750.0 620.0 475.0 2.0E-6 ;
+LIB_ARCH := MICROLIB2 ;
+ECHO "IRENA-PADDED-LIB-COMPLETE" ;
+END: ;
+QUIT "LIST" .
+"""
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("step", choices=("prepare", "run", "combine"))
+    ap.add_argument("step", choices=("prepare", "run", "combine", "pad"))
     ap.add_argument("kind", nargs="?")
     a = ap.parse_args()
     if a.step == "prepare":
@@ -130,6 +173,18 @@ def main():
             for name in ("geometry.dat", "rnr_cc.c2m", "rnr_interpol.c2m"):
                 (w / name).write_bytes((SRC / name).read_bytes())
             os.symlink((SRC / "DLIB8R1_370").resolve(strict=True), w / "DLIB8R1_370")
+    elif a.step == "pad":
+        w = OUT / f"pad_{a.kind}"
+        w.mkdir(parents=True, exist_ok=False)
+        (w / "IrenaSnap.c2m").write_text(padded_libonly(a.kind))
+        (w / "pad.x2m").write_text(PAD_DECK)
+        for name in ("geometry.dat", "rnr_cc.c2m", "rnr_interpol.c2m"):
+            (w / name).write_bytes((SRC / name).read_bytes())
+        os.symlink((SRC / "DLIB8R1_370").resolve(strict=True), w / "DLIB8R1_370")
+        with (w / "pad.x2m").open("rb") as stdin, (w / "pad.log").open("xb") as log:
+            code = subprocess.run([str(DRAGON)], cwd=w, stdin=stdin, stdout=log, stderr=subprocess.STDOUT,
+                                  env=dict(os.environ, OMP_NUM_THREADS="1")).returncode
+        print(a.kind, "pad exit", code)
     elif a.step == "run":
         w = OUT / f"snap_{a.kind}"
         env = dict(os.environ, OMP_NUM_THREADS="1", GFORTRAN_UNBUFFERED_ALL="y")
@@ -141,12 +196,15 @@ def main():
         for i in (1, 2, 3):
             for obj in ("TRACK", "MICROLIB2", "SYSTEM", "FLUX"):
                 body.append(f"{obj} := RECOVER: A{i} :: ITEM 1 ;")
+            if i > 1:
+                body.append(f"MICROLIB2 := DELETE: MICROLIB2 ;")
+                body.append(f"MICROLIB2 := P{i} ;")
             for obj in ("TRACK", "MICROLIB2", "SYSTEM", "FLUX"):
                 body.append(f"SNAP := BACKUP: TRACK :: LIST 3 ITEM 1 ;" if (i, obj) == (1, "TRACK")
                             else f"SNAP := BACKUP: SNAP {obj} :: ITEM {i} ;")
             body.append("TRACK MICROLIB2 SYSTEM FLUX := DELETE: TRACK MICROLIB2 SYSTEM FLUX ;")
-        (OUT / "combine.x2m").write_text(COMBINE.format(body="\n".join(body)))
-        with (OUT / "combine.x2m").open("rb") as stdin, (OUT / "combine.log").open("wb") as log:
+        (OUT / "combine_padded.x2m").write_text(COMBINE.format(body="\n".join(body)))
+        with (OUT / "combine_padded.x2m").open("rb") as stdin, (OUT / "combine_padded.log").open("wb") as log:
             code = subprocess.run([str(DRAGON)], cwd=OUT, stdin=stdin, stdout=log, stderr=subprocess.STDOUT).returncode
         print("combine exit", code)
 
