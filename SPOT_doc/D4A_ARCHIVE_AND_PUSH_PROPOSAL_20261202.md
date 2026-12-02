@@ -61,3 +61,17 @@ Deletion including the optional group B:
 
 Push:
 > 准推送 spot-main 到公开仓库 arbreCui/dragon-spot-pod，按 SPOT_doc/D4A_ARCHIVE_AND_PUSH_PROPOSAL_20261202.md 第 2 节的路径清理规则，不推送其中列出的排除文件
+
+## Done (2026-12-02)
+
+- Deletion: group A only, per J's approval of 2026-12-01 23:48 UTC; record in `SPOT_doc/D4A_CLEANUP_DONE_20261202.md`.
+- Push: J's approval of 2026-12-01 23:48 UTC (and of the git-filter-repo reinstall, 2026-12-02 03:23 UTC).
+  `arbreCui/dragon-spot-pod` `spot-main` fast-forwarded `3dcfcfa8 → 0f584222` (67 commits; `main` unchanged).
+  Built in a separate clone: path rewrite of the commits after `2ea5555b` (existing rules plus `${SPOT_SCRATCH}`,
+  `${TMPDIR}`, the two host e-mails and the literal user-home string), excluded files dropped, then a file-level replay
+  onto the public tip (partial-range rewriting leaves unchanged files of the base untouched, so the commits were
+  re-parented with their cleaned file contents instead of a patch rebase). Checks on the outgoing range: no user-home,
+  temporary-directory or scratch path, host name or session id in added/removed lines or messages; all authors and
+  committers `arbreCui <arbreCui@users.noreply.github.com>`; no excluded file; 169 changed Python files compile.
+  The public tree already contained such strings in 2884 files from earlier pushes (unchanged by this push).
+- `spot/cleanup-20261124` was not pushed.
