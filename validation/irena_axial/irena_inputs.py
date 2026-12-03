@@ -96,6 +96,15 @@ def zone_sources(mg, flux, ks):
     return out
 
 
+def write_factor(C, path):
+    """SPOT_D4A_WALL_FACTOR text for any zone count: wall_factor(4, nzone, 370), one line per (group, zone),
+    the same value at the four |mu| nodes (d4a_wall_gradient_model.write_factor is fixed to three zones)."""
+    with open(path, "w") as f:
+        for g in range(C.shape[1]):
+            for z in range(C.shape[0]):
+                f.write(" ".join([f"{C[z, g]:.12e}"] * 4) + "\n")
+
+
 def cmd_wall(a):
     import d4a_wall_coupled as wc
     import d4a_wall_gradient_model as wgm
@@ -117,7 +126,7 @@ def cmd_wall(a):
         print(f"zone {z + 1} done {time.time() - t0:.0f}s", flush=True)
     out = Path(a.out)
     np.save(out.with_suffix(".npy"), C)
-    wgm.write_factor(np.repeat(np.where(np.isnan(C), 1.0, C)[:, :, None], 4, axis=2), mu, out.with_suffix(".txt"))
+    write_factor(np.where(np.isnan(C), 1.0, C), out.with_suffix(".txt"))
     out.with_suffix(".json").write_text(json.dumps(dict(snapshot_k=ks, zones=info, seconds=time.time() - t0), indent=1) + "\n")
 
 
