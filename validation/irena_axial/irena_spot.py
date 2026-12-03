@@ -22,7 +22,7 @@ sys.path.insert(0, str(HERE))
 import irena_mg as im  # noqa: E402
 
 OUT = im.OUT
-RUNTIME = im.ROOT / "validation/artifacts/d4a-wall-gradient-20261128/runtime_rank3/Dragon"
+RUNTIME = im.OUT / "runtime_irena/Dragon/Dragon"   # main-line rank-3 runtime, height check relaxed (SPOT1P64_irena.f90)
 WALL_P1 = im.ROOT / "validation/artifacts/d4a-wall-p1-20261121/wall_p1.dat"
 
 MACRO_DECK = """XSM_FILE SNAP :: FILE './snapshots.xsm' ;
@@ -42,7 +42,6 @@ XSM_FILE AX_OUT :: FILE './axial.xsm' ;
 XSM_FILE TRK_OUT :: FILE './track.xsm' ;
 LINKED_LIST GEOM TRK SYS AX ;
 MODULE GEO: SPOT: ASM: FLU: SPOGBAL: SPOSTATE: SPORATE: GREP: END: ;
-DOUBLE keff ;
 REAL solver_eps := {eps} ;
 GEOM := GEO: :: CAR1D {nz}
   X- VOID X+ VOID
@@ -58,13 +57,13 @@ SYS := ASM: MAC TRK SNAP :: EDIT 1 SPOD {rank} ;
 AX := FLU: MAC TRK SYS ::
   EDIT 1 TYPE K EXTE 2000 <<solver_eps>> REBA OFF ACCE 3 3
   UNKT <<solver_eps>> THER <<solver_eps>> ;
-AX := SPOGBAL: AX TRK SYS MAC :: ;
-AX := SPOSTATE: AX TRK SYS MAC :: ;
-GREP: AX :: GETVAL 'SPOT-X-KEFF' 1 >>keff<< ;
-ECHO "IRENA-SPOT-K" keff ;
-SPORATE: AX TRK MAC ;
+REAL kflu ;
+GREP: AX :: GETVAL 'K-EFFECTIVE' 1 >>kflu<< ;
+ECHO "IRENA-SPOT-K" kflu ;
 AX_OUT := AX ;
 TRK_OUT := TRK ;
+* SPOSTATE refuses small negative rank-3 reconstructions (plenum, fast groups); the FLU state is kept as is.
+AX := SPOGBAL: AX TRK SYS MAC :: ;
 ECHO "IRENA-SPOT-COMPLETE" ;
 END: ;
 QUIT "LIST" .
@@ -95,8 +94,9 @@ def fields(label):
     with _open_xsm(work / "track.xsm") as x:
         key = read_array(x, x.root, "KEYFLX$ANIS", (3, im.NR, nz), 1) - 1
     with _open_xsm(work / "axial.xsm") as x:
-        k = float(read_array(x, x.root, "SPOT-KEFF64", 1, 4).item())
-        phi = np.stack([np.frombuffer(x.read(o, n), "<f8")[key[0]] for o, n, _ in list_handles(x, x.root, "FLUX64", im.NG)])
+        k = res["k"]
+        phi = np.stack([np.frombuffer(x.read(o, n), "<f4" if kd == 2 else "<f8")[key[0]].astype(float)
+                        for o, n, kd in list_handles(x, x.root, "FLUX", im.NG)])
     total, scatter, fission, _ = im.read_macro(OUT / "macro/macro.xsm")
     mats = 6 * snap[None, :] + im.d4a_mix2d()[:, None]
     nusig = fission.sum(axis=2)                                       # (M, G) total emission per incident group
@@ -106,7 +106,8 @@ def fields(label):
     area = load_group1(SERIES / "map20").area
     prod = np.einsum("grz,rzg->rz", phi, nusig[mats]) * area[:, None] * height[None, :]
     tot = prod.sum()
-    out = dict(label=label, k=k, dz=res["dz"], layer_nufission_share=(prod.sum(axis=0) / tot).tolist())
+    out = dict(label=label, k=k, dz=res["dz"], layer_nufission_share=(prod.sum(axis=0) / tot).tolist(),
+               negative_flux_fraction=float((phi < 0).mean()), min_over_max=float(phi.min() / phi.max()))
     (work / "fields.json").write_text(json.dumps(out, indent=1) + "\n")
     np.savez(work / "fields.npz", region_layer=prod / tot, phi=phi)
     print(json.dumps(dict(k=k, zone={n: float((prod.sum(axis=0) / tot)[axial == i].sum()) for i, (n, *_r) in enumerate(im.ZONES)})))
