@@ -30,7 +30,7 @@ from probe_directional_tracks_timing import setup  # noqa: E402
 def build(totals, geo, binary, workdir, threads, tag):
     data, secant, native_w, surface = geo['data'], geo['secant'], geo['native_w'], geo['surface']
     regional_weight, skip, count = geo['regional_weight'], geo['skip'], geo['count']
-    axes = (3, 4)
+    axes = (len(totals), 4)
     response = np.empty((*axes, N, N))
     ledgers = [np.empty((*axes, NR, N)) for _ in range(4)]
     area = np.empty((*axes, NR))
@@ -98,7 +98,7 @@ def main():
                 continue
             t0 = time.perf_counter()
             sig = (total[:, g - 1].astype(np.float32) - tranc[:, g - 1].astype(np.float32)).astype(float)
-            totals = np.stack([sig[6 * z + mix2d] for z in range(3)]).astype(float)
+            totals = np.stack([sig[6 * z + mix2d] for z in range(im.NSNAP)]).astype(float)
             arrays, gates = build(totals, geo, binary, work, a.threads, f'g{g}')
             if not gates['passed']:
                 raise ValueError(f'group {g} gates failed: {gates}')

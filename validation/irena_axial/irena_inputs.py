@@ -34,11 +34,12 @@ NG, NR = im.NG, im.NR
 
 def snapshot_flux(path):
     """(3, G, R) region fluxes and the three snapshot k of the IRENA archive."""
-    out = np.empty((3, NG, NR)); ks = []
+    ns = im.NSNAP
+    out = np.empty((ns, NG, NR)); ks = []
     with _open_xsm(path) as x:
-        tracks = directories(x, x.root, "TRACK", 3)
-        fluxes = directories(x, x.root, "FLUX", 3)
-        for s in range(3):
+        tracks = directories(x, x.root, "TRACK", ns)
+        fluxes = directories(x, x.root, "FLUX", ns)
+        for s in range(ns):
             regions = vector(x, tracks[s], "KEYFLX$ANIS", 1)[:NR] - 1
             f = fluxes[s]
             ks.append(float(vector(x, f, "K-EFFECTIVE")[0]))
@@ -54,14 +55,14 @@ def cmd_action(a):
     na = len(base.mu)
     w = base.area / base.area.sum()
     nm = mg.basis.shape[2]
-    P = np.zeros((NG, 3, nm, na, nm, na))
+    P = np.zeros((NG, im.NSNAP, nm, na, nm, na))
     cons = []
     t0 = time.time()
     for g in range(NG):
         A = mg.action(g)
         trial = np.kron(np.eye(na), mg.basis[g])
         test = np.kron(np.eye(na), mg.basis[g].T * w)
-        for z in range(3):
+        for z in range(im.NSNAP):
             M = test @ A[z] @ trial
             P[g, z] = M.reshape(na, nm, na, nm).transpose(3, 2, 1, 0)
             col = np.einsum("n,i,nimj->mj", base.dn[0], w, A[z].reshape(na, NR, na, NR))
@@ -77,7 +78,7 @@ def cmd_action(a):
 def zone_sources(mg, flux, ks):
     """sig (G,R), q (G,R), s1 (R,H,G) per snapshot zone."""
     out = []
-    for z in range(3):
+    for z in range(im.NSNAP):
         mats = 6 * z + mg.mix2d
         sig = mg.total[mats].T
         phi = flux[z]                                                   # (G, R)
@@ -103,7 +104,7 @@ def cmd_wall(a):
     data = mg.base
     wpos = data.angle_weight[data.mu > 0]
     flux, ks = snapshot_flux(a.snap)
-    C = np.full((3, NG), np.nan); info = {}
+    C = np.full((im.NSNAP, NG), np.nan); info = {}
     for z, (sig, q, s1, phi) in enumerate(zone_sources(mg, flux, ks)):
         print(f"zone {z + 1}: true coupled sweep", flush=True)
         jt, a0, _, mu = wc.true_coupled(sig, q, s1, wpos)

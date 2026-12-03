@@ -79,11 +79,40 @@ def procedure(kind):
     return out.replace("IrenaSnap (plenum)", f"IrenaSnap ({kind})", 1)
 
 
+def combine():
+    """snapshots_padded_trunc.xsm: 1 fissile, 2 fertile, 3 plenum (as in snapshots_padded.xsm), 4 LS, 5 US, 6 PNS."""
+    src = [("snap_fissile/snapshot.xsm", None), ("snap_fertile/snapshot.xsm", "pad_fertile/microlib2.xsm"),
+           ("snap_plenum/snapshot.xsm", "pad_plenum/microlib2.xsm")] + [(f"snap_{k}/snapshot.xsm", None) for k in KINDS]
+    lines = []
+    for i, (snap, pad) in enumerate(src, start=1):
+        lines.append(f"XSM_FILE A{i} :: FILE './{snap}' ;")
+        if pad:
+            lines.append(f"XSM_FILE P{i} :: FILE './{pad}' ;")
+    lines += ["XSM_FILE ARCH :: FILE './snapshots_padded_trunc.xsm' ;", "LINKED_LIST SNAP TRACK MICROLIB2 SYSTEM FLUX ;",
+              "MODULE BACKUP: RECOVER: DELETE: END: ;"]
+    for i, (snap, pad) in enumerate(src, start=1):
+        for obj in ("TRACK", "MICROLIB2", "SYSTEM", "FLUX"):
+            lines.append(f"{obj} := RECOVER: A{i} :: ITEM 1 ;")
+        if pad:
+            lines += ["MICROLIB2 := DELETE: MICROLIB2 ;", f"MICROLIB2 := P{i} ;"]
+        for obj in ("TRACK", "MICROLIB2", "SYSTEM", "FLUX"):
+            lines.append(f"SNAP := BACKUP: TRACK :: LIST {len(src)} ITEM 1 ;" if (i, obj) == (1, "TRACK")
+                         else f"SNAP := BACKUP: SNAP {obj} :: ITEM {i} ;")
+        lines.append("TRACK MICROLIB2 SYSTEM FLUX := DELETE: TRACK MICROLIB2 SYSTEM FLUX ;")
+    lines += ["ARCH := SNAP ;", 'ECHO "IRENA-TRUNC-ARCHIVE-COMPLETE" ;', "END: ;", 'QUIT "LIST" .', ""]
+    deck = isn.OUT / "combine_trunc.x2m"
+    deck.write_text("\n".join(lines))
+    with deck.open("rb") as stdin, (isn.OUT / "combine_trunc.log").open("wb") as log:
+        print("combine exit", subprocess.run([str(isn.DRAGON)], cwd=isn.OUT, stdin=stdin, stdout=log, stderr=subprocess.STDOUT).returncode)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("step", choices=("prepare", "run"))
+    ap.add_argument("step", choices=("prepare", "run", "combine"))
     ap.add_argument("kind", nargs="?")
     a = ap.parse_args()
+    if a.step == "combine":
+        return combine()
     kinds = KINDS if a.step == "prepare" else (a.kind,)
     for kind in kinds:
         w = isn.OUT / f"snap_{kind}"
