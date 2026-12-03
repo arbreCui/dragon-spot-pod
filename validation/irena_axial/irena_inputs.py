@@ -98,7 +98,8 @@ def cmd_wall(a):
     import d4a_wall_coupled as wc
     import d4a_wall_gradient_model as wgm
     t0 = time.time()
-    mg = im.IrenaMG(a.macro, a.tracks, basis=a.basis, load_tracks=False)
+    full = a.basis == "full"                       # full-rank chain (the reference's own factor)
+    mg = im.IrenaMG(a.macro, a.tracks, basis=None if full else a.basis, load_tracks=False)
     data = mg.base
     wpos = data.angle_weight[data.mu > 0]
     flux, ks = snapshot_flux(a.snap)
@@ -109,7 +110,7 @@ def cmd_wall(a):
         node = np.array([int(np.argmin(abs(mu - abs(v)))) for v in data.mu])
         j_true = np.array([float(np.sum(data.angle_weight * np.abs(data.mu) * jt[g][node])) for g in range(NG)])
         psi0 = np.stack([phi[g] * (a0[g].mean() / (mg.area @ phi[g] / mg.area.sum())) for g in range(NG)])
-        C[z], d = wc.chain_coupled(lambda g, z=z: mg.action(g)[z], sig, psi0, s1, j_true, data, basis=mg.basis)
+        C[z], d = wc.chain_coupled(lambda g, z=z: mg.action(g)[z], sig, psi0, s1, j_true, data, basis=None if full else mg.basis)
         info[z] = dict(last_dC=d, no_root=int(np.isnan(C[z]).sum()), seconds=time.time() - t0)
         print(f"zone {z + 1} done {time.time() - t0:.0f}s", flush=True)
     out = Path(a.out)

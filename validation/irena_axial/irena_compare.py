@@ -73,7 +73,8 @@ def compare(ce, pins, label, k, layer, region_layer, dz, area):
     f = int(round(dz / CE_DZ))
     ce_layer = np.array(ce["layer_nufission_share"]).reshape(-1, f).sum(axis=1)
     ce_sd = np.sqrt((np.array(ce["layer_share_sd"]) ** 2).reshape(-1, f).sum(axis=1))
-    fuel = ce_layer > 0
+    _, snap0, _, _ = im.layering(dz)
+    fuel = snap0 != 2                                              # no plenum layers (both sides ~0 there)
     rel = np.where(fuel, layer / np.where(fuel, ce_layer, 1) - 1, np.nan)
     _, snap, axial, _ = im.layering(dz)
     zone = {n: float(layer[axial == i].sum()) for i, (n, *_r) in enumerate(im.ZONES)}

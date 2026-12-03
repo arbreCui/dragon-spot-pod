@@ -176,8 +176,8 @@ class IrenaMG:
         self.base = replace(base0, zones=self.snap, height=self.height, source=z3, total=np.zeros((NR, nz)),
                             self_scatter=z3, basis=self.basis[0], seed_moments=z3,
                             seed_current=np.zeros((NR, nz + 1)), k=1.0)
-        self.wall_factor = None if wall_factor is None else (
-            np.load(wall_factor) if isinstance(wall_factor, (str, Path)) else np.asarray(wall_factor))
+        self.wall_factor = None if wall_factor is None else np.nan_to_num(   # no-root groups keep 1, as in SPOT
+            np.load(wall_factor) if isinstance(wall_factor, (str, Path)) else np.asarray(wall_factor), nan=1.0)
         self.track_dir = Path(track_dir)
         self.tracks = {}
         if load_tracks:
