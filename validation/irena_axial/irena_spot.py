@@ -87,7 +87,7 @@ def fields(label):
     """Region-layer nu-fission production of a SPOT solution (FLUX64 of SPOSTATE, KEYFLX$ANIS of the axial track)."""
     import numpy as np
     from d4a_map9_leakage import _open_xsm, list_handles, read_array
-    work = OUT / f"spot_{label}"
+    work = OUT / f"spot{im.SUFFIX}_{label}"
     res = json.loads((work / "result.json").read_text())
     height, snap, axial, _ = im.layering(res["dz"])
     nz = len(height)
@@ -97,7 +97,7 @@ def fields(label):
         k = res["k"]
         phi = np.stack([np.frombuffer(x.read(o, n), "<f4" if kd == 2 else "<f8")[key[0]].astype(float)
                         for o, n, kd in list_handles(x, x.root, "FLUX", im.NG)])
-    total, scatter, fission, _ = im.read_macro(OUT / "macro/macro.xsm")
+    total, scatter, fission, _ = im.read_macro(OUT / f"macro{im.SUFFIX}/macro.xsm")
     mats = 6 * snap[None, :] + im.d4a_mix2d()[:, None]
     nusig = fission.sum(axis=2)                                       # (M, G) total emission per incident group
     area = None
@@ -125,16 +125,16 @@ def main():
     ap.add_argument("--eps", default="2.0E-6")
     a = ap.parse_args()
     if a.step == "macro":
-        work = OUT / "macro"
+        work = OUT / f"macro{im.SUFFIX}"
         work.mkdir()
-        os.symlink(OUT / "snapshots_padded.xsm", work / "snapshots.xsm")
+        os.symlink(OUT / f"snapshots_padded{im.SUFFIX}.xsm", work / "snapshots.xsm")
         print(dragon(work, MACRO_DECK))
         return
     if a.step == "fields":
         return fields(a.label)
-    work = OUT / f"spot_{a.label}"
+    work = OUT / f"spot{im.SUFFIX}_{a.label}"
     work.mkdir()
-    for name, src in (("snapshots.xsm", OUT / "snapshots_padded.xsm"), ("macro.xsm", OUT / "macro/macro.xsm")):
+    for name, src in (("snapshots.xsm", OUT / f"snapshots_padded{im.SUFFIX}.xsm"), ("macro.xsm", OUT / f"macro{im.SUFFIX}/macro.xsm")):
         os.symlink(src.resolve(strict=True), work / name)
     height, snap, _, _ = im.layering(a.dz)
     mesh = [f"{i * a.dz:.8E}" for i in range(len(height) + 1)]

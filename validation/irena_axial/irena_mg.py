@@ -30,7 +30,15 @@ OUT = ROOT / "validation/artifacts/irena-axial-20261202"
 NG, NR = 370, 132
 ZONES = (("LF", 0.0, 30.0, 1), ("FI", 30.0, 55.0, 0), ("IFP", 55.0, 75.0, 1), ("FS", 75.0, 110.0, 0),
          ("PL", 110.0, 155.0, 2))        # (name, z0, z1, snapshot index: 0 fissile, 1 fertile, 2 plenum)
-HEIGHT = 155.0
+# 2026-12-03: IRENA_LAYOUT=trunc selects the case with the axial structures (6 snapshot zones: 0 fissile, 1 fertile,
+# 2 plenum, 3 lower structure LS, 4 upper structure US, 5 upper neutron shield PNS); default the 5-zone core case.
+LAYOUT = os.environ.get("IRENA_LAYOUT", "core")
+if LAYOUT == "trunc":
+    ZONES = (("LS", 0.0, 30.0, 3), ("LF", 30.0, 60.0, 1), ("FI", 60.0, 85.0, 0), ("IFP", 85.0, 105.0, 1),
+             ("FS", 105.0, 140.0, 0), ("US", 140.0, 147.5, 4), ("PL", 147.5, 187.5, 2), ("PNS", 187.5, 217.5, 5))
+SUFFIX = "" if LAYOUT == "core" else f"_{LAYOUT}"
+NSNAP = max(z[3] for z in ZONES) + 1
+HEIGHT = ZONES[-1][2]
 
 
 def layering(dz, zones=ZONES):
@@ -200,7 +208,7 @@ class IrenaMG:
     def radial_total(self, g):
         """Transport-corrected radial totals per (snapshot zone, region) for the track build."""
         sig = (self.total[:, g].astype(np.float32) - self.tranc[:, g].astype(np.float32)).astype(float)
-        return np.stack([sig[6 * z + self.mix2d] for z in range(3)])
+        return np.stack([sig[6 * z + self.mix2d] for z in range(NSNAP)])
 
     def source(self, g, scatter_moments, fission_moments, k):
         src = np.zeros((3, NR, len(self.height)))

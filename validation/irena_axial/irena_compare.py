@@ -36,6 +36,9 @@ def crosswalk():
 
 def ce_load(d):
     r = json.loads((Path(d) / "result.json").read_text())
+    c = json.loads((Path(d) / "contract.json").read_text())
+    if "mesh_z" in c:
+        r["mesh_z"] = c["mesh_z"]
     pins = json.loads((Path(d) / "pin_map.json").read_text())
     return r, pins
 
@@ -69,19 +72,22 @@ def interface_mask(zc, width=5.0):
 
 
 def compare(ce, pins, label, k, layer, region_layer, dz, area):
-    zc = (np.arange(len(layer)) + 0.5) * dz
+    height, snap, axial, zc_all = im.layering(dz)
+    zone = {n: float(layer[axial == i].sum()) for i, (n, *_r) in enumerate(im.ZONES)}
+    z0, z1 = ce.get("mesh_z", [0.0, im.HEIGHT])                   # CE tally mesh (the fuel column for trunc/full)
+    sel = (zc_all > z0) & (zc_all < z1)
+    zc, layer, snap = zc_all[sel], layer[sel], snap[sel]
+    if region_layer is not None:
+        region_layer = region_layer[:, sel]
     f = int(round(dz / CE_DZ))
     ce_layer = np.array(ce["layer_nufission_share"]).reshape(-1, f).sum(axis=1)
     ce_sd = np.sqrt((np.array(ce["layer_share_sd"]) ** 2).reshape(-1, f).sum(axis=1))
-    _, snap0, _, _ = im.layering(dz)
-    fuel = snap0 != 2                                              # no plenum layers (both sides ~0 there)
+    fuel = (snap == 0) | (snap == 1)
     rel = np.where(fuel, layer / np.where(fuel, ce_layer, 1) - 1, np.nan)
-    _, snap, axial, _ = im.layering(dz)
-    zone = {n: float(layer[axial == i].sum()) for i, (n, *_r) in enumerate(im.ZONES)}
     out = dict(label=label, k=k, rho_pcm=1e5 * (1 / ce["k"] - 1 / k),
-               zone_share_pp={n: 100 * (zone[n] - ce["zone_nufission_share"][n]) for n in zone},
+               zone_share_pp={n: 100 * (zone[n] - ce["zone_nufission_share"].get(n, 0.0)) for n in zone},
                layer_rel_max=float(np.nanmax(abs(rel))), layer_rel_rms=float(np.sqrt(np.nanmean(rel ** 2))),
-               layer_rel_profile=[None if np.isnan(v) else float(v) for v in rel],
+               layer_z=zc.tolist(), layer_rel_profile=[None if np.isnan(v) else float(v) for v in rel],
                ce_layer_rel_sd=[float(s / c) if c > 0 else None for s, c in zip(ce_sd, ce_layer)])
     if region_layer is not None:
         cs = ce_ring_shape(ce, pins, dz)
@@ -112,8 +118,8 @@ def main():
         z = np.load(im.OUT / "eigen" / f"{lab}.npz")
         res["cases"].append(compare(ce, pins, lab, j["k"], np.array(j["layer_nufission_share"]), z["region_layer"], j["dz"], area))
     for lab in a.spot:
-        j = json.loads((im.OUT / f"spot_{lab}" / "fields.json").read_text())
-        z = np.load(im.OUT / f"spot_{lab}" / "fields.npz")
+        j = json.loads((im.OUT / f"spot{im.SUFFIX}_{lab}" / "fields.json").read_text())
+        z = np.load(im.OUT / f"spot{im.SUFFIX}_{lab}" / "fields.npz")
         res["cases"].append(compare(ce, pins, "SPOT " + lab, j["k"], np.array(j["layer_nufission_share"]), z["region_layer"], j["dz"], area))
     text = json.dumps(res, indent=1)
     if a.out:
