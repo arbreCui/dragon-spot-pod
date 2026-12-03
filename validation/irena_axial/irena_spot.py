@@ -22,7 +22,7 @@ sys.path.insert(0, str(HERE))
 import irena_mg as im  # noqa: E402
 
 OUT = im.OUT
-RUNTIME = im.OUT / "runtime_irena/Dragon/Dragon"   # main-line rank-3 runtime, height check relaxed (SPOT1P64_irena.f90)
+RUNTIME = im.OUT / "runtime_irena_nz/Dragon/Dragon"   # main-line rank-3 runtime, any height, any zone count (SPOT1P64_irena.f90)
 WALL_P1 = im.ROOT / "validation/artifacts/d4a-wall-p1-20261121/wall_p1.dat"
 
 MACRO_DECK = """XSM_FILE SNAP :: FILE './snapshots.xsm' ;
