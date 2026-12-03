@@ -85,8 +85,9 @@ def zone_sources(mg, flux, ks):
         s0 = mg.scatter[mats, :, :, 0]                                  # (R, H, G)
         q = np.einsum("rhg,hr->gr", s0, phi)
         fis = mg.fission[mats]                                          # (R, H, G)
-        if fis.any():
-            q += np.einsum("rhg,hr->gr", fis, phi) / ks[z]
+        fsrc = np.einsum("rhg,hr->gr", fis, phi) / ks[z]
+        if fsrc.sum() > 1e-3 * (sig * phi).sum():                       # fuel zones (not the 1e-12 SPOLIB padding)
+            q += fsrc
         else:
             a = mg.area
             deficit = (sig * phi - q) @ a / a.sum()                     # uniform source closing each group balance
