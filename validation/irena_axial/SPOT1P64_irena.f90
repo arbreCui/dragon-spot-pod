@@ -353,7 +353,7 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
     ! operator is per unit volume and identical in every floor); all other checks unchanged.
     ! 2026-12-03 IRENA axial case: any uniform mesh of >= 12 cells (any total height); other checks unchanged.
     if (nreg2d /= 132 .or. nfloor < 12 .or. (nmode < 1 .or. (nmode > nsnap .and. nmode /= nreg2d)) .or. &
-        npq /= 8 .or. nsnap /= 3 .or. nmat /= 18 .or. nsct /= 3 .or. any(ncode /= 1) .or. &
+        npq /= 8 .or. nsnap < 1 .or. nmat /= 6*nsnap .or. nsct /= 3 .or. any(ncode /= 1) .or. &
         any(zcode /= 0.0) .or. any(abs(dble(vol1d)-dble(vol1d(1))) > 1.0d-5)) &
       call XABORT('D4A-WALL-P1: INCOMPATIBLE D4-A SYSTEM.')
     allocate(wall_modes(nmode,nmode),wall_angles(npq,npq))
@@ -502,9 +502,9 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
       call get_environment_variable('SPOT_D4A_RADIAL_ACTION',lambda_path,status=conserve_status)
       if (conserve_status==0) then
         ! 2026-12-01: rank 2 or 3 (rank 3 with the opt-in replacement basis, SPOT_POD_BASIS_FILE)
-        if (npq/=8 .or. (nmode/=2 .and. nmode/=3) .or. nsnap/=3) &
+        if (npq/=8 .or. (nmode/=2 .and. nmode/=3) .or. nsnap<1) &
           call XABORT('SPOT1P: RADIAL ACTION SCOPE (SN8, RANK 2 OR 3, 3 ZONES).')
-        allocate(radial_action(8,nmode,8,nmode,3,370))
+        allocate(radial_action(8,nmode,8,nmode,nsnap,370))   ! 2026-12-03 IRENA: any number of zones
         open(newunit=lambda_unit,file=trim(lambda_path),status='old',action='read',iostat=conserve_status)
         if (conserve_status/=0) call XABORT('SPOT1P: CANNOT OPEN RADIAL ACTION FILE.')
         read(lambda_unit,*,iostat=conserve_status) radial_action
@@ -755,7 +755,7 @@ contains
       read(fpath,*,iostat=stat) wall_scale_uniform
       if (stat /= 0 .or. .not.ieee_is_finite(wall_scale_uniform) .or. wall_scale_uniform <= 0.0d0) &
         call XABORT('D4A-WALL-FACTOR: INVALID SPOT_D4A_WALL_SCALE.')
-      allocate(wall_factor(4,3,370))
+      allocate(wall_factor(4,nsnap,370))
       wall_factor=wall_scale_uniform
       wall_factor_on=.true.
       write(6,'(A,F14.8)') 'D4A-WALL-FACTOR UNIFORM ',wall_scale_uniform
@@ -764,7 +764,7 @@ contains
     if (stat == 0) then
       if (wall_factor_on) call XABORT('D4A-WALL-FACTOR: SET ONLY ONE OF SCALE AND FACTOR FILE.')
       if (npq /= 8) call XABORT('D4A-WALL-FACTOR: SN8 EXPECTED.')
-      allocate(wall_factor(4,3,370))
+      allocate(wall_factor(4,nsnap,370))
       open(newunit=unit,file=trim(fpath),status='old',action='read',iostat=stat)
       if (stat /= 0) call XABORT('D4A-WALL-FACTOR: CANNOT OPEN FILE.')
       read(unit,*,iostat=stat) wall_factor
