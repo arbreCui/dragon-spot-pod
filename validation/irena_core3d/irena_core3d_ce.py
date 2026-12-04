@@ -170,7 +170,7 @@ def extract(out):
         res = {sc: (t.get_values(scores=[sc]).reshape(shape), t.get_values(scores=[sc], value="std_dev").reshape(shape))
                for sc in ("fission", "nu-fission", "kappa-fission", "flux")}
         leak = sp.get_tally(name="end_leakage").get_values(scores=["current"]).ravel()
-        batches = sp.current_batch
+        batches = int(sp.current_batch)
     np.savez(out / "position_layer.npz", **{f"{sc}_mean": v[0] for sc, v in res.items()},
              **{f"{sc}_std": v[1] for sc, v in res.items()})
     kf = res["kappa-fission"][0]
