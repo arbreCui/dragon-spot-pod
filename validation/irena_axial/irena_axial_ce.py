@@ -47,7 +47,7 @@ NLAYER = int(round(HEIGHT / DZ))
 FUEL_C = 750.0
 COARSE_EV = (1e-5, 1.0e3, 1.0e4, 1.0e5, 5.0e5, 1.0e6, 2.0e7)
 LIBRARY = Path(os.environ.get("OPENMC_CROSS_SECTIONS",
-                              "${HOME}/Projects/openmc-workspace/data/endfb-viii.1-hdf5/cross_sections.xml"))
+                              HERE.parents[2].parent / "openmc-workspace/data/endfb-viii.1-hdf5/cross_sections.xml"))
 
 
 def fertile_numbers(base):
