@@ -11,7 +11,16 @@ not an IRENA full core.
 
 **Validation in progress; not a validated production release.**
 
-## Current status (2026-11-26)
+## Main line (2026-12-05)
+
+**Start here: [MAIN_LINE.md](MAIN_LINE.md)** (中文主线说明). It holds the current main line (SPOT rank 3
+{b₁, first-order odd shape, constant} with the conservative projected radial action and the coupled wall
+factor), the results table (D4-A −2.5 pcm vs CE at 96 layers; IRENA single assembly −1 pcm core case, −48 pcm
+with the axial structures), and the step-by-step commands for D4-A and the IRENA single-assembly axial case.
+The IRENA-30 full-core two-step comparison is in progress. A map of current vs historical folders and
+documents is in [SPOT_doc/REPO_MAP_20261205.md](SPOT_doc/REPO_MAP_20261205.md).
+
+## Status as of 2026-11-26 (superseded by MAIN_LINE.md)
 
 - **D4-A:** SPOT (12 axial layers) converges to −149 pcm against CE. About
   +150 pcm of that comes from a non-conservative radial term, which offsets
