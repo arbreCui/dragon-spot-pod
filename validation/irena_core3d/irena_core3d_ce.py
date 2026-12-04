@@ -67,15 +67,20 @@ def clone_with(universe, replace):
     return u
 
 
-def build(execution):
+def build(execution, mode="3d"):
     mats = openmc.Materials.from_xml(SRC2D / "materials.xml")
     byname = {m.name: m for m in mats}
     geom = openmc.Geometry.from_xml(SRC2D / "geometry.xml", mats)
     univ = geom.get_all_universes()
     surf = geom.get_all_surfaces()
     lo, hi = surf[507], surf[508]
-    lo.z0, hi.z0 = 0.0, HEIGHT
-    lo.boundary_type = hi.boundary_type = "vacuum"
+    two_d = mode == "2d-aro"
+    height = 10.0 if two_d else HEIGHT
+    nlayer = 1 if two_d else NLAYER
+    lo.z0, hi.z0 = 0.0, height
+    lo.boundary_type = hi.boundary_type = "reflective" if two_d else "vacuum"
+    stacks = ({"INT": [(0.0, "INT")], "EXT": [(0.0, "EXT")], "CSD": [(0.0, "DSDF")], "DSDF": [(0.0, "DSDF")],
+               "PNL": [(0.0, "PNL")]} if two_d else STACKS)
 
     base = d4.load_audited_base(d4.DEFAULT_BASE)
     fert = fertile_numbers(base)
@@ -95,7 +100,7 @@ def build(execution):
 
     planes = {}
     stack_u = {}
-    for kind, segs in STACKS.items():
+    for kind, segs in stacks.items():
         cells = []
         for i, (z0, rad) in enumerate(segs):
             z1 = segs[i + 1][0] if i + 1 < len(segs) else None
@@ -130,15 +135,17 @@ def build(execution):
     s.run_mode = "eigenvalue"
     s.temperature = {"method": "interpolation", "tolerance": 1000}
     s.particles, s.batches, s.inactive, s.seed = (execution[k] for k in ("particles", "batches", "inactive", "seed"))
-    s.source = openmc.IndependentSource(space=openmc.stats.Box((-60.0, -60.0, 90.0), (60.0, 60.0, 210.0)),
+    s.source = openmc.IndependentSource(space=openmc.stats.Box((-60.0, -60.0, 0.0 if two_d else 90.0),
+                                                                     (60.0, 60.0, height if two_d else 210.0)),
                                         constraints={"fissionable": True})
     ent = openmc.RegularMesh()
-    ent.lower_left, ent.upper_right, ent.dimension = (-80.0, -80.0, 90.0), (80.0, 80.0, 210.0), (16, 16, 24)
+    ent.lower_left, ent.upper_right = (-80.0, -80.0, 0.0 if two_d else 90.0), (80.0, 80.0, height if two_d else 210.0)
+    ent.dimension = (16, 16, 1 if two_d else 24)
     s.entropy_mesh = ent
     s.output = {"tallies": False}
 
     zmesh = openmc.RegularMesh(name="axial")
-    zmesh.lower_left, zmesh.upper_right, zmesh.dimension = (-200.0, -200.0, 0.0), (200.0, 200.0, HEIGHT), (1, 1, NLAYER)
+    zmesh.lower_left, zmesh.upper_right, zmesh.dimension = (-200.0, -200.0, 0.0), (200.0, 200.0, height), (1, 1, nlayer)
     pf, zf = openmc.CellFilter(positions), openmc.MeshFilter(zmesh)
     t1 = openmc.Tally(name="position_layer")
     t1.filters = [pf, zf]
@@ -147,8 +154,8 @@ def build(execution):
     t2.filters = [openmc.SurfaceFilter([lo, hi])]
     t2.scores = ["current"]
     model = openmc.Model(geom, mats, s, openmc.Tallies([t1, t2]))
-    contract = dict(schema="IRENA_CORE3D_CE_V1", source_2d=str(SRC2D), height_cm=HEIGHT, dz_cm=DZ, layers=NLAYER,
-                    stacks={k: [list(x) for x in v] for k, v in STACKS.items()}, rod_bottom_cm=ROD_BOTTOM,
+    contract = dict(schema="IRENA_CORE3D_CE_V1", mode=mode, source_2d=str(SRC2D), height_cm=height, layers=nlayer,
+                    stacks={k: [list(x) for x in v] for k, v in stacks.items()}, rod_bottom_cm=ROD_BOTTOM,
                     positions=[c.name for c in positions], fertile=fert, execution=execution,
                     library=str(mats.cross_sections))
     return model, contract
@@ -159,7 +166,7 @@ def extract(out):
     with openmc.StatePoint(sps[-1]) as sp:
         k = sp.keff
         t = sp.get_tally(name="position_layer")
-        shape = (91, NLAYER)
+        shape = (91, -1)
         res = {sc: (t.get_values(scores=[sc]).reshape(shape), t.get_values(scores=[sc], value="std_dev").reshape(shape))
                for sc in ("fission", "nu-fission", "kappa-fission", "flux")}
         leak = sp.get_tally(name="end_leakage").get_values(scores=["current"]).ravel()
@@ -184,13 +191,14 @@ def main():
     ap.add_argument("--threads", type=int, default=12)
     ap.add_argument("--no-run", action="store_true")
     ap.add_argument("--extract", action="store_true")
+    ap.add_argument("--mode", choices=("3d", "2d-aro"), default="3d")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     if a.extract:
         extract(a.out)
         return
     execution = dict(particles=a.particles, inactive=a.inactive, batches=a.batches, seed=a.seed)
-    model, contract = build(execution)
+    model, contract = build(execution, a.mode)
     model.settings.statepoint = {"batches": sorted(set(range(a.inactive + 50, a.batches + 1, 50)) | {a.batches})}
     model.export_to_model_xml(a.out / "model.xml")
     (a.out / "contract.json").write_text(json.dumps(contract, indent=1) + "\n")

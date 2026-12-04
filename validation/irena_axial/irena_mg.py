@@ -36,6 +36,13 @@ LAYOUT = os.environ.get("IRENA_LAYOUT", "core")
 if LAYOUT == "trunc":
     ZONES = (("LS", 0.0, 30.0, 3), ("LF", 30.0, 60.0, 1), ("FI", 60.0, 85.0, 0), ("IFP", 85.0, 105.0, 1),
              ("FS", 105.0, 140.0, 0), ("US", 140.0, 147.5, 4), ("PL", 147.5, 187.5, 2), ("PNS", 187.5, 217.5, 5))
+# 2026-12-05: IRENA-30 3-D core columns (IGE-407 Fig. 50, z from the bellow bottom, 245 cm, vacuum ends); same
+# three snapshot kinds, the fissile one from the core fuel (snapshots_padded_c3int / _c3ext.xsm).
+elif LAYOUT == "c3int":
+    ZONES = (("PLB", 0.0, 90.0, 2), ("LF", 90.0, 120.0, 1), ("FI", 120.0, 145.0, 0), ("IFP", 145.0, 165.0, 1),
+             ("FS", 165.0, 200.0, 0), ("PL", 200.0, 245.0, 2))
+elif LAYOUT == "c3ext":
+    ZONES = (("PLB", 0.0, 90.0, 2), ("LF", 90.0, 120.0, 1), ("FE", 120.0, 210.0, 0), ("PL", 210.0, 245.0, 2))
 SUFFIX = "" if LAYOUT == "core" else f"_{LAYOUT}"
 NSNAP = max(z[3] for z in ZONES) + 1
 HEIGHT = ZONES[-1][2]
