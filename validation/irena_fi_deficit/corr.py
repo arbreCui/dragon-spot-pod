@@ -46,6 +46,10 @@ def corrected_conventional(parts=None):
             sc[0] = np.clip(sc[0], 0, None)
         if "nusf" in parts and m.fissionable:
             nf[:NHI] = np.clip(nf[:NHI] + d["nusf"], 0, None)
+        eps = float(os.environ.get("FI_TR_EPS", "0"))     # test: lower Sigma_tr by eps (axial streaming proxy)
+        if eps:
+            tr = tot - sc[1].sum(1)
+            sc[1][np.arange(NHI), np.arange(NHI)] += eps * tr[:NHI]
         res.append(dataclasses.replace(m, total=tot, scatter_matrix=sc, nu_fission=nf,
                                        fission=nf / 2.9 if m.fissionable else m.fission,
                                        absorption=np.clip(tot - sc[0].sum(1), 0, None)))
