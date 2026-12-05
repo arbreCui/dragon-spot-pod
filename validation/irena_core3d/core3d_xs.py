@@ -37,6 +37,11 @@ E33 = np.array([1.96403000E+07, 9.99998700E+06, 6.06529900E+06, 3.67879000E+06, 
                 9.16607590E+01, 6.79039612E+01, 4.01689491E+01, 2.26032600E+01, 1.37095699E+01, 8.31527615E+00,
                 4.00000000E+00, 5.39989471E-01, 9.99979526E-02, 1.10002700E-04])
 NU_FOR_NFTOT = 2.9
+BAD_LOG = []
+# Below 67.9 eV (coarse groups 26-33, index >= 25) the rank-3 SPOT flux oscillates layer to layer (region-summed
+# fine-group fluxes change sign, layer XS off by up to 30x).  The flux there is negligible in this fast core, so
+# these groups always take the conventional rows.
+LOW_GROUP = 25
 SNAP_OF = {"PLEN": 2, "FERT": 1, "FIS_INT": 0, "FIS_EXT": 0}
 
 
@@ -81,6 +86,8 @@ def homogenize(name, w, mats, data, fallback=None, bad_ratio=0.01):
     neg_c = np.clip(-wg, 0, None) @ C
     pos_c = np.clip(wg, 0, None) @ C
     bad = (phi_c <= 0) | (neg_c > bad_ratio * pos_c)
+    if fallback is not None:
+        bad = bad | (np.arange(nc) >= LOW_GROUP)      # SPOT weighting only above 67.9 eV (see LOW_GROUP)
     if bad.any() and fallback is None:
         raise ValueError(f"{name}: non-positive coarse flux in groups {np.where(bad)[0].tolist()}")
     phi_c = np.where(bad, 1.0, phi_c)
@@ -94,6 +101,10 @@ def homogenize(name, w, mats, data, fallback=None, bad_ratio=0.01):
     prod_to = np.clip(prod[~bad[cmap]].sum(axis=0), 0, None)
     fiss = bool(prod.sum() > 0)
     chi = (prod_to @ C) / prod_to.sum() if fiss else np.zeros(nc)
+    bad = bad | (tot <= 0) | (scat[0].sum(axis=1) < 0) | (nusf < 0)
+    if bad.any() and fallback is None:
+        raise ValueError(f"{name}: unusable coarse groups {np.where(bad)[0].tolist()}")
+    BAD_LOG.append((name, np.where(bad)[0].tolist()))
     if bad.any():
         tot[bad] = fallback.total[bad]
         scat[:, bad, :] = fallback.scatter_matrix[:, bad, :]
