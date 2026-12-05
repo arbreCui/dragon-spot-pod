@@ -75,8 +75,11 @@ def mixture_set(name):
         mixes = nf + fuel
         num = {"FIS_INT": 4, "FIS_EXT": 5, "FERT": 4, "PLEN": 2}       # timing test only
         cols = {k: [(num[n], z0, z1) for n, z0, z1 in v] for k, v in COLUMN.items()}
-    elif name == "conv":
+    elif name in ("conv", "convce"):
         from core3d_xs import conventional
+        if name == "convce":          # 2026-12-06 FI-deficit study: conventional + CE-DRAGON delta
+            sys.path.insert(0, str(HERE.parent / "irena_fi_deficit"))
+            from corr import corrected_conventional as conventional
         fuel = conventional()
         mixes = nf + fuel
         num = {m.name: i + 1 for i, m in enumerate(mixes)}
@@ -233,7 +236,7 @@ def run(a):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("step", choices=("run",))
-    ap.add_argument("set", choices=("group", "conv", "spot"))
+    ap.add_argument("set", choices=("group", "conv", "convce", "spot"))
     ap.add_argument("outdir", type=Path)
     ap.add_argument("--dz", type=float, default=2.5)
     ap.add_argument("--sn", type=int, default=8)
