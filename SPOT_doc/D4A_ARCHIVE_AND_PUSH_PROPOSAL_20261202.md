@@ -5,7 +5,7 @@ are at the end. Nothing in this proposal touches code (.py/.f90/.f/.c/.cpp/.sh/.
 
 ## 1. Delete regenerable D4-A data
 
-The exact file list is `SPOT_doc/D4A_ARCHIVE_CANDIDATES_20261202.txt` (paths relative to `validation/artifacts/`,
+The exact file list is `SPOT_doc/cleanup_records/D4A_ARCHIVE_CANDIDATES_20261202.txt` (paths relative to `validation/artifacts/`,
 all git-ignored, no code files). Kept, i.e. not in the list: every result JSON, log and deck; the final eigen
 states (full-rank 96 coupled and per-group, rank-3 96/192, rank-2 coupled and per-group); the converged frozen-source
 fields used in the write-ups; the 370-group C = 1 start field and coupled-factor field; the rank-3 main-line
@@ -46,25 +46,25 @@ Path cleaning (in a separate clone, `git filter-repo --refs <base>..spot-main`),
 - `${TMPDIR}/` → `${TMPDIR}/` (mktemp and work paths in older messages).
 Authors through the existing mailmap: the two local host-name author e-mails → `arbreCui <arbreCui@users.noreply.github.com>`.
 Excluded from the public push (as for the previous push): `SPOT_doc/STORAGE_AUDIT_*`, `SPOT_doc/STORAGE_CLEANUP_*`,
-`SPOT_doc/CLEANUP_*`, `SPOT_doc/CODEX_FOLDERS_*` and `SPOT_doc/D4A_ARCHIVE_CANDIDATES_20261202.txt` (local
-folder/backup listings).
+`SPOT_doc/CLEANUP_*`, `SPOT_doc/CODEX_FOLDERS_*` and `SPOT_doc/cleanup_records/D4A_ARCHIVE_CANDIDATES_20261202.txt` (local
+folder/backup listings). Since 2026-12-06 these records live in `SPOT_doc/cleanup_records/`; exclude that whole folder.
 Checks before pushing: no user-home or temporary-directory path, host name or unapproved e-mail in `git log -p` of the rewritten range; key scripts
 import; the previous public history is unchanged (fast-forward push, no force).
 
 ## Proposed approval sentences (for J to type, verbatim or edited)
 
 Deletion (group A only):
-> 批准永久删除 SPOT_doc/D4A_ARCHIVE_CANDIDATES_20261202.txt 中 A1—A6 组列出的可再生成数据（约 9.8 GB），只删非代码文件
+> 批准永久删除 SPOT_doc/cleanup_records/D4A_ARCHIVE_CANDIDATES_20261202.txt 中 A1—A6 组列出的可再生成数据（约 9.8 GB），只删非代码文件
 
 Deletion including the optional group B:
-> 批准永久删除 SPOT_doc/D4A_ARCHIVE_CANDIDATES_20261202.txt 中 A1—A6 组和 B 组列出的可再生成数据（约 14.2 GB），只删非代码文件
+> 批准永久删除 SPOT_doc/cleanup_records/D4A_ARCHIVE_CANDIDATES_20261202.txt 中 A1—A6 组和 B 组列出的可再生成数据（约 14.2 GB），只删非代码文件
 
 Push:
 > 准推送 spot-main 到公开仓库 arbreCui/dragon-spot-pod，按 SPOT_doc/D4A_ARCHIVE_AND_PUSH_PROPOSAL_20261202.md 第 2 节的路径清理规则，不推送其中列出的排除文件
 
 ## Done (2026-12-02)
 
-- Deletion: group A only, per J's approval of 2026-12-01 23:48 UTC; record in `SPOT_doc/D4A_CLEANUP_DONE_20261202.md`.
+- Deletion: group A only, per J's approval of 2026-12-01 23:48 UTC; record in `SPOT_doc/cleanup_records/D4A_CLEANUP_DONE_20261202.md`.
 - Push: J's approval of 2026-12-01 23:48 UTC (and of the git-filter-repo reinstall, 2026-12-02 03:23 UTC).
   `arbreCui/dragon-spot-pod` `spot-main` fast-forwarded `3dcfcfa8 → 0f584222` (67 commits; `main` unchanged).
   Built in a separate clone: path rewrite of the commits after `2ea5555b` (existing rules plus `${SPOT_SCRATCH}`,

@@ -16,7 +16,7 @@ import openmc
 from d4a_map9_leakage import CE, FINAL, MAP, _open_xsm, manifest_hash, read_array
 
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]  # moved to history/ on 2026-12-06; siblings stay in d4_reference
 HEADER = HERE / "d4a_3d_geometry.hpp"
 DRIVER = """#include "d4a_3d_geometry.hpp"
 #include <iomanip>

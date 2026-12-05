@@ -155,7 +155,7 @@ The separately authorized early CE production finished in 111.22 seconds.
 Its CE-only replay now passes after an approved, exact-build compatibility
 fix for absent statepoint Git metadata: `k_CE=1.3030848883933903`, uncertainty
 `19.5504 pcm`. No transport retry occurred. This is not yet a SPOT--CE
-comparison PASS; see [the CE result and replay record](validation/d4_reference/d4a_ce_production_result_20260923.md).
+comparison PASS; see [the CE result and replay record](validation/d4_reference/history/d4a_ce_production_result_20260923.md).
 There is an important provisional accuracy risk: map 8's nonconverged
 `k=1.2721230284653975` is about `-1867.78 pcm` in reactivity relative to that
 reference, whereas its latest rho increment is about `0.105 pcm`.
@@ -171,7 +171,7 @@ The read-only pin-rate path has also been exercised against the real CE
 result: all 651 pin/floor fractions align, with a provisional maximum
 relative difference of 1.8599% and relative RMS of 0.8752%. This is map 8,
 not a fixed point, and includes CE sampling noise; it is not a pin-accuracy
-PASS. See [the pin diagnostic](validation/d4_reference/d4a_pin_diagnostic_result.md).
+PASS. See [the pin diagnostic](validation/d4_reference/history/d4a_pin_diagnostic_result.md).
 
 The shortest reproducible corrected-material build, bootstrap, Picard-map,
 and packaging path is the

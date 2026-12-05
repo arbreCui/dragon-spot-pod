@@ -3,13 +3,13 @@ from pathlib import Path
 import sys
 import unittest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
 from prepare_d4a_material_candidate import candidate_procedure, material_deck, tree_digest
 
 
 class PreparationTest(unittest.TestCase):
     def test_original_physics_and_mo_route(self):
-        original = (Path(__file__).resolve().parents[2]/'data/SpotD4Tone.c2m').read_text()
+        original = (Path(__file__).resolve().parents[3]/'data/SpotD4Tone.c2m').read_text()
         candidate, route = candidate_procedure(original)
         self.assertEqual(len(route), 59)
         self.assertEqual(sum(r['library'] == 'DLIB8R1_370' for r in route), 14)

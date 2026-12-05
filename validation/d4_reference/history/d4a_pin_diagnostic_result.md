@@ -83,9 +83,9 @@ bounded() { python3 -c 'import subprocess,sys; subprocess.run(sys.argv[1:],check
     closed_axial.xsm initial_axial_track.xsm initial_axial_macrolib.xsm \
     "$OUT/region_rates.csv" > "$OUT/region_export.log"
 )
-bounded "$PY" "$R/validation/d4_reference/build_d4a_pin_crosswalk.py" \
+bounded "$PY" "$R/validation/d4_reference/history/build_d4a_pin_crosswalk.py" \
   --geometry-export "$OUT/saved_geometry.txt" --output-dir "$OUT"
-bounded python3 "$R/validation/d4_reference/expand_d4a_pin_rates.py" \
+bounded python3 "$R/validation/d4_reference/history/expand_d4a_pin_rates.py" \
   "$OUT/pin_crosswalk.csv" "$OUT/region_rates.csv" "$OUT/pin_rates.csv" \
   > "$OUT/conservation.json"
 (cd "$MAP" && shasum -a 256 -c result.sha256)
@@ -102,9 +102,9 @@ reference, 11 invalid-input cases and overwrite refusal; 3 expansion tests
 
 ```sh
 python3 validation/iterative/test_d4a_region_rates.py
-"$PY" validation/d4_reference/test_d4a_pin_crosswalk.py \
+"$PY" validation/d4_reference/history/test_d4a_pin_crosswalk.py \
   --geometry-export "$OUT/saved_geometry.txt" -v
-python3 validation/d4_reference/test_expand_d4a_pin_rates.py
+python3 validation/d4_reference/history/test_expand_d4a_pin_rates.py
 ```
 
 ## Independent clean-source replay and comparison readiness
@@ -120,7 +120,7 @@ hashes above; the source archive's 2016 tracked files remained unchanged.
 The replay is in `/private/tmp/d4a-pin-clean-af24a1d.hb4Z1B`, with
 `build.log` and `replay_verification.log`. Its observation of a changed main
 Dragon hash exposed the independent main-runner build incident recorded in
-[the handoff](../iterative/d4a_final_validation_handoff.md); it neither
+[the handoff](../../iterative/d4a_final_validation_handoff.md); it neither
 compiled nor executed that binary.
 
 The minimal dependency closure is now also the ordinary Makefile rule,

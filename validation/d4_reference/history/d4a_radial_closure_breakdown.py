@@ -20,7 +20,7 @@ import sys
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
 from d4a_map9_leakage import ART, NG  # noqa: E402
 from d4a_multigroup_directional import WORK, Multigroup  # noqa: E402
 from d4a_wall_p1_p0_balance import radial_response  # noqa: E402

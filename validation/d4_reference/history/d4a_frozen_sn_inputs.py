@@ -12,7 +12,7 @@ import sys
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "validation/axial_material"))
 from qualified_snapshot_ingestion import list_handles
 from snapshot_control_preflight import _open_xsm

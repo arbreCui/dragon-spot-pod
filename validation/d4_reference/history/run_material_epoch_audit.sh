@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
 CANONICAL_DRAGON="$ROOT/bin/Darwin_arm64/Dragon"
 DRAGON_BIN=${DRAGON_BIN:-"$CANONICAL_DRAGON"}
 PYTHON=${OPENMC_PYTHON:-python3}
@@ -26,7 +26,7 @@ test "$(sha256sum "$ROOT/data/rnr_0burn_spot_proc/rnr_interpol.c2m" | awk '{prin
   255ddfc61a61026e0f36aefe5ad4cee0b41871fdbd25e2b77c540bd9bccb8ed2 ||
   fail "rnr_interpol.c2m is not the reviewed physical version"
 
-cp "$ROOT/validation/d4_reference/d4a_material_density_audit.x2m" "$WORK/audit.x2m"
+cp "$ROOT/validation/d4_reference/history/d4a_material_density_audit.x2m" "$WORK/audit.x2m"
 ln -s "$ROOT/data/rnr_0burn_spot_proc/rnr_cc.c2m" "$WORK/rnr_cc.c2m"
 ln -s "$ROOT/data/rnr_0burn_spot_proc/rnr_interpol.c2m" "$WORK/rnr_interpol.c2m"
 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$ROOT/validation/iterative" \
@@ -36,7 +36,7 @@ OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$ROOT/validation/iterati
     fail "density-only Dragon execution failed (10-second hard cap)"
   }
 PYTHONDONTWRITEBYTECODE=1 "$PYTHON" \
-  "$ROOT/validation/d4_reference/compare_d4a_material_density.py" "$WORK/audit.log" ||
+  "$ROOT/validation/d4_reference/history/compare_d4a_material_density.py" "$WORK/audit.log" ||
   fail "density inventory, legacy anchors, or CE formula check failed"
 test "$(shasum -a 256 "$DRAGON_BIN" | awk '{print $1}')" = \
   2908cf383be163cb0534847fe7115d42c9deed97684c28abdd9c29f24c6722db ||

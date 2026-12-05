@@ -23,7 +23,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
 import d4a_wall_fewgroup_het as fg  # noqa: E402
 from d4a_group1_directional_exchange import close_white  # noqa: E402
 from d4a_group1_directional_tracks import KERNEL as TRACE_KERNEL  # noqa: E402

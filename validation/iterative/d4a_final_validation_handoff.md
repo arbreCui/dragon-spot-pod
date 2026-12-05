@@ -88,7 +88,7 @@ CONTROL规范化授权hash：
 
 ## 运行前准备记录：三个实际温度材料态入口（2026-10-03，历史）
 
-新增`validation/d4_reference/run_d4a_material_candidate.py`和只读检查器
+新增`validation/d4_reference/history/run_d4a_material_candidate.py`和只读检查器
 `check_d4a_material_candidate.py`，复用现有进程组监督/封存工具；默认不运行。
 仅拟顺序执行650/750/850°C三个原设置材料态，不再合库或加工核数据。
 各态复制已核验的私有候选和原生产库到独立目录，原生产库不作运行写入目标。
@@ -180,7 +180,7 @@ CONTROL中规范化JSON授权hash为
 
 ## 运行前准备记录：私有合库/格式往返入口（2026-10-03，历史）
 
-`validation/d4_reference/run_d4a_material_candidate_library.py`已复用现有监督器
+`validation/d4_reference/history/run_d4a_material_candidate_library.py`已复用现有监督器
 和进程组清理，准备**28次纯DRAGR拼接 + 2次Dragon格式导入/独立重开导出**。
 DRAGR五个核数据输入单元均为0，不做PENDF/GROUPR或截面再加工；只合28份
 参照，Mo不合入候选。按核素分别导出全部子树，以避免整库ASCII双解析的
@@ -216,7 +216,7 @@ CONTROL/REVIEW同名加后缀，均尚未创建。启动前再核对磁盘；当
 
 ## 输入准备记录：实际温度参照接入（2026-10-03）
 
-`validation/d4_reference/prepare_d4a_material_candidate.py`完成一次27.397秒
+`validation/d4_reference/history/prepare_d4a_material_candidate.py`完成一次27.397秒
 静态准备；28份已独立验收的参照用双解析器读取，371个能群边界的REAL32
 位像均与三个原材料态相同，65个所需温度组合均精确命中表节点（原NOTX=3
 权重为单一1）。54项实际读取的来源身份前后未变。四项短测试通过，包含
@@ -292,7 +292,7 @@ Pu241/Pu242/U235/U238分别1997/1397/2012/2012条；新增12个实际温度组�
 不重算已通过的16种及Am241/Pu238/Pu239/Pu240四种参照。启动前1173项
 输入身份复查通过，磁盘约103GiB空闲；未删除文件、未改变任何物理参数。
 
-驱动`validation/d4_reference/run_final_four_fuel_temperatures.py`，WORK为
+驱动`validation/d4_reference/history/run_final_four_fuel_temperatures.py`，WORK为
 `validation/artifacts/d4a-final-four-fuel-temperature-run-20261002`，CONTROL/
 REVIEW同名追加后缀。控制器真实起点为UTC `2026-10-02T13:05:50.005042+00:00`
 （北京时间10月2日21:05:50.005042）；原生/初验截止10月3日02:55:50.005042，
@@ -341,7 +341,7 @@ Pu241仅补扩温度6阶段；其余各11阶段。已复核的四种燃料和更
 三项图负测通过：缺阶段、错误高遍父库、缓存缺失身份均拒绝；高遍只接本案
 对应低遍，不接回旧缺陷生产库。未改原五温度、18稀释点、P0/P1或阈值。
 
-新入口`validation/d4_reference/run_final_four_fuel_temperatures.py`复用已有
+新入口`validation/d4_reference/history/run_final_four_fuel_temperatures.py`复用已有
 一次性监督器，只调整本案范围、缓存对象和预算；1173项入口预检通过。
 五项测试共33.684秒通过，含39阶段合成调度、5缓存不重算、首错无重试、
 八类无效授权拒绝，以及将Pu241四份已有GENDF/DRAGLIB复制到临时布局的
@@ -565,7 +565,7 @@ Am241的5个已完成阶段。35个新控制阶段只属于其余7种，48个扩
 准备目录`validation/artifacts/d4a-remaining-fuel-temperature-prepared-20261001`，
 清单hash `fe53976ce30fcb1da9dc9618a4694ba27192b20e2d43c872aed561bd02447249`。
 静态准备5.753秒、562项身份核验通过；6项图/复用负测3.968秒通过。
-入口`validation/d4_reference/run_remaining_fuel_temperatures.py`复用原限时
+入口`validation/d4_reference/history/run_remaining_fuel_temperatures.py`复用原限时
 监督和数值检查，不增物理算法；4项授权/合成调度测试1.916秒通过，包含
 模拟83阶段、5缓存不重算、首错即停和8类无效授权拒绝。合成测试不是物理证据。
 入口只读预检567项身份通过；未来WORK/CONTROL/REVIEW均未创建。
@@ -640,7 +640,7 @@ REVIEW清单hash `a34f33befde7386cb4e4fcf4bc0c9700459b3fd7a6d16f8df2151a3a5e4fe1
 在独立目录复制既有候选46份源/构建输入，仅增加一行
 `if (mfd.eq.8.and.mtd.eq.51) nz=nsigz`；原mfd=6修补、积分器和压缩均不改。
 原积分器已有逐稀释点的通量、截面与反应率循环；本次补的是入口维数选择，
-不是经验修正系数。增量补丁`validation/d4_reference/mt51_mf6_candidate.patch`。
+不是经验修正系数。增量补丁`validation/d4_reference/history/mt51_mf6_candidate.patch`。
 
 5项短测试5.837秒通过：编译提取自真实源码的选择段，遍历129600种组合，
 仅内部mfd=8/MT51的NZ改变、全部其他组合不变；9份原评价分支核对；原失败
@@ -834,7 +834,7 @@ PENDF建立同一修正版的五点对照，并对照旧GENDF追溯MT51变化，
 本次普查的源文件/清单复核通过，原XSM与Dragon未改；证据目录
 `d4a-remaining-temperature-scope-20261001`，清单自身hash：
 `4ef73af448e7dfd5f01123a92f73c390d8bac7609acc5324aabcb3447f118731`。
-详见[两类对照与下一批范围](../d4_reference/light_nuclide_actual_temperature_plan.md)。
+详见[两类对照与下一批范围](../d4_reference/history/light_nuclide_actual_temperature_plan.md)。
 
 ## 已完成：三核素直接温度参照，独立复核通过（2026-10-01 02:25）
 
@@ -858,7 +858,7 @@ Na23/O16/He4的8个实际温度节点全370群P0均非负；全部23个新旧节
 下一步先按实际成本整理剩余24种核素的直接温度处理，并确认其原控制数据
 是否受既有MT51修正影响，再确定新预算；补齐后统一做完整材料验证。
 不自动进入新加工/TONE/Picard/CE，不把局部无负项当作完整物理/精度通过。
-详见[三核素完成结果](../d4_reference/light_nuclide_actual_temperature_plan.md)。
+详见[三核素完成结果](../d4_reference/history/light_nuclide_actual_temperature_plan.md)。
 
 ## 历史：三核素单次600秒参照获批启动（2026-10-01，已结束）
 
@@ -919,8 +919,8 @@ prepared.sha256自身hash
 预算依然未获新授权；本次只读分析没有启动任何新NJOY/Dragon计算。
 
 SPOD原CLOSED/9迭代MET不变；约−1095.56 pcm精度偏差仍未通过。详见
-[三核素短实验](../d4_reference/light_nuclide_actual_temperature_plan.md)及
-[材料结果与精确分解](../d4_reference/actual_temperature_material_result.md)。
+[三核素短实验](../d4_reference/history/light_nuclide_actual_temperature_plan.md)及
+[材料结果与精确分解](../d4_reference/history/actual_temperature_material_result.md)。
 
 ## 历史：剩余负P0机制与10个高能标量差异已精确复现（2026-09-30 04:26）
 
@@ -948,7 +948,7 @@ G25–281的宏观标量。原温度节点的未截标量经密度混合，逐�
 目前不得启动新加工/TONE/Picard/CE，不新增经验参数、不替换全局插值规则。
 完整SPOD精度仍未通过；迭代MET、数据局部修正和最终精度必须分开报告。
 
-详见[材料验证结果及后续来源核对](../d4_reference/actual_temperature_material_result.md)。
+详见[材料验证结果及后续来源核对](../d4_reference/history/actual_temperature_material_result.md)。
 
 ## 历史：实际温度Fe56材料验证完成；其余核素负P0已定位（2026-09-30 04:17）
 
@@ -974,7 +974,7 @@ G25–281的宏观标量。原温度节点的未截标量经密度混合，逐�
 声明具体范围和预算；当前授权不包含后续新原生计算。不能把Fe56局部
 问题解决说成完整SPOD精度通过，也不能把已有CLOSED/9 MET当作CE通过。
 
-证据、清单与结论见[本轮材料验证结果](../d4_reference/actual_temperature_material_result.md)。
+证据、清单与结论见[本轮材料验证结果](../d4_reference/history/actual_temperature_material_result.md)。
 
 ## 历史：上次材料尝试提前失败，未在旧授权下重试（2026-09-30 03:17）
 
@@ -990,7 +990,7 @@ G25–281的宏观标量。原温度节点的未截标量经密度混合，逐�
 原哈希检查不放宽。物理与材料甲板不变；3项短测试、静态预检和准备清单通过。
 没有新原生执行。下一次总600秒/120秒后验仍须单独批准，必须用新运行目录，
 驱动PREP及清单哈希指向新准备件；不续跑失败目录，不进入Picard/CE。
-详情见[本次失败与最小修正](../d4_reference/actual_temperature_material_attempt.md)。
+详情见[本次失败与最小修正](../d4_reference/history/actual_temperature_material_attempt.md)。
 
 ## 历史推进状态：曾受阻于600秒材料验证授权（2026-09-30，已获批执行）
 
@@ -1034,7 +1034,7 @@ PENDF/GROUPR/DRAGR均正常结束；原五温度及全局不变量645条记录�
 其他核素、材料设置不变，单独做一次材料态，保存完整MICROLIB。
 建议总600秒含检查、预留120秒后验、不重试；**尚未获批或启动**。
 本轮没有TONE、输运、Picard、CE、生产库替换或新k；完整SPOD精度未通过。
-结果和冻结清单见[实际温度结果](../d4_reference/actual_temperature_reference_result.md)。
+结果和冻结清单见[实际温度结果](../d4_reference/history/actual_temperature_reference_result.md)。
 
 ## 历史执行状态：曾受阻于新600秒授权（2026-09-29，现已解除）
 
@@ -1064,7 +1064,7 @@ DRAGR逐字节未变，其他数值设置不变。原BROADR明确从0 K分别展
 墙钟秒；不是7温度耗时保证。范围仅Fe56核数据温度参照，无TONE、输运、
 Picard、CE、整库生成或生产替换。新温度精度比较先限于已证明温度单独作用
 的无限稀释G282–370，不把它冒充全部核素/完整材料/最终k精度验收。
-方案见[实际温度参照](../d4_reference/actual_temperature_reference_plan.md)。
+方案见[实际温度参照](../d4_reference/history/actual_temperature_reference_plan.md)。
 当前只是准备，未执行任何新原生计算；上一900秒授权不能挪用到这项新实验。
 
 ## 保存态舍入诊断：不能以“约1.5 ULP”直接关闭差异（2026-09-29）
@@ -1153,7 +1153,7 @@ build或material目录，未编译/链接/运行。新的900秒批准仍缺席�
 唯一Dragon属于dragon侧另一任务，不是本项目的等待对象。
 
 无需再增加准备层或重复审计；当前目标标记`blocked`，等待用户明确批准
-[单次900秒私有材料对照](../d4_reference/linear_temperature_material_plan.md)。
+[单次900秒私有材料对照](../d4_reference/history/linear_temperature_material_plan.md)。
 自动目标续接不构成批准。此次预算包含私有编译/链接、一个材料态和后验，
 不重试、不进入输运/Picard/CE；对照不能直接作为生产放行。
 完整交付目标保持不变且未完成：CLOSED/9迭代已MET，CE精度仍FAIL。
@@ -1178,14 +1178,14 @@ P0全非负，但带符号权重组合后产生保存态中的负值。
 插值精度及D4的CE差异仍未解决，不因非负性成立就宣布物理验证通过。
 
 证据：`validation/artifacts/d4a-fe56-temperature-interpolation-audit-20260929/analysis.json`；
-详细数值见[Fe56候选结果](../d4_reference/fe56_mt51_candidate_result.md#温度插值根因只读逐位复现)。
+详细数值见[Fe56候选结果](../d4_reference/history/fe56_mt51_candidate_result.md#温度插值根因只读逐位复现)。
 下面“下一步追查负P0”的文字是这项审计之前的历史状态。
 
 最小对照现已静态准备：
-`validation/d4_reference/libdra_linear_temperature_candidate.patch`仅把私有LIBDRA
+`validation/d4_reference/history/libdra_linear_temperature_candidate.patch`仅把私有LIBDRA
 的NOTX从3改1，补丁适用性检查通过，生产源文件仍无改动。
 已核对可复用的Ganlib候选、修复版Dragon及原链接依赖；不再重新加工/转换库。
-范围与检查见[单次材料对照方案](../d4_reference/linear_temperature_material_plan.md)。
+范围与检查见[单次材料对照方案](../d4_reference/history/linear_temperature_material_plan.md)。
 新建议预算为一次总900秒（含私有编译/链接、一个材料态和后验；预留120秒后验），
 不重试、不启动输运/Picard/CE。**尚未取得这个新实验的批准，未编译或运行。**
 原材料尝试已结束；现存Dragon PID4915经命令/父子关系核实属于dragon侧另一任务，
@@ -1284,7 +1284,7 @@ Ganlib头，再要求全部646条记录无损往返，不能只用NJOY内循环�
 温度/背景截面离线重放，12行×370个散射元素数值完全一致，48个标量位型一致。
 差异在部分原库有限稀释节点上已出现，随后LIBDRB将标量SIGS截到TOTAL、矩阵保留。
 未改截面/物理，无输运/TONE/CE重跑、无编译；6项短检查通过。详见
-[同源散射数据审计](../d4_reference/d4a_scattering_data_audit.md)。
+[同源散射数据审计](../d4_reference/history/d4a_scattering_data_audit.md)。
 新审计24项封存清单逐项通过，result.sha256的hash为
 eb3dd8a0a26a1f278d8f1ec4117d2adb7253b72343f618081aefd710857bd0cc；
 证据目录为`validation/artifacts/d4a-fe56-library-path-audit-20260929`。
@@ -1308,7 +1308,7 @@ eb3dd8a0a26a1f278d8f1ec4117d2adb7253b72343f618081aefd710857bd0cc；
 触发标量截断，最大矩阵-标量差从1.0303e-2降至2.3630e-7 barn；并非新TONE解。
 控制器在收尾写阶段回执时与comparison.json重名，原FAILED保留，未覆写或重跑。
 另存的独立复核确认四次加工、数据比较和输入身份通过，不声称驱动全绿。
-详见[单次候选对照结果](../d4_reference/fe56_mt51_candidate_result.md)。
+详见[单次候选对照结果](../d4_reference/history/fe56_mt51_candidate_result.md)。
 下一步是另批短预算的候选库D4材料级自屏蔽/宏观散射一致性检查；本次未自动合库、
 替换生产库、做TONE或启动D4/CE。尚无k贡献量化，完整目标未完成。
 后续无求解的全范围复核覆盖每版18,500个主群节点，两个读取器对646条记录一致；
@@ -2135,7 +2135,7 @@ SYS_OUT，进程于 35.99 秒失败，未保存 AX_OUT。该甲板错误归主�
 
 ## 以下为散射缺陷发现前的历史状态
 
-2026-09-23 执行顺序修订：用户明确批准将唯一一次 CE production 提前，与既有 Picard 接续并行。只改变先后顺序，保持冻结的模型、20,000 × 300 批、100 inactive、seed 731942、18 threads、900 秒硬上限；失败不自动重试。该次已正常完成（OpenMC 111.22 秒），产物在 `validation/artifacts/d4a-corrected-ce-production-20260923`。首次审计因 statepoint 缺失 Git 属性而拒绝；用户随后批准限于该封存构建的格式兼容修正，原文件 CE-only 重放现已通过，见 [CE 结果与重放记录](../d4_reference/d4a_ce_production_result_20260923.md)。最终 SPOT–CE 比较仍必须等首个独立验收的 corrected `VALID_MET` 和完整 lineage，并再次复验 CE。已经执行过的 CE production 不得在收敛后再次启动。
+2026-09-23 执行顺序修订：用户明确批准将唯一一次 CE production 提前，与既有 Picard 接续并行。只改变先后顺序，保持冻结的模型、20,000 × 300 批、100 inactive、seed 731942、18 threads、900 秒硬上限；失败不自动重试。该次已正常完成（OpenMC 111.22 秒），产物在 `validation/artifacts/d4a-corrected-ce-production-20260923`。首次审计因 statepoint 缺失 Git 属性而拒绝；用户随后批准限于该封存构建的格式兼容修正，原文件 CE-only 重放现已通过，见 [CE 结果与重放记录](../d4_reference/history/d4a_ce_production_result_20260923.md)。最终 SPOT–CE 比较仍必须等首个独立验收的 corrected `VALID_MET` 和完整 lineage，并再次复验 CE。已经执行过的 CE production 不得在收敛后再次启动。
 
 最新结果（2026-09-23）：用户在修复提交 `70039e3` 后再次批准的 `$CONT` 已完成 map 9，封存为 `CLOSED/9 / VALID_NOT_MET / NEXT_MAP_PARENT_ONLY`。完整 `result.sha256`、input/output 清单和 map-8 父态身份核验通过；现成独立检查器与 gate 的只读重放均与封存日志逐字节相同。求解日志的 REAL64 `k=1.2721229193478445`，相对 map 8 的反应性变化为 `-0.006742740199516817 pcm`。这不是最终固定点或独立精度验收。
 
@@ -2266,7 +2266,7 @@ OPENMC=${CONDA_ROOT}/envs/openmc-dev/bin/openmc
 | 3 | 导出 `result.json`、`power.csv` 并验证 `export_result.sha256`；导出器不能替代步骤 2。 |
 | 4 | 使用 2026-09-23 单独获批提前执行的唯一 CE production 产物；不得因 SPOT 收敛而再次启动。若该次失败或超时，停止并请求处置，不自动重试。 |
 | 5 | 独立 CE checker 再验完整 SPOT lineage、CE 静态模型、核数据、运行身份和最终 statepoint；仅成功终止行 `D4A SPOT-CE RECEIPT COMPARISON PASS` 可作为现有比较门槛通过证据。 |
-| 6 | 对同一 FINAL 按现有 [逐针只读提取步骤](../d4_reference/d4a_pin_diagnostic_result.md) 生成 75 个区域率和 651 个针/温区 ν-fission 份额，再用 `compare_d4a_pin_rates.py` 与同一 CE `reference_result.json` 比较并冻结输出。记录 FINAL 清单、原始输入和输出 SHA；不得使用 map-8 诊断代替最终提取。逐针差异仍是 REPORTED_ONLY，不增加精度阈值或宣称热功率验证。 |
+| 6 | 对同一 FINAL 按现有 [逐针只读提取步骤](../d4_reference/history/d4a_pin_diagnostic_result.md) 生成 75 个区域率和 651 个针/温区 ν-fission 份额，再用 `compare_d4a_pin_rates.py` 与同一 CE `reference_result.json` 比较并冻结输出。记录 FINAL 清单、原始输入和输出 SHA；不得使用 map-8 诊断代替最终提取。逐针差异仍是 REPORTED_ONLY，不增加精度阈值或宣称热功率验证。 |
 
 ```sh
 # 1：对有序列表中的每个 portable 分别验证（P 为当前实际路径）
@@ -2305,4 +2305,4 @@ CE 统计噪声的暂态差异，不能作为最终功率验收。步骤 6 复�
 
 SPOT–CE 的反应性差异是两条计算链的总差异，不能全部归因于 rank-2/SPOD：SPOT 使用多群库、APOL 输运修正与 TONE 自屏蔽，CE 使用连续能量和温度插值；分别封存库身份不等于证明评价及处理链完全等价。源码核对未发现几何、边界、材料公式或三层映射的生产阻断不匹配。新的材料-only 短测试已逐项报告三温度各 59 个材料/核素密度，保留 750 C 旧锚点；最大相对 SPOT 打印值/CE 差异为 `6.02742707e-7`，仅报告差异，不增设容差或声称逐位相等。参见 [material audit](../d4_reference/material_epoch_audit_result.md)。
 
-依据：[quickstart](D4A_CORRECTED_QUICKSTART.md)、[CE protocol](../d4_reference/d4a_ce_production_protocol.md)、[CE README](../d4_reference/README.md)及上述现有脚本。
+依据：[quickstart](D4A_CORRECTED_QUICKSTART.md)、[CE protocol](../d4_reference/history/d4a_ce_production_protocol.md)、[CE README](../d4_reference/README.md)及上述现有脚本。

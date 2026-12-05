@@ -10,7 +10,7 @@ import sys
 import numpy as np
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 AXIAL = ROOT / "validation/axial_material"
 sys.path.insert(0, str(AXIAL))
 from aaa_shared_momentum_report import write_atomically

@@ -1,5 +1,7 @@
 # D4-A independent-reference route
 
+> 历史文档（2026-10-22，CLOSED/9 时期）。当前主线见根目录 [MAIN_LINE.md](../../MAIN_LINE.md)；本目录里不在主线依赖的脚本和材料审计文档已移到 [history/](history/README.md)。
+
 ## Current decision
 
 The repaired 12-cell D4-A campaign reached `CLOSED/9 / VALID_MET` on
@@ -8,7 +10,7 @@ CE k-accuracy comparison failed. Numerical convergence therefore does not
 qualify the physical result. See the
 [acceptance matrix](../iterative/d4a_corrected_acceptance_matrix.md).
 
-For current checks, use the [validation entry table](../README.md#current-entry-points)
+For current checks, use the [validation entry table](../README_A1B2A3_20261026.md#current-entry-points)
 and `sh script/spot-env.sh make spot-evidence` from the repository root. This
 reads retained saved results without compilation, native execution or transport.
 The [quickstart](../iterative/D4A_CORRECTED_QUICKSTART.md) separates that entry
@@ -20,7 +22,7 @@ The [handoff](../iterative/d4a_final_validation_handoff.md) preserves the run hi
 completed repaired maps; the [research plan](../../SPOT_doc/validation_plan.md)
 defines the remaining error-isolation work.
 
-The [current-input scattering audit](d4a_scattering_data_audit.md) localizes the
+The [current-input scattering audit](history/d4a_scattering_data_audit.md) localizes the
 matched-MG-reference obstacle to saved microscopic Fe56 data in steel mixtures
 near 1 MeV. This is a data-path finding, not a k-error attribution or a repaired
 reference. The historical export measurements below remain historical.
@@ -40,7 +42,7 @@ The separately approved early CE run completed on 2026-09-23 in 111.22 s,
 and its CE-only replay passed after the specifically approved format
 compatibility correction for the frozen OpenMC build. That early record did
 not rerun transport or compare against a corrected SPOT fixed point; see the
-[production result and replay record](d4a_ce_production_result_20260923.md).
+[production result and replay record](history/d4a_ce_production_result_20260923.md).
 
 The direct `MGXEXP` route is also fail-closed for the present D4-A MACROLIB.
 The export is complete and deterministic (`DIM 370 18 3 32`), but the P0
@@ -54,7 +56,7 @@ The corrected procedures and a no-transport atom-density check are frozen in
 [material_epoch_audit_result.md](material_epoch_audit_result.md).  Run it with
 
 ```sh
-OPENMC_PYTHON=/path/to/openmc-python sh validation/d4_reference/run_material_epoch_audit.sh
+OPENMC_PYTHON=/path/to/openmc-python sh validation/d4_reference/history/run_material_epoch_audit.sh
 ```
 
 The short audit covers all three fuel temperatures and all 59 model
@@ -92,7 +94,7 @@ The reference path is deliberately limited to four source files:
   three-floor, 217-pin continuous-energy model builder;
 - [check_d4a_ce_static.py](check_d4a_ce_static.py): the independent static
   checker for materials, geometry, boundaries, tallies and source hashes;
-- [run_d4a_ce_production.py](run_d4a_ce_production.py): the sole frozen
+- [run_d4a_ce_production.py](history/run_d4a_ce_production.py): the sole frozen
   production supervisor and process-group wall-cap owner.
 
 The safe default is an input-only build.  It exports and checks the XML model
@@ -121,9 +123,9 @@ data installation with
 The supplied index and every model HDF5 must match the original hashes.
 
 Production execution was separate in the original protocol. Its frozen
-production entry was [run_d4a_ce_production.py](run_d4a_ce_production.py), as
+production entry was [run_d4a_ce_production.py](history/run_d4a_ce_production.py), as
 documented in
-[d4a_ce_production_protocol.md](d4a_ce_production_protocol.md). Its CLI accepts
+[d4a_ce_production_protocol.md](history/d4a_ce_production_protocol.md). Its CLI accepts
 only a fresh output directory, the nuclear-data index and the OpenMC
 executable. It fixes the statistical protocol and 900-second process-group
 wall cap internally, so production users do not invoke the builder's `--run`
@@ -176,7 +178,7 @@ The saved SAL `GEOMETRY/IPAR/RPAR` and `NXTRecords/NumMerge` topology produce
 rates and expands them to 651 pin/floor records without renormalization.
 The corrected map-8 diagnostic reproduces the existing SPORATE floor output
 and passes the static/short synthetic checks. It is not a converged result:
-see [the diagnostic result and minimal commands](d4a_pin_diagnostic_result.md).
+see [the diagnostic result and minimal commands](history/d4a_pin_diagnostic_result.md).
 Nu-fission rates are not absolute thermal power. The saved-state tools also
 reproduced all eight diagnostic outputs byte-for-byte from a clean-source
 build of their actual dependency closure (Ganlib plus SPORATE, not a full
@@ -188,11 +190,11 @@ in a fresh checkout, build `Ganlib/src`'s `libGanlib.a` target, then
 The read-only pin comparator is ready, with 14 synthetic tests passed:
 
 ```sh
-python3 validation/d4_reference/compare_d4a_pin_rates.py \
+python3 validation/d4_reference/history/compare_d4a_pin_rates.py \
   /absolute/path/to/pin_rates.csv \
   /absolute/path/to/reference_result.json \
   /absolute/path/to/new-pin-comparison-directory
-python3 validation/d4_reference/test_compare_d4a_pin_rates.py
+python3 validation/d4_reference/history/test_compare_d4a_pin_rates.py
 ```
 
 It joins all 651 records by `(floor,pin_index)` and reports absolute global
@@ -205,7 +207,7 @@ sigma-based pin verdict is invented. The first real-data comparison now
 joins the nonconverged map-8 diagnostic with the accepted CE-only production
 result: maximum relative pin-fraction difference is 1.8599%, and unweighted
 relative RMS is 0.8752%. These differences include CE sampling noise and have
-no accuracy verdict. See [the result](d4a_pin_diagnostic_result.md).
+no accuracy verdict. See [the result](history/d4a_pin_diagnostic_result.md).
 Extraction/comparison on the first accepted SPOT fixed point was still pending
 at this map-8 checkpoint. The later CLOSED/9 results are recorded in the
 [final comparison record](../iterative/d4a_mesh12_map9_final_comparison_result.md).
@@ -268,5 +270,5 @@ The production supervisor has a separate transport-free synthetic test for
 the exact frozen command and success, nonzero-exit and timeout cleanup paths:
 
 ```sh
-/path/to/openmc-python validation/d4_reference/test_run_d4a_ce_production.py
+/path/to/openmc-python validation/d4_reference/history/test_run_d4a_ce_production.py
 ```

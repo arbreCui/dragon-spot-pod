@@ -52,7 +52,7 @@ program and checks Dragon without running a transport solve. `spot-fast` runs
 the Python regressions and short compiled component tests in temporary
 directories. To read saved D4-A evidence without compiling or solving, run
 `sh script/spot-env.sh make spot-evidence`. The
-[validation entry table](validation/README.md#current-entry-points) lists the
+[A1—B2—A3-era validation entry table](validation/README_A1B2A3_20261026.md#current-entry-points) lists the
 other entry points; the A1—B2—A3 runtime has its own
 [guide](runtime/a1b2a3/README.md).
 

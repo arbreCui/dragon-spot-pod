@@ -59,7 +59,7 @@ def source_plan():
              c.batch.API_PATH, c.batch.COMPARE_PATH,
              Path(c.batch.mt51.__file__),
              p.ROOT/'validation/d4_reference/audit_fe56_candidate_scope.py',
-             p.ROOT/'validation/d4_reference/test_d4a_material_candidate_library.py']
+             p.ROOT/'validation/d4_reference/history/test_d4a_material_candidate_library.py']
     paths += [Path(c.API[name].__file__) for name in ('nr', 'sr', 'adapter', 'bounded')]
     paths += [CANDIDATE.parent/'source/src'/name for name in ('dragr.f90', 'xsmm.f90')]
     for path in paths:

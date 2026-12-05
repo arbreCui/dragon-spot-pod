@@ -35,7 +35,7 @@ N_Fe56_AIM1   = 5.000890e-02
 No cross-section library or transport module was invoked.  Reproduce with:
 
 ```sh
-OPENMC_PYTHON=/path/to/openmc-python sh validation/d4_reference/run_material_epoch_audit.sh
+OPENMC_PYTHON=/path/to/openmc-python sh validation/d4_reference/history/run_material_epoch_audit.sh
 ```
 
 ## Three-temperature comparison (2026-09-22)

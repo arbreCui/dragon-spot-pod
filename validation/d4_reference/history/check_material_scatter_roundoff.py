@@ -7,7 +7,7 @@ from pathlib import Path
 import runpy
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 NEW = ROOT/'validation/artifacts/d4a-linear-temperature-namefix-tone650-run-20260929'
 OLD = ROOT/'validation/artifacts/d4a-fe56-ganlib-tone650-run-20260929'
 
