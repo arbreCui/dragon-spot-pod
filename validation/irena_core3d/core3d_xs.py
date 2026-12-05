@@ -65,15 +65,25 @@ def region_area():
     return np.asarray(load_group1(SERIES / "map20").area, float)
 
 
-def homogenize(name, w, mats, data):
-    """w[g, r] = flux x volume (fine groups), mats[r] material index -> MixtureXS (33 groups)."""
+def homogenize(name, w, mats, data, fallback=None, bad_ratio=0.01):
+    """w[g, r] = flux x volume (fine groups), mats[r] material index -> MixtureXS (33 groups).
+
+    fallback: MixtureXS of the same material (conventional weighting).  Coarse groups whose SPOT flux is not
+    usable (net coarse flux <= 0, or negative fine-group integrals above bad_ratio of the positive ones; this
+    happens only below ~70 eV, where the fast-reactor flux is negligible and the rank-3 solution oscillates)
+    take their rows (total, scattering out of the group, nu-fission) from the fallback."""
     total, scatter, fission, cmap = data
     nc = cmap.max() + 1
     C = np.zeros((len(cmap), nc))
     C[np.arange(len(cmap)), cmap] = 1.0
-    phi_c = w.sum(axis=1) @ C
-    if not (phi_c > 0).all():
-        raise ValueError(f"{name}: non-positive coarse flux")
+    wg = w.sum(axis=1)
+    phi_c = wg @ C
+    neg_c = np.clip(-wg, 0, None) @ C
+    pos_c = np.clip(wg, 0, None) @ C
+    bad = (phi_c <= 0) | (neg_c > bad_ratio * pos_c)
+    if bad.any() and fallback is None:
+        raise ValueError(f"{name}: non-positive coarse flux in groups {np.where(bad)[0].tolist()}")
+    phi_c = np.where(bad, 1.0, phi_c)
     tot = (np.einsum("gr,rg->g", w, total[mats]) @ C) / phi_c
     scat = np.empty((3, nc, nc))
     for l in range(3):
@@ -81,13 +91,20 @@ def homogenize(name, w, mats, data):
         scat[l] = (C.T @ rate @ C) / phi_c[:, None]
     prod = np.einsum("gr,rgh->gh", w, fission[mats])                        # fine from -> fine to
     nusf = (prod.sum(axis=1) @ C) / phi_c
+    prod_to = np.clip(prod[~bad[cmap]].sum(axis=0), 0, None)
     fiss = bool(prod.sum() > 0)
-    chi = (prod.sum(axis=0) @ C) / prod.sum() if fiss else np.zeros(nc)
+    chi = (prod_to @ C) / prod_to.sum() if fiss else np.zeros(nc)
+    if bad.any():
+        tot[bad] = fallback.total[bad]
+        scat[:, bad, :] = fallback.scatter_matrix[:, bad, :]
+        nusf[bad] = fallback.nu_fission[bad]
+        phi_c = np.where(bad, 0.0, phi_c)
     if scat[0].min() < 0:
         scat[0] = np.where(scat[0] < 0, 0.0, scat[0])
-    return MixtureXS(name=name, total=tot, absorption=tot - scat[0].sum(axis=1),
+    # absorption is only checked by the writer (not written); (n,2n) can make total - P0 out-scatter < 0
+    return MixtureXS(name=name, total=tot, absorption=np.clip(tot - scat[0].sum(axis=1), 0, None),
                      fission=nusf / NU_FOR_NFTOT if fiss else np.zeros(nc), nu_fission=nusf if fiss else np.zeros(nc),
-                     chi=chi, scatter_matrix=scat, fissionable=fiss, flux_weight=phi_c)
+                     chi=chi, scatter_matrix=scat, fissionable=fiss, flux_weight=np.where(phi_c > 0, phi_c, 1e-30))
 
 
 def conventional():
@@ -120,6 +137,9 @@ def spot_layers(fuel, label="r3_dz2p5", dz=2.5):
         snap[j] = [SNAP_OF[n] for n, a, b in COLUMNS[fuel] if a < zc < b][0]
     area = region_area()
     mix2d = im.d4a_mix2d()
-    layers = [homogenize(f"{fuel.upper()}_L{j + 1:03d}", phi[:, :, j] * area[None, :], 6 * snap[j] + mix2d, data)
+    conv = {m.name: m for m in conventional()}
+    name_of = {0: f"FIS_{fuel.upper()}", 1: "FERT", 2: "PLEN"}
+    layers = [homogenize(f"{fuel.upper()}_L{j + 1:03d}", phi[:, :, j] * area[None, :], 6 * snap[j] + mix2d, data,
+                         fallback=conv[name_of[snap[j]]])
               for j in range(nz)]
     return layers, edges
