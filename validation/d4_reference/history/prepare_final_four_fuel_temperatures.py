@@ -8,7 +8,7 @@ import sys
 import time
 from unittest.mock import patch
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 ART = ROOT/'validation/artifacts'
 FIX = ART/'d4a-pu241-mixed-order-checker-20261002'
 FIX_SHA = '720617bcb23d7746730c63cbdf160e6478aff267ad0549e8f168f01572f94b2b'

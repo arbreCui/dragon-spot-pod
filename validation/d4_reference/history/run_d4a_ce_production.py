@@ -12,7 +12,7 @@ import sys
 import time
 
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]  # moved to history/ on 2026-12-06; siblings stay in d4_reference
 CANONICAL_BUILDER = HERE / "build_d4a_ce_reference.py"
 PARTICLES = 20_000
 BATCHES = 300

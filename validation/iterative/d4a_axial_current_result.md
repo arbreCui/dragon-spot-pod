@@ -91,7 +91,7 @@ The 200 active-batch values have sum `12.46033301518965` and sum of squares
 
 For SPOT, use the outward current above and the **same closed map-8 state**'s
 full-domain nu-fission rate `F=1.2721230282563483` from the existing
-[regional-rate extraction](../d4_reference/d4a_pin_diagnostic_result.md).
+[regional-rate extraction](../d4_reference/history/d4a_pin_diagnostic_result.md).
 With `k64=1.2721230284653975`, the comparison quantity is `k*L/F`:
 
 | Per unit starting fission source | Value |

@@ -18,7 +18,7 @@ from unittest.mock import patch
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 ART = ROOT / 'validation/artifacts'
 MO = {'Mo92', 'Mo94', 'Mo95', 'Mo96', 'Mo97', 'Mo98', 'Mo100'}
 LAST = {'Pu241', 'Pu242', 'U235', 'U238'}

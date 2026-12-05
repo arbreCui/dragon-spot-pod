@@ -16,7 +16,7 @@ import sys
 import numpy as np
 from scipy import stats
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
 from d4a_3d_prepare import OUT  # noqa: E402
 
 RUN = OUT / "finegrid-20261201"

@@ -48,7 +48,7 @@ therefore not the current priority; this observation is not a rigorous error bou
 Existing isolated map-6 experiments show a +39.23943 pcm frozen-radial 12-to-24-cell
 sensitivity and 0.02254 pcm tighter cold/warm sensitivity. These are not additive
 corrections or map-9 error estimates. The unchanged axial macrolib connects this
-state to the existing [scattering audit](../d4_reference/d4a_scattering_data_audit.md):
+state to the existing [scattering audit](../d4_reference/history/d4a_scattering_data_audit.md):
 Fe56 G25/G26 SCAT00/SIGS00 differences are upstream of POD, but their cause and
 contribution to k are not yet quantified.
 

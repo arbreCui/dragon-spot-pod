@@ -130,6 +130,7 @@ validation/iterative/export_d4a_region_rates
 # 2026-11-24 cleanup: keep run receipts / evidence out of git (results stay on disk)
 /validation/RETENTION.json
 /validation/axial_material/*/
+/archive/axial_material_snapshots/*/
 /validation/axial_material/*.json
 /validation/axial_material/*.json.gz
 /validation/axial_material/*.txt

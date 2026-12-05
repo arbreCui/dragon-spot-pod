@@ -142,7 +142,7 @@ CE 中两端真空泄漏只值 91 pcm（反射端 k = 1.49561 ± 0.00033）。�
 
 **标注：三维多群 MC（原内核与物理包），确定论只用于对照。原三维参考（9 次更新，k = 1.301982、泄漏 6.275%）的源没有收敛，误差也被低估。**
 
-**做法。** 新驱动 [d4a_3d_finegrid_updates.py](validation/d4_reference/d4a_3d_finegrid_updates.py) 让两个源状态共用同一批历史（一次内核调用同时为两套出生网格计分），96:25:4:2 与 96:25:8:4（棒内 8 环、4 个方位）配对演化，逐代保存源；更新律与原驱动相同（精简版逐位相同）。内核限制 nz ≤ 150、环 ≤ 8、方位 ≤ 12，192 个轴向箱需要重新编译。之后用原驱动（加 `--start`、`--save-sources`）只在原网格上继续。每代 800 万历史，每段 ≤ 60 min。
+**做法。** 新驱动 [d4a_3d_finegrid_updates.py](validation/d4_reference/history/d4a_3d_finegrid_updates.py) 让两个源状态共用同一批历史（一次内核调用同时为两套出生网格计分），96:25:4:2 与 96:25:8:4（棒内 8 环、4 个方位）配对演化，逐代保存源；更新律与原驱动相同（精简版逐位相同）。内核限制 nz ≤ 150、环 ≤ 8、方位 ≤ 12，192 个轴向箱需要重新编译。之后用原驱动（加 `--start`、`--save-sources`）只在原网格上继续。每代 800 万历史，每段 ≤ 60 min。
 
 **结果。**
 - 细网格：配对差（第 3—10 代）−2.9 ± 2.4 pcm，泄漏 +0.001 ± 0.003 个百分点。源分箱不是原因。
@@ -172,7 +172,7 @@ CE 中两端真空泄漏只值 91 pcm（反射端 k = 1.49561 ± 0.00033）。�
 
 （三维统计误差约 ±7 pcm。）此前“全秩高 55—65 pcm”的大部分来自三维参考本身；剩余约 +20—28 pcm。SPOT 秩 3 与全秩一致，已不再靠 POD 截断抵消。
 
-**内存与运行：** 每段 ≤ 60 min；细网格配对运行在同一段跑第三代时峰值 3.23—3.26 GB（Python 更新后保留约 0.9 GB 已释放内存），6 进程原网格 3.16 GB，均低于 3.38 GB；链 B 改用 4 进程。夜间约 23:20 起回报通道断开，计算未受影响。代码：[d4a_3d_bracket_summary.py](validation/d4_reference/d4a_3d_bracket_summary.py)、[d4a_3d_source_shape.py](validation/d4_reference/d4a_3d_source_shape.py)、[d4a_3d_finegrid_summary.py](validation/d4_reference/d4a_3d_finegrid_summary.py)。
+**内存与运行：** 每段 ≤ 60 min；细网格配对运行在同一段跑第三代时峰值 3.23—3.26 GB（Python 更新后保留约 0.9 GB 已释放内存），6 进程原网格 3.16 GB，均低于 3.38 GB；链 B 改用 4 进程。夜间约 23:20 起回报通道断开，计算未受影响。代码：[d4a_3d_bracket_summary.py](validation/d4_reference/d4a_3d_bracket_summary.py)、[d4a_3d_source_shape.py](validation/d4_reference/history/d4a_3d_source_shape.py)、[d4a_3d_finegrid_summary.py](validation/d4_reference/history/d4a_3d_finegrid_summary.py)。
 
 ### 全秩剩余 +55—65 pcm 不来自端部单代裂变亏缺：亏缺主要是轴向网格误差，按微扰论其效应只有 5—10 pcm（12 月 1 日）
 
@@ -539,7 +539,7 @@ SPOT 与同因子的 rank-2 参考相差 12 pcm（与之前一样）。12.5 cm �
 
 **去掉 POD 截断抵消后的估计。** 96 层方向分辨参考中全秩比 rank 2 高 61.7 pcm（反应性）。假定这一差值不随壁面因子变化：链路匹配约 +127 pcm、MC 标定约 +26 pcm（相对 CE）；相对同截面三维多群分别约 +191、+90 pcm。
 
-结论：壁面因子可以完全由确定论得到。均匀算例中它与三维白侧壁泄漏在 MC 统计内一致。用于 D4-A 后，96 层相对 CE +65 pcm（耦合 12 层 +29 pcm），比原来的 −232 pcm 好得多，但相对同截面三维多群仍高约 +130 pcm（全秩约 +190）。这超出了均匀算例的统计范围（C ±0.15 约对应 ±75 pcm），说明异质 D4-A 中还有一阶模型没有覆盖的部分（例如外钠窄缝、端部曲率），未查明。[链路匹配](validation/d4_reference/d4a_wall_chain_match.py)・[D4-A 因子](validation/d4_reference/d4a_wall_chain_factor.py)・[均匀扫描](validation/d4_reference/d4a_wall_gradient_homogeneous.py)・[汇总](validation/artifacts/d4a-wall-gradient-20261128/summary.json)
+结论：壁面因子可以完全由确定论得到。均匀算例中它与三维白侧壁泄漏在 MC 统计内一致。用于 D4-A 后，96 层相对 CE +65 pcm（耦合 12 层 +29 pcm），比原来的 −232 pcm 好得多，但相对同截面三维多群仍高约 +130 pcm（全秩约 +190）。这超出了均匀算例的统计范围（C ±0.15 约对应 ±75 pcm），说明异质 D4-A 中还有一阶模型没有覆盖的部分（例如外钠窄缝、端部曲率），未查明。[链路匹配](validation/d4_reference/d4a_wall_chain_match.py)・[D4-A 因子](validation/d4_reference/d4a_wall_chain_factor.py)・[均匀扫描](validation/d4_reference/history/d4a_wall_gradient_homogeneous.py)・[汇总](validation/artifacts/d4a-wall-gradient-20261128/summary.json)
 
 ### D4-A 白壁一阶矩项的壁面因子：96 层 −36 pcm，耦合 12 层收敛到 −73 pcm（11 月 29 日）
 
@@ -579,7 +579,7 @@ SPOT 与同因子的 rank-2 参考相差 12 pcm（与之前一样）。12.5 cm �
 
 耦合从 CLOSED/20 出发、轴向门槛 5×10⁻⁹：第 21 轮 21 次外迭代，第 22 轮 3 次后 VALID_MET（与冻结径向探针一致到 10⁻⁸）。12→96 层 +37 pcm，与之前相同。
 
-结论：D4-A 的 −231 pcm 中约 −200 pcm 来自白壁一阶矩项低估了撞壁中子的轴向动量损失。按均匀算例标定后，SPOT 96 层相对 CE **−36 pcm**，相对同截面三维多群 +28 pcm，三区份额与 CE 差 ≤ 0.18 个百分点。因子强度来自一个均匀单群三维 MC 标定（±0.12 → 约 ±60 pcm），一阶梯度模型本身高估壁面效应增量约 2 倍，原因未查明。[壁面因子](validation/d4_reference/d4a_wall_gradient_model.py)・[径迹扫描](validation/d4_reference/d4a_wall_gradient_tracks.cpp)・[均匀算例](validation/d4_reference/d4a_wall_gradient_homogeneous.py)・[汇总](validation/artifacts/d4a-wall-gradient-20261128/summary.json)・[核](validation/d4_reference/d4a_wall_meshscope/SPOT1P64.f90)
+结论：D4-A 的 −231 pcm 中约 −200 pcm 来自白壁一阶矩项低估了撞壁中子的轴向动量损失。按均匀算例标定后，SPOT 96 层相对 CE **−36 pcm**，相对同截面三维多群 +28 pcm，三区份额与 CE 差 ≤ 0.18 个百分点。因子强度来自一个均匀单群三维 MC 标定（±0.12 → 约 ±60 pcm），一阶梯度模型本身高估壁面效应增量约 2 倍，原因未查明。[壁面因子](validation/d4_reference/d4a_wall_gradient_model.py)・[径迹扫描](validation/d4_reference/d4a_wall_gradient_tracks.cpp)・[均匀算例](validation/d4_reference/history/d4a_wall_gradient_homogeneous.py)・[汇总](validation/artifacts/d4a-wall-gradient-20261128/summary.json)・[核](validation/d4_reference/d4a_wall_meshscope/SPOT1P64.f90)
 
 ### D4-A 径向局部系数的非守恒：+154 pcm 增益来自 rank-2 闭合，守恒化后 k 降 180 pcm（11 月 28 日）
 
@@ -608,7 +608,7 @@ SPOT 与同因子的 rank-2 参考相差 12 pcm（与之前一样）。12.5 cm �
 
 \* 96 层 FLU 正常收敛，随后 SPOSTATE 因某区标量通量非正而拒绝：沿 b₁ 扣回的修正可能在低通量区产生负值，分配方式需要改进。耦合迭代第 25 轮起 k 稳定到 10⁻⁸，RRHO、RA 通过，RLEAK 停在约 5×10⁻⁶（门槛 5×10⁻⁷），未正式收敛。
 
-结论：现在 D4-A 的 −149 pcm（网格极限 −106 pcm）里含约 +180 pcm 来自径向闭合非守恒的增益。去掉它（守恒闭合）并计入网格修正（冻结径向 12→96 层约 +40 pcm），SPOT 相对 CE 约为 −290 pcm，仍在原 558.65 pcm 允许值内；剩余偏差主要是端面泄漏偏多（约 −290 pcm，见上文逐项平衡）。守恒闭合本身改变了平面份额（中段 −0.11 个百分点）。[汇总](validation/artifacts/d4a-radial-closure-20261128/summary.json)・[逐项分解](validation/artifacts/d4a-radial-closure-20261128/breakdown.json)・[分解脚本](validation/d4_reference/d4a_radial_closure_breakdown.py)・[净交换计算](validation/d4_reference/d4a_radial_net.py)・[守恒闭合核](validation/d4_reference/d4a_wall_meshscope/SPOT1P64.f90)・[耦合驱动](validation/d4_reference/d4a_conserve_maps.py)
+结论：现在 D4-A 的 −149 pcm（网格极限 −106 pcm）里含约 +180 pcm 来自径向闭合非守恒的增益。去掉它（守恒闭合）并计入网格修正（冻结径向 12→96 层约 +40 pcm），SPOT 相对 CE 约为 −290 pcm，仍在原 558.65 pcm 允许值内；剩余偏差主要是端面泄漏偏多（约 −290 pcm，见上文逐项平衡）。守恒闭合本身改变了平面份额（中段 −0.11 个百分点）。[汇总](validation/artifacts/d4a-radial-closure-20261128/summary.json)・[逐项分解](validation/artifacts/d4a-radial-closure-20261128/breakdown.json)・[分解脚本](validation/d4_reference/history/d4a_radial_closure_breakdown.py)・[净交换计算](validation/d4_reference/d4a_radial_net.py)・[守恒闭合核](validation/d4_reference/d4a_wall_meshscope/SPOT1P64.f90)・[耦合驱动](validation/d4_reference/d4a_conserve_maps.py)
 
 ### D4-A 守恒径向算子的耦合收敛与生产用法（11 月 28 日）
 
@@ -639,7 +639,7 @@ SPOT 与同因子的 rank-2 参考相差 12 pcm（与之前一样）。12.5 cm �
 
 耦合迭代（从第 20 轮出发）：k 在第 22 轮后每轮仍漂约 3.5×10⁻⁷，RRHO 约 2×10⁻⁷（达标），RA 约 1.5×10⁻⁶、RLEAK 约 1.2×10⁻⁵，每轮只降 3%—4%，门槛未达到。换成守恒算子后，轴向半步不再使用径向快照的局部系数，但仍经由 SPOLEAK→径向快照→下一轮的路径弱耦合，慢模态仍在；原因待查。
 
-结论：用守恒的区间径向算子后，SPOT D4-A 冻结径向在网格极限附近约 −232 pcm（外推约 −229 pcm），与 rank 2 方向分辨参考一致到 12 pcm；原来的 −149 pcm 中约 +120 pcm 来自局部系数闭合的非守恒（守恒算子估计，比方式 1 的 +180 pcm 小）。[投影算子生成](validation/d4_reference/d4a_projected_action.py)・[算子文件摘要](validation/artifacts/d4a-radial-closure-20261128/projected_action.json)・[Aitken 外推](validation/d4_reference/d4a_leak_aitken.py)・[核](validation/d4_reference/d4a_wall_meshscope/SPOT1P64.f90)
+结论：用守恒的区间径向算子后，SPOT D4-A 冻结径向在网格极限附近约 −232 pcm（外推约 −229 pcm），与 rank 2 方向分辨参考一致到 12 pcm；原来的 −149 pcm 中约 +120 pcm 来自局部系数闭合的非守恒（守恒算子估计，比方式 1 的 +180 pcm 小）。[投影算子生成](validation/d4_reference/d4a_projected_action.py)・[算子文件摘要](validation/artifacts/d4a-radial-closure-20261128/projected_action.json)・[Aitken 外推](validation/d4_reference/history/d4a_leak_aitken.py)・[核](validation/d4_reference/d4a_wall_meshscope/SPOT1P64.f90)
 
 ### D4-A 守恒闭合的后续：保正的均匀平移不稳定，非守恒集中在第二 POD 模态（11 月 28 日）
 
@@ -1690,7 +1690,7 @@ sh script/spot-env.sh python3 -B validation/axial_material/aaa_ce_endface_result
 
 ### 第 1 群两种径向秩的固定源对照（11 月 23 日）
 
-**第 1 群的跨区供源已恢复，当前候选未通过全秩参考所需的角通量正性检查，止于这一群。** 使用第 20 轮收敛场和 k = 1.3005564831 固定所有裂变源，包括由第 1 群引发的裂变。保存的 P0、P1、P2 三个散射矩中，从其他群进入第 1 群的系数均为零。两解均让组内散射随通量更新，使用相同的 12 层 SN8、真空端面、第 127 区白壁一阶矩与三个温区的跨区矩阵 C。只改变径向试验空间，直接求解固定源矩阵，保留所有带符号通量。用原径向项回放 rank 2，标量通量和面电流的最大绝对差分别为第 20 轮各自峰值的 9.46×10⁻⁸、2.70×10⁻⁸。[冻结外源](validation/d4_reference/d4a_group1_fixed_source.py)・[双秩求解与收支](validation/d4_reference/d4a_group1_exchange_pair.py)
+**第 1 群的跨区供源已恢复，当前候选未通过全秩参考所需的角通量正性检查，止于这一群。** 使用第 20 轮收敛场和 k = 1.3005564831 固定所有裂变源，包括由第 1 群引发的裂变。保存的 P0、P1、P2 三个散射矩中，从其他群进入第 1 群的系数均为零。两解均让组内散射随通量更新，使用相同的 12 层 SN8、真空端面、第 127 区白壁一阶矩与三个温区的跨区矩阵 C。只改变径向试验空间，直接求解固定源矩阵，保留所有带符号通量。用原径向项回放 rank 2，标量通量和面电流的最大绝对差分别为第 20 轮各自峰值的 9.46×10⁻⁸、2.70×10⁻⁸。[冻结外源](validation/d4_reference/d4a_group1_fixed_source.py)・[双秩求解与收支](validation/d4_reference/history/d4a_group1_exchange_pair.py)
 
 | 第 1 群观测量（同一绝对源强） | rank 2 | 全秩 132 |
 | --- | ---: | ---: |
@@ -1713,15 +1713,15 @@ sh script/spot-env.sh python3 -B validation/axial_material/aaa_ce_endface_result
 
 下述路线的第 1 群双秩计算已完成。钠区标量通量通过，端面角通量未通过，见[实算与判定](#d4a-group1-exchange-pair)。
 
-**从第 20 轮按原算法直接续算全秩，第一步就没有满足原正通量要求的精确解。** 具体反例是第 1 能群、第 1 径向区（钠）。三个温区的钠均没有裂变源，也没有其他能群散射到第 1 群。在当前轴向方程中，径向交换以局部系数乘本区通量表示。放开全部 132 个径向自由度后，该钠区方程没有来自其他径向区的独立供源。使用第 20 轮实际传给下一步的双精度泄漏系数，把 12 层 SN8 方程和两端真空入流写成 104 个齐次方程，矩阵最小奇异值为 0.02349，条件数为 81.25，唯一解为该群该区 12 层通量全零。远离第 127 区的这个反例足以否决从当前初值直接做原 Picard 全秩续算。结论限于这一步，完整非线性方程在其他状态是否有正解仍待区分。[系数和矩阵结果](validation/artifacts/d4a-wall-p1-20261121/map20/full_rank_first_step.json)・[可独立运行的矩阵复算](validation/d4_reference/d4a_full_rank_first_step.py)・[保存场有效性检查](src/SPOSTATE.f90)
+**从第 20 轮按原算法直接续算全秩，第一步就没有满足原正通量要求的精确解。** 具体反例是第 1 能群、第 1 径向区（钠）。三个温区的钠均没有裂变源，也没有其他能群散射到第 1 群。在当前轴向方程中，径向交换以局部系数乘本区通量表示。放开全部 132 个径向自由度后，该钠区方程没有来自其他径向区的独立供源。使用第 20 轮实际传给下一步的双精度泄漏系数，把 12 层 SN8 方程和两端真空入流写成 104 个齐次方程，矩阵最小奇异值为 0.02349，条件数为 81.25，唯一解为该群该区 12 层通量全零。远离第 127 区的这个反例足以否决从当前初值直接做原 Picard 全秩续算。结论限于这一步，完整非线性方程在其他状态是否有正解仍待区分。[系数和矩阵结果](validation/artifacts/d4a-wall-p1-20261121/map20/full_rank_first_step.json)・[可独立运行的矩阵复算](validation/d4_reference/history/d4a_full_rank_first_step.py)・[保存场有效性检查](src/SPOSTATE.f90)
 
 **原生二维径向扫描中，燃料确实向这个钠区供给中子。** 对同一能群，用原轨迹响应和白反射关系消去 12 个边界未知量，得到三个温区各自的 132 × 132 径向响应矩阵。每个矩阵均为数值满秩，25 个燃料区到第 1 钠区的单位体源响应均为正。第 20 轮保存的下、中、上温区钠通量依次为 1.0713×10⁻⁸、1.9765×10⁻⁸、1.0516×10⁻⁸（原解归一）。用各温区已知体源回放全部 132 区，最大绝对差除以峰值通量为 1.31×10⁻⁸ 至 1.34×10⁻⁸，反算保存体源的同口径偏差在 1.35×10⁻⁸ 以内。对白壁下 132 个单位体源逐列核对全域粒子收支，最大相对缺口为 1.4722×10⁻⁷。用实际保存源评估的缺口为 1.30×10⁻⁸ 至 1.33×10⁻⁸（按源绝对值的体积积分归一）。原生轨迹响应的有限精度需保留在后续比较中。对照将缺失的供给定位到径向结果传给轴向方程的局部乘法近似。[三区响应、白壁回返和保存场回放](validation/artifacts/d4a-wall-p1-20261121/map20/group1_sodium1_fuel_response.json)
 
-已把第 1 群的径向响应 R 写成跨区净迁移矩阵 C = R⁻¹ − diag(Σt,径向)，同时形成其 rank 2 投影 BᵀWCB（W 为归一化径向面积）。用同一第 20 轮场直接计算，第 1 钠区由其他区带来的等效入源在 12 层均为正。将新项代入旧场，按同一收支口径，该群该区的最大单层零阶残差从 **5.51% 升至 28.23%**。这说明候选恢复了缺失的供源，原通量仍须在新方程下重新求得。尚无更换后反应性或裂变份额的结果。[候选在两个秩上的实际矩阵与逐层数据](validation/artifacts/d4a-wall-p1-20261121/map20/group1_exchange_projection.json)・[径向矩阵读取器](validation/d4_reference/d4a_white_radial_response.py)・[保存场复算入口](validation/d4_reference/d4a_group1_exchange_projection.py)
+已把第 1 群的径向响应 R 写成跨区净迁移矩阵 C = R⁻¹ − diag(Σt,径向)，同时形成其 rank 2 投影 BᵀWCB（W 为归一化径向面积）。用同一第 20 轮场直接计算，第 1 钠区由其他区带来的等效入源在 12 层均为正。将新项代入旧场，按同一收支口径，该群该区的最大单层零阶残差从 **5.51% 升至 28.23%**。这说明候选恢复了缺失的供源，原通量仍须在新方程下重新求得。尚无更换后反应性或裂变份额的结果。[候选在两个秩上的实际矩阵与逐层数据](validation/artifacts/d4a-wall-p1-20261121/map20/group1_exchange_projection.json)・[径向矩阵读取器](validation/d4_reference/d4a_white_radial_response.py)・[保存场复算入口](validation/d4_reference/history/d4a_group1_exchange_projection.py)
 
 第 20 轮原有的反应性、泄漏和裂变份额结论仍按原标准成立。同时，在同一保存场上独立重算全部 586,080 个群、区、层的零阶粒子收支方程，两个 POD 模态上的最大相对残差为 4.96×10⁻⁷，物理区中最大的单格残差为 **11.43%**（第 199 群、第 100 区、最上层）。全部物理格的残差绝对值总和除以各格收支尺度总和为 **0.02817%**。11.43% 衡量这一格的方程不平衡，POD 对反应性和裂变份额的影响仍须由两个合格解的差值测量。[物理区与模态收支](validation/artifacts/d4a-wall-p1-20261121/map20/p0_balance.json)
 
-本次已排查初值、壁项和反馈。原生程序将全部 370 群从 rank 2 重编码到 132 坐标，并通过下一轮径向输入准备。通量和源记录逐字节一致，k、1,110 个泄漏值及三区份额复算一致。新白壁内核源码已通过编译及 rank 2／132 的矩阵组装检查，第 127 物理区保留原 SN8 角耦合。另用无裂变区幅值作独立扰动，1,110 个双精度泄漏对 107 个幅值的灵敏度矩阵数值秩为 107，条件数约 334 万。最弱方向最大幅值改变 1% 时，相对泄漏变化仅 2.16×10⁻¹⁰。此结果衡量泄漏反馈在第 20 轮附近能分辨的变化，不能单凭它判定整个耦合解的唯一性。全部检查均未启动新输运。[原生重编码回执](validation/artifacts/d4a-wall-p1-20261121/map20/full_rank_seed_reencode.json)・[白壁矩阵检查](validation/d4_reference/test_d4a_wall_blocks.f90)・[幅值扰动结果](validation/artifacts/d4a-wall-p1-20261121/map20/amplitude_feedback.json)
+本次已排查初值、壁项和反馈。原生程序将全部 370 群从 rank 2 重编码到 132 坐标，并通过下一轮径向输入准备。通量和源记录逐字节一致，k、1,110 个泄漏值及三区份额复算一致。新白壁内核源码已通过编译及 rank 2／132 的矩阵组装检查，第 127 物理区保留原 SN8 角耦合。另用无裂变区幅值作独立扰动，1,110 个双精度泄漏对 107 个幅值的灵敏度矩阵数值秩为 107，条件数约 334 万。最弱方向最大幅值改变 1% 时，相对泄漏变化仅 2.16×10⁻¹⁰。此结果衡量泄漏反馈在第 20 轮附近能分辨的变化，不能单凭它判定整个耦合解的唯一性。全部检查均未启动新输运。[原生重编码回执](validation/artifacts/d4a-wall-p1-20261121/map20/full_rank_seed_reencode.json)・[白壁矩阵检查](validation/d4_reference/history/test_d4a_wall_blocks.f90)・[幅值扰动结果](validation/artifacts/d4a-wall-p1-20261121/map20/amplitude_feedback.json)
 
 **接下来以“同等精度下能省多少计算”为交付目标，按三个结果推进。**
 
@@ -1814,13 +1814,13 @@ sh script/spot-env.sh python3 -B validation/axial_material/aaa_ce_endface_result
 
 三维粒子在完整 217 棒几何中连续飞行。材料界面处按实际坐标判定碰撞，六个侧面按余弦律白反射，两端真空。三温区各高 50 cm。与原 CE 几何逐点核对，各材料面积与第 9 轮轨迹的最大相对差为 7.33×10⁻⁷。源迭代直接累加所有碰撞的带符号裂变产生量，再用各入群对应的原始裂变谱产生下一代。空间细化改变裂变中子出生位置的分布，粒子飞行始终使用连续三维几何。端面泄漏按起始源归一，三区 ν 裂变份额用各区产生量除以全组件产生量。[几何核对](validation/artifacts/d4a-independent-3d-20261121/geometry.json)・[抽样与守恒对照](validation/artifacts/d4a-independent-3d-20261121/synthetic_flights.json)・[三维输运实现](validation/d4_reference/d4a_3d_histories.cpp)
 
-在项目根目录执行 `sh script/spot-env.sh python3 -B validation/d4_reference/d4a_3d_pool_holdouts.py --verify-published validation/artifacts/d4a-independent-3d-20261121`，可用保存的 24 份评分重算表中全部差值和区间，并核对最细网格实际使用的两份源场。[最终源场](validation/artifacts/d4a-independent-3d-20261121/reference_source.npz)・[离线复核入口](validation/d4_reference/d4a_3d_pool_holdouts.py)
+在项目根目录执行 `sh script/spot-env.sh python3 -B validation/d4_reference/history/d4a_3d_pool_holdouts.py --verify-published validation/artifacts/d4a-independent-3d-20261121`，可用保存的 24 份评分重算表中全部差值和区间，并核对最细网格实际使用的两份源场。[最终源场](validation/artifacts/d4a-independent-3d-20261121/reference_source.npz)・[离线复核入口](validation/d4_reference/history/d4a_3d_pool_holdouts.py)
 
 #### 方法与实现的判断
 
 **D4-A 优先查径向与轴向怎么交换信息。** 第 9 轮代码与方法推导一致。轴向方程把径向净交换压成一个标量，只作用于零阶角矩（P0）。对朝上和朝下的中子，这一项给出相同的贡献，因而对决定净电流的一阶角矩直接贡献为零。在三维参考中，中子碰到白侧壁后向内重新抽样飞行方向，粒子数守恒，但入射时携带的轴向动量可以改变。这个方向效应在 SPOT 传递的标量中丢失，给出了两端漏得过多的具体解释；由此产生的反应性偏差还有待单独定量。材料散射的一阶矩则已在第 9 轮保存场中核实。[方法方程](SPOT_doc/rederivation.md)・[轴向方程装配](src/SPOT1P64.f90)・[三维白壁处理](validation/d4_reference/d4a_3d_histories.cpp)
 
-反向传递也有空间平均。每个能群、每个 50 cm 段只将一个轴向泄漏系数传给径向求解器。用第 9 轮保存场，将它乘回各格的体积积分通量，与该格两面的净流差比较。按每群每段取绝对差之和的一半，再归一起始源，仅看 12 个轴格间的重分配为 **0.697 个百分点**；仅看各段内 132 个径向区间的重分配为 **0.380 个百分点**。两项分别从同一份数据汇总，各段各群的有符号差都抵消。这直接量出了平均时丢掉的空间信息，不能从 SPOT 的总泄漏超额中扣掉这两个数。[泄漏系数的定义](src/SPOT_LEAKAGE.f90)・[第 9 轮保存场复算](validation/d4_reference/d4a_map9_leakage_averaging.py)
+反向传递也有空间平均。每个能群、每个 50 cm 段只将一个轴向泄漏系数传给径向求解器。用第 9 轮保存场，将它乘回各格的体积积分通量，与该格两面的净流差比较。按每群每段取绝对差之和的一半，再归一起始源，仅看 12 个轴格间的重分配为 **0.697 个百分点**；仅看各段内 132 个径向区间的重分配为 **0.380 个百分点**。两项分别从同一份数据汇总，各段各群的有符号差都抵消。这直接量出了平均时丢掉的空间信息，不能从 SPOT 的总泄漏超额中扣掉这两个数。[泄漏系数的定义](src/SPOT_LEAKAGE.f90)・[第 9 轮保存场复算](validation/d4_reference/history/d4a_map9_leakage_averaging.py)
 
 **若只改一项，优先让径向反馈保留白侧壁反射造成的轴向一阶角矩变化。** 保持原白壁、材料、基底和零阶粒子收支，系数由 D4-A 自身壁面入射分布确定。看两端总漏能否从 7.726% 向三维的 6.275% 靠近，并看相对 CE 的反应性差能否进入原 558.65 pcm 门槛。已有冻结径向响应的 SN8→SN16 对照只挽回 2.46 pcm；从第 6 轮继续迭代至第 9 轮只改变 0.063 pcm。目前没有发现足以解释约 1032 pcm 的端流导出或材料一阶散射装配错误。[轴向加密对照](#d4a-map9-frozen-sn)・[第 9 轮保存场复核](#d4a-map9-loss)
 
@@ -1843,7 +1843,7 @@ sh script/spot-env.sh python3 -B validation/axial_material/aaa_ce_endface_result
 
 端面电流变化小的原因可以从保存场直接核对。SN16 的下、上端出射强度分别下降 1.10%、1.12%，平均出射方向余弦分别升高 1.08%、1.11%。两者相乘，外向电流只下降 0.0245%、0.0230%。两版各自用角矩重建的 634,920 个面电流与直接存储值最大绝对差均小于 3×10⁻²⁰，汇总保留了带负号的群区电流。CE 总泄漏标准误为 0.01293 个百分点。三区 ν 裂变份额的独立积分与原生 SPORATE 输出在其打印精度内一致，中段偏低、上段偏高的差异略有扩大。[SN8 端流与份额](validation/artifacts/d4a-map9-frozen-sn-20261121/sn8/cold_scores.json)・[SN16 端流与份额](validation/artifacts/d4a-map9-frozen-sn-20261121/sn16/cold_scores.json)
 
-**对照条件。** 用原运行时、原第 8 轮初值和原 2×10⁻⁶ 停止阈值重放 SN8，第 9 轮的 k 和 370 群完整双精度通量均逐值复现。随后两版统一冷启动，三项轴向停止阈值同取 2×10⁻⁷，单线程分别在 18 次和 26 次外迭代后通过。冷启动 SN8 相对原场偏移 −0.01787 pcm、总泄漏 +0.000036 个百分点。两版使用同一套 370 群截面、rank 2 基底和 12 个轴向单元，散射展开均保留 P0、P1、P2 三个角矩（SCAT3）。逐群核对的 4,810 个径向记录完全相同，轨迹仅改变轴向求积和对应的未知量数。[原场复现](validation/artifacts/d4a-map9-frozen-sn-20261121/sn8/replay.json)・[输入逐字核对](validation/artifacts/d4a-map9-frozen-sn-20261121/inputs.json)・[装配与求解入口](validation/d4_reference/d4a_frozen_sn_run.py)
+**对照条件。** 用原运行时、原第 8 轮初值和原 2×10⁻⁶ 停止阈值重放 SN8，第 9 轮的 k 和 370 群完整双精度通量均逐值复现。随后两版统一冷启动，三项轴向停止阈值同取 2×10⁻⁷，单线程分别在 18 次和 26 次外迭代后通过。冷启动 SN8 相对原场偏移 −0.01787 pcm、总泄漏 +0.000036 个百分点。两版使用同一套 370 群截面、rank 2 基底和 12 个轴向单元，散射展开均保留 P0、P1、P2 三个角矩（SCAT3）。逐群核对的 4,810 个径向记录完全相同，轨迹仅改变轴向求积和对应的未知量数。[原场复现](validation/artifacts/d4a-map9-frozen-sn-20261121/sn8/replay.json)・[输入逐字核对](validation/artifacts/d4a-map9-frozen-sn-20261121/inputs.json)・[装配与求解入口](validation/d4_reference/history/d4a_frozen_sn_run.py)
 
 在这个冻结径向响应的对照中，轴向角度加密的效应远小于待解释的偏差。完整 SN16 轴径向反馈的影响仍待验证。随后用相同多群材料和边界独立求解了完整三维几何，见[三维参考与误差分解](#d4a-independent-3d)。
 
@@ -1864,9 +1864,9 @@ sh script/spot-env.sh python3 -B validation/axial_material/aaa_ce_endface_result
 
 **裂变份额的差异集中在中段与上段之间。** 下、中、上三个 50 cm 区段相对 CE 的份额差分别为 **−0.0012、−0.3288、+0.3300 个百分点**。上段 217 棒的点估计全部偏高。651 个棒区的全域归一化相对误差 RMS 为 **0.9051%**，最大为上段第 206 号棒的 **+2.0473%**。改为各层分别归一后，层内棒间分布的相对误差 RMS 为 **0.3143%**。CE 仅保存 200 个有效批的末态累计计分，缺少归一化份额所需的逐批协方差，以上为点估计。[原始棒区计分](validation/artifacts/d4a-mesh12-map9-pin-diagnostic-20260929/pin_rates.csv)・[分层复核](validation/artifacts/d4a-map9-reassessment-20261121/comparison.json)
 
-**两项离线检查缩小了排查范围。** 第一，D4-A 第 9 轮实际有 584,496 个非零跨群一阶源项。用原散射矩阵和保存通量逐项重建，乘数 1 对应的相对二范数差为 2.01×10⁻⁷。库的跨群二阶系数全为零，保存的跨群二阶源也全为零。这排除了把早期 AAA 丢失跨群一阶源的问题直接移植到本轮 D4-A 的解释。[源项独立重建](validation/d4_reference/d4a_map9_reassessment.py)
+**两项离线检查缩小了排查范围。** 第一，D4-A 第 9 轮实际有 584,496 个非零跨群一阶源项。用原散射矩阵和保存通量逐项重建，乘数 1 对应的相对二范数差为 2.01×10⁻⁷。库的跨群二阶系数全为零，保存的跨群二阶源也全为零。这排除了把早期 AAA 丢失跨群一阶源的问题直接移植到本轮 D4-A 的解释。[源项独立重建](validation/d4_reference/history/d4a_map9_reassessment.py)
 
-第二，将 10 月 3 日已制备的三温度候选材料放到**同一份第 9 轮标量通量**上，以实际体积和能谱加权。旧材料的 75 个燃料区积分全部复现。换表后，按总截面减去出群零阶散射产生截面计算的净移除比旧值**增加 0.02350%**，ν 裂变产生率**减少 0.0000341%**。钢在第 25、26 能群占这次净移除增量的 80.57%。这次直接效应方向不支持“只换材料就能补回偏低的 k”。它没有包含通量重分布或伴随权重，不能作为材料反应性效应的上界。[冻结场核算](validation/artifacts/d4a-map9-reassessment-20261121/frozen_material.json)・[材料复算入口](validation/d4_reference/d4a_frozen_material_rates.py)
+第二，将 10 月 3 日已制备的三温度候选材料放到**同一份第 9 轮标量通量**上，以实际体积和能谱加权。旧材料的 75 个燃料区积分全部复现。换表后，按总截面减去出群零阶散射产生截面计算的净移除比旧值**增加 0.02350%**，ν 裂变产生率**减少 0.0000341%**。钢在第 25、26 能群占这次净移除增量的 80.57%。这次直接效应方向不支持“只换材料就能补回偏低的 k”。它没有包含通量重分布或伴随权重，不能作为材料反应性效应的上界。[冻结场核算](validation/artifacts/d4a-map9-reassessment-20261121/frozen_material.json)・[材料复算入口](validation/d4_reference/history/d4a_frozen_material_rates.py)
 
 建立 D4-A 三维参考时需要处理原材料库中的负零阶转移项。三套候选材料的零阶项虽已全部非负，但每个温度仍有两个跨群转移违反非负角分布的必要条件 |S₁| ≤ S₀。例如 650°C 的第 6 混合物钢材，第 25 群散射至第 81 群，S₁/S₀ = −1.07016，超出了平均余弦的物理范围。因此普通概率型 OpenMC 不能原样抽样此算子。本轮三维参考保留了原库的有符号散射权重。[角矩核验及反例](validation/artifacts/d4a-map9-reassessment-20261121/frozen_material.json)・[独立三维计算](#d4a-independent-3d)
 
@@ -1879,9 +1879,9 @@ sh script/spot-env.sh python3 -B validation/axial_material/aaa_ce_endface_result
 | 本征值 k | 1.28474375765 | 1.30308488839 |
 | 源归一化外泄漏 | 0.07726458 | 0.06230167 |
 
-第 6 到第 9 轮只改变反应性 +0.06318 pcm，最终仍相差 −1095.56 pcm。651 个棒区的归一化 ν 裂变率份额，最大和均方根相对差分别为 2.0473% 和 0.9051%。九轮耦合耗时 37.347 小时，未含构建快照和初态。独立三维解已将原多群材料相对 CE 的差额与 SPOT 相对三维解的差额分开。径向输运修正、POD 和轴径向耦合各自的贡献仍待单因素验证。[最终比较报告](validation/iterative/d4a_mesh12_map9_final_comparison_result.md)・[同数据参考的散射核对](validation/d4_reference/d4a_scattering_data_audit.md)
+第 6 到第 9 轮只改变反应性 +0.06318 pcm，最终仍相差 −1095.56 pcm。651 个棒区的归一化 ν 裂变率份额，最大和均方根相对差分别为 2.0473% 和 0.9051%。九轮耦合耗时 37.347 小时，未含构建快照和初态。独立三维解已将原多群材料相对 CE 的差额与 SPOT 相对三维解的差额分开。径向输运修正、POD 和轴径向耦合各自的贡献仍待单因素验证。[最终比较报告](validation/iterative/d4a_mesh12_map9_final_comparison_result.md)・[同数据参考的散射核对](validation/d4_reference/history/d4a_scattering_data_audit.md)
 
-保留[修正初态](validation/artifacts/d4a-scattering-mesh12-bootstrap-run-20260925)、[对应运行时](validation/artifacts/d4a-scattering-mesh12-picard-runtime-20260925)、[最终 CLOSED/9 场](validation/artifacts/d4a-scattering-mesh12-picard-map9-20260928)、[最终可观测量](validation/artifacts/d4a-scattering-mesh12-map9-final-observables-20260929)和 [CE 参考输入与结果](validation/d4_reference/d4a_ce_production_result_20260923.md)。当前复核命令为 `sh script/spot-env.sh make spot-evidence`。旧逐轮全量回放所需的一部分中间场已退役。[回放边界](validation/iterative/D4A_CORRECTED_QUICKSTART.md)
+保留[修正初态](validation/artifacts/d4a-scattering-mesh12-bootstrap-run-20260925)、[对应运行时](validation/artifacts/d4a-scattering-mesh12-picard-runtime-20260925)、[最终 CLOSED/9 场](validation/artifacts/d4a-scattering-mesh12-picard-map9-20260928)、[最终可观测量](validation/artifacts/d4a-scattering-mesh12-map9-final-observables-20260929)和 [CE 参考输入与结果](validation/d4_reference/history/d4a_ce_production_result_20260923.md)。当前复核命令为 `sh script/spot-env.sh make spot-evidence`。旧逐轮全量回放所需的一部分中间场已退役。[回放边界](validation/iterative/D4A_CORRECTED_QUICKSTART.md)
 
 <a id="a1b2a3-jt60"></a>
 

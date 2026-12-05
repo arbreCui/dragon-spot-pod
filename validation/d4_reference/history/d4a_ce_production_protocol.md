@@ -45,7 +45,7 @@ controls and wall cap are deliberately not command-line options.
 
 ```sh
 ${CONDA_ROOT}/envs/openmc-dev/bin/python \
-  validation/d4_reference/run_d4a_ce_production.py \
+  validation/d4_reference/history/run_d4a_ce_production.py \
   --output /absolute/path/to/fresh-d4a-ce-production \
   --cross-sections \
   ${OPENMC_WORKSPACE}/data/endfb-viii.1-hdf5/cross_sections.xml \

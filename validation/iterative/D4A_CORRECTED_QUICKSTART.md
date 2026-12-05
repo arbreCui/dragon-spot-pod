@@ -195,7 +195,7 @@ The original workflow then repeated complete lineage acceptance with
 `D4A_OBSERVABLES_DIR="$FRESH_OBSERVABLES"` set for that command. The existing
 CE comparator takes the same repaired-runtime/bootstrap flags, the original
 snapshot build via `--corrected-build`, and every map via repeated `--spot-map`.
-Read the already completed [CE reference](../d4_reference/d4a_ce_production_result_20260923.md);
+Read the already completed [CE reference](../d4_reference/history/d4a_ce_production_result_20260923.md);
 **do not launch CE again**. The independent k criterion remains the previously
 declared `500 + 3*sigma_pcm` budget; pin/floor nu-fission differences are
 REPORTED_ONLY, not thermal-power qualification or IRENA full-core validation.

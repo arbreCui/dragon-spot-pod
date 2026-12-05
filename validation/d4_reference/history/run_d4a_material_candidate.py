@@ -56,7 +56,7 @@ def source_plan():
         references[name] = str(path)
     require(len(references) == 35, 'reference membership')
     paths = [Path(__file__), Path(check.__file__),
-             p.ROOT/'validation/d4_reference/test_d4a_material_candidate.py']
+             p.ROOT/'validation/d4_reference/history/test_d4a_material_candidate.py']
     paths += [p.ROOT/'src'/name for name in ('LIBDEN.f', 'LIBMIX.f', 'LIBDRA.f', 'LIBDRB.f', 'TONDRV.f')]
     join(pins, {str(path): sha(path) for path in paths})
     require((lib.PREP/'D4ActualTone.c2m').read_text() ==

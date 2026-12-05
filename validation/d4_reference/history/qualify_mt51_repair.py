@@ -9,7 +9,7 @@ import time
 import numpy as np
 import check_mt51_repair as check
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 PAIR = ROOT/'validation/artifacts/d4a-fe56-mt51-control-candidate-20260929'
 PAIR_SHA = 'a81fb4504793e40d86567ba70b4c13c30d5093bd5a79b5ebc132ce52af586843'
 API_PATH = ROOT/'validation/artifacts/d4a-fe56-ganlib-tone650-run-20260929/run_once.py'

@@ -25,7 +25,7 @@ import time
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
 from d4a_3d_iterations import NG, metrics, parse_grid, refined_source, source_law, update  # noqa: E402
 from d4a_3d_prepare import OUT  # noqa: E402
 

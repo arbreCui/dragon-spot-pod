@@ -16,7 +16,7 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
 from d4a_group1_directional_exchange import close_white  # noqa: E402
 from d4a_group1_directional_tracks import KERNEL  # noqa: E402
 from d4a_group1_fixed_source import load_group1  # noqa: E402
@@ -24,7 +24,7 @@ from d4a_homogeneous_check import homogeneous_data, kernel_response, leakage, tr
 from d4a_reference_diagnosis import exponential_weights, solve_with_weights, split_layers  # noqa: E402
 from probe_directional_tracks_timing import setup  # noqa: E402
 
-OUT = Path(__file__).resolve().parents[2] / "validation/artifacts/d4a-wall-gradient-20261128/homogeneous"
+OUT = Path(__file__).resolve().parents[3] / "validation/artifacts/d4a-wall-gradient-20261128/homogeneous"
 TOTAL, SCATTER = 0.3177160444021162, 0.3109079676883125
 
 

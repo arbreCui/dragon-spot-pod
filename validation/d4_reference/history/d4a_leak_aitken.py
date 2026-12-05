@@ -17,7 +17,7 @@ import sys
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path += [str(ROOT / "validation/axial_material"), str(ROOT / "validation/d4_reference")]
 from d4a_3d_reference_xs import directories  # noqa: E402
 from snapshot_control_preflight import _open_xsm  # noqa: E402

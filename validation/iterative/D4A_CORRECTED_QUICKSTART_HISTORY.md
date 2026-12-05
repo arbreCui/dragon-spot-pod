@@ -492,7 +492,7 @@ not replace `check_d4a_corrected_acceptance.sh`.
 Current run: the user separately authorized early production on 2026-09-23.
 That single run has completed and passed CE-only replay after the approved
 exact-build compatibility fix for missing statepoint Git metadata; see the
-[result and replay record](../d4_reference/d4a_ce_production_result_20260923.md).
+[result and replay record](../d4_reference/history/d4a_ce_production_result_20260923.md).
 Do not execute the following launch again for the current continuation.
 Final SPOT--CE comparison still requires the first corrected `VALID_MET`
 and an admitted CE receipt.
@@ -504,7 +504,7 @@ builder's production mode directly:
 
 ```sh
 CE_PRODUCTION=/absolute/path/to/fresh-ce-production
-/path/to/openmc-python validation/d4_reference/run_d4a_ce_production.py \
+/path/to/openmc-python validation/d4_reference/history/run_d4a_ce_production.py \
   --output "$CE_PRODUCTION" \
   --cross-sections /absolute/path/to/cross_sections.xml \
   --openmc-exec /absolute/path/to/openmc
@@ -512,7 +512,7 @@ CE_PRODUCTION=/absolute/path/to/fresh-ce-production
 
 The production particle count, batches, inactive batches, seed, threads and
 OpenMC executable are frozen in
-`validation/d4_reference/d4a_ce_production_protocol.md`; they are execution
+`validation/d4_reference/history/d4a_ce_production_protocol.md`; they are execution
 and statistical controls, not fitted SPOD parameters. A production result is not
 accepted until its sealed statepoint, OpenMC runtime identity, continuous-
 energy mode, final batch, realization count and 651-cell tally all pass the

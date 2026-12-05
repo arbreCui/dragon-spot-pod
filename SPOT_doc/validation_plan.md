@@ -1,3 +1,5 @@
+> 历史文档（2026-10-16，以 D4-A 秩 2 为目标）。当前主线和结果见 [MAIN_LINE.md](../MAIN_LINE.md)。
+
 # SPOT validation and research plan
 
 The research question is: **what accuracy and total computational cost can a
@@ -43,7 +45,7 @@ Preparation and read-only analysis can proceed while the current baseline runs.
 | F. Which approximation explains the remaining CE difference? | Compare a numerically resolved same-data full-order 2D/1D result with an independently resolved same-data 3D result, then examine MG/CE data-processing differences. | Separates POD, synthesis closure and reference-data effects along a declared comparison path. | No additive attribution of all CE error to POD. Report interactions and unavailable comparisons explicitly. |
 | G. Is the reduced method computationally useful? | Measure total wall time, CPU/core-hours, peak memory, snapshot setup and online solve separately for reduced and full-order calculations at comparable observable accuracy. | End-to-end benefit and offline amortization. | Current radial cost dominates. Profile it and test inner precision only on isolated copies; do not change the active `1e-13` path. No speedup claim from unmatched thread counts or one axial solve. |
 
-B now has a [current-input Fe56 localization](../validation/d4_reference/d4a_scattering_data_audit.md):
+B now has a [current-input Fe56 localization](../validation/d4_reference/history/d4a_scattering_data_audit.md):
 the selected steel/group discrepancies already exist in saved microscopic data.
 The same note links the dragon project's completed Fe56 P3 and TONE-path
 reviews. Reuse those records; the remaining extension is the D4 G25/G26

@@ -28,7 +28,7 @@ class FuelPreparationTests(unittest.TestCase):
     def test_high_pass_imports_its_own_new_low(self):
         for s in self.native:
             if s['label'].endswith('high/dragr'):
-                root = Path(s['output']).parents[2]
+                root = Path(s['output']).parents[3]
                 self.assertEqual(Path(s['inputs']['tape29']),root/'low/dragr/tape30')
 
     def test_missing_stage_refused(self):

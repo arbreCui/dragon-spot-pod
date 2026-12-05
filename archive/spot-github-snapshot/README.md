@@ -19,4 +19,4 @@ Classified obsolete and not copied (19 files, kept outside the repo in `~/spot-s
 `disk-dedup-approved-20261003`, `gmres-activity-build`, `gmres-activity-census`, `iterative-radial-floor`,
 `level4-rank3-adequacy-probe` (cleanup tooling and uncited probes).
 
-Details: `SPOT_doc/SPOT_GITHUB_SNAPSHOT_REVIEW_20261128.md`.
+Details: `SPOT_doc/cleanup_records/SPOT_GITHUB_SNAPSHOT_REVIEW_20261128.md`.

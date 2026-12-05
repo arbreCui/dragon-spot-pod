@@ -5,7 +5,7 @@ new `Dragon`, `white_tracking`, and `make_route_contract` executables in a fresh
 external directory. It never replaces the binaries bound by the current Host,
 rewrites a historical seal, or grants the new binaries Host admission.
 
-The [current validation entry table](../../validation/README.md#current-entry-points)
+The [current validation entry table](../../validation/README_A1B2A3_20261026.md#current-entry-points)
 is the project-wide command index. The latest bounded solver observation reached
 inner iteration 60 on November 1. [Saved JT60 result](../../INPUTS_AND_RESULTS.md#a1b2a3-jt60).
 

@@ -18,7 +18,7 @@ from pathlib import Path
 import re
 import struct
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 GEOMETRY = ROOT / "data/rnr_0burn_spot_proc/irena_assembly_tiso_1_12_1ring.dat"
 GEOMETRY_SHA = "ca46ef77ea769059ddc612f1a78e4b565c32990401b21652c822bf2e11497a3e"
 
