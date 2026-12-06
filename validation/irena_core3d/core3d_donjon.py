@@ -120,7 +120,7 @@ def deck(cols, nmix, dz, sn, scat, two_d, rods, mco, edi, solver="sn"):
             if kind in ("INT", "EXT"):
                 row.append(column_at(cols[kind], 130.0, 140.0) if two_d else column_at(cols[kind], z0, z1))
             elif kind == "CSD":
-                rod_in = (rods == "in") if two_d else (z0 >= ROD_BOTTOM - 1e-9)
+                rod_in = (rods == "in") if two_d else (z0 >= float(os.environ.get("CORE3D_ROD_BOTTOM", ROD_BOTTOM)) - 1e-9)
                 row.append(1 if rod_in else 2)
             else:
                 row.append({"DSDF": 2, "PNL": 3}[kind])
@@ -224,7 +224,7 @@ def run(a):
     shutil.rmtree(io, ignore_errors=True)
     log = (out / "donjon.log").read_text(errors="replace")
     k = re.findall(r"CORE3D-DONJON-KEFF\s+([0-9.Ee+-]+)", log)
-    res = dict(set=a.set, solver=a.solver, two_d=a.two_d, rods=a.rods, dz=a.dz, sn=a.sn, scat=a.scat, exit=code, seconds=el,
+    res = dict(rod_bottom=float(os.environ.get("CORE3D_ROD_BOTTOM", ROD_BOTTOM)), set=a.set, solver=a.solver, two_d=a.two_d, rods=a.rods, dz=a.dz, sn=a.sn, scat=a.scat, exit=code, seconds=el,
                k=float(k[-1]) if k else None, mixtures=[m.name for m in mixes], layers=len(layers), mesh=mesh,
                cell_mixture=layers)
     if k:

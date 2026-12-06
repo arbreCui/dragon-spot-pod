@@ -155,7 +155,7 @@ def build(execution, mode="3d"):
     t2.scores = ["current"]
     model = openmc.Model(geom, mats, s, openmc.Tallies([t1, t2]))
     contract = dict(schema="IRENA_CORE3D_CE_V1", mode=mode, source_2d=str(SRC2D), height_cm=height, layers=nlayer,
-                    stacks={k: [list(x) for x in v] for k, v in stacks.items()}, rod_bottom_cm=ROD_BOTTOM,
+                    stacks={k: [list(x) for x in v] for k, v in stacks.items()}, rod_bottom_cm=stacks["CSD"][-1][0],
                     positions=[c.name for c in positions], fertile=fert, execution=execution,
                     library=str(mats.cross_sections))
     return model, contract
@@ -192,7 +192,11 @@ def main():
     ap.add_argument("--no-run", action="store_true")
     ap.add_argument("--extract", action="store_true")
     ap.add_argument("--mode", choices=("3d", "2d-aro"), default="3d")
+    ap.add_argument("--rod-bottom", type=float, default=ROD_BOTTOM,
+                    help="CSD absorber bottom (cm); 217.5 = all rods out, 160 = half inserted (2026-12-06)")
     a = ap.parse_args()
+    if a.rod_bottom != ROD_BOTTOM:
+        STACKS["CSD"] = [(0.0, "DSDF"), (a.rod_bottom, "CSD")]
     a.out.mkdir(parents=True, exist_ok=True)
     if a.extract:
         extract(a.out)
