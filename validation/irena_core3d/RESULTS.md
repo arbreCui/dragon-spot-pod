@@ -50,3 +50,26 @@ models push too much power downward and into the rodded INT region, i.e. the rod
 cancels the all-rods-out FI deficit (validation/irena_fi_deficit/RESULTS.md).
 Axial shape RMS (max) half inserted: INT conv 4.35 % (7.9), SPOT 3.38 % (6.2); EXT conv 3.12 %, SPOT 2.44 %.
 Position share RMS (max): conv 0.78 % (1.69), SPOT 0.90 % (1.87).  compare_half.json, core3d_half.py.
+
+## Rod XS check (2026-12-08): CE-homogenized non-fuel XS instead of the group's compo33
+
+ce2d_ari_mgxs (2-D rods in, k 1.14609 +- 6 pcm, = group CE 1.14616) gives 33-group XS per position;
+nonfuel_ce_xs.py averages them per kind.  CE vs compo33: CSD total +5..20 % in most groups, absorption +22 % in
+groups 2-3 and -10..-30 % below ~10 keV; DSDF absorption +30..100 %; PNL total/absorption differ strongly at low E.
+DONJON with CORE3D_NONFUEL_CE=CSD[,DSDF,PNL] (groups 1-25 from CE, rest compo33):
+
+| | rod worth (pcm) | vs CE |
+|---|---|---|
+| CE 2-D | 4097 | |
+| DONJON 2-D compo33 | 4313 | +216 |
+| DONJON 2-D CE CSD | 4155 | +58 |
+| DONJON 2-D CE CSD+DSDF+PNL | 4123 | +26 |
+| CE 3-D half | 3890 | |
+| DONJON 3-D conv / SPOT, compo33 | 4257 / 4254 | +367 / +365 |
+| DONJON 3-D conv / SPOT, CE non-fuel | 4042 / 4039 | +152 / +149 |
+
+3-D k with CE non-fuel XS: ARO conv 0.894920 (+558), SPOT 0.895818 (+648); half conv 0.863677 (+408), SPOT 0.864537
+(+494).  Half inserted: INT FI -0.22 / -0.21 pp, FS +0.25 / +0.32, EXT -0.18 / -0.23 (conv / SPOT); axial shape RMS
+INT 3.71 % vs SPOT 2.79 %, EXT 2.16 % vs 1.55 %.  compare_half_ceNF.json.
+Conclusion: the compo33 rod/follower XS caused ~60 % of the 3-D worth error; the rest (~150 pcm, 3.8 %) is in 3-D
+(rod tip / axial streaming), common to both fuel XS sets.

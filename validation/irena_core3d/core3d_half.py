@@ -11,6 +11,7 @@ from core3d_donjon import OUT, POSITIONS  # noqa: E402
 
 
 def main():
+    suf = sys.argv[1] if len(sys.argv) > 1 else ""      # e.g. _ceNF (CE non-fuel XS, 2026-12-08)
     ce = {c: load_ce(n) for c, n in (("aro", "ce_prod"), ("half", "ce_half"))}
     rep = {}
     fuel = np.array([k in ("INT", "EXT") for k in POSITIONS])
@@ -19,7 +20,7 @@ def main():
                      worth_sd_pcm=1e5 * np.hypot(ce["aro"][0]["k_std"] / ce["aro"][0]["k"] ** 2, ce["half"][0]["k_std"] / ce["half"][0]["k"] ** 2),
                      zones={c: {k: zone_table(ce[c][1], k) for k in ("INT", "EXT")} for c in ce})
     for s in ("conv", "spot"):
-        d = {c: load_dj(f"donjon_{s}_3d" + ("" if c == "aro" else "_half")) for c in ("aro", "half")}
+        d = {c: load_dj(f"donjon_{s}_3d" + ("" if c == "aro" else "_half") + suf) for c in ("aro", "half")}
         e = dict(k_aro=d["aro"][0]["k"], k_half=d["half"][0]["k"], worth_pcm=rho(d["aro"][0]["k"], d["half"][0]["k"]))
         e["worth_err_pcm"] = e["worth_pcm"] - rep["ce"]["worth_pcm"]
         e["dk_half_pcm"] = 1e5 * (e["k_half"] - rep["ce"]["k_half"])
@@ -42,7 +43,7 @@ def main():
             e[f"half_{kind}_axial_rel_rms_pct"] = float(100 * np.sqrt((((ld - lc) / lc)[a] ** 2).mean()))
             e[f"half_{kind}_axial_rel_max_pct"] = float(100 * np.abs((ld - lc) / lc)[a].max())
         rep[s] = e
-    (OUT / "compare_half.json").write_text(json.dumps(rep, indent=1) + "\n")
+    (OUT / f"compare_half{suf}.json").write_text(json.dumps(rep, indent=1) + "\n")
     print(json.dumps(rep, indent=1))
 
 
