@@ -64,7 +64,22 @@ def mixtures_from_macro(path, names):
 
 
 def nonfuel():
-    return mixtures_from_macro(OUT / "nonfuel/macro_nonfuel.txt", ["CSD", "DSDF", "PNL"])
+    nf, energy = mixtures_from_macro(OUT / "nonfuel/macro_nonfuel.txt", ["CSD", "DSDF", "PNL"])
+    swap = [x for x in os.environ.get("CORE3D_NONFUEL_CE", "").split(",") if x]
+    if swap:      # 2026-12-07 rod check: replace these non-fuel mixtures by the CE-homogenized ones
+        import dataclasses
+        ce = np.load(OUT / "ce2d_ari_mgxs/nonfuel_ce.npz")
+        for i, m in enumerate(nf):
+            if m.name in swap:
+                lo = 25              # below 67.9 eV CE bins are noisy/empty (negligible flux): keep compo33 rows
+                sc = np.zeros_like(m.scatter_matrix)
+                sc[:2, :lo] = np.nan_to_num(ce[f"{m.name}_scatter"][:, :lo])
+                sc[:, lo:] = m.scatter_matrix[:, lo:]
+                sc[0] = np.clip(sc[0], 0, None)
+                tot = m.total.copy(); tot[:lo] = ce[f"{m.name}_total"][:lo]
+                nf[i] = dataclasses.replace(m, total=tot, scatter_matrix=sc,
+                                            absorption=np.clip(tot - sc[0].sum(1), 0, None))
+    return nf, energy
 
 
 def mixture_set(name):

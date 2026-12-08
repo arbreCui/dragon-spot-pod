@@ -67,20 +67,20 @@ def clone_with(universe, replace):
     return u
 
 
-def build(execution, mode="3d"):
+def build(execution, mode="3d", mgxs=False):
     mats = openmc.Materials.from_xml(SRC2D / "materials.xml")
     byname = {m.name: m for m in mats}
     geom = openmc.Geometry.from_xml(SRC2D / "geometry.xml", mats)
     univ = geom.get_all_universes()
     surf = geom.get_all_surfaces()
     lo, hi = surf[507], surf[508]
-    two_d = mode == "2d-aro"
+    two_d = mode in ("2d-aro", "2d-ari")
     height = 10.0 if two_d else HEIGHT
     nlayer = 1 if two_d else NLAYER
     lo.z0, hi.z0 = 0.0, height
     lo.boundary_type = hi.boundary_type = "reflective" if two_d else "vacuum"
-    stacks = ({"INT": [(0.0, "INT")], "EXT": [(0.0, "EXT")], "CSD": [(0.0, "DSDF")], "DSDF": [(0.0, "DSDF")],
-               "PNL": [(0.0, "PNL")]} if two_d else STACKS)
+    stacks = ({"INT": [(0.0, "INT")], "EXT": [(0.0, "EXT")], "CSD": [(0.0, "CSD" if mode == "2d-ari" else "DSDF")],
+               "DSDF": [(0.0, "DSDF")], "PNL": [(0.0, "PNL")]} if two_d else STACKS)
 
     base = d4.load_audited_base(d4.DEFAULT_BASE)
     fert = fertile_numbers(base)
@@ -153,7 +153,16 @@ def build(execution, mode="3d"):
     t2 = openmc.Tally(name="end_leakage")
     t2.filters = [openmc.SurfaceFilter([lo, hi])]
     t2.scores = ["current"]
-    model = openmc.Model(geom, mats, s, openmc.Tallies([t1, t2]))
+    tallies = [t1, t2]
+    if mgxs:      # 2026-12-06: 33-group XS of every position (non-fuel rod / follower / PNL check)
+        sys.path.insert(0, str(HERE))
+        from core3d_xs import E33
+        ef, eo = openmc.EnergyFilter(np.sort(E33)), openmc.EnergyoutFilter(np.sort(E33))
+        t3 = openmc.Tally(name="pos_rr"); t3.filters = [pf, ef]; t3.scores = ["flux", "total", "absorption"]
+        t4 = openmc.Tally(name="pos_scat"); t4.filters = [pf, openmc.LegendreFilter(1), ef, eo]
+        t4.scores = ["nu-scatter"]; t4.estimator = "analog"
+        tallies += [t3, t4]
+    model = openmc.Model(geom, mats, s, openmc.Tallies(tallies))
     contract = dict(schema="IRENA_CORE3D_CE_V1", mode=mode, source_2d=str(SRC2D), height_cm=height, layers=nlayer,
                     stacks={k: [list(x) for x in v] for k, v in stacks.items()}, rod_bottom_cm=stacks["CSD"][-1][0],
                     positions=[c.name for c in positions], fertile=fert, execution=execution,
@@ -191,7 +200,8 @@ def main():
     ap.add_argument("--threads", type=int, default=12)
     ap.add_argument("--no-run", action="store_true")
     ap.add_argument("--extract", action="store_true")
-    ap.add_argument("--mode", choices=("3d", "2d-aro"), default="3d")
+    ap.add_argument("--mode", choices=("3d", "2d-aro", "2d-ari"), default="3d")
+    ap.add_argument("--mgxs", action="store_true", help="33-group XS tallies per position")
     ap.add_argument("--rod-bottom", type=float, default=ROD_BOTTOM,
                     help="CSD absorber bottom (cm); 217.5 = all rods out, 160 = half inserted (2026-12-06)")
     a = ap.parse_args()
@@ -202,7 +212,7 @@ def main():
         extract(a.out)
         return
     execution = dict(particles=a.particles, inactive=a.inactive, batches=a.batches, seed=a.seed)
-    model, contract = build(execution, a.mode)
+    model, contract = build(execution, a.mode, a.mgxs)
     model.settings.statepoint = {"batches": sorted(set(range(a.inactive + 50, a.batches + 1, 50)) | {a.batches})}
     model.export_to_model_xml(a.out / "model.xml")
     (a.out / "contract.json").write_text(json.dumps(contract, indent=1) + "\n")
