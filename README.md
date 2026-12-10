@@ -38,7 +38,9 @@ sh script/spot-env.sh make spot-fast
 The environment check imports NumPy/SciPy/h5py/OpenMC, compiles a tiny Fortran
 program and checks Dragon without running a transport solve. `spot-fast` runs
 the Python regressions and short compiled component tests in temporary
-directories. To read saved D4-A evidence without compiling or solving, run
+directories. It needs the compiled DRAGON libraries and saved A1—B2—A3 records
+that are not in the public repository, so it does not pass from a fresh clone.
+To read saved D4-A evidence without compiling or solving, run
 `sh script/spot-env.sh make spot-evidence`. The
 [A1—B2—A3-era validation entry table](validation/README_A1B2A3_20261026.md#current-entry-points) lists the
 other entry points; the A1—B2—A3 runtime has its own
