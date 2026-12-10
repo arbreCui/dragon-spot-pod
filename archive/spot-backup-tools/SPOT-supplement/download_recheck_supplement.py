@@ -12,7 +12,7 @@ import sys
 import tempfile
 import time
 
-REPO = 'arbreCui/dragon-reset-backup-20261014'
+REPO = '${SPOT_BACKUP_REPO}'
 TAG = 'spot-snapshot-20261016'
 RELEASE_ID = 414113775
 MANIFEST = 'RECHECK_SUPPLEMENT_MANIFEST_20261016.json'

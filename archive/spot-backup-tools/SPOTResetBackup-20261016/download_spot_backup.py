@@ -7,7 +7,7 @@ import os
 from pathlib import Path, PurePosixPath
 import subprocess
 
-REPO='arbreCui/dragon-reset-backup-20261014'
+REPO='${SPOT_BACKUP_REPO}'
 TAG='spot-snapshot-20261016'
 BLOCK=4*1024*1024
 

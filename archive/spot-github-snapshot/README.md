@@ -1,7 +1,7 @@
 # Code recovered from the pre-reinstall SPOT snapshot (2026-10-16)
 
 The 298 files here were taken on 2026-11-28 from the full SPOT snapshot that was taken before the reinstall
-(`_recovery/backups/GitHub/SPOT-GitHub`, archive SHA-256 `2970052a…7386fa`, 411 parts all verified).
+(`${SPOT_BACKUP_ROOT}/GitHub/SPOT-GitHub`, archive SHA-256 `2970052a…7386fa`, 411 parts all verified).
 At that time this code existed nowhere else on this machine: it was not in any blob in this repository's
 history and not on disk. Each file was checked against the SHA-256 recorded in the snapshot's `CONTENT_MANIFEST.jsonl`.
 Paths below `archive/spot-github-snapshot/` are the original paths relative to the old checkout.
