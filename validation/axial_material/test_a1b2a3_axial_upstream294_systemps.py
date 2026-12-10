@@ -13,6 +13,25 @@ PS_ACTUAL_PIN = driver.pf.stable_pin('/bin/ps')
 source_log, complete, prefix = old.source_log, old.complete, old.prefix
 
 
+def current_volume(value):
+    """Saved pins include st_dev, which macOS can renumber at a restart.  Replace that one field, and only
+    when inode, mode, links, size, mtime and ctime still match the file on disk."""
+    if isinstance(value, list): return [current_volume(x) for x in value]
+    if not isinstance(value, dict): return value
+    value = {k: current_volume(v) for k, v in value.items()}
+    saved, path = value.get('identity'), value.get('path')
+    if isinstance(saved, list) and isinstance(path, str) and os.path.lexists(path):
+        now = fd.identity(os.lstat(path))
+        if saved[1:] == now[1:]: value['identity'] = now
+    return value
+
+
+def saved_failure_chains():
+    read = fd.read_metadata
+    with mock.patch.object(fd, 'read_metadata', side_effect=lambda pin: current_volume(read(pin))):
+        return fd.failed294_evidence(), fd.failed_permission_evidence()
+
+
 def probe(plan, owner=12345):
     return dict(schema='A1B2A3_UPSTREAM294_RSS_PERMISSION_PREFLIGHT_V1', status='PASS_SAME_SCOPE_RSS_PREFLIGHT',
         owner_pid=owner, child_pid=23456, uid=501,euid=501, python_pin=plan['rss_preflight_python_pin'],
@@ -746,9 +765,18 @@ class SystemPSRealTests(NoExecution):
             changed=types.SimpleNamespace(st_uid=0,st_mode=mode,st_nlink=1)
             with self.assertRaises(fd.FDRefusal):fd.require_system_ps_stat(changed)
 
+    def test_only_the_volume_number_of_a_saved_pin_is_updated(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp).resolve()/'record';path.write_bytes(b'x')
+            now=driver.pf.stable_pin(path)
+            self.assertEqual(current_volume({'a':[dict(now,identity=[now['identity'][0]+1,*now['identity'][1:]])]}),{'a':[now]})
+            for i in range(1,len(now['identity'])):
+                changed=dict(now,identity=list(now['identity']));changed['identity'][0]+=1;changed['identity'][i]+=1
+                with self.subTest(field=i):self.assertEqual(current_volume(changed),changed)
+
     def test_both_failure_chains_are_real_and_ps_has_one_role(self):
         before={p:os.path.lexists(p) for p in (driver.OUT,driver.PLAN_PATH)}
-        first=fd.failed294_evidence();second=fd.failed_permission_evidence()
+        first,second=saved_failure_chains()
         self.assertEqual(first[1]['sha256'],fd.FAILED_RESULT_SHA)
         self.assertEqual(second[1]['sha256'],fd.PERMISSION_RESULT_SHA)
         for row in (first,second):
@@ -810,7 +838,7 @@ class RealParentClaimIntegration(unittest.TestCase):
         bindings['environment']['python']=driver.pf.stable_pin(Path(sys.executable).resolve(),allow_tool_hardlink=True)
         plan['rss_preflight_python_pin']=bindings['environment']['python']
         plan['additional_attempt_authorization_pin']=fd.permission_authorization()
-        for prefix,row in (('prior_failed294',fd.failed294_evidence()),('prior_permission',fd.failed_permission_evidence())):
+        for prefix,row in zip(('prior_failed294','prior_permission'),saved_failure_chains()):
             for kind,value in zip(('plan','result','claim'),row[:3]):plan[prefix+'_'+kind+'_pin']=value
         root=Path('/private/tmp/spot-axial-upstream294-systemps-20261023');root.mkdir(exist_ok=True)
         child_code=r'''
