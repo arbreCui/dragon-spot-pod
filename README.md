@@ -14,10 +14,11 @@ uses SPOT for the axial cross sections.
 
 ## Main line (2026-12-10)
 
-**Start here: [MAIN_LINE.md](MAIN_LINE.md)** (中文主线说明). It holds the current main line (SPOT rank 3
+**Start here: [MAIN_LINE.md](MAIN_LINE.md)**, a short overview. It holds the current main line (SPOT rank 3
 {b₁, first-order odd shape, constant} with the conservative projected radial action and the coupled wall
 factor), the results table (D4-A −2.5 pcm vs CE at 96 layers; IRENA single assembly −1 pcm core case, −48 pcm
-with the axial structures), and the step-by-step commands for D4-A and the IRENA single-assembly axial case.
+with the axial structures), the open points and the order of the main steps. All commands and run times are in
+[SPOT_doc/MAIN_LINE_ZH.md](SPOT_doc/MAIN_LINE_ZH.md) (in Chinese).
 In the IRENA-30 full-core two-step comparison SPOT cross sections improve the axial power shape (RMS 1.63 % vs
 2.08 %) but not k (+1070 pcm vs CE, conventional +955 pcm); see
 [validation/irena_core3d/RESULTS.md](validation/irena_core3d/RESULTS.md). A map of current vs historical folders and
@@ -46,7 +47,7 @@ other entry points; the A1—B2—A3 runtime has its own
 ## Where things are
 
 - **Results:** [INPUTS_AND_RESULTS.md](INPUTS_AND_RESULTS.md) has the summary
-  table, the latest dated section and the full history of results.
+  table, the latest dated section and the full history of results (in Chinese).
 - **Method:** [SPOT_doc/rederivation.md](SPOT_doc/rederivation.md) has the
   equations, and [SPOT_doc/validation_plan.md](SPOT_doc/validation_plan.md)
   the validation plan.
