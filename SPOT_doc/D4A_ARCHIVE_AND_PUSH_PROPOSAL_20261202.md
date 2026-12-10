@@ -48,6 +48,9 @@ Authors through the existing mailmap: the two local host-name author e-mails →
 Excluded from the public push (as for the previous push): `SPOT_doc/STORAGE_AUDIT_*`, `SPOT_doc/STORAGE_CLEANUP_*`,
 `SPOT_doc/CLEANUP_*`, `SPOT_doc/CODEX_FOLDERS_*` and `SPOT_doc/cleanup_records/D4A_ARCHIVE_CANDIDATES_20261202.txt` (local
 folder/backup listings). Since 2026-12-06 these records live in `SPOT_doc/cleanup_records/`; exclude that whole folder.
+Since 2026-12-10 also: no `validation/artifacts/a1b2a3-upstream279-synthetic-memory-20261024/EVIDENCE.tar.xz` (home paths inside
+the archive), `REINSTALL_RESTORE.txt` only as a short stub, and the private backup repository and folder names in `archive/` →
+`${SPOT_BACKUP_REPO}`, `${SPOT_BACKUP_ROOT}`. Text search does not see inside archives: unpack and scan every archive before a push.
 Checks before pushing: no user-home or temporary-directory path, host name or unapproved e-mail in `git log -p` of the rewritten range; key scripts
 import; the previous public history is unchanged (fast-forward push, no force).
 
