@@ -14,6 +14,10 @@ from unittest.mock import Mock, patch
 
 import build
 
+# The fixture follows the real manifest, so adding an overlay does not leave it behind.
+OVERLAYS = sum(row['role'] == 'dragon_overlay'
+               for row in json.loads(build.MANIFEST.read_text())['sources'])
+
 
 class BuildEntryTests(unittest.TestCase):
     def setUp(self):
@@ -33,8 +37,8 @@ class BuildEntryTests(unittest.TestCase):
             destination=f'overlay/source{i}.f90', role='dragon_overlay',
             object=f'source{i}.o',
             size_bytes=self.source.stat().st_size,
-            sha256=hashlib.sha256(self.source.read_bytes()).hexdigest()) for i in range(67)])
-        self.data['dragon_link_order'] = [f'overlay/source{i}.o' for i in range(67)] + [
+            sha256=hashlib.sha256(self.source.read_bytes()).hexdigest()) for i in range(OVERLAYS)])
+        self.data['dragon_link_order'] = [f'overlay/source{i}.o' for i in range(OVERLAYS)] + [
             'src/libDragon.a', 'Trivac/src/libTrivac.a', 'Utilib/src/libUtilib.a', 'Ganlib/src/libGanlib.a']
         self.seal()
 

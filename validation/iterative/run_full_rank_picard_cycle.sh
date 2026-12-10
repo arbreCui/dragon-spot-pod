@@ -63,15 +63,15 @@ if ! (cd "$BUILD_DIR" && \
 fi
 
 cat "$BUILD_DIR/test_full_rank_picard_cycle.log"
-rg -F -x \
+grep -F -x \
   'B2I PROJECTION PASS: REAL64 AUTHORITY RETAINED; R32 1-ULP TAMPER REFUSED' \
   "$BUILD_DIR/test_full_rank_picard_cycle.log" >/dev/null
-rg -F -x \
+grep -F -x \
   'FULL-RANK REAL64 K CONTRACT PASS: B2J/B2W REJECT R64 DRIFT IN ONE R32 BIN' \
   "$BUILD_DIR/test_full_rank_picard_cycle.log" >/dev/null
-rg -F -x \
+grep -F -x \
   'ROUTE-CONTRACT NEGATIVE PASS: TAMPERED CONTRACT REFUSED' \
   "$BUILD_DIR/test_full_rank_picard_cycle.log" >/dev/null
-rg -F -x \
+grep -F -x \
   'FULL-RANK PICARD CYCLE PASS: NREG2D=4 NSNAP=3 RANK=4 EPOCH=0->1->2' \
   "$BUILD_DIR/test_full_rank_picard_cycle.log" >/dev/null

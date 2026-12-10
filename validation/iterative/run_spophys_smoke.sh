@@ -46,15 +46,15 @@ if ! (cd "$BUILD_DIR" && ./test_spophys > test_spophys.log 2>&1); then
   exit 1
 fi
 cat "$BUILD_DIR/test_spophys.log"
-rg -F -x \
+grep -F -x \
   'SPOPHYS SPOASM ROUND-TRIP PASS: full rank 3 exceeds 2 snapshots.' \
   "$BUILD_DIR/test_spophys.log" >/dev/null
-rg -F -x \
+grep -F -x \
   'SPOPHYS BEHAVIOR PASS: full physical fixed basis and metadata.' \
   "$BUILD_DIR/test_spophys.log" >/dev/null
-rg -F -x 'SPOASM FIXB AXIAL-EXTENT REUSE PASS: 7' \
+grep -F -x 'SPOASM FIXB AXIAL-EXTENT REUSE PASS: 7' \
   "$BUILD_DIR/test_spophys.log" >/dev/null
-rg -F -x 'SPOASM FIXB AXIAL-EXTENT REUSE PASS: 14' \
+grep -F -x 'SPOASM FIXB AXIAL-EXTENT REUSE PASS: 14' \
   "$BUILD_DIR/test_spophys.log" >/dev/null
 for mode in bad-old-extent bad-group-count bad-radial-volume bad-empty-r64 \
   bad-radial-s0-length bad-radial-s0-type bad-axial-xs-length \
@@ -72,6 +72,6 @@ for mode in bad-old-extent bad-group-count bad-radial-volume bad-empty-r64 \
     bad-p0-total) expected='SPOASM: ANISOTROPIC P0_TOTAL NOT SUPPORTED.' ;;
     *) expected='SPOASM: FIXED-BASIS SYSTEM DIMENSION MISMATCH.' ;;
   esac
-  rg -F "$expected" "$BUILD_DIR/$mode.log" >/dev/null
+  grep -F "$expected" "$BUILD_DIR/$mode.log" >/dev/null
   printf '%s\n' "SPOASM FIXB EXPECTED REJECTION: $mode"
 done
