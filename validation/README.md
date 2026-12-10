@@ -1,7 +1,7 @@
 # SPOT validation
 
-当前主线（D4-A 秩 3、IRENA 单组件真实轴向、IRENA-30 全堆两步法）的运行步骤和结果见根目录
-[MAIN_LINE.md](../MAIN_LINE.md)；目录和文档的现行/历史标注见 [SPOT_doc/REPO_MAP_20261205.md](../SPOT_doc/REPO_MAP_20261205.md)。
+当前主线（D4-A 秩 3、IRENA 单组件真实轴向、IRENA-30 全堆两步法）的结果见根目录
+[MAIN_LINE.md](../MAIN_LINE.md)（英文简介），运行步骤见 [SPOT_doc/MAIN_LINE_ZH.md](../SPOT_doc/MAIN_LINE_ZH.md)；目录和文档的现行/历史标注见 [SPOT_doc/REPO_MAP_20261205.md](../SPOT_doc/REPO_MAP_20261205.md)。
 
 | 目录 | 内容 |
 |---|---|

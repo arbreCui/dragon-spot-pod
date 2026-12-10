@@ -1,4 +1,4 @@
-> 2026-12-05：本文已并入根目录 [MAIN_LINE.md](../../MAIN_LINE.md)（第 4 节），以那份为准；正文保留不改。
+> 2026-12-05：本文已并入 [SPOT_doc/MAIN_LINE_ZH.md](../../SPOT_doc/MAIN_LINE_ZH.md)（第 4 节），以那份为准；正文保留不改。
 
 # D4-A main line (since 2026-12-02): SPOT rank 3 {b₁, first-order odd shape, constant}
 
