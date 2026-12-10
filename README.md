@@ -6,35 +6,22 @@ snapshots, then couples online 2D radial fixed-source transport with a reduced
 1D axial solve through axial-leakage feedback, iterating to a self-consistent
 eigenvalue. The question it answers: how accurate is a fixed radial POD basis,
 and how much computation does it save at equal accuracy once snapshots, basis
-and online solve are all counted? The near-term target is the D4-A assembly,
-not an IRENA full core.
+and online solve are all counted? The D4-A assembly and an IRENA single assembly
+with its real axial layout are done; an IRENA-30 full-core two-step comparison
+uses SPOT for the axial cross sections.
 
 **Validation in progress; not a validated production release.**
 
-## Main line (2026-12-05)
+## Main line (2026-12-10)
 
 **Start here: [MAIN_LINE.md](MAIN_LINE.md)** (中文主线说明). It holds the current main line (SPOT rank 3
 {b₁, first-order odd shape, constant} with the conservative projected radial action and the coupled wall
 factor), the results table (D4-A −2.5 pcm vs CE at 96 layers; IRENA single assembly −1 pcm core case, −48 pcm
 with the axial structures), and the step-by-step commands for D4-A and the IRENA single-assembly axial case.
-The IRENA-30 full-core two-step comparison is in progress. A map of current vs historical folders and
+In the IRENA-30 full-core two-step comparison SPOT cross sections improve the axial power shape (RMS 1.63 % vs
+2.08 %) but not k (+1070 pcm vs CE, conventional +955 pcm); see
+[validation/irena_core3d/RESULTS.md](validation/irena_core3d/RESULTS.md). A map of current vs historical folders and
 documents is in [SPOT_doc/REPO_MAP_20261205.md](SPOT_doc/REPO_MAP_20261205.md).
-
-## Status as of 2026-11-26 (superseded by MAIN_LINE.md)
-
-- **D4-A:** SPOT (12 axial layers) converges to −149 pcm against CE. About
-  +150 pcm of that comes from a non-conservative radial term, which offsets
-  excess axial leakage. A new directional multigroup reference, converged on 96
-  axial layers, gives k = 1.3000037 at full rank: −118 pcm against the
-  independent 3D reference and −182 pcm against CE. Rank-2 POD truncation costs
-  −62 pcm in reactivity.
-- **Axial mesh:** the 12-layer reference was −1050 pcm low purely because of
-  the axial mesh. A homogeneous check against OpenMC confirmed the cause. SPOT
-  production also uses 12 layers.
-- **Homogeneous AAA:** converged at map 42; the original 3% CE fission-share
-  gate passes. End-face intensities are still 5.7–6.3% low against CE.
-- **Heterogeneous A1—B2—A3:** the axial solve now converges (43 outers,
-  KEFF 1.4244091858, 1211 s). There is no independent accuracy comparison yet.
 
 ## Build and run
 

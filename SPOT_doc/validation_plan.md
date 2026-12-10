@@ -263,6 +263,7 @@ Until the first repaired MET and accuracy studies are completed, packages must
 be labelled diagnostic or continuation inputs. Final delivery must not inherit
 physical validity from an older material/scattering epoch.
 
-The [previous validation plan](validation_plan_HISTORY.md) preserves the old
+The previous validation plan (`SPOT_doc/validation_plan_HISTORY.md`, removed from the tree; in git
+history, commit 98039fef) preserves the old
 rank-1/2 and Anderson development record. Its per-attempt next-step directions
 are historical and are superseded by this finite experiment matrix.
