@@ -21,7 +21,7 @@ import time
 BASE = Path(__file__).resolve().parent
 PLAN = BASE / 'RECHECK_SUPPLEMENT_UPLOAD_PLAN.json'
 ORIGINAL_PROOF = BASE.parent / 'POST_PUBLISH_VERIFICATION.json'
-REPO = 'arbreCui/dragon-reset-backup-20261014'
+REPO = '${SPOT_BACKUP_REPO}'
 TAG = 'spot-snapshot-20261016'
 RELEASE_ID = 414113775
 MAX_ASSET = 128 * 1024 * 1024
