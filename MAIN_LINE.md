@@ -1,6 +1,6 @@
 # SPOT 主线说明
 
-更新于 2026 年 12 月 5 日。这是 SPOT 复现和继续工作的唯一入口：主线是什么、结果在哪、按什么顺序重跑。
+更新于 2026 年 12 月 10 日。这是 SPOT 复现和继续工作的唯一入口：主线是什么、结果在哪、按什么顺序重跑。
 它合并了 `validation/d4_reference/D4A_MAIN_LINE.md`（D4-A 秩 3 主线）和 IRENA 单组件真实轴向验证的运行步骤
 （原先只在 `validation/artifacts/irena-axial-20261202/PROGRESS.md` 和脚本头注释里）。
 详细的推导与历次结果仍在 `INPUTS_AND_RESULTS.md`，这里不重复。仓库里哪些目录和文档是主线、哪些是历史，见
@@ -20,9 +20,12 @@
 | D4-A，12 层耦合 Picard | CE | 1.3024045 | −40.1 pcm | 12 层网格误差为主 |
 | IRENA 内区组件，核心段 155 cm（LF/FI/IFP/FS/腔室，真空端） | CE ce_prod 1.06164 ± 8 pcm（种子 2：1.06162 ± 7） | 1.061625（dz 2.5） | −1 pcm（dz 1.25：+25 pcm） | 全秩 +7 pcm；所有确定论解 FI 份额 −0.31 pp、FS +0.28 pp（全秩也一样，不是 POD 截断） |
 | IRENA 内区组件，截断全长 217.5 cm（加 LS/US/PNS 结构，8 区） | CE ce_trunc 1.06280 ± 7 pcm | 1.062252（dz 2.5） | −48 pcm | 全秩 −30 pcm（未完全收敛）；445 cm 全长 CE 比截断高 +17 pcm；PNS 有 7% 负通量格点 |
-| IRENA-30 全堆两步法（DRAGON→DONJON，SPOT 轴向截面） | CE 3D 0.88934 ± 4.7 pcm | 进行中 | — | 见第 6 节；判据为轴向增量 |
+| IRENA-30 全堆两步法，全部棒提出（DRAGON→DONJON，SPOT 轴向截面） | CE 3D 0.88934 ± 0.00005 | 0.897883 | +1070 pcm；轴向增量 +413 pcm | 常规截面 +955 pcm，增量 +297 pcm；SPOT 轴向形状更好（RMS 1.63% 对 2.08%），k 没有改善 |
+| 同上，控制棒半插 | CE 3D 0.85960 ± 0.00004 | 0.864846 | +706 pcm；棒价值误差 +365 pcm | 常规 +588 pcm，棒价值误差 +367 pcm；非燃料换成 CE 均匀化截面后，棒价值误差降到约 +150 pcm |
 
-J 的判据（2026-12-04）：与 CE 偏差小于 100 pcm 即算成功，不再追查。
+本文的 pcm 都是反应性差 (1/k_参考 − 1/k)×10⁵。全堆在 12 月 10 日前用的是 Δk×10⁵，两者不能混用，见第 6 节。
+
+J 的判据（2026-12-04）：与 CE 偏差小于 100 pcm 即算成功，不再追查。D4-A 和 IRENA 单组件达到，全堆没有达到。
 
 ## 3. 环境
 
@@ -44,7 +47,7 @@ AAA / A1—B2—A3 的启动脚本里设这些变量。
 
 ## 4. D4-A 主线
 
-输入在 `validation/artifacts/d4a-wall-gradient-20261128/`（IRENA 也读这里的基底，**全堆计算进行中时不要移动**）：
+输入在 `validation/artifacts/d4a-wall-gradient-20261128/`（IRENA 单组件和全堆也读这里的基底，不要移动）：
 
 | 文件 | 用途 |
 |---|---|
@@ -117,6 +120,9 @@ AAA / A1—B2—A3 的启动脚本里设这些变量。
 | 8 | 全秩参考（可选） | `irena_inputs.py wall … full A/snapshots_padded.xsm A/wall_full`；`irena_eigen.py full_dz2p5 --macro A/macro/macro.xsm --tracks A/tracks --wall-factor A/wall_full.npy --dz 2.5` | `A/eigen/full_dz2p5.json/.npz` | 全秩壁面因子 22 分钟；本征数小时，`--budget-min` 到时保存，`--start` 续算 |
 | 9 | 比较 | `irena_compare.py A/ce_prod --spot r3_d4abasis_dz2p5 --eigen full_dz2p5 --out A/compare_core.json` | k 偏差（pcm）、分区份额、轴向分布、界面附近棒环形状 | 短 |
 
+第 5 步的四个迹响应目录（`A/tracks`、`A/tracks_trunc`、`A/tracks_c3int`、`A/tracks_c3ext`）已于 2026-12-10 删除。它们只是第 6、8 步的
+输入，需要重跑这两步时先用第 5 步的命令重建（实测约 11、43、18、20 分钟）；第 6 步的产物都还在，SPOT 求解不受影响。
+
 Python 秩 3 参考（与 SPOT 同一 Galerkin 空间）：`irena_eigen.py r3_d4abasis_dz2p5 … --basis $B.npy --wall-factor A/wall_rank3_d4abasis.npy`。
 
 ### 5.3 trunc 布局
@@ -126,13 +132,33 @@ Python 秩 3 参考（与 SPOT 同一 Galerkin 空间）：`irena_eigen.py r3_d4
 CE：`irena_full_ce.py trunc A/ce_trunc …`（`full` 为 445 cm 全长，用于截断检验）。
 完整的命令链在 `A/trunc_pipeline.sh` 和 `A/trunc_full.sh`（含本机绝对路径，只在本地用）。
 
-## 6. IRENA-30 全堆两步法（进行中）
+## 6. IRENA-30 全堆两步法（12 月 5—8 日完成）
 
-91 位置堆芯 + IGE-407 Fig. 50 轴向布局，全部棒提出；CE 3D 参考，对比 DONJON 3D 两次（常规按材料截面 vs SPOT 每层截面，
-非燃料截面相同）。2D 两步法相对 CE 已有约 +400 pcm，所以判据是轴向增量 (k_D3 − k_CE3) − (k_D2aro − k_CE2aro)。
-代码 `validation/irena_core3d/`（`irena_core3d_ce.py` → `core3d_snapshots.py` → `c3int/c3ext` SPOT 柱 → `core3d_xs.py`
-→ `core3d_donjon.py` → `core3d_compare.py`），状态与续跑规则在 `validation/artifacts/irena-core3d-20261205/PROGRESS.md`。
-**它正在后台跑：不要动 `irena-axial-20261202/`、`irena-core3d-20261205/`、`d4a-wall-gradient-20261128/` 及其中的进程和状态文件。**
+91 位置堆芯 + IGE-407 Fig. 50 轴向布局；CE 3D 参考，对比 DONJON 3D（33 群 SPN3）两次：常规按材料截面，SPOT 每 2.5 cm 一层截面，
+两次的非燃料截面相同。代码 `validation/irena_core3d/`（`irena_core3d_ce.py` → `core3d_snapshots.py` → `c3int/c3ext` SPOT 柱 → `core3d_xs.py`
+→ `core3d_donjon.py` → `core3d_compare.py`，半插棒用 `core3d_half.py`，非燃料 CE 截面用 `nonfuel_ce_xs.py`），
+运行记录在 `validation/artifacts/irena-core3d-20261205/PROGRESS.md`，完整结果在
+[validation/irena_core3d/RESULTS.md](validation/irena_core3d/RESULTS.md)。目前没有后台任务。
+
+| 相对 CE（pcm） | 常规 | SPOT |
+|---|---:|---:|
+| 二维，棒提出（径向对照，只有常规截面） | +657 | — |
+| 三维，棒提出 | +955 | +1070 |
+| 轴向增量（三维 − 二维） | +297 | +413 |
+| 三维，棒半插 | +588 | +706 |
+| 半插棒价值误差（CE 3890） | +367 | +365 |
+| 三维棒提出，非燃料用 CE 截面 | +701 | +813 |
+| 轴向增量，非燃料用 CE 截面 | +69 | +181 |
+| 半插棒价值误差，非燃料用 CE 截面 | +152 | +149 |
+
+- **k 与形状。** SPOT 截面改善轴向功率形状（全堆 RMS 1.63% 对 2.08%，INT 柱 2.72% 对 3.51%），但三维 k 比常规截面再高约 115 pcm。
+- **pcm 定义。** 12 月 10 日前这里用 Δk×10⁵，二维为 +958，增量为常规 −197、SPOT −104。二维 k 约 1.20、三维约 0.89，换定义会改变增量的符号和排序，
+  所以统一用反应性差。`compare.json` 里存的仍是 Δk×10⁵。
+- **控制棒截面（12 月 8 日）。** 组里 compo33 的 CSD、DSDF 截面与 CE 均匀化截面相差较大（CSD 总截面在多数群高 5—20%），约占三维棒价值误差的 60%；
+  剩下约 150 pcm 在三维效应里（棒端、轴向穿流），两套燃料截面都有。
+- **下部易裂变区（FI）份额偏低约 0.4 个百分点。** 两套截面都有，主因是均匀化输运缺少轴向穿流，截面数据和 SPN3 阶数都是次要因素；
+  需要只作用于轴向的修正（如 TIBERE / Benoist 方向扩散系数），还没有做。见
+  [validation/irena_fi_deficit/RESULTS.md](validation/irena_fi_deficit/RESULTS.md)，结果在 `validation/artifacts/irena-fi-deficit-20261206/`。
 
 ## 7. 规则
 
