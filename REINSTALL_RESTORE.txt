@@ -1,7 +1,0 @@
-SPOT restore notes (historical, 2026-10)
-
-The original text listed backup locations and restore steps from around the October 2026 reinstall. It applied only to private local backups and is no longer kept in the public repository.
-For the current environment, reproduction steps and results, see MAIN_LINE.md.
-
-This file described where the October 2026 private backups are and how to restore them. It is kept only locally.
-To build and reproduce SPOT, see README.md and MAIN_LINE.md.

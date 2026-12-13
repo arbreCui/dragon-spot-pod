@@ -3,7 +3,7 @@
 Updated 10 December 2026. The root [MAIN_LINE.md](../MAIN_LINE.md) is the short overview; this document is the detailed guide for
 reproducing and continuing the work: what the main line is, where the results are, and in which order to rerun things.
 All paths are relative to the repository root.
-It merges `validation/d4_reference/D4A_MAIN_LINE.md` (the D4-A rank-3 main line) with the run steps of the IRENA single-assembly
+It merges the former D4-A rank-3 main-line note with the run steps of the IRENA single-assembly
 real-axial validation (previously only in `validation/artifacts/irena-axial-20261202/PROGRESS.md` and in the script header comments).
 The detailed derivations and the full history of results remain in `INPUTS_AND_RESULTS.md` and are not repeated here.
 

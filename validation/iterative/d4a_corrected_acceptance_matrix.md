@@ -8,7 +8,7 @@
 > are no longer guaranteed to replay. Necessary inputs and final results follow
 > the [current retention scope](../../INPUTS_AND_RESULTS.md); historical PASS,
 > CE accuracy FAIL and all thresholds remain unchanged. See the
-> [D4 guide](D4A_CORRECTED_QUICKSTART.md) for current versus historical commands.
+> [D4 guide](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/D4A_CORRECTED_QUICKSTART.md) for current versus historical commands.
 
 The target is a physically consistent, reproducible **D4 component** calculation,
 not an IRENA full-core release. Numerical convergence, physical/discretization
@@ -38,7 +38,7 @@ no retry or automatic tenth map occurred. No physics parameter or threshold chan
 | Angular/boundary signs | CLOSED/9 has 1642 negative end region/group currents; source-normalized negative magnitude 5.99978e-9. All 1110 leakage rows and 740 shared faces reproduce exactly | Cause remains open; small signed integral is not an eigenvalue-error bound; do not clip or treat MET as resolution |
 | Reproducibility | Clean-source build passed; real repaired map-1 standalone package and relocation replay pass | Assemble the complete new initial-state/provenance/source release; old tar is not the repaired release |
 
-The [final comparison record](d4a_mesh12_map9_final_comparison_result.md) links
+The [final comparison record](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_mesh12_map9_final_comparison_result.md) links
 the independently checked output, pin/current and CE evidence.
 
 The existing tools have distinct scopes. `VALID_MET` certifies the three-defect
@@ -142,16 +142,16 @@ also binds the mesh TRACK and continuation runtime. Both cross-mesh combinations
 are rejected before output. Fine-mesh CLOSED/8 has no coupled MET and therefore
 cannot pass final acceptance. Four short software suites pass
 74 test methods (synthetic orchestration, not physical validation). See the
-[fine-mesh map-8 result](d4a_scattering_mesh12_picard_map8_result.md),
-[fine-mesh map-7 result](d4a_scattering_mesh12_picard_map7_result.md),
-[fine-mesh map-6 result](d4a_scattering_mesh12_picard_map6_result.md),
-[fine-mesh map-5 result](d4a_scattering_mesh12_picard_map5_result.md),
-[fine-mesh map-4 result](d4a_scattering_mesh12_picard_map4_result.md),
-[fine-mesh map-3 result](d4a_scattering_mesh12_picard_map3_result.md),
-[fine-mesh map-2 result](d4a_scattering_mesh12_picard_map2_result.md),
-[fine-mesh map-1 result](d4a_scattering_mesh12_picard_map1_result.md),
-[bootstrap result](d4a_scattering_mesh12_bootstrap_result.md) and
-[mesh-attempt result](d4a_scattering_axial_mesh_result.md).
+[fine-mesh map-8 result](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_scattering_mesh12_picard_map8_result.md),
+[fine-mesh map-7 result](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_scattering_mesh12_picard_map7_result.md),
+[fine-mesh map-6 result](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_scattering_mesh12_picard_map6_result.md),
+[fine-mesh map-5 result](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_scattering_mesh12_picard_map5_result.md),
+[fine-mesh map-4 result](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_scattering_mesh12_picard_map4_result.md),
+[fine-mesh map-3 result](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_scattering_mesh12_picard_map3_result.md),
+[fine-mesh map-2 result](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_scattering_mesh12_picard_map2_result.md),
+[fine-mesh map-1 result](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_scattering_mesh12_picard_map1_result.md),
+[bootstrap result](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_scattering_mesh12_bootstrap_result.md) and
+[mesh-attempt result](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_scattering_axial_mesh_result.md).
 
 The same-mesh cold/warm axial comparison also differs by **0.48144 pcm**
 despite both satisfying the declared inner stopping tests. This is a numerical
@@ -159,7 +159,7 @@ repeatability warning, not a certified error bound or evidence that the outer
 gate is impossible. It must be resolved before final accuracy is claimed;
 neither the original outer gate nor any physical parameter has been changed.
 
-A separate [12-cell map-6 terminal repeat](d4a_map6_axial_repeat_result.md)
+A separate [12-cell map-6 terminal repeat](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_map6_axial_repeat_result.md)
 completed in 1.78 seconds with the same frozen operator and original inner
 thresholds. It moved k by +0.01790 pcm and modal flux by 5.61237e-7. This is
 an inner-repeatability diagnostic, not an additional coupled map or a measured
@@ -257,9 +257,9 @@ global leakage and normalized nu-fission comparisons remain useful within
 their own scope. No new CE run, fitted conversion, or claim that integrated
 nu-fission uniquely determines the multigroup scalar flux is authorized here.
 
-See [map-2 evidence](d4a_scattering_picard_map2_result.md),
+See [map-2 evidence](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_scattering_picard_map2_result.md),
 [current handoff](d4a_final_validation_handoff.md), and
-[repaired entry](D4A_CORRECTED_QUICKSTART.md).
+[repaired entry](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/D4A_CORRECTED_QUICKSTART.md).
 
 ## Historical pre-repair matrix and interface — not current acceptance
 
@@ -293,10 +293,10 @@ coupled fixed point and final `k`/power/CE result have not been produced.
 The former serial process ended after the complete map-5 raw outputs and
 checks, before portable packaging and its series row.  The existing freezer
 independently replayed and froze that map on 2026-09-22 without a transport
-rerun.  See [the map-5 receipt](d4a_corrected_map5_result.md). The fresh serial
+rerun.  See [the map-5 receipt](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_corrected_map5_result.md). The fresh serial
 continuation completed and froze maps 6–8, then was interrupted in map 9.
 Its incomplete `map-004.raw` does not count toward this matrix or serve as a
-restart parent. See [the corrected map-8 receipt](d4a_corrected_map8_result.md).
+restart parent. See [the corrected map-8 receipt](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_corrected_map8_result.md).
 
 ## Short deterministic check
 

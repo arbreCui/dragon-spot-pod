@@ -5,9 +5,7 @@ the mathematics deliberately small: one fixed POD space, one online radial
 fixed-source problem, one reduced axial problem, and direct Picard iteration.
 
 Sections 1–7 define the default map. Section 8 describes the opt-in operator
-of the D4-A rank-3 main line, which replaces parts of sections 1 and 4. The
-studies that test the closures are kept in the
-[closure validation log](closure_validation_log.md).
+of the D4-A rank-3 main line, which replaces parts of sections 1 and 4.
 
 ## 1. Fixed radial space
 
@@ -214,8 +212,7 @@ flux are maintained when the response is updated through (5)–(7).
 
 The later studies of these closures (manufactured coupled references,
 conservative network projections, native radial and axial responses, and the
-full native oblique-track operator) are recorded in the
-[closure validation log](closure_validation_log.md). None of them changes the
+full native oblique-track operator) did not change the
 default equations (5)–(9). Section 8 describes the opt-in operator adopted for
 the D4-A main line.
 
@@ -291,9 +288,9 @@ fails closed.
 The generic map is illustrated by [SpotPicard.c2m](../data/SpotPicard.c2m).
 The corrected D4-A rank-2 route of September 2026 used
 [SpotStepR64.c2m](../data/SpotStepR64.c2m) and the
-[D4 axial deck](../validation/iterative/d4a_rank2_picard_axial.x2m); it is
+[D4 axial deck](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_rank2_picard_axial.x2m); it is
 kept for historical replay through the
-[D4-A quickstart](../validation/iterative/D4A_CORRECTED_QUICKSTART.md). The
+[D4-A quickstart](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/D4A_CORRECTED_QUICKSTART.md). The
 current D4-A and IRENA main line is described in section 8 and in
 [MAIN_LINE.md](../MAIN_LINE.md).
 
@@ -307,7 +304,7 @@ radial term in [SPOT1P64.f90](../src/SPOT1P64.f90); (3) and (9) are in
 The original leakage-current-density POD variant and this flux-space Galerkin
 method are different formulations. The former's constraint-preserving SVD
 theorem does not by itself establish the latter's full-space conservation or
-physical accuracy. See the [validation plan](validation_plan.md) for the
+physical accuracy. See the [validation plan](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/SPOT_doc/validation_plan.md) for the
 comparisons required by the current formulation.
 
 ## 8. D4-A rank-3 main line (opt-in)

@@ -43,6 +43,6 @@ Regenerate with `make spot-evidence`; `--json` emits computed values and input h
 The tool checks only files it consumes against existing manifests and binds map
 identity to the saved reviews. It does not rerun checkers or the full lineage audit.
 
-See the [experiment matrix](../../SPOT_doc/validation_plan.md),
+See the [experiment matrix](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/SPOT_doc/validation_plan.md),
 [current handoff](../iterative/d4a_final_validation_handoff.md), and
 [acceptance matrix](../iterative/d4a_corrected_acceptance_matrix.md).

@@ -6,7 +6,7 @@
 > The statuses, full acceptance/freeze commands and PASS results below all belong to the time of recording; after slimming, some intermediate fields
 > were retired and the old full manifest is no longer guaranteed to replay completely. Required inputs and final results are still kept per the
 > [current retention notes](../../INPUTS_AND_RESULTS.md); the original historical PASS, the CE accuracy FAIL and the
-> acceptance gates are unchanged. For the difference between current and historical commands see the [D4 guide](D4A_CORRECTED_QUICKSTART.md).
+> acceptance gates are unchanged. For the difference between current and historical commands see the [D4 guide](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/D4A_CORRECTED_QUICKSTART.md).
 
 ## Current: three actual-temperature material states and independent data review passed (2026-10-03)
 
@@ -833,7 +833,7 @@ The three material states will be validated together afterwards; the original CL
 The source file/manifest re-checks of this census passed; the original XSM and Dragon are unchanged; evidence directory
 `d4a-remaining-temperature-scope-20261001`, manifest's own hash:
 `4ef73af448e7dfd5f01123a92f73c390d8bac7609acc5324aabcb3447f118731`.
-See [the two comparison classes and next batch scope](../d4_reference/history/light_nuclide_actual_temperature_plan.md).
+See [the two comparison classes and next batch scope](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/d4_reference/history/light_nuclide_actual_temperature_plan.md).
 
 ## Completed: three-nuclide direct temperature references, independent review passed (2026-10-01 02:25)
 
@@ -857,7 +857,7 @@ No new material state, new k or coupling acceptance; the original CLOSED/9 MET a
 The next step is first to organize direct temperature processing of the remaining 24 nuclides by actual cost and confirm whether their original control data
 are affected by the existing MT51 fix, then set a new budget; once complete, do the full material validation together.
 No automatic entry into new processing/TONE/Picard/CE; local absence of negatives is not taken as a complete physics/accuracy pass.
-See [three-nuclide completion results](../d4_reference/history/light_nuclide_actual_temperature_plan.md).
+See [three-nuclide completion results](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/d4_reference/history/light_nuclide_actual_temperature_plan.md).
 
 ## Historical: single 600 s three-nuclide reference approved and launched (2026-10-01, ended)
 
@@ -918,8 +918,8 @@ Evidence `d4a-light-nuclide-priority-audit-20260930/result.sha256`'s own hash
 The budget still has no new authorization; this read-only analysis started no new NJOY/Dragon computation.
 
 The original SPOD CLOSED/9 iteration MET is unchanged; the approx. −1095.56 pcm accuracy bias still has not passed. See
-[three-nuclide short experiment](../d4_reference/history/light_nuclide_actual_temperature_plan.md) and
-[material results and exact decomposition](../d4_reference/history/actual_temperature_material_result.md).
+[three-nuclide short experiment](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/d4_reference/history/light_nuclide_actual_temperature_plan.md) and
+[material results and exact decomposition](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/d4_reference/history/actual_temperature_material_result.md).
 
 ## Historical: remaining negative-P0 mechanism and 10 high-energy scalar differences reproduced exactly (2026-09-30 04:26)
 
@@ -947,7 +947,7 @@ to avoid passing the 43 combinations of the single 650°C state off as the full 
 For now no new processing/TONE/Picard/CE may be started, no empirical parameters added, and the global interpolation rule not replaced.
 The complete SPOD accuracy still has not passed; iteration MET, local data fixes and final accuracy must be reported separately.
 
-See [material validation results and follow-up source check](../d4_reference/history/actual_temperature_material_result.md).
+See [material validation results and follow-up source check](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/d4_reference/history/actual_temperature_material_result.md).
 
 ## Historical: actual-temperature Fe56 material validation completed; negative P0 of other nuclides located (2026-09-30 04:17)
 
@@ -973,7 +973,7 @@ Both are read-only analyses first, without rerunning materials. If new nuclear d
 be declared; the current authorization does not include follow-up new native computation. Solving the local Fe56
 problem cannot be described as a complete SPOD accuracy pass, and the existing CLOSED/9 MET cannot be treated as a CE pass.
 
-Evidence, manifests and conclusions are in [this round's material validation results](../d4_reference/history/actual_temperature_material_result.md).
+Evidence, manifests and conclusions are in [this round's material validation results](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/d4_reference/history/actual_temperature_material_result.md).
 
 ## Historical: previous material attempt failed early, not retried under the old authorization (2026-09-30 03:17)
 
@@ -989,7 +989,7 @@ only the import declaration is changed to `SEQ_ASCII EXPORT :: FILE './EXPORT' ;
 without relaxing the original hash check. Physics and material decks are unchanged; 3 short tests, the static pre-check and the preparation manifest passed.
 No new native execution. The next 600 s total/120 s post-check still needs separate approval and must use a new run directory,
 with the driver's PREP and manifest hashes pointing to the new preparation; the failed directory is not resumed, no entry into Picard/CE.
-Details in [this failure and the minimal fix](../d4_reference/history/actual_temperature_material_attempt.md).
+Details in [this failure and the minimal fix](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/d4_reference/history/actual_temperature_material_attempt.md).
 
 ## Historical progress status: once blocked on the 600 s material validation authorization (2026-09-30, since approved and executed)
 
@@ -1033,7 +1033,7 @@ The next item narrows to: only Fe56 uses the two actual temperature nodes from t
 other nuclide and material settings unchanged, running one material state on its own and saving the complete MICROLIB.
 Recommended 600 s total including checks, 120 s reserved for post-check, no retry; **not yet approved or started**.
 This round had no TONE, transport, Picard, CE, production library replacement or new k; complete SPOD accuracy has not passed.
-Results and the frozen manifest are in [actual-temperature results](../d4_reference/history/actual_temperature_reference_result.md).
+Results and the frozen manifest are in [actual-temperature results](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/d4_reference/history/actual_temperature_reference_result.md).
 
 ## Historical execution status: once blocked on a new 600 s authorization (2026-09-29, now lifted)
 
@@ -1063,7 +1063,7 @@ Basis: the original 5-temperature PENDF finished in 15.3 CPU s, and the most rec
 wall-clock s; this is not a guarantee for the 7-temperature runtime. Scope is only the Fe56 nuclear data temperature reference: no TONE, transport,
 Picard, CE, whole-library generation or production replacement. The new temperature accuracy comparison is first limited to infinite-dilution G282–370, where the temperature effect alone
 has been proven, and is not passed off as acceptance of all nuclides/complete material/final k accuracy.
-Plan in [actual-temperature reference](../d4_reference/history/actual_temperature_reference_plan.md).
+Plan in [actual-temperature reference](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/d4_reference/history/actual_temperature_reference_plan.md).
 Currently only preparation; no new native computation executed; the previous 900 s authorization cannot be borrowed for this new experiment.
 
 ## Saved-state rounding diagnosis: the difference cannot be closed directly as "about 1.5 ULP" (2026-09-29)
@@ -1152,7 +1152,7 @@ attempt is still `FAILED_NO_RETRY`, and its supervisor and all original child pr
 the only Dragon belongs to another task on the dragon side and is not something this project is waiting on.
 
 No need to add more preparation layers or repeat audits; the current goal is marked `blocked`, awaiting the user's explicit approval of the
-[single 900 s private material comparison](../d4_reference/history/linear_temperature_material_plan.md).
+[single 900 s private material comparison](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/d4_reference/history/linear_temperature_material_plan.md).
 Automatic goal continuation does not constitute approval. This budget includes private compile/link, one material state and post-check,
 no retry, no entry into transport/Picard/CE; the comparison cannot be used directly as production release.
 The complete delivery goal is unchanged and not met: CLOSED/9 iteration is MET, CE accuracy still FAIL.
@@ -1177,14 +1177,14 @@ then consider transport. New material computation needs a separately approved ha
 interpolation accuracy and the D4 CE difference are still unresolved; physics validation is not declared passed just because non-negativity holds.
 
 Evidence: `validation/artifacts/d4a-fe56-temperature-interpolation-audit-20260929/analysis.json`;
-detailed values in [Fe56 candidate results](../d4_reference/history/fe56_mt51_candidate_result.md#root-cause-in-temperature-interpolation-read-only-bit-for-bit-reproduction).
+detailed values in [Fe56 candidate results](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/d4_reference/history/fe56_mt51_candidate_result.md#root-cause-in-temperature-interpolation-read-only-bit-for-bit-reproduction).
 The text "next step: investigate negative P0" below is historical status before this audit.
 
 The minimal comparison is now statically prepared:
 `validation/d4_reference/history/libdra_linear_temperature_candidate.patch` only changes NOTX of the private LIBDRA
 from 3 to 1; the patch applicability check passed, and the production source files are still unchanged.
 The reusable Ganlib candidate, repaired Dragon and original link dependencies were verified; the library is not reprocessed/converted again.
-Scope and checks in [single material comparison plan](../d4_reference/history/linear_temperature_material_plan.md).
+Scope and checks in [single material comparison plan](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/d4_reference/history/linear_temperature_material_plan.md).
 The new recommended budget is one 900 s total (including private compile/link, one material state and post-check; 120 s reserved for post-check),
 no retry, no transport/Picard/CE. **Approval for this new experiment has not yet been obtained; nothing compiled or run.**
 The original material attempt has ended; the existing Dragon PID 4915 was verified via command/parent-child relation to belong to another task on the dragon side,
@@ -1276,14 +1276,14 @@ All of this is taken from CLOSED/9: leakage 7.72645818% vs CE's 6.23016651%, a d
 the maximum/RMS relative difference of the 651 pin-zone ν-fission shares is 2.04726203%/0.90509201%, descriptive only,
 not a thermal power accuracy acceptance. 1110 leakage items are reproduced bit for bit, and 740 shared faces agree; 1642 negative end-face currents are still kept,
 and must not be clipped, nor may the physics problem be considered solved because the global integral is small. The new four output manifests are verified, and the original sealed artifacts are unchanged.
-See [final output and CE comparison](d4a_mesh12_map9_final_comparison_result.md).
+See [final output and CE comparison](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_mesh12_map9_final_comparison_result.md).
 
 **The same-source nuclear data read-only check is complete: the original library's finite-dilution tables and the existing read path exactly reproduce the Fe56 scattering difference.**
 The actual D4 library hash matches the run receipt, and all 641 Fe56 records of the original ASCII match; offline replay with CLOSED/9's
 temperatures/background cross sections gives 12 rows × 370 scattering elements completely identical in value, and 48 scalar bit types identical.
 The difference already appears at some of the original library's finite-dilution nodes; LIBDRB then clips the scalar SIGS to TOTAL while keeping the matrix.
 No cross section/physics changes, no transport/TONE/CE rerun, no compilation; 6 short checks passed. See
-[same-source scattering data audit](../d4_reference/history/d4a_scattering_data_audit.md).
+[same-source scattering data audit](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/d4_reference/history/d4a_scattering_data_audit.md).
 The new audit's 24-item sealed manifest passed item by item; the hash of result.sha256 is
 eb3dd8a0a26a1f278d8f1ec4117d2adb7253b72343f618081aefd710857bd0cc;
 evidence directory `validation/artifacts/d4a-fe56-library-path-audit-20260929`.
@@ -1307,7 +1307,7 @@ with other GENDF content and the total cross section/capture/flux records unchan
 triggers scalar clipping any more, and the maximum matrix minus scalar difference dropped from 1.0303e-2 to 2.3630e-7 barn; this is not a new TONE solution.
 When writing the stage receipt at wrap-up, the controller clashed in name with comparison.json; the original FAILED is kept, not overwritten or rerun.
 The separately saved independent review confirmed that the four processing runs, data comparison and input identities passed, without claiming the driver is all green.
-See [single candidate comparison results](../d4_reference/history/fe56_mt51_candidate_result.md).
+See [single candidate comparison results](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/d4_reference/history/fe56_mt51_candidate_result.md).
 The next step is a separately approved short-budget D4 material-level self-shielding/macroscopic scattering consistency check of the candidate library; this run did not automatically merge libraries,
 replace the production library, do TONE or start D4/CE. No k contribution quantified yet; the complete goal is not met.
 The subsequent solve-free full-range review covers 18,500 principal-group nodes per version, and the two readers agree on the 646 records;
@@ -1356,7 +1356,7 @@ result.sha256: 644a99cc7832fbcb9b1efa9b75b56b8cbf9fb430c1b07d245833c79c940ce16c.
 REVIEW: `validation/artifacts/d4a-scattering-mesh12-picard-map9-review-20260929`;
 9-item review manifest: f5c45c68c215f1ea6d3304de74a4569a0d8885d29b257ddf7f575df9af32d6f3.
 The original controller PENDING status and all sealed evidence are kept. See
-[round-nine results](d4a_scattering_mesh12_picard_map9_result.md).
+[round-nine results](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_scattering_mesh12_picard_map9_result.md).
 
 **The iteration has met its gate; the final physics accuracy has still not passed.** At the time of this round's review the complete round-nine leakage/pin-level output had not yet been extracted;
 the next step proposed then has since been approved and completed; see the new record at the top. The historical round-six diagnosis does not stand in for round nine;
@@ -1388,7 +1388,7 @@ The difference of this round's saved k relative to CE is about −1095.56471 pcm
 is still +1.496 percentage points and cannot be called a round-eight result. Mesh/angular order/POD errors, cold/warm repeatability,
 negative angular flux/end-face sign warnings and complete reproducible delivery still need validation; the assembly does not stand in for the IRENA full core.
 The next parent state passed a transport-free, output-free pre-check. The user then separately approved round nine; see the top for the actual launch.
-See [round-eight results](d4a_scattering_mesh12_picard_map8_result.md).
+See [round-eight results](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_scattering_mesh12_picard_map8_result.md).
 
 ## Completed: round-seven 12-cell, independent review NOT_MET (2026-09-28 07:53)
 
@@ -1409,7 +1409,7 @@ The review directory is `d4a-scattering-mesh12-picard-map7-review-20260928`, 10-
 2906000e554e432cd635d987626945683e4897bdb8f6955a38ebfdc22ddf50e9.
 The transport-free parent-state pre-check passed and no next-round output was created; round eight is not yet authorized or started.
 Recommend round eight with the same settings, separately approving one 32400/600/120 s, 33120 s total, no retry, no automatic round nine.
-See [round-seven results](d4a_scattering_mesh12_picard_map7_result.md).
+See [round-seven results](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_scattering_mesh12_picard_map7_result.md).
 The most recent complete accuracy diagnosis is still round six's approx. −1096 pcm/leakage +1.496 percentage points, not recomputed in this round;
 convergence and accuracy are judged separately; the complete delivery goal and IRENA full core are both not met.
 
@@ -1463,7 +1463,7 @@ Also during the wait, a current-epoch reconciliation of the round-six saved radi
 in 0.202 s: arithmetic recomputation of 1110 rows item by item passed; the cumulative absolute imbalance/frozen source of the three planes is
 1.33976e-14, 1.37403e-14, 1.23068e-14, with input hashes identical before and after.
 Evidence is `validation/artifacts/d4a-mesh12-map6-radial-balance-20260928`;
-see [d4a_radial_balance_result.md](d4a_radial_balance_result.md).
+see [d4a_radial_balance_result.md](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_radial_balance_result.md).
 This only proves saved state/equation consistency; the solver already has group rebalancing, so this cannot stand in for independent physical conservation or
 CE accuracy acceptance, and does not change the NOT_MET or remaining-bias judgement.
 
@@ -1500,7 +1500,7 @@ Evidence in `d4a-mesh12-map6-pin-diagnostic-20260928` (23 items, hash
 `d4a-mesh12-map6-current-diagnostic-20260928` (19 items, hash
 a523fb38fcf6b4795ca16f37d6894ae0402ceb4156b1d0f44b42d6628fc465a8).
 Continuing Picard serves to test the fixed point and does not guarantee eliminating the CE bias; round seven was later separately approved and launched; see the top.
-See [round-six results](d4a_scattering_mesh12_picard_map6_result.md). Final accuracy, discretization error,
+See [round-six results](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_scattering_mesh12_picard_map6_result.md). Final accuracy, discretization error,
 sign warnings and repeatability are still open; this is not a pass of the complete goal or the IRENA full-core acceptance.
 
 ## Launch and waiting record: round-six 12-cell (historical, completed)
@@ -1564,7 +1564,7 @@ Independent review in `d4a-scattering-mesh12-picard-map5-review-20260927`, 10-it
 f7265ba9d074333c16d02fd797bfec8a0a5c86352af017afa9754abc4cbb9fc9.
 CONTROL is `d4a-scattering-mesh12-picard-map5-control-20260927`, keeping the actual launch/budget records.
 Round six with the same settings was later separately approved and launched; see the record at the top. See
-[round-five results](d4a_scattering_mesh12_picard_map5_result.md).
+[round-five results](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_scattering_mesh12_picard_map5_result.md).
 
 The round-five saved-state short analysis then completed, with no compilation/transport/CE rerun: k reactivity difference −1095.57288 pcm,
 descriptive relative difference of the nu-fission distribution max 2.04798%, RMS 0.90527%; source-normalized leakage is higher than CE by
@@ -1591,7 +1591,7 @@ Independent evidence in `validation/artifacts/d4a-scattering-mesh12-picard-map4-
 The transport-free continuation pre-check passed; round five was later separately approved and completed; see the record at the top.
 No compilation, parameter changes, gate relaxation or CE rerun. The complete goal is still not met; a
 residual decrease or a valid CLOSED/4 cannot be taken as a fixed point, final accuracy or IRENA full-core pass.
-See [round-four results](d4a_scattering_mesh12_picard_map4_result.md).
+See [round-four results](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_scattering_mesh12_picard_map4_result.md).
 
 The round-four saved-state short analysis is complete: pin-zone nu-fission relative difference max 2.04565%, RMS 0.90485%,
 k reactivity difference −1094.37862 pcm; source-normalized leakage is higher than CE by 1.49658662 percentage points, a slight
@@ -1649,7 +1649,7 @@ New review directory: `validation/artifacts/d4a-scattering-mesh12-picard-map3-re
 The transport-free continuation pre-check passed; round four was then separately approved and launched; see the record at the top; still no automatic round five.
 No change to physics, rank, alpha, thresholds or runtime; CE not rerun.
 Consecutive residual decreases are not a convergence guarantee; final accuracy, discretization error, sign warnings and repeatability are still open.
-See [round-three results](d4a_scattering_mesh12_picard_map3_result.md).
+See [round-three results](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_scattering_mesh12_picard_map3_result.md).
 
 The round-three saved-state short analysis is complete, with no compilation/transport/CE rerun: 651 pin-zone ν-fission
 descriptive relative difference max 2.05402%, RMS 0.906526%; source-normalized net leakage higher than CE by 1.495170 percentage points,
@@ -1710,7 +1710,7 @@ Monitoring stays PAUSED. The process permission restriction of the next section 
 log were observed, but it cannot be claimed that the final OS process tree was independently re-verified. The transport-free continuation pre-check passed; the next step
 recommended is round three with the same settings, single 32400/600/120 s, no retry/no automatic round four, **still requiring separate authorization**.
 No CE rerun, no change to rank2/alpha=1/closure/gates. See
-[round-two results](d4a_scattering_mesh12_picard_map2_result.md).
+[round-two results](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_scattering_mesh12_picard_map2_result.md).
 
 ## Monitoring permission restriction (2026-09-26 03:34 Beijing time)
 
@@ -1771,7 +1771,7 @@ differences are not attributed purely to POD or purely to discretization error. 
 
 The next step is round-two Picard with the same settings, to judge whether the defect decreases; recommended 32400/600/120 s single-round limit,
 no retry, no automatic round three. This recommendation was then approved and launched; see the top; the continuation transport-free pre-check passed.
-See [detailed result](d4a_scattering_mesh12_picard_map1_result.md).
+See [detailed result](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_scattering_mesh12_picard_map1_result.md).
 
 ## Launch record: round-one 12-cell Picard (completed, see above)
 
@@ -1833,7 +1833,7 @@ The parallel cold/warm audit corrected one accuracy statement: the flux iteratio
 in `FLU2DR64 -> FLUKEF` the k update of each TYPE-K outer iteration still passes through a REAL32 flux boundary.
 In addition, `IT>=2` is not two consecutive AND passes. From round 6 of the cold state the k gate was already passed; what is awaited afterwards is the
 flux shape; the existing 0.481441 pcm cold/warm difference cannot be attributed to single precision on this basis, nor is it a measured
-error lower bound. See [d4a_cold_warm_saved_evidence.md](d4a_cold_warm_saved_evidence.md).
+error lower bound. See [d4a_cold_warm_saved_evidence.md](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_cold_warm_saved_evidence.md).
 No runtime change, no new solve; the minimal fixed-operator restart experiment still needs a separately approved budget after the current run ends.
 
 ## Preparation record: 12-cell wiring completed (budget later approved, see above)
@@ -1850,7 +1850,7 @@ TRACK and the genesis/continuation runtime. Pre-checks of the real new CLOSED/0,
 all passed; cross-mesh is rejected with no output. The real new initial state passed the source audit, but having no map/MET,
 the final acceptance still correctly rejects. Four short synthetic test suites, 74 methods, passed; independent review found no P1/P2.
 Evidence: `validation/artifacts/d4a-mesh12-runtime-preflight-20260925`.
-For operation see the updated [D4A quickstart](D4A_CORRECTED_QUICKSTART.md).
+For operation see the updated [D4A quickstart](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/D4A_CORRECTED_QUICKSTART.md).
 
 **When preparation completed the 12-cell Picard had not been started; it has since been approved and launched (see above).** The next step is a single complete radial→axial→original three-defect gate,
 which needs a separate explicit budget; the 12-cell axial cold solve already took 351.97 s, so the old 180 s limit cannot be inherited.
@@ -1876,7 +1876,7 @@ Result manifest SHA: 805c06e1ec873809a890be3a90afe1b8c16ec57272c3eaa5c315aa8feb6
 Monitoring is paused, no retry, no next round. STATUS=8 supports passing via the existing strict acceptance path, but the BOOT
 log did not print the three complete terminal numbers EEXT/EUNK/EINR, so independent recomputation cannot be falsely claimed. The new CLOSED/0 is not
 coupled MET or final accuracy acceptance; identity registration and the transport-free pre-check have since been completed (see above);
-any new Picard computation needs a separate budget. See [detailed result](d4a_scattering_mesh12_bootstrap_result.md).
+any new Picard computation needs a separate budget. See [detailed result](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_scattering_mesh12_bootstrap_result.md).
 
 ## Launch record: 12-cell three-plane radial bootstrap (2026-09-25 17:00, ended)
 
@@ -1947,7 +1947,7 @@ explicit size check and short tests, without skipping checks or changing physics
 themselves work with dynamic NFLOOR, and NSNAP=3 is still the three physics zones; no rewrite needed.
 After that a real fine-mesh CLOSED/0 and new sealed identities still need to be established; just replacing the old parent state's TRACK is not enough.
 Further discretization accuracy and cold/warm start repeatability issues remain open; the integration code was not changed this time.
-See [complete mesh comparison and minimal wiring gap](d4a_scattering_axial_mesh_result.md).
+See [complete mesh comparison and minimal wiring gap](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_scattering_axial_mesh_result.md).
 
 ## Earlier: 3→6 mesh sensitivity (2026-09-25 14:07)
 
@@ -1964,7 +1964,7 @@ At that time a same-input 12-cell single cold start was proposed, 600 s limit, n
 First check whether the 6→12 change shrinks, then decide which mesh the coupling uses,
 without writing back into the existing three-cell coupled chain on our own. No new map3, radial or CE computation.
 The same-mesh cold/warm start difference of 0.48144 pcm must still be resolved before final validation; the original outer gate is unchanged.
-See [mesh comparison results](d4a_scattering_axial_mesh_result.md).
+See [mesh comparison results](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_scattering_axial_mesh_result.md).
 
 ## Earlier: first 3→6 short test (2026-09-25 04:08, historical)
 
@@ -1973,7 +1973,7 @@ The 3-cell cold start completed in 42.118 s, k64=1.2719105545187395, with the or
 saved-state check passed; the 6-cell case was stopped at the 90 s timeout, no retry, no exported final axial state, so
 **there is no certifiable mesh difference**. The log shows the 6-cell case was still advancing, which does not mean it was stuck or physically divergent.
 The complete 24-item result manifest and the original map1/map2/runtime post-check hashes passed; the coupled chain was not changed.
-See [this run's results](d4a_scattering_axial_mesh_result.md).
+See [this run's results](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_scattering_axial_mesh_result.md).
 At that time the request was to keep the 3-cell baseline and run another 6-cell cold start with a 300 s limit in a new directory;
 that was then approved and completed; results above. The earlier proposals and statuses below are kept as historical record.
 
@@ -2023,7 +2023,7 @@ After completion the 29 results and 15 input hashes were independently verified 
 and the actual processes have all exited; monitor `spot-d4-a` is paused.
 Current classification is `CLOSED0_SEALED_PROJECTABLE_NOT_FIXED_POINT`: there is a trusted new initial state,
 but no repaired coupled fixed point, final CE accuracy acceptance or IRENA full-core validation yet.
-See [new initial state preparation and results](d4a_scattering_bootstrap_preparation.md). The old one-map/series
+See [new initial state preparation and results](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_scattering_bootstrap_preparation.md). The old one-map/series
 defaults still pin the old binary and cannot be called directly or have their verification bypassed. The single-round script now adds an explicit
 `--repaired-runtime` entry; the isolated runtime package, 15 transport-free tests and the real CLOSED/0
 pre-check passed. The user then explicitly accepted a budget for only one round: radial hard limit 32400 s, axial 180 s,
@@ -2038,7 +2038,7 @@ Rrho/Rleak/Ra = 5.4371895350291410e-5 / 4.7850057108391490e-3 /
 2.2933216671981128e-4, none of the three reaching 5e-7; the log's k64=1.2719027660185727
 is not the final eigenvalue. The contraction rate cannot be inferred from the first repaired map, nor can the old chain's residuals be used as a baseline.
 The actual map 1 computation processes have all exited, and monitoring was paused after completion. See
-[repaired map-1 results](d4a_scattering_picard_map1_result.md).
+[repaired map-1 results](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_scattering_picard_map1_result.md).
 
 **Current: repaired map 2 is complete, independently re-verified CLOSED/2 / VALID_NOT_MET.**
 Ended normally at 2026-09-25 03:10:32, elapsed 18183.981 s (5 h 3 min 4 s).
@@ -2046,7 +2046,7 @@ Rrho/Rleak/Ra = 1.1297807610666233e-5 / 6.5493434068397758e-4 /
 5.8302936113966324e-5, down 79.2% / 86.3% / 74.6% respectively from map 1,
 but none reach the original 5e-7 gate. k64=1.2718844894038088 is not the final eigenvalue.
 The before/after manifest re-verification, unchanged parent state, read-only independent checker and byte-identical gate replay all passed.
-New evidence in [map-2 results](d4a_scattering_picard_map2_result.md). The original control state was not overwritten,
+New evidence in [map-2 results](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_scattering_picard_map2_result.md). The original control state was not overwritten,
 monitoring is paused, no retry, no map 3. The next priority is the 180 s mesh comparison below, pending authorization,
 and then deciding the next round's budget based on its result; the five-hour radial computation is not continued automatically.
 
@@ -2123,7 +2123,7 @@ the manifest re-verification passed; status `SAVED_AXIAL_VERIFIED_NOT_COUPLED_FI
 That axial short-test stage had no new radial responses, feedback or CE run; the separately authorized radial responses
 were then completed as described above. No automatic retry is started, and this fixed-radial axial
 short test is not passed off as a complete 2D/1D fixed point. The original 6-cell request is still not executed.
-See [scattering fix record](d4a_scattering_fix_result.md). A new actual-kernel manufactured solution has verified
+See [scattering fix record](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_scattering_fix_result.md). A new actual-kernel manufactured solution has verified
 raw P0/P1/P2 normalization under reflective/periodic boundaries; the complete fast regression and this round's short tests passed.
 
 Fix commit `cf469c8` passed an additional clean-source build: exporting files only from Git, building all solver dependencies, Dragon and host tools from scratch in an independent
@@ -2133,7 +2133,7 @@ No transport started, canonical not replaced; logs are in
 
 ## Below: historical status before the scattering defect was found
 
-2026-09-23 execution-order revision: the user explicitly approved moving the single CE production run earlier, in parallel with the existing Picard continuation. Only the order changes; the frozen model, 20,000 × 300 batches, 100 inactive, seed 731942, 18 threads and 900 s hard limit are kept; no automatic retry on failure. That run completed normally (OpenMC 111.22 s), with products in `validation/artifacts/d4a-corrected-ce-production-20260923`. The first audit rejected it because the statepoint lacked Git attributes; the user then approved a format-compatibility fix limited to that sealed build, and the CE-only replay of the original files now passes; see [CE results and replay record](../d4_reference/history/d4a_ce_production_result_20260923.md). The final SPOT–CE comparison must still wait for the first independently accepted corrected `VALID_MET` and complete lineage, and re-verify CE again. The already executed CE production must not be launched again after convergence.
+2026-09-23 execution-order revision: the user explicitly approved moving the single CE production run earlier, in parallel with the existing Picard continuation. Only the order changes; the frozen model, 20,000 × 300 batches, 100 inactive, seed 731942, 18 threads and 900 s hard limit are kept; no automatic retry on failure. That run completed normally (OpenMC 111.22 s), with products in `validation/artifacts/d4a-corrected-ce-production-20260923`. The first audit rejected it because the statepoint lacked Git attributes; the user then approved a format-compatibility fix limited to that sealed build, and the CE-only replay of the original files now passes; see [CE results and replay record](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/d4_reference/history/d4a_ce_production_result_20260923.md). The final SPOT–CE comparison must still wait for the first independently accepted corrected `VALID_MET` and complete lineage, and re-verify CE again. The already executed CE production must not be launched again after convergence.
 
 Latest result (2026-09-23): the `$CONT` that the user approved again after fix commit `70039e3` has completed map 9, sealed as `CLOSED/9 / VALID_NOT_MET / NEXT_MAP_PARENT_ONLY`. The complete `result.sha256`, input/output manifests and map-8 parent-state identity verification passed; read-only replays of the existing independent checker and gate are byte-identical to the sealed logs. The solve log's REAL64 `k=1.2721229193478445`, with a reactivity change relative to map 8 of `-0.006742740199516817 pcm`. This is not a final fixed point or independent accuracy acceptance.
 
@@ -2199,14 +2199,14 @@ Prioritize investigating the following two items, rather than fitting coefficien
    An isolated short experiment was then done: the 3-cell cold start k64 of canonical/candidate is the same,
    `1.2721209124951036`, and the 370-group radial package is bit-for-bit unchanged; the difference relative to the map 8 warm start is
    `-0.1307531197 pcm`. 6-cell stopped at the pre-declared 30 s limit, with no result and no retry;
-   12-cell was not started; **the mesh sensitivity is still not complete**. See [experiment record](d4a_axial_mesh_probe_result.md).
+   12-cell was not started; **the mesh sensitivity is still not complete**. See [experiment record](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_axial_mesh_probe_result.md).
    This incomplete experiment must not be added to the production lineage, and the continuation task must not rerun it automatically.
    A later read-only comparison against the existing CE native global leakage tally gives the two-end
    leakage per unit fission source: map 8 `k*L/F=0.08964776528619689`, CE
    `0.062301665075948254 +/- 0.00012926235482585316` (standard error of batch means).
    SPOT is higher by about 2.735 percentage points; this gives the axial discretization check a direct physical observable basis,
    but does not prove the mesh is the only cause, nor is it a causal decomposition of the reactivity difference. F uses the existing REAL32
-   mirror integral, and map 8 is not yet MET; see [same-state leakage diagnosis](d4a_axial_current_result.md#saved-ce-leakage-comparison-a-concrete-accuracy-diagnostic).
+   mirror integral, and map 8 is not yet MET; see [same-state leakage diagnosis](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/d4a_axial_current_result.md#saved-ce-leakage-comparison-a-concrete-accuracy-diagnostic).
 2. **Nuclear data processing and closure.** The differences between APOL, ANIS3, the TONE/370-group chain and CE continuous-energy temperature interpolation,
    as well as the 2D/1D closure and POD errors, have not yet been separated.
    The DLIB target directory is likewise marked ENDF/B-VIII.1, so one cannot say a different evaluated library has been confirmed, let alone attribute
@@ -2264,7 +2264,7 @@ The current log is `$CONT.runner.log`; completed results are determined by `$CON
 | 3 | Export `result.json`, `power.csv` and verify `export_result.sha256`; the exporter cannot replace step 2. |
 | 4 | Use the products of the single CE production run separately approved and executed early on 2026-09-23; do not launch it again because SPOT has converged. If that run failed or timed out, stop and request a decision, no automatic retry. |
 | 5 | The independent CE checker re-verifies the complete SPOT lineage, the CE static model, nuclear data, run identity and the final statepoint; only the successful termination line `D4A SPOT-CE RECEIPT COMPARISON PASS` counts as evidence of passing the existing comparison gate. |
-| 6 | For the same FINAL, follow the existing [per-pin read-only extraction steps](../d4_reference/history/d4a_pin_diagnostic_result.md) to generate the 75 region rates and 651 pin/temperature-zone ν-fission shares, then compare with the same CE `reference_result.json` using `compare_d4a_pin_rates.py` and freeze the output. Record the FINAL manifest, original inputs and output SHAs; the map-8 diagnosis must not substitute for the final extraction. Per-pin differences are still REPORTED_ONLY; no accuracy threshold is added and no thermal power validation is claimed. |
+| 6 | For the same FINAL, follow the existing [per-pin read-only extraction steps](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/d4_reference/history/d4a_pin_diagnostic_result.md) to generate the 75 region rates and 651 pin/temperature-zone ν-fission shares, then compare with the same CE `reference_result.json` using `compare_d4a_pin_rates.py` and freeze the output. Record the FINAL manifest, original inputs and output SHAs; the map-8 diagnosis must not substitute for the final extraction. Per-pin differences are still REPORTED_ONLY; no accuracy threshold is added and no thermal power validation is claimed. |
 
 ```sh
 # 1: verify each portable in the ordered list separately (P is the current actual path)
@@ -2303,4 +2303,4 @@ is unchanged, and per-pin files are saved in a separate directory.
 
 The SPOT–CE reactivity difference is the total difference between two computation chains and cannot be attributed entirely to rank-2/SPOD: SPOT uses a multigroup library, APOL transport correction and TONE self-shielding, while CE uses continuous energy and temperature interpolation; separately sealed library identities do not prove that the evaluation and processing chains are fully equivalent. Source inspection found no production-blocking mismatch in geometry, boundaries, material formulas or the three-layer mapping. The new material-only short test reports item by item the 59 material/nuclide densities at each of the three temperatures, keeping the old 750 C anchor; the maximum relative difference between SPOT printed values and CE is `6.02742707e-7`, reported only as a difference, with no tolerance added and no claim of bit-for-bit equality. See [material audit](../d4_reference/material_epoch_audit_result.md).
 
-Basis: [quickstart](D4A_CORRECTED_QUICKSTART.md), [CE protocol](../d4_reference/history/d4a_ce_production_protocol.md), [CE README](../d4_reference/README.md) and the existing scripts above.
+Basis: [quickstart](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/iterative/D4A_CORRECTED_QUICKSTART.md), [CE protocol](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/d4_reference/history/d4a_ce_production_protocol.md), [CE README](../d4_reference/README.md) and the existing scripts above.

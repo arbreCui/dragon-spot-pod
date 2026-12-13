@@ -37,21 +37,16 @@ sh script/spot-env.sh make spot-fast
 The environment check imports NumPy/SciPy/h5py/OpenMC, compiles a tiny Fortran
 program and checks Dragon without running a transport solve. `spot-fast` runs
 the Python regressions and short compiled component tests in temporary
-directories. It needs the compiled DRAGON libraries and saved A1—B2—A3 records
+directories. It needs the compiled DRAGON libraries and saved run records
 that are not in the public repository, so it does not pass from a fresh clone.
-The
-[A1—B2—A3-era validation entry table](validation/README_A1B2A3_20261026.md#current-entry-points) lists the
-other entry points; the A1—B2—A3 runtime has its own
-[guide](runtime/a1b2a3/README.md).
+The run steps of the main line are in
+[SPOT_doc/MAIN_LINE_DETAILS.md](SPOT_doc/MAIN_LINE_DETAILS.md).
 
 ## Where things are
 
 - **Results:** [INPUTS_AND_RESULTS.md](INPUTS_AND_RESULTS.md) has the summary
   table, the latest dated section and the full history of results.
 - **Method:** [SPOT_doc/rederivation.md](SPOT_doc/rederivation.md) has the
-  equations, and [SPOT_doc/validation_plan.md](SPOT_doc/validation_plan.md)
-  the validation plan.
-- **Earlier README:** the previous long README is kept, text unchanged, in
-  [SPOT_doc/README_HISTORY_20261126.md](SPOT_doc/README_HISTORY_20261126.md),
-  with its links adjusted to resolve from that folder.
-- **Project history:** [HISTORY.md](HISTORY.md).
+  equations.
+- **Earlier material:** older scripts, logs and READMEs that the main line does not use are kept in the
+  tag [`legacy-20261213`](https://github.com/arbreCui/dragon-spot-pod/tree/legacy-20261213).
