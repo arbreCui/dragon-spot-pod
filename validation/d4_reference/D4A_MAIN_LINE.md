@@ -59,4 +59,3 @@ Coupled Picard maps from CLOSED/20 (rank-3 basis object through FIXB, rank-3 act
 - Frozen 3-D source comparison: `d4a_frozen_source_compare.py mc|chain [--source …] [--basis-npy …]`.
 - 3-D reference: `d4a_3d_more_updates.py`, `d4a_3d_bracket_summary.py`; physics pack in
   `validation/artifacts/d4a-independent-3d-20261121/pack-20261129/` (`d4a_3d_pack.py`).
-- Consolidation inventory and open items: `SPOT_doc/CONSOLIDATION_PLAN_20261201.md`.

@@ -4,8 +4,7 @@
 文中路径都相对于仓库根目录。
 它合并了 `validation/d4_reference/D4A_MAIN_LINE.md`（D4-A 秩 3 主线）和 IRENA 单组件真实轴向验证的运行步骤
 （原先只在 `validation/artifacts/irena-axial-20261202/PROGRESS.md` 和脚本头注释里）。
-详细的推导与历次结果仍在 `INPUTS_AND_RESULTS.md`，这里不重复。仓库里哪些目录和文档是主线、哪些是历史，见
-[SPOT_doc/REPO_MAP_20261205.md](REPO_MAP_20261205.md)。
+详细的推导与历次结果仍在 `INPUTS_AND_RESULTS.md`，这里不重复。
 
 ## 1. 主线一句话
 
@@ -159,10 +158,3 @@ CE：`irena_full_ce.py trunc A/ce_trunc …`（`full` 为 445 cm 全长，用于
 - **下部易裂变区（FI）份额偏低约 0.4 个百分点。** 两套截面都有，主因是均匀化输运缺少轴向穿流，截面数据和 SPN3 阶数都是次要因素；
   需要只作用于轴向的修正（如 TIBERE / Benoist 方向扩散系数），还没有做。见
   [validation/irena_fi_deficit/RESULTS.md](../validation/irena_fi_deficit/RESULTS.md)，结果在 `validation/artifacts/irena-fi-deficit-20261206/`。
-
-## 7. 规则
-
-- IGE-407（IRENA 规格书）PDF 是受保护材料：只在会话 scratchpad 里渲染页面，绝不进仓库、不推送（尺寸、体积份额和 EM10 质量份额可以公开）。
-- 删除只删结果文件，从不删代码；删除和推送都要 J 打字确认；清理前先提交。
-- 本地分支 `spot/cleanup-20261124` 含真实路径，绝不推送。推送走 spot-main 的文件级重放流程
-  （路径规则见 `SPOT_doc/D4A_ARCHIVE_AND_PUSH_PROPOSAL_20261202.md` 第 2 节，作者 arbreCui noreply）。

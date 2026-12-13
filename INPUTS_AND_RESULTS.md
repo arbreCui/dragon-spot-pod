@@ -192,7 +192,7 @@ CE 中两端真空泄漏只值 91 pcm（反射端 k = 1.49561 ± 0.00033）。�
 
 ### D4-A 主线改为 SPOT 秩 3 {b₁, 奇形状, 常数}；耦合 12 层收敛 k = 1.3024045（相对 CE −40.1 pcm）（12 月 2 日）
 
-**主线。** D4-A 现在默认用秩 3 基底 {b₁, 一阶奇形状, 常数}、秩 3 守恒径向作用量和按同一投影匹配的群间耦合壁面因子，运行库 `runtime_rank3`。用法见 [D4A_MAIN_LINE.md](validation/d4_reference/D4A_MAIN_LINE.md)，清单与后续见 [CONSOLIDATION_PLAN_20261201.md](SPOT_doc/CONSOLIDATION_PLAN_20261201.md)。
+**主线。** D4-A 现在默认用秩 3 基底 {b₁, 一阶奇形状, 常数}、秩 3 守恒径向作用量和按同一投影匹配的群间耦合壁面因子，运行库 `runtime_rank3`。用法见 [D4A_MAIN_LINE.md](validation/d4_reference/D4A_MAIN_LINE.md)。
 
 - 输入一键重建：[d4a_rank3_build.py](validation/d4_reference/d4a_rank3_build.py)（奇形状、基底、投影作用量、耦合因子，约 20 min），重建结果与现有 6 个文件逐字节相同。
 - 冻结径向探针默认 `--basis rank3`（`fixb2`、`spodN` 仍可选）。回归：秩 3 12 层 k = 1.302404792906982、`fixb2` 12 层 1.300556082472835，均与之前逐位相同；自 11 月 28 日起 `src/`、`runtime/` 及 A1—B2—A3/AAA 的输入都没有改动，它们的结果不受影响。
