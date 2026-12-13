@@ -1,4 +1,5 @@
 > 2026-12-05：本文已并入 [SPOT_doc/MAIN_LINE_ZH.md](../../SPOT_doc/MAIN_LINE_ZH.md)（第 4 节），以那份为准；正文保留不改。
+> 2026-12-13：文中的 `d4a_wall_meshscope/SPOT1P64.f90` 已并入 `src/SPOT1P64.f90`，构建命令去掉 `--kernel` 即可。
 
 # D4-A main line (since 2026-12-02): SPOT rank 3 {b₁, first-order odd shape, constant}
 

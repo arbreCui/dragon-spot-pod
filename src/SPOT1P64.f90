@@ -251,6 +251,26 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
   logical, save :: wall_option_read=.false.
   double precision, allocatable :: wall_modes(:,:),wall_angles(:,:)
   double precision :: mu2_norm
+  ! 2026-11-28 opt-in wall factor (SPOT_D4A_WALL_FACTOR file: per zone 1..3, group 1..370, four values for
+  ! the |mu| nodes in ascending order; SPOT_D4A_WALL_SCALE: one uniform factor).  Multiplies the incident
+  ! axial momentum that the white-wall P1 term removes.  Unset: unchanged.
+  logical, save :: wall_factor_read=.false.,wall_factor_on=.false.
+  double precision, allocatable, save :: wall_factor(:,:,:)
+  double precision, save :: wall_scale_uniform=1.0d0
+  double precision :: wall_mu_nodes(4)
+  integer :: wall_node(8)
+  logical, save :: conserve_read=.false.,radial_conserve=.false.,radial_conserve_flux=.false.,radial_conserve_file=.false.
+  logical, save :: radial_action_on=.false.
+  double precision, allocatable, save :: radial_action(:,:,:,:,:,:)
+  double precision, save :: lambda_zone(3,370)=0.0d0
+  character(len=1024) :: lambda_path
+  integer :: lambda_unit
+  double precision, allocatable, save :: conserve_amp(:,:,:)
+  logical, allocatable, save :: conserve_have(:)
+  double precision :: conserve_mb(nmode),conserve_mm(nmode,nmode),conserve_a(nmode),conserve_den,conserve_lambda
+  character(len=8) :: conserve_value
+  integer :: conserve_status
+  double precision :: conserve_s(nmode),conserve_mass(nmode),conserve_m1
 
   if (ielem /= 1 .or. ischm /= 1) &
     call XABORT('SPOT1P: ONLY CONSTANT DIAMOND SPATIAL APPROXIMATION IS SUPPORTED.')
@@ -328,9 +348,14 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
     wall_option_read=.true.
   endif
   if (wall_region /= 0) then
-    if (nreg2d /= 132 .or. nfloor /= 12 .or. (nmode /= 2 .and. nmode /= nreg2d) .or. npq /= 8 .or. &
-        nsnap /= 3 .or. nmat /= 18 .or. nsct /= 3 .or. any(ncode /= 1) .or. &
-        any(zcode /= 0.0) .or. any(vol1d /= 12.5)) call XABORT('D4A-WALL-P1: INCOMPATIBLE D4-A SYSTEM.')
+    ! 2026-11-27 mesh-scope variant: any uniform mesh of 3k >= 12 cells over 150 cm and (2026-11-28)
+    ! any POD rank up to the snapshot count or full rank (the wall
+    ! operator is per unit volume and identical in every floor); all other checks unchanged.
+    ! 2026-12-03 IRENA axial case: any uniform mesh of >= 12 cells (any total height); other checks unchanged.
+    if (nreg2d /= 132 .or. nfloor < 12 .or. (nmode < 1 .or. (nmode > nsnap .and. nmode /= nreg2d)) .or. &
+        npq /= 8 .or. nsnap < 1 .or. nmat /= 6*nsnap .or. nsct /= 3 .or. any(ncode /= 1) .or. &
+        any(zcode /= 0.0) .or. any(abs(dble(vol1d)-dble(vol1d(1))) > 1.0d-5)) &
+      call XABORT('D4A-WALL-P1: INCOMPATIBLE D4-A SYSTEM.')
     allocate(wall_modes(nmode,nmode),wall_angles(npq,npq))
     do a=1,nmode
       do b=1,nmode
@@ -347,6 +372,22 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
           sqrt(1.0d0-dble(du(m))**2)/acos(-1.0d0)
       enddo
     enddo
+    if (.not.wall_factor_read) then
+      call read_d4a_wall_factor()
+      wall_factor_read=.true.
+    endif
+    if (wall_factor_on) then
+      wall_mu_nodes=0.0d0
+      do m=1,npq
+        if (du(m) > 0.0) then
+          n=count(du(1:npq) > 0.0 .and. du(1:npq) < du(m))+1
+          wall_mu_nodes(n)=dble(du(m))
+        endif
+      enddo
+      do m=1,npq
+        wall_node(m)=minloc(abs(wall_mu_nodes-abs(dble(du(m)))),1)
+      enddo
+    endif
   endif
   mass_m=0.0d0
   total_m=0.0d0
@@ -442,6 +483,146 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
         enddo
       enddo
     enddo
+    ! 2026-11-28 opt-in conservative closure (SPOT_D4A_RADIAL_CONSERVE=1): the local radial
+    ! coefficients come from snapshot shapes, so each reconstructed mode b carries a net
+    ! exchange s_b = sum_i w_i c_i b_ib /= 0.  Remove it along the fundamental radial shape:
+    ! effective exchange c_i phi_i - b_i1 sum_b (s_b/m_1) c_b, i.e.
+    ! radial_m(a,b) -= (s_b/m_1) sum_i w_i b_ia b_i1, so that the net radial exchange of any
+    ! reconstructed flux is exactly zero.  Unset: unchanged.
+    if (.not.conserve_read) then
+      call get_environment_variable('SPOT_D4A_RADIAL_CONSERVE',conserve_value,status=conserve_status)
+      radial_conserve=(conserve_status==0 .and. conserve_value(1:1)=='1')
+      radial_conserve_flux=(conserve_status==0 .and. conserve_value(1:1)=='2')
+      radial_conserve_file=(conserve_status==0 .and. conserve_value(1:1)=='3')
+      ! 2026-11-28 opt-in conservative radial operator: SPOT_D4A_RADIAL_ACTION names a file with
+      ! the reference closed-white directional radial action projected on the rank-2 basis,
+      ! A(n,a,m,b,zone,group) (n fastest).  It replaces the local-coefficient radial term
+      ! mn*radial_m*dn; its angular/regional column sums vanish, so the net radial exchange
+      ! is zero for any flux.  The wall-P1 term is unchanged.  Unset: unchanged.
+      call get_environment_variable('SPOT_D4A_RADIAL_ACTION',lambda_path,status=conserve_status)
+      if (conserve_status==0) then
+        ! 2026-12-01: rank 2 or 3 (rank 3 with the opt-in replacement basis, SPOT_POD_BASIS_FILE)
+        if (npq/=8 .or. (nmode/=2 .and. nmode/=3) .or. nsnap<1) &
+          call XABORT('SPOT1P: RADIAL ACTION SCOPE (SN8, RANK 2 OR 3, 3 ZONES).')
+        allocate(radial_action(8,nmode,8,nmode,nsnap,370))   ! 2026-12-03 IRENA: any number of zones
+        open(newunit=lambda_unit,file=trim(lambda_path),status='old',action='read',iostat=conserve_status)
+        if (conserve_status/=0) call XABORT('SPOT1P: CANNOT OPEN RADIAL ACTION FILE.')
+        read(lambda_unit,*,iostat=conserve_status) radial_action
+        close(lambda_unit)
+        if (conserve_status/=0 .or. any(.not.ieee_is_finite(radial_action))) &
+          call XABORT('SPOT1P: INVALID RADIAL ACTION FILE.')
+        radial_action_on=.true.
+        write(6,'(A,A)') 'D4A-RADIAL-ACTION ACTIVE ',trim(lambda_path)
+      endif
+      if (radial_conserve_file) then
+        ! Mode 3 (2026-11-28): fixed per-group, per-zone uniform shift of the local radial
+        ! coefficient, lambda(g,zone) = sum V c phi / sum V phi over the zone of a given
+        ! axial field (file SPOT_D4A_RADIAL_LAMBDA, 370 x 3 values, group-major).  The
+        ! operator stays linear within a solve; refreshing lambda from the parent field at
+        ! every Picard map makes the net exchange vanish at the coupled fixed point.
+        call get_environment_variable('SPOT_D4A_RADIAL_LAMBDA',lambda_path,status=conserve_status)
+        if (conserve_status/=0) call XABORT('SPOT1P: SPOT_D4A_RADIAL_LAMBDA REQUIRED FOR MODE 3.')
+        open(newunit=lambda_unit,file=trim(lambda_path),status='old',action='read',iostat=conserve_status)
+        if (conserve_status/=0) call XABORT('SPOT1P: CANNOT OPEN RADIAL LAMBDA FILE.')
+        read(lambda_unit,*,iostat=conserve_status) lambda_zone
+        close(lambda_unit)
+        if (conserve_status/=0 .or. any(.not.ieee_is_finite(lambda_zone))) &
+          call XABORT('SPOT1P: INVALID RADIAL LAMBDA FILE.')
+        write(6,'(A,A)') 'D4A-RADIAL-CONSERVE ZONE-LAMBDA ACTIVE ',trim(lambda_path)
+      endif
+      if (radial_conserve) write(6,'(A)') 'D4A-RADIAL-CONSERVE ACTIVE'
+      if (radial_conserve_flux) write(6,'(A)') 'D4A-RADIAL-CONSERVE FLUX-WEIGHTED ACTIVE'
+      conserve_read=.true.
+    endif
+    if (radial_conserve_file) then
+      if (igroup<1 .or. igroup>370 .or. nsnap/=3) call XABORT('SPOT1P: RADIAL LAMBDA SCOPE.')
+      do ifloor=1,nfloor
+        isnap=mat1d(ifloor)
+        conserve_mm=0.0d0
+        do i=1,nreg2d
+          if (mat(ifloor,i) == 0) cycle
+          wi=weight(i)
+          do b=1,nmode
+            do a=1,nmode
+              conserve_mm(a,b)=conserve_mm(a,b)+wi*real(basis(i,a),dp)*real(basis(i,b),dp)
+            enddo
+          enddo
+        enddo
+        radial_m(:,:,ifloor)=radial_m(:,:,ifloor)-lambda_zone(isnap,igroup)*conserve_mm
+      enddo
+    endif
+    if (radial_conserve_flux) then
+      ! Mode 2 (2026-11-28): uniform shift of the local coefficient in each floor,
+      ! c_i -> c_i - lambda, lambda = sum_b s_b A_b / sum_b m_b A_b, where A_b are the
+      ! modal amplitudes of this group and floor from the previous call (mode 1 only
+      ! on the first call).  At the fixed point the net exchange of the reconstructed
+      ! flux is exactly zero, and a net gain is removed as extra removal proportional
+      ! to the local flux, so no region flux is driven negative by the correction.
+      if (.not.allocated(conserve_amp)) then
+        allocate(conserve_amp(nmode,nfloor,370),conserve_have(370))
+        conserve_have=.false.
+      endif
+      if (size(conserve_amp,1)/=nmode .or. size(conserve_amp,2)/=nfloor .or. igroup>370) &
+        call XABORT('SPOT1P: CONSERVE STATE SHAPE CHANGED.')
+      do ifloor=1,nfloor
+        isnap=mat1d(ifloor)
+        conserve_s=0.0d0
+        conserve_mb=0.0d0
+        conserve_mm=0.0d0
+        do i=1,nreg2d
+          if (mat(ifloor,i) == 0) cycle
+          wi=weight(i)
+          do b=1,nmode
+            conserve_s(b)=conserve_s(b)+wi*radial2d(i,isnap)*real(basis(i,b),dp)
+            conserve_mb(b)=conserve_mb(b)+wi*real(basis(i,b),dp)
+            do a=1,nmode
+              conserve_mm(a,b)=conserve_mm(a,b)+wi*real(basis(i,a),dp)*real(basis(i,b),dp)
+            enddo
+          enddo
+        enddo
+        conserve_a=0.0d0
+        if (conserve_have(igroup)) then
+          conserve_a=conserve_amp(:,ifloor,igroup)
+        else
+          conserve_a(1)=1.0d0
+        endif
+        conserve_den=dot_product(conserve_mb,conserve_a)
+        ! A lagged amplitude set with a non-positive or non-finite zone integral (e.g. a
+        ! still-zero group flux) carries no usable shape: fall back to mode 1 alone.
+        if ((.not.ieee_is_finite(conserve_den)) .or. conserve_den <= 0.0d0 .or. &
+            any(.not.ieee_is_finite(conserve_a))) then
+          conserve_a=0.0d0
+          conserve_a(1)=1.0d0
+          conserve_den=conserve_mb(1)
+        endif
+        if (conserve_den == 0.0d0) call XABORT('SPOT1P: ZERO FLUX IN CONSERVE SHIFT.')
+        conserve_lambda=dot_product(conserve_s,conserve_a)/conserve_den
+        radial_m(:,:,ifloor)=radial_m(:,:,ifloor)-conserve_lambda*conserve_mm
+      enddo
+    endif
+    if (radial_conserve) then
+      do ifloor=1,nfloor
+        isnap=mat1d(ifloor)
+        conserve_s=0.0d0
+        conserve_m1=0.0d0
+        conserve_mass=0.0d0
+        do i=1,nreg2d
+          if (mat(ifloor,i) == 0) cycle
+          wi=weight(i)
+          conserve_m1=conserve_m1+wi*real(basis(i,1),dp)
+          do b=1,nmode
+            conserve_s(b)=conserve_s(b)+wi*radial2d(i,isnap)*real(basis(i,b),dp)
+            conserve_mass(b)=conserve_mass(b)+wi*real(basis(i,b),dp)*real(basis(i,1),dp)
+          enddo
+        enddo
+        if (conserve_m1 == 0.0d0) call XABORT('SPOT1P: ZERO FUNDAMENTAL MODE INTEGRAL.')
+        do b=1,nmode
+          do a=1,nmode
+            radial_m(a,b,ifloor)=radial_m(a,b,ifloor)-(conserve_s(b)/conserve_m1)*conserve_mass(a)
+          enddo
+        enddo
+      enddo
+    endif
   endif
 
   ! The boundary and local systems split by radial mode exactly whenever
@@ -522,6 +703,10 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
       enddo
     enddo
   enddo
+  if (radial_conserve_flux) then
+    conserve_amp(:,:,igroup)=transpose(modal_flux(1,:,:))
+    conserve_have(igroup)=.true.
+  endif
   modal_cour=0.0d0
   do a=1,nmode
     do iface=1,nfloor+1
@@ -561,6 +746,35 @@ subroutine SPOT1P64(igroup,nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, 
   return
 
 contains
+
+  subroutine read_d4a_wall_factor()
+    character(len=1024) :: fpath
+    integer :: stat,unit
+    call get_environment_variable('SPOT_D4A_WALL_SCALE',fpath,status=stat)
+    if (stat == 0) then
+      read(fpath,*,iostat=stat) wall_scale_uniform
+      if (stat /= 0 .or. .not.ieee_is_finite(wall_scale_uniform) .or. wall_scale_uniform <= 0.0d0) &
+        call XABORT('D4A-WALL-FACTOR: INVALID SPOT_D4A_WALL_SCALE.')
+      allocate(wall_factor(4,nsnap,370))
+      wall_factor=wall_scale_uniform
+      wall_factor_on=.true.
+      write(6,'(A,F14.8)') 'D4A-WALL-FACTOR UNIFORM ',wall_scale_uniform
+    endif
+    call get_environment_variable('SPOT_D4A_WALL_FACTOR',fpath,status=stat)
+    if (stat == 0) then
+      if (wall_factor_on) call XABORT('D4A-WALL-FACTOR: SET ONLY ONE OF SCALE AND FACTOR FILE.')
+      if (npq /= 8) call XABORT('D4A-WALL-FACTOR: SN8 EXPECTED.')
+      allocate(wall_factor(4,nsnap,370))
+      open(newunit=unit,file=trim(fpath),status='old',action='read',iostat=stat)
+      if (stat /= 0) call XABORT('D4A-WALL-FACTOR: CANNOT OPEN FILE.')
+      read(unit,*,iostat=stat) wall_factor
+      close(unit)
+      if (stat /= 0 .or. any(.not.ieee_is_finite(wall_factor)) .or. any(wall_factor <= 0.0d0)) &
+        call XABORT('D4A-WALL-FACTOR: INVALID FILE.')
+      wall_factor_on=.true.
+      write(6,'(A,A)') 'D4A-WALL-FACTOR FILE ',trim(fpath)
+    endif
+  end subroutine read_d4a_wall_factor
 
   subroutine read_d4a_wall_option()
     character(:), allocatable :: config
@@ -679,8 +893,18 @@ contains
               do il=1,nsct
                 kvalue=kvalue-mn(in,il)*scat_m(ia,ib,il,iz)*dn(il,jn)
               enddo
-              kvalue=kvalue+mn(in,1)*radial_m(ia,ib,iz)*dn(1,jn)
-              if (wall_region /= 0) kvalue=kvalue+wall_modes(ia,ib)*wall_angles(in,jn)
+              if (radial_action_on) then
+                kvalue=kvalue+radial_action(in,ia,jn,ib,mat1d(iz),igroup)
+              else
+                kvalue=kvalue+mn(in,1)*radial_m(ia,ib,iz)*dn(1,jn)
+              endif
+              if (wall_region /= 0) then
+                if (wall_factor_on) then
+                  kvalue=kvalue+wall_modes(ia,ib)*wall_angles(in,jn)*wall_factor(wall_node(jn),mat1d(iz),igroup)
+                else
+                  kvalue=kvalue+wall_modes(ia,ib)*wall_angles(in,jn)
+                endif
+              endif
               if (du(in) > 0.0) then
                 lower(ir,ic,block+1)=0.5d0*h*kvalue
                 diagonal(ir,ic,block+1)=0.5d0*h*kvalue
@@ -913,9 +1137,19 @@ contains
                 amat(ir,ic)=amat(ir,ic)-h*mn(in,il)* &
                   scat_m(ia,ib,il,iz)*dn(il,jn)
               enddo
-              amat(ir,ic)=amat(ir,ic)+h*mn(in,1)* &
-                radial_m(ia,ib,iz)*dn(1,jn)
-              if (wall_region /= 0) amat(ir,ic)=amat(ir,ic)+h*wall_modes(ia,ib)*wall_angles(in,jn)
+              if (radial_action_on) then
+                amat(ir,ic)=amat(ir,ic)+h*radial_action(in,ia,jn,ib,mat1d(iz),igroup)
+              else
+                amat(ir,ic)=amat(ir,ic)+h*mn(in,1)* &
+                  radial_m(ia,ib,iz)*dn(1,jn)
+              endif
+              if (wall_region /= 0) then
+                if (wall_factor_on) then
+                  amat(ir,ic)=amat(ir,ic)+h*wall_modes(ia,ib)*wall_angles(in,jn)*wall_factor(wall_node(jn),mat1d(iz),igroup)
+                else
+                  amat(ir,ic)=amat(ir,ic)+h*wall_modes(ia,ib)*wall_angles(in,jn)
+                endif
+              endif
             enddo
             ic=(ib-first_mode)*npq+in
             amat(ir,ic)=amat(ir,ic)+2.0d0*real(du(in),dp)* &

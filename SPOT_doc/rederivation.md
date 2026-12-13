@@ -4,10 +4,16 @@ This document defines the SPOT equations used by the implementation. It keeps
 the mathematics deliberately small: one fixed POD space, one online radial
 fixed-source problem, one reduced axial problem, and direct Picard iteration.
 
+Sections 1–7 define the default map. Section 8 describes the opt-in operator
+of the D4-A rank-3 main line, which replaces parts of sections 1 and 4. The
+studies that test the closures are kept in the
+[closure validation log](closure_validation_log.md).
+
 ## 1. Fixed radial space
 
 For energy group $g$, collect normalized offline radial snapshots in $P_g$.
-With radial volume matrix $W=\operatorname{diag}(w_i)$, compute
+With radial region areas (2D volumes) $V_i$, use the normalized weights
+$w_i=V_i/\sum_jV_j$ and $W=\operatorname{diag}(w_i)$. Compute
 
 \[
 W^{1/2}P_g=U_g\Sigma_gZ_g^T,
@@ -24,13 +30,23 @@ M_g=B_g^TWB_g.
 \tag{2}
 \]
 
+All radial inner products in this document use these normalized weights, as
+do `SPOPOD`, `SPOSTATE` and `SPOT1P64`. With raw areas, $B_g^TWB_g$ would be
+$(\sum_jV_j)I$; every projected matrix would carry the same factor and the
+equations would not change.
+
 The rank $r_g$ is a spatial discretization order. The basis and rank remain
-fixed during one convergence study.
+fixed during one convergence study. A fixed basis can also be supplied
+directly instead of through (1); (2) and everything after it still apply.
+Section 8 uses such a basis.
 
 ## 2. Coupled state
 
-Let $\mathcal R_s$ volume-restrict the axial scalar flux to radial plane $s$.
-The POD coordinates satisfy
+The index $s$ denotes a snapshot (material/temperature) zone: the set of
+axial cells $f$ assigned to snapshot $s$, written $f\mapsto s$. A zone can
+contain several axial cells. Let $\mathcal R_s$ be the $\Delta z$-weighted
+average of the axial scalar flux over the cells of zone $s$. The POD
+coordinates satisfy
 
 \[
 M_g a_{s,g}=B_g^TW\mathcal R_s\Phi_g,
@@ -45,12 +61,13 @@ x=(a,\rho,L),\qquad \rho=1/k.
 \tag{4}
 \]
 
-$L_{s,g}$ is the signed axial leakage coefficient for plane $s$ and group
-$g$. No group-wise, plane-wise, or region-wise rescaling is allowed.
+$L_{s,g}$ is the signed axial leakage coefficient for zone $s$ and group
+$g$; positive $L$ is a net axial loss. No group-wise, zone-wise, or
+region-wise rescaling of the state is allowed.
 
 ## 3. Online radial problem
 
-Given $x$, reconstruct $p=Ba$. For every radial plane, solve
+Given $x$, reconstruct $p=Ba$. For every zone, solve
 
 \[
 [\mathcal A_{\perp,s}(L_s)-\mathcal S_{\perp,s}]u_s^+
@@ -79,22 +96,40 @@ d_{\perp,s,g}^+
 \tag{7}
 \]
 
+Here $L_s$ enters $\mathcal A_{\perp,s}$ as an extra removal $+L_{s,g}u$; the
+implementation subtracts it from the physical self scattering. Equation (7)
+uses that physical self scattering, so $L$ is subtracted only once. Division
+in (7) requires $u_{s,g,i}^+>0$ in every active region; the implementation
+stops otherwise. A transport correction changes $\Sigma_t$ and
+$\Sigma_{s0,g\to g}$ by the same amount and cancels in (7).
+
 Equations (5)–(7) use the same frozen fission source. Replacing it with
 $\mathcal F_su_s^+$ would define a different nonlinear map.
+
+Equation (5) is linear in its right-hand side, so $u^+$ and $q^+$ scale
+together with $\rho$ and with the amplitude of $p$. The response $d^+$
+therefore depends only on $L$ and on the direction of $a$. The outputs of the
+map below do not depend on the input $\rho$ or on the global normalization of
+$a$; $\rho$ is carried in $x$ so that (13) measures the change of $k$ between
+successive maps.
 
 ## 4. Reduced axial problem
 
 Project the radial response into the fixed space:
 
 \[
-D_{s,g,ab}^+
-=\langle B_{g,a},d_{\perp,s,g}^+B_{g,b}\rangle_W.
+D_{s,g}^+
+=B_g^TW\operatorname{diag}(d_{\perp,s,g}^+)B_g,
+\qquad
+D_{s,g,ab}^+=\sum_iw_iB_{g,ia}\,d_{\perp,s,g,i}^+\,B_{g,ib}.
 \tag{8}
 \]
 
 Write the angular approximation as
 \(\psi_{g,i}(z,\mu_n)=\sum_a B_{g,ia}A_{g,a,n}(z)\), and its modal
-Legendre moments as \(a_{g,\ell}=\sum_n w_nP_\ell(\mu_n)A_{g,n}\).
+Legendre moments as \(\alpha_{g,\ell}(z)=\sum_n w_nP_\ell(\mu_n)A_{g,n}(z)\).
+The quadrature weights satisfy \(\sum_nw_n=2\) (Gauss–Legendre on
+\([-1,1]\)), which gives the factors \(1/2\) below.
 With \(T_g=B_g^TW\Sigma_{t,g}B_g\),
 \(S_{\ell,h\to g}=B_g^TW\Sigma_{s,\ell,h\to g}B_h\) and
 \(F_{h\to g}=B_g^TW\chi_g\nu\Sigma_{f,h}B_h\) (summed over fission
@@ -102,21 +137,25 @@ components where required), the reduced angular equation is
 
 \[
 \mu_n M_g\frac{dA_{g,n}}{dz}+T_gA_{g,n}
-+\frac12D^+_{s(z),g}a_{g,0}
++\frac12D^+_{s(z),g}\alpha_{g,0}
 =\sum_{h,\ell}\frac{2\ell+1}{2}P_\ell(\mu_n)
- S_{\ell,h\to g}a_{h,\ell}
-+\frac{\rho^+}{2}\sum_hF_{h\to g}a_{h,0}.
+ S_{\ell,h\to g}\alpha_{h,\ell}
++\frac{\rho^+}{2}\sum_hF_{h\to g}\alpha_{h,0}.
 \tag{8a}
 \]
 
+Restricting $\alpha_{g,0}$ to zone $s$ gives the coordinates of (3):
+$a_{s,g}=\mathcal R_s\alpha_{g,0}$, up to the global normalization.
+
 The actual within-group solve moves self scattering to the left; off-group
 scattering and fission enter its iterated source. The radial response acts
-only in the P0 angular moment. `SPOT1P64` normalizes all radial integration
-weights by the same total area, which scales every term above equally. It
-retains the full mass/Gram matrix, uses S_N quadrature and diamond spatial
-differencing, and solves the end-boundary problem. D4 has vacuum axial ends.
-The three physical material/snapshot zones can contain more than three axial
-numerical cells; numerical refinement does not create additional snapshots.
+only in the P0 angular moment. `SPOT1P64` forms every matrix above with the
+normalized weights of section 1. It retains the full mass/Gram matrix, uses
+S_N quadrature and diamond spatial differencing, and solves the end-boundary
+problem. D4 has vacuum axial ends. The three physical material/snapshot zones
+can contain more than three axial numerical cells; numerical refinement does
+not create additional snapshots. Section 8 lists the opt-in terms that change
+(8a) on the D4-A main line.
 
 This eigenproblem gives $\Phi^+$, $k^+$, and new coordinates through (3).
 The returned leakage is the integrated axial current balance
@@ -125,15 +164,15 @@ The returned leakage is the integrated axial current balance
 L_{s,g}^+
 =
 \frac{\displaystyle
- \sum_{f\mapsto s}\sum_i A_i^\perp
+ \sum_{f\mapsto s}\sum_i V_i
  (J^z_{g,i,f+1/2}-J^z_{g,i,f-1/2})}
 {\displaystyle
- \sum_{f\mapsto s}\sum_i A_i^\perp\Delta z_f\Phi^+_{g,i,f}}.
+ \sum_{f\mapsto s}\sum_i V_i\Delta z_f\Phi^+_{g,i,f}}.
 \tag{9}
 \]
 
 Equation (9) is an identity for the saved integrated current and scalar flux.
-Using that one coefficient for every radial region of a physical plane/group
+Using that one coefficient for every radial region of a zone/group
 in (5) is a spatial closure approximation. Representing transverse transport
 in (8a) by the scalar-balance response acting only on P0 is another closure
 approximation. Neither coefficient is empirically fitted.
@@ -173,182 +212,16 @@ property of that frozen operator. A coupled full-order reference must also
 qualify how radial source exchange, block compatibility and positive active
 flux are maintained when the response is updated through (5)–(7).
 
-Refreshing that response is not by itself sufficient. An
-[exact manufactured coupled check](../validation/iterative/coupled_reference_nullspace_result.md)
-retains the ratio closure and shared leakage feedback in two-region S2 vacuum
-models. Both the one-cell and two-cell cases admit a positive non-fission
-amplitude family after global normalization, with identical k and leakage
-but different physical balance defects. Their normalized residual Jacobians
-have one null direction; explicit radial-exchange controls are locally regular.
-This is a counterexample to assuming general full-coordinate admissibility,
-not a calculation of the D4 Jacobian or proof that every configuration has
-this degeneracy. The [reference contract](../validation/iterative/frozen_response_reference_contract.md)
-therefore requires amplitude and physical-balance qualification before using
-a complete-coordinate coupled result to assess POD error.
-
-The [heterogeneous/multigroup extension](../validation/iterative/coupled_reference_heterogeneous_result.md)
-retains that freedom in an asymmetric two-group exact example. Other small
-configurations instead approach zero-reflector boundary roots with full
-numerical Jacobian rank and finite physical balance defects. This is consistent
-with (8b): zero angular flux in every group of a non-fission column satisfies
-its homogeneous axial equations even when radial response coefficients are
-updated. Thus full rank, positivity of a finite stopping iterate and a small
-residual must not be mistaken for an admissible positive limiting reference.
-Conservative explicit-exchange controls qualify the six manufactured networks;
-their different closure has not been substituted into the production method.
-
-The subsequent [same-operator POD study](../validation/iterative/exchange_projection_result.md)
-uses the conservative network operator as both reduced and full target.
-Including the constant radial test function in every group makes the weighted
-sum of physical equations a linear combination of projected equations, so
-their global neutron balance follows from the projected residual. Ordinary
-truncated POD need not contain that test function. This conservation property
-does not guarantee local accuracy; full-coordinate recovery and flux errors
-are checked separately. These network projection results do not alter (5)–(9)
-or establish the corresponding native transport operator.
-
-The [native radial flight study](../validation/iterative/native_radial_response_result.md)
-subsequently extracts the pre-ACA, pre-rebalance response T mapping volumetric
-source and incoming boundary amplitudes to regional flux and outgoing currents.
-For a boundary return B, its scalar response is
-`R = Tvv + Tvb B (I - Tbb B)^(-1) Tbv`, with radial action
-`C = R^(-1) - diag(total)`. Independent sources and fresh boundary-closed native
-sweeps recover this action on a historical eight-region pin mesh. Current
-balance retains a measured defect of order 1e-7; it is not forced to zero.
-Single-anchor diagonal response misses independent source action. This result
-qualifies collision response and boundary elimination only. It does not replace
-equations (5)–(9).
-
-The [native multigroup/POD extension](../validation/iterative/native_multigroup_pod_result.md)
-now checks self/off-group scattering and prescribed leakage on all 370 groups
-of that pin. Its legacy self coefficient already contains the saved leakage;
-the verified raw fixed-source matrix is `blockdiag(H_g) - S_used + lambda I`,
-where lambda is only the extra prescribed leakage. Full coordinates and full
-POD spaces agree. A constant test function preserves the weighted equation
-residual, but the intrinsic raw-flight balance defect remains; low-rank local
-positivity also requires a separate check. These are fixed-source results,
-not qualification of the candidate coupled axial eigenproblem.
-
-The subsequent [native axial candidate](../validation/iterative/native_axial_coupling_result.md)
-uses the original component-wise fission data and restores physical self
-scattering, removing the old prescribed leakage. Its frozen equations are
-`+-mu*d_z(psi) + total*psi + C*phi/2 = S_phys*phi/2 + rho*F*phi/2`,
-with vacuum S2 diamond difference. Three full-coordinate small meshes pass
-positivity, current-ledger and normalized local-rank checks. Angular Galerkin
-projection precedes exact angular elimination; full radial spaces recover the
-references. Twenty-five of 48 reduced solutions have negative outgoing angular
-flux, including cases whose scalar flux is positive. Constant enrichment
-preserves the weighted equation but cannot guarantee angular admissibility.
-This linear candidate has a different closure from equations (5)–(9); neither
-its coarse axial accuracy nor its equivalence to 3D transport is established.
-
-The [full-space axial-refinement check](../validation/iterative/native_axial_refinement_result.md)
-now rejects that candidate on all five grids from 4 through 64 cells. An exact
-nodal reformulation of the same S2-DD equations recovers the three earlier
-dense solutions, then exposes negative outgoing angles under refinement.
-Scalar flux remains positive. The offending directions have nonnegative DD
-attenuation coefficients; negative effective sources
-`S_phys*phi + rho*F*phi - C*phi` at vacuum inflows provide explicit seeds.
-Native R remains verified, but inserting its scalar C isotropically into the
-axial equations is not thereby a qualified positive angular coupling. Resolve
-that candidate source/current consistency before using it as a POD reference.
-
-The [source/current audit](../validation/iterative/native_source_current_result.md)
-now verifies the declared even and odd identities and the native scalar/current
-replay on all seven meshes. The even equation contains H while the odd equation
-contains total. A direction-wise C lift would add C J to the odd equation, but
-this is not a qualified repair: every group has a significant positive
-off-diagonal H entry, yielding a negative entry of exp(-tau H) for sufficiently
-small positive tau. Finite remainder bounds confirm all 370 witnesses, and an
-exactly conservative three-region positive-response example has the same
-obstruction. Steady scalar R and global balance do not determine a positive
-angular generator. The [directional-response contract](../validation/iterative/native_angular_reference_contract.md)
-specifies the missing native information and recovery checks before a revised
-coupled reference is introduced.
-
-The [native planar extraction](../validation/iterative/native_directional_response_result.md)
-now retains ray coefficients B and own-source integrals D before angular
-summation. A separately disclosed regional PJJ rounding remainder recovers
-the native completed scalar response; 93 independent native flights agree
-within 1.59e-14 per source. Explicit paired x-odd sources produce a measured
-planar current response. Native 2D harmonics omit axial odd modes, so this
-result does not identify axial propagation. The
-[signed axial-state contract](../validation/iterative/native_signed_axial_contract.md)
-requires an explicit extra sign state, calibrated isotropic limit and
-consistent white-boundary redistribution before a coupled extension.
-
-The [signed-state experiment](../validation/iterative/native_signed_axial_result.md)
-now checks that explicit zero-gradient extension against 648 native flights.
-It recovers the original 93 P0 cases and measures an axial odd response with
-both signs sharing a common white return. A separate-sign-return control
-changes Jz by 44–181% while leaving scalar flux equal to roundoff. This
-distinguishes directional boundary physics that scalar R does not determine.
-The [axial-streaming experiment](../validation/iterative/native_axial_streaming_result.md)
-retains an axial-cell vector within each radial characteristic. Its explicitly
-declared native-coefficient lift passes constant-mode, positivity and raw
-even/odd balance checks on 1/2/4/8 cells. However, the 4-to-8-cell axial escape
-change is 1.88–6.11%, above the declared 1% gate. The subsequent
-[same-operator 16/32/64-cell refinement](../validation/iterative/native_streaming_refinement_result.md)
-also retains positivity and balance, but white-boundary escape still changes
-by 2.64–5.03% between 32 and 64 cells. Scalar changes alone fall below 1%.
-This remains an unqualified spatial reference. The
-[independent analytic axial check](../validation/iterative/analytic_axial_slab_result.md)
-now finds two adjacent-grid false admissions and substantial conservative
-scalar error hidden by the escape balance. Its exact interior stencil
-identity exposes the additional upwind diffusion term. The completed
-[cell-characteristic slab comparison](../validation/iterative/axial_cell_characteristic_result.md)
-passes the declared finest-grid analytic target: worst scalar and total-escape
-errors are 0.565% and 0.270%, with positive source-basis responses and raw
-balance. This qualifies the one-dimensional discretization only. A
-[native segment-composition audit](../validation/iterative/native_segment_composition_result.md)
-now confirms exact-exponential partition invariance, while native tabulated
-responses change by up to 2.96e-5 relative and fail the strict equality gate.
-The completed [exact-kernel full-flight comparison](../validation/iterative/exact_native_flight_result.md)
-qualifies its zero-gradient companion through track aggregation and common
-white return. Weighted scalar differences reach 2.488 ppm at fixed input and
-1.194 ppm after reclosure; exact full-flight partition recovery is within
-8.61e-16 on the declared induced scale. The completed
-[oblique-strip geometry experiment](../validation/iterative/oblique_strip_geometry_result.md)
-qualifies actual axial crossings with positive unit responses and exact
-shared-face matching. Order-16 analytic mean/current errors are below
-1.12e-14; order-2 face errors reach 2.54% despite near-roundoff conservation.
-The completed [native-track pilot](../validation/iterative/native_oblique_track_pilot_result.md)
-retains original path lengths, angular states, repeated-region mappings and
-weights on eleven deterministically selected paths. All 931,584 unit responses
-are nonnegative; zero-gradient whole-track integral/outgoing recovery is
-within 3.45e-15, and geometry/reflection errors remain below 1.72e-12.
-Thirty-one tests and complete byte-identical replay pass. The completed
-[full-native geometry preflight](../validation/iterative/native_oblique_full_preflight_result.md)
-now accounts for all 11,364 paths and 7.856 billion pieces. Local measure errors
-stay below 1.88e-12; independent counts and full replay pass. Stored normalizer
-differences remain separate from geometric measures. The
-[bounded streaming implementation](../validation/iterative/native_oblique_streaming_calibration_result.md)
-is calibrated, and the completed
-[complete zero-gradient response](../validation/iterative/native_oblique_full_response_result.md)
-recovers the original-coordinate operator and common-white fields across all
-11,364 paths. Order-16 fixed/reclosed field differences stay below 1.03e-14;
-eleven tests, six raw audits and 5,246 byte-identical replay files pass.
-The [layered-source calibration](../validation/iterative/native_layered_transport_result.md)
-now verifies actual vacuum entry and independent regional/axial sources on its
-declared samples. A weak-leakage error required higher-precision geometric
-intersections; order-32 independent response errors are below 1.19e-14.
-Ten tests, 24 independent audits, 643 byte-identical replay files and
-18 manufactured layer-local white cases pass. The
-[physical-boundary experiment](../validation/iterative/native_oblique_physical_boundary_contract.md)
-now has a [completed, sealed full-native result](../validation/iterative/native_layered_full_result.md).
-All 2,191 scheduled jobs, 16,200 byte-identical replay files, 24 independent
-audits and 288 full-field traces pass, including complete prior regression.
-The fixed-source physical operator and 18 native geometric-white cases qualify
-on the declared groups/grids: independent field error is below 1.68e-14 and
-white physical balance defect below 2.66e-14. The separate stored-normalizer
-closure retains a 1.56e-7 physical defect. This does not qualify coupled
-eigenproblems, POD or production, or repair the failed native tabulated gate.
-The native lift remains a tested extension choice, not an axial law uniquely
-reconstructed from scalar data.
+The later studies of these closures (manufactured coupled references,
+conservative network projections, native radial and axial responses, and the
+full native oblique-track operator) are recorded in the
+[closure validation log](closure_validation_log.md). None of them changes the
+default equations (5)–(9). Section 8 describes the opt-in operator adopted for
+the D4-A main line.
 
 ## 5. Fixed-point equation
 
-Equations (3)–(9) define
+Equations (3)–(9), excluding the test problem (8b), define
 
 \[
 G:(a,\rho,L)\mapsto(a^+,\rho^+,L^+).
@@ -389,7 +262,7 @@ R_L=
 \tag{14}
 \]
 
-with an exact all-zero leakage branch, and
+with an exact all-zero leakage branch, and, with $H_s$ the height of zone $s$,
 
 \[
 R_a^2=
@@ -416,15 +289,104 @@ declared strict predicate, $G(x)$ has not been evaluated and the program
 fails closed.
 
 The generic map is illustrated by [SpotPicard.c2m](../data/SpotPicard.c2m).
-The active D4 REAL64 path uses [SpotStepR64.c2m](../data/SpotStepR64.c2m)
-and the [D4 axial deck](../validation/iterative/d4a_rank2_picard_axial.x2m),
-selected through the [current quickstart](../validation/iterative/D4A_CORRECTED_QUICKSTART.md).
-Equation (8a) corresponds to the projected matrices and P0 radial term in
-[SPOT1P64.f90](../src/SPOT1P64.f90); equation (9) is implemented by
-`SPOLE1D` in [SPOT_LEAKAGE.f90](../src/SPOT_LEAKAGE.f90).
+The corrected D4-A rank-2 route of September 2026 used
+[SpotStepR64.c2m](../data/SpotStepR64.c2m) and the
+[D4 axial deck](../validation/iterative/d4a_rank2_picard_axial.x2m); it is
+kept for historical replay through the
+[D4-A quickstart](../validation/iterative/D4A_CORRECTED_QUICKSTART.md). The
+current D4-A and IRENA main line is described in section 8 and in
+[MAIN_LINE.md](../MAIN_LINE.md).
+
+Code locations: (6) and (7) are `SPOQFS`/`SPOQFSD` and `SPOLE2`/`SPOLE2D` in
+[SPOT_LEAKAGE.f90](../src/SPOT_LEAKAGE.f90), called from
+[SPOASM.f](../src/SPOASM.f); (8) and (8a) are the projected matrices and P0
+radial term in [SPOT1P64.f90](../src/SPOT1P64.f90); (3) and (9) are in
+[SPOSTATE.f90](../src/SPOSTATE.f90), with (9) evaluated by `SPOLE1D`;
+(13)–(15) are in [SPOXCONV.f90](../src/SPOXCONV.f90).
 
 The original leakage-current-density POD variant and this flux-space Galerkin
 method are different formulations. The former's constraint-preserving SVD
 theorem does not by itself establish the latter's full-space conservation or
 physical accuracy. See the [validation plan](validation_plan.md) for the
 comparisons required by the current formulation.
+
+## 8. D4-A rank-3 main line (opt-in)
+
+Since 2 December 2026 the D4-A main line, and the IRENA axial calculations
+that reuse its basis, change three parts of the default map. Each part is
+switched on explicitly; with the switches unset the main-line runtime
+reproduces the production 12-layer D4-A probe bit for bit. Switches, commands and results are in
+[MAIN_LINE.md](../MAIN_LINE.md) and [MAIN_LINE_ZH.md](MAIN_LINE_ZH.md).
+
+**Basis.** For each group, $B_g$ is the $W$-orthonormalized set
+$\{b_{g,1},o_g,\mathbf 1\}$ (Gram–Schmidt with the weights of section 1,
+applied twice). Here $b_{g,1}$ is the first mode of the CLOSED/20 SPOT basis;
+$o_g$ is the current-weighted regional first-order (odd) angular flux of the
+group-coupled white-wall problem of zone 2, used for all three zones; and
+$\mathbf 1$ is the constant. The basis is supplied directly, not computed by
+(1), so $r_g=3$ is not a truncation order of (1). Because $\mathbf 1$ lies in
+the span of $B_g$, the weighted sum of the physical equations is a
+combination of the projected ones, so the projected solution keeps the
+neutron balance over the cross-section.
+
+**Radial action** (`SPOT_D4A_RADIAL_ACTION`). In (8a) the radial term
+$\frac12D^+_{s,g}\alpha_{g,0}$, whose coefficient in row $(n,a)$ and column
+$(m,b)$ is $\frac12w_mD^+_{s,g,ab}$, is replaced by
+
+\[
+\sum_{b,m}\mathcal P_{s,g}[(n,a),(m,b)]\,A_{g,b,m},
+\qquad
+\mathcal P_{s,g}[(n,a),(m,b)]
+=\sum_{i,j}w_iB_{g,ia}\,\mathcal K_{s,g}[(n,i),(m,j)]\,B_{g,jb}.
+\tag{16}
+\]
+
+$\mathcal K_{s,g}$ maps regional angular fluxes per axial ordinate to the net
+internal radial outflow per unit area in the reference closed-white
+directional calculation (370-group tracks, white walls closed, wall term
+excluded). Its weighted column sums vanish,
+$\sum_nw_n\sum_iw_i\mathcal K_{s,g}[(n,i),(m,j)]=0$, so the net radial
+exchange is zero for any flux. Unlike $D^+$, $\mathcal P_{s,g}$ depends on
+direction, so the radial exchange no longer acts only on P0. It is fixed per
+zone and group and does not use $d^+$. With this option the axial problem no
+longer depends on (5)–(7): the outputs $a^+$, $\rho^+$ and $L^+$ of $G$ do not
+depend on the input state, so (12) reaches its fixed point after one map and
+the next map confirms it.
+
+**White-wall term** (`SPOT_D4A_WALL_P1`, with `SPOT_D4A_WALL_FACTOR`). The
+left side of (8a) gains
+
+\[
+\frac{\mu_n}{\sum_kw_k\mu_k^2}
+\sum_b\mathcal W_{g,ab}
+\sum_mw_m\mu_m\frac{\sqrt{1-\mu_m^2}}{\pi}\,f_{s,g}(|\mu_m|)\,A_{g,b,m},
+\qquad
+\mathcal W_{g,ab}=\frac{P_{\rm wall}}{\sum_jV_j}\,
+B_{g,i_{\rm wall}a}B_{g,i_{\rm wall}b},
+\tag{17}
+\]
+
+where $i_{\rm wall}$ is the region along the white wall and $P_{\rm wall}$ is
+the wall perimeter. White reflection returns neutrons with zero mean axial
+cosine, so the axial first moment carried into the wall is lost;
+$\sqrt{1-\mu^2}/\pi$ is the outward normal direction cosine averaged over
+azimuth, counting inward directions as zero. Because $\sum_nw_n\mu_n=0$, (17)
+leaves the scalar balance unchanged and acts only on the first moment.
+Without `SPOT_D4A_WALL_FACTOR`, $f=1$. The main line uses $f$ per $|\mu|$
+node, zone and group, matched group by group in a Gauss–Seidel sweep over
+groups, so that the projected rank-3 first-order chain reproduces the
+group-coupled first-order white-wall solution
+([generator](../validation/d4_reference/d4a_wall_chain_factor_coupled.py)).
+$f$ is therefore a matched closure coefficient; it does not follow from
+(5)–(9).
+
+**Kernel.** Since 2026-12-13 the production
+[SPOT1P64.f90](../src/SPOT1P64.f90) carries all of these options; the D4-A
+and IRENA copies that first held them were merged into it. The wall term
+requires S8, 132 radial regions and a uniform axial mesh of at least 12
+cells; the radial action requires S8, rank 2 or 3 and at most 370 groups.
+Runtimes are linked by
+[d4a_wall_p1_build.py](../validation/d4_reference/d4a_wall_p1_build.py) with
+the `SPOASM.f` copy in `validation/d4_reference/d4a_wall_meshscope/`, which
+reads the supplied basis (`SPOT_POD_BASIS_FILE`). The inputs are rebuilt by
+[d4a_rank3_build.py](../validation/d4_reference/d4a_rank3_build.py).

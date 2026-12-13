@@ -271,7 +271,7 @@ CE 中两端真空泄漏只值 91 pcm（反射端 k = 1.49561 ± 0.00033）。�
 
 **做法（全部为新开关，默认不变）。**
 - **基底**：SPOASM 的副本 [d4a_wall_meshscope/SPOASM.f](validation/d4_reference/d4a_wall_meshscope/SPOASM.f) 加入可选的 `SPOT_POD_BASIS_FILE`（只用于不带 FIXB 的 SPOD 路径）：SPOD 照常由快照求出秩 3 后，逐群换成文件中的基底（按体积正交归一，检查 ≤ 10⁻⁵），并重算快照系数和重构误差；下游（POD-BASIS 记录、模态矩阵、轴向核）全都使用替换后的基底。基底文件 `basis_rank3_b1_odd_const.txt`：b₁ 为 CLOSED/20 SPOT 基底第一模态，奇形状取第 2 温区群间耦合一阶白壁问题的区平均 ψ1，常数；三区共用（SPOT 每群只有一个基底，逐区的奇形状需要秩 5）。
-- **径向作用量**：SPOT 核 [SPOT1P64.f90](validation/d4_reference/d4a_wall_meshscope/SPOT1P64.f90) 的守恒径向作用量读入放宽到秩 2 或 3；`d4a_projected_action.py --basis` 生成秩 3 投影（守恒误差 2×10⁻¹⁶；默认的秩 2 重新生成与原文件逐字节相同）。
+- **径向作用量**：SPOT 核 [SPOT1P64.f90](src/SPOT1P64.f90) 的守恒径向作用量读入放宽到秩 2 或 3；`d4a_projected_action.py --basis` 生成秩 3 投影（守恒误差 2×10⁻¹⁶；默认的秩 2 重新生成与原文件逐字节相同）。
 - **壁面因子**：按同一秩 3 投影做群间耦合匹配，`wall_factor_chain_rank3_b1_odd_const_coupled.txt`（壁区通量加权 1.587）。
 - **构建**：`d4a_wall_p1_build.py --spoasm`，运行库 `runtime_rank3`。开关全不设时 12 层探针 k = 1.300556082472835，与生产运行库逐位相同；只设秩 2 径向作用量时 1.298505101078118，与原运行库逐位相同。
 
@@ -647,7 +647,7 @@ SPOT 与同因子的 rank-2 参考相差 12 pcm（与之前一样）。12.5 cm �
 
 耦合从 CLOSED/20 出发、轴向门槛 5×10⁻⁹：第 21 轮 21 次外迭代，第 22 轮 3 次后 VALID_MET（与冻结径向探针一致到 10⁻⁸）。12→96 层 +37 pcm，与之前相同。
 
-结论：D4-A 的 −231 pcm 中约 −200 pcm 来自白壁一阶矩项低估了撞壁中子的轴向动量损失。按均匀算例标定后，SPOT 96 层相对 CE **−36 pcm**，相对同截面三维多群 +28 pcm，三区份额与 CE 差 ≤ 0.18 个百分点。因子强度来自一个均匀单群三维 MC 标定（±0.12 → 约 ±60 pcm），一阶梯度模型本身高估壁面效应增量约 2 倍，原因未查明。[壁面因子](validation/d4_reference/d4a_wall_gradient_model.py)・[径迹扫描](validation/d4_reference/d4a_wall_gradient_tracks.cpp)・[均匀算例](validation/d4_reference/history/d4a_wall_gradient_homogeneous.py)・[汇总](validation/artifacts/d4a-wall-gradient-20261128/summary.json)・[核](validation/d4_reference/d4a_wall_meshscope/SPOT1P64.f90)
+结论：D4-A 的 −231 pcm 中约 −200 pcm 来自白壁一阶矩项低估了撞壁中子的轴向动量损失。按均匀算例标定后，SPOT 96 层相对 CE **−36 pcm**，相对同截面三维多群 +28 pcm，三区份额与 CE 差 ≤ 0.18 个百分点。因子强度来自一个均匀单群三维 MC 标定（±0.12 → 约 ±60 pcm），一阶梯度模型本身高估壁面效应增量约 2 倍，原因未查明。[壁面因子](validation/d4_reference/d4a_wall_gradient_model.py)・[径迹扫描](validation/d4_reference/d4a_wall_gradient_tracks.cpp)・[均匀算例](validation/d4_reference/history/d4a_wall_gradient_homogeneous.py)・[汇总](validation/artifacts/d4a-wall-gradient-20261128/summary.json)・[核](src/SPOT1P64.f90)
 
 ### D4-A 径向局部系数的非守恒：+154 pcm 增益来自 rank-2 闭合，守恒化后 k 降 180 pcm（11 月 28 日）
 
@@ -676,7 +676,7 @@ SPOT 与同因子的 rank-2 参考相差 12 pcm（与之前一样）。12.5 cm �
 
 \* 96 层 FLU 正常收敛，随后 SPOSTATE 因某区标量通量非正而拒绝：沿 b₁ 扣回的修正可能在低通量区产生负值，分配方式需要改进。耦合迭代第 25 轮起 k 稳定到 10⁻⁸，RRHO、RA 通过，RLEAK 停在约 5×10⁻⁶（门槛 5×10⁻⁷），未正式收敛。
 
-结论：现在 D4-A 的 −149 pcm（网格极限 −106 pcm）里含约 +180 pcm 来自径向闭合非守恒的增益。去掉它（守恒闭合）并计入网格修正（冻结径向 12→96 层约 +40 pcm），SPOT 相对 CE 约为 −290 pcm，仍在原 558.65 pcm 允许值内；剩余偏差主要是端面泄漏偏多（约 −290 pcm，见上文逐项平衡）。守恒闭合本身改变了平面份额（中段 −0.11 个百分点）。[汇总](validation/artifacts/d4a-radial-closure-20261128/summary.json)・[逐项分解](validation/artifacts/d4a-radial-closure-20261128/breakdown.json)・[分解脚本](validation/d4_reference/history/d4a_radial_closure_breakdown.py)・[净交换计算](validation/d4_reference/d4a_radial_net.py)・[守恒闭合核](validation/d4_reference/d4a_wall_meshscope/SPOT1P64.f90)・[耦合驱动](validation/d4_reference/d4a_conserve_maps.py)
+结论：现在 D4-A 的 −149 pcm（网格极限 −106 pcm）里含约 +180 pcm 来自径向闭合非守恒的增益。去掉它（守恒闭合）并计入网格修正（冻结径向 12→96 层约 +40 pcm），SPOT 相对 CE 约为 −290 pcm，仍在原 558.65 pcm 允许值内；剩余偏差主要是端面泄漏偏多（约 −290 pcm，见上文逐项平衡）。守恒闭合本身改变了平面份额（中段 −0.11 个百分点）。[汇总](validation/artifacts/d4a-radial-closure-20261128/summary.json)・[逐项分解](validation/artifacts/d4a-radial-closure-20261128/breakdown.json)・[分解脚本](validation/d4_reference/history/d4a_radial_closure_breakdown.py)・[净交换计算](validation/d4_reference/d4a_radial_net.py)・[守恒闭合核](src/SPOT1P64.f90)・[耦合驱动](validation/d4_reference/d4a_conserve_maps.py)
 
 ### D4-A 守恒径向算子的耦合收敛与生产用法（11 月 28 日）
 
@@ -686,7 +686,7 @@ SPOT 与同因子的 rank-2 参考相差 12 pcm（与之前一样）。12.5 cm �
 
 **推荐的 D4-A 结果：约 −231 pcm**（96 层 / 网格极限，守恒径向算子），在原 558.65 pcm 允许值内，与 rank 2 方向分辨参考（−243.6 pcm）相差约 12 pcm。
 
-**用法**（详见 [CONSERVATIVE_RADIAL_ACTION.md](validation/d4_reference/CONSERVATIVE_RADIAL_ACTION.md)）：用 `d4a_wall_p1_build.py --kernel validation/d4_reference/d4a_wall_meshscope/SPOT1P64.f90` 构建运行库；用 `d4a_projected_action.py --work <CLOSED 目录>` 生成投影算子（约 10 秒）；设 `SPOT_D4A_RADIAL_ACTION=<文件>` 后运行轴向半步，Picard 轮用 `d4a_conserve_maps.py --mode action --axial-eps 5.0E-9`。不设开关时与生产运行库逐位相同。
+**用法**（详见 [CONSERVATIVE_RADIAL_ACTION.md](validation/d4_reference/CONSERVATIVE_RADIAL_ACTION.md)）：用 `d4a_wall_p1_build.py` 构建运行库（当时用 `--kernel` 指向 meshscope 内核；该内核已于 2026-12-13 并入 `src/SPOT1P64.f90`，现为默认）；用 `d4a_projected_action.py --work <CLOSED 目录>` 生成投影算子（约 10 秒）；设 `SPOT_D4A_RADIAL_ACTION=<文件>` 后运行轴向半步，Picard 轮用 `d4a_conserve_maps.py --mode action --axial-eps 5.0E-9`。不设开关时与生产运行库逐位相同。
 
 ### D4-A 守恒径向算子：冻结径向 96 层 −231.8 pcm，与 rank 2 方向分辨参考相差 12 pcm（11 月 28 日）
 
@@ -707,7 +707,7 @@ SPOT 与同因子的 rank-2 参考相差 12 pcm（与之前一样）。12.5 cm �
 
 耦合迭代（从第 20 轮出发）：k 在第 22 轮后每轮仍漂约 3.5×10⁻⁷，RRHO 约 2×10⁻⁷（达标），RA 约 1.5×10⁻⁶、RLEAK 约 1.2×10⁻⁵，每轮只降 3%—4%，门槛未达到。换成守恒算子后，轴向半步不再使用径向快照的局部系数，但仍经由 SPOLEAK→径向快照→下一轮的路径弱耦合，慢模态仍在；原因待查。
 
-结论：用守恒的区间径向算子后，SPOT D4-A 冻结径向在网格极限附近约 −232 pcm（外推约 −229 pcm），与 rank 2 方向分辨参考一致到 12 pcm；原来的 −149 pcm 中约 +120 pcm 来自局部系数闭合的非守恒（守恒算子估计，比方式 1 的 +180 pcm 小）。[投影算子生成](validation/d4_reference/d4a_projected_action.py)・[算子文件摘要](validation/artifacts/d4a-radial-closure-20261128/projected_action.json)・[Aitken 外推](validation/d4_reference/history/d4a_leak_aitken.py)・[核](validation/d4_reference/d4a_wall_meshscope/SPOT1P64.f90)
+结论：用守恒的区间径向算子后，SPOT D4-A 冻结径向在网格极限附近约 −232 pcm（外推约 −229 pcm），与 rank 2 方向分辨参考一致到 12 pcm；原来的 −149 pcm 中约 +120 pcm 来自局部系数闭合的非守恒（守恒算子估计，比方式 1 的 +180 pcm 小）。[投影算子生成](validation/d4_reference/d4a_projected_action.py)・[算子文件摘要](validation/artifacts/d4a-radial-closure-20261128/projected_action.json)・[Aitken 外推](validation/d4_reference/history/d4a_leak_aitken.py)・[核](src/SPOT1P64.f90)
 
 ### D4-A 守恒闭合的后续：保正的均匀平移不稳定，非守恒集中在第二 POD 模态（11 月 28 日）
 
@@ -722,7 +722,7 @@ SPOT 与同因子的 rank-2 参考相差 12 pcm（与之前一样）。12.5 cm �
 
 **耦合 48 层的成本**（未运行）：新网格 CLOSED/0 需要径向自举，单线程三个平面共约 2.2 h，须拆成每平面约 40—47 min 的三段；Picard 轮驱动需改写（现有驱动的径向步写死 12 层的轨迹和输入），之后约 10—20 轮 × 6—7 min。合计约半天代码加 3—4 h 计算。
 
-与方向分辨参考的比较：rank 2 方向分辨参考（96 层）相对 CE −243.6 pcm；SPOT 守恒闭合（方式 1）耦合 12 层 −332.9 pcm，计入冻结径向网格修正（约 +40 pcm）约 −290 pcm，两者相差约 50 pcm。[方式 3 冻结径向](validation/artifacts/d4a-map20-axial-mesh-20261127/nz12_c3_on.json)・[方式 3 耦合各轮](validation/artifacts/d4a-wall-p1-20261121/cons3_maps_progress.json)・[闭合核](validation/d4_reference/d4a_wall_meshscope/SPOT1P64.f90)
+与方向分辨参考的比较：rank 2 方向分辨参考（96 层）相对 CE −243.6 pcm；SPOT 守恒闭合（方式 1）耦合 12 层 −332.9 pcm，计入冻结径向网格修正（约 +40 pcm）约 −290 pcm，两者相差约 50 pcm。[方式 3 冻结径向](validation/artifacts/d4a-map20-axial-mesh-20261127/nz12_c3_on.json)・[方式 3 耦合各轮](validation/artifacts/d4a-wall-p1-20261121/cons3_maps_progress.json)・[闭合核](src/SPOT1P64.f90)
 
 ### D4-A 生产链的轴向网格：冻结径向下 12→96 层只升 43 pcm，二阶收敛（11 月 27 日）
 
@@ -736,7 +736,7 @@ SPOT 与同因子的 rank-2 参考相差 12 pcm（与之前一样）。12.5 cm �
 | 96 | 1.5625 | 1.3012804 | −106.4 | +2.1 | 26.052 / 48.515 / 25.433 | 2108 |
 | 外推（二阶） | 0 | 1.3012920 | **−105.7** | +0.7 | | |
 
-相邻增量之比 0.252、0.250，是干净的二阶收敛；12 层的网格误差约 −43 pcm，份额变化 ≤ 0.03 个百分点。9 月在第 6 轮的冻结径向 12→24 层对照为 +39 pcm，一致。这与 D4-A 方向分辨参考求解器（12 层时 −1050 pcm 来自网格）不同：SPOT 的轴向两点边值解对网格不敏感得多。耦合网格收敛需要新网格的 CLOSED/0：径向自举（三个 TYPE-S 平面解，单线程约 2.2 h，单个平面约 40 min）加 10—20 轮 Picard（每轮约 6—7 min）；以冻结径向 43 pcm 的量级看，耦合修正预计更小，本次未运行。[汇总](validation/artifacts/d4a-map20-axial-mesh-20261127/summary.json)・[探针](validation/d4_reference/d4a_map20_axial_mesh_probe.py)・[放宽版白壁核](validation/d4_reference/d4a_wall_meshscope/SPOT1P64.f90)
+相邻增量之比 0.252、0.250，是干净的二阶收敛；12 层的网格误差约 −43 pcm，份额变化 ≤ 0.03 个百分点。9 月在第 6 轮的冻结径向 12→24 层对照为 +39 pcm，一致。这与 D4-A 方向分辨参考求解器（12 层时 −1050 pcm 来自网格）不同：SPOT 的轴向两点边值解对网格不敏感得多。耦合网格收敛需要新网格的 CLOSED/0：径向自举（三个 TYPE-S 平面解，单线程约 2.2 h，单个平面约 40 min）加 10—20 轮 Picard（每轮约 6—7 min）；以冻结径向 43 pcm 的量级看，耦合修正预计更小，本次未运行。[汇总](validation/artifacts/d4a-map20-axial-mesh-20261127/summary.json)・[探针](validation/d4_reference/d4a_map20_axial_mesh_probe.py)・[放宽版白壁核](src/SPOT1P64.f90)
 
 **A1—B2—A3 方向系数定义的敏感度**：把 A/B 方向系数换成“平均壁法向余弦 / (2/π)”（1.1421 / 1.1429，原 1.1292 / 1.1278），从确定论解热启动，60 分钟上限处停止（38 次外迭代，未写出检查点，没有份额），k 已稳定在 1.49439，相对原确定论解 +10 pcm、相对 CE +37 pcm。方向系数定义带来的不确定度约 10 pcm。
 

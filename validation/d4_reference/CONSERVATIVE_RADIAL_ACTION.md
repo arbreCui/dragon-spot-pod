@@ -12,8 +12,8 @@ bit-identical to the production runtime (checked on the 12-cell CLOSED/20 probe)
 
 | Piece | File |
 |---|---|
-| Kernel (production kernel + mesh-scope check + options) | `validation/d4_reference/d4a_wall_meshscope/SPOT1P64.f90` |
-| Runtime build | `python3 validation/d4_reference/d4a_wall_p1_build.py --kernel validation/d4_reference/d4a_wall_meshscope/SPOT1P64.f90 --output DIR` |
+| Kernel | `src/SPOT1P64.f90` (the production kernel; the mesh-scope copy `d4a_wall_meshscope/SPOT1P64.f90` that first carried these options was merged into it on 2026-12-13) |
+| Runtime build | `python3 validation/d4_reference/d4a_wall_p1_build.py --output DIR` (the kernel defaults to `src/SPOT1P64.f90`) |
 | Projected action generator | `python3 validation/d4_reference/d4a_projected_action.py [--work CLOSED_MAP_DIR] [--out FILE]` (≈10 s; needs the 370-group track cache `validation/artifacts/d4a-multigroup-20261124/tracks`) |
 | Coupled maps | `python3 validation/d4_reference/d4a_conserve_maps.py --runtime DIR/Dragon --mode action --axial-eps 5.0E-9 --start-parent CLOSED_MAP_DIR --first N --last M` |
 | Frozen-radial mesh probe | `python3 validation/d4_reference/d4a_map20_axial_mesh_probe.py NZ --runtime DIR/Dragon` with `SPOT_D4A_RADIAL_ACTION` set |

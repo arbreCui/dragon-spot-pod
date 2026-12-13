@@ -56,16 +56,15 @@ AAA / A1—B2—A3 的启动脚本里设这些变量。
 | `basis_rank3_object.xsm` | 同一秩 3 空间的 FIXB 对象（耦合 Picard 链 `SPOD 3 FIXB`） |
 | `projected_action_rank3_b1_odd_const.txt` | `SPOT_D4A_RADIAL_ACTION` |
 | `wall_factor_chain_rank3_b1_odd_const_coupled.txt` | `SPOT_D4A_WALL_FACTOR` |
-| `runtime_rank3/Dragon` | D4-A runtime（生产源码 + `d4a_wall_meshscope/SPOT1P64.f90`、`SPOASM.f`） |
+| `runtime_rank3/Dragon` | D4-A runtime（生产源码 + 当时的 `d4a_wall_meshscope/SPOT1P64.f90` 和 `SPOASM.f`；该内核已于 2026-12-13 并入 `src/SPOT1P64.f90`） |
 
 重建秩 3 输入（约 20 分钟；`--verify` 与上表文件逐字节比较）：
 
     python3 validation/d4_reference/d4a_rank3_build.py --out DIR --verify
 
-重建 runtime：
+重建 runtime（内核默认取 `src/SPOT1P64.f90`）：
 
     python3 validation/d4_reference/d4a_wall_p1_build.py \
-        --kernel validation/d4_reference/d4a_wall_meshscope/SPOT1P64.f90 \
         --spoasm validation/d4_reference/d4a_wall_meshscope/SPOASM.f --output DIR
 
 冻结径向探针（默认预设 `rank3`；`--basis fixb2` 是旧生产路径）：
@@ -110,7 +109,7 @@ AAA / A1—B2—A3 的启动脚本里设这些变量。
 
 | # | 步骤 | 命令 | 产物 | 耗时参考 |
 |---|---|---|---|---|
-| 0 | runtime（任意高度/区数的秩 3 内核） | `python3 validation/d4_reference/d4a_wall_p1_build.py --kernel validation/irena_axial/SPOT1P64_irena.f90 --spoasm validation/d4_reference/d4a_wall_meshscope/SPOASM.f --output A/runtime_irena_nz` | `A/runtime_irena_nz/Dragon/Dragon`（`build.json` 记录源码哈希） | 该内核在 D4-A 12 层探针上逐位复现 1.302404792906982 |
+| 0 | runtime（任意高度/区数的秩 3 内核） | `python3 validation/d4_reference/d4a_wall_p1_build.py --spoasm validation/d4_reference/d4a_wall_meshscope/SPOASM.f --output A/runtime_irena_nz` | `A/runtime_irena_nz/Dragon/Dragon`（`build.json` 记录源码哈希） | 内核默认取 `src/SPOT1P64.f90`（2026-12-13 由 `SPOT1P64_irena.f90` 原样并入），在 D4-A 12 层探针上逐位复现 1.302404792906982 |
 | 1 | CE 参考 | `python3 validation/irena_axial/irena_axial_ce.py A/ce_prod --particles 200000 --inactive 200 --batches 600` | `A/ce_prod/`（k、分区份额、1.25 cm 层 × 棒 ν 裂变） | 约 1 小时（16 线程，3780 s） |
 | 2 | DRAGON 快照 | `python3 validation/irena_axial/irena_snapshots.py prepare`，然后 `run fissile`、`run fertile`、`run plenum` | `A/snap_<kind>/` | 每个约 3 小时，单线程，可并行 |
 | 3 | 补齐痕量并合并 | `irena_snapshots.py pad fertile`、`pad plenum`、`combine` | `A/snapshots_padded.xsm` | 短 |
