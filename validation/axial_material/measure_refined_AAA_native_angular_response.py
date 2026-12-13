@@ -286,14 +286,14 @@ def analyze():
         CE_data_used=False,source_or_operator_fitted=False,physical_accuracy_qualified=False,
         axial_propagation_qualified=False,scattering_fission_iteration_qualified=False,ABA_admitted=False))
     with (OUT/'REPORT.txt').open('x') as handle:
-        handle.write('AAA 同数据完整角向碰撞响应（2026-10-05）\n\n')
-        handle.write(f'三个预选能群，全部 64 个区域/角向源坐标、6 个公共边界坐标；实际 {3*(PRIMARY+WHITE)} 次原生飞行。\n')
-        handle.write('每个白返回坐标及六个正源用新原生飞行独立验证；完整字段先保留，再投影。\n')
+        handle.write('AAA same-data complete angular collision response (2026-10-05)\n\n')
+        handle.write(f'Three preselected energy groups, all 64 region/angular source coordinates, 6 common boundary coordinates; actual {3*(PRIMARY+WHITE)} native sweeps.\n')
+        handle.write('Each white-return coordinate and the six positive sources are independently verified by new native sweeps; complete fields are kept first, then projected.\n')
         for row in reports:
-            handle.write(f"群 {row['group']}：独立响应误差 {row['all_64_white_columns_and_6_holdouts_native_action_relative']:.3e}；原始平衡缺陷 {row['raw_native_balance_relative']:.3e}；\n")
-            handle.write(f"固定基底在角向源响应中的字段舍弃量 {100*row['angular_source_offspace_min']:.4f}%–{100*row['angular_source_offspace_max']:.4f}%。\n")
-        handle.write('\n仅完成零梯度、碰撞与公共白返回响应测量；代数逆矩阵不是轴向传播律。\n')
-        handle.write('没有散射/裂变迭代、CE 拟合、基底增广或完整精度验收。AAA 原裂变率门槛仍 FAIL；ABA 未准入。\n')
+            handle.write(f"Group {row['group']}: independent response error {row['all_64_white_columns_and_6_holdouts_native_action_relative']:.3e}; raw balance defect {row['raw_native_balance_relative']:.3e};\n")
+            handle.write(f"field fraction discarded by the fixed basis in the angular source response {100*row['angular_source_offspace_min']:.4f}%-{100*row['angular_source_offspace_max']:.4f}%.\n")
+        handle.write('\nOnly zero-gradient, collision and common white-return response measurements were completed; the algebraic inverse matrix is not an axial propagation law.\n')
+        handle.write('No scattering/fission iteration, CE fitting, basis augmentation or complete accuracy acceptance. The original AAA fission-rate gate still FAILS; ABA not admitted.\n')
     print('AXMAT-FULL-ANGULAR-RESPONSE-ANALYZED')
 
 

@@ -1,16 +1,16 @@
-SPOT B2原生档案完整物理树提取实测结果（2026-10-15）
+SPOT B2 native archive complete physical tree extraction measured result (2026-10-15)
 
-B2当前epoch档案已实际完整提取并独立核验。完整物理树62798条记录、7958个目录、8766个extent，MICROLIB2/整数1/MACROLIB包含完整19620条记录。未按19249个已构造字段裁剪，其余原生容器全部保留。
+The B2 current-epoch archive has actually been fully extracted and independently verified. Complete physical tree: 62798 records, 7958 directories, 8766 extents; MICROLIB2/integer 1/MACROLIB contains the complete 19620 records. It was not trimmed to the 19249 constructed fields; all other native containers are retained.
 
-保存完整SQLite索引52441088字节、原始字节池150267572字节、物理目录槽位34371817字节；全部类型、计数、原始字值及物理/API顺序可追溯。此次11份新输出共238624935字节，独立复核两次完整文件SHA/长度/七项身份，未解析科学值或重跑提取。
+Saved a complete SQLite index of 52441088 bytes, raw byte pool of 150267572 bytes and physical directory slots of 34371817 bytes; all types, counts, raw word values and physical/API order are traceable. The 11 new outputs total 238624935 bytes; full-file SHA/length/seven-item identity independently rechecked twice; no scientific values were parsed and extraction was not rerun.
 
-真实执行f5f6f6/session67491→95b4ef整数0；原唯一子进程为evidence-only退出2，其原FAILED/error记录保持不变。子进程249.46856秒、峰值135.59375MiB，无资源失败；原512MiB/600秒/1800秒、fresh2GiB/history96GiB等上限及guard保持。Source生成e3c738整数0、独立全10Source审阅2b1a00整数0、独立实际postbbe3a3整数0。没有重试。
+Actual execution f5f6f6/session67491→95b4ef integer 0; the original single child process exited 2 as evidence-only, and its original FAILED/error record is unchanged. Child 249.46856 s, peak 135.59375MiB, no resource failure; the original 512MiB/600 s/1800 s, fresh 2GiB/history 96GiB and other limits and guards kept. Source generation e3c738 integer 0, independent review of all 10 Sources 2b1a00 integer 0, independent actual post bbe3a3 integer 0. No retries.
 
-数据来源为已完整字节桥接的B2只读档案。当前/历史设备epoch的凭证分别保留，只验证选定9个角色，不冒领全部4790项传递来源或历史内存位。presence原文仅沿已实际归档/精确退休的单份映射处理，其他输入和结果继续保留。
+The data source is the B2 read-only archive with a complete byte bridge. Current/historical device-epoch credentials are retained separately; only the 9 selected roles are verified, without claiming all 4790 transitive sources or historical memory bits. The presence originals are handled only along the single mapping that has actually been archived/exactly retired; other inputs and results remain retained.
 
-当前边界：这是完整数据提取及其产物完整性证据。B55与B2全部typed路径和原始字值的比较尚未在本步骤执行；在线消费、物理精度、AAA和ABA均未通过，总goal保持active。
+Current boundary: this is evidence of complete data extraction and integrity of its products. The comparison of all B55 and B2 typed paths and raw word values has not yet been performed in this step; online consumption, physics accuracy, AAA and ABA have not passed; the overall goal remains active.
 
-真实回执与文件凭证：
+Actual receipts and file credentials:
 ${SPOT_ROOT}/validation/artifacts/axial-material-current-nativeWarmB2-complete-physical-tree-extract-20261015-v1/Root_actual_current_nativeWarm_B2_complete_extraction_summary.json
 SHA256 7be1e5dad6b5bde0cb84f92590b3f8f8105b69c6903a3b55d236fac99751eb37 / 1104151 bytes
 ${SPOT_ROOT}/validation/axial_material/root64_epoch_recovery_20261011/current_full370_real_operator_control_source_v1_20261015/current_B55_vs_nativeWarmB2_full_macro_source_v1_UNREADY/ROOT_ACTUAL24_TRUE_TOOL_RETURNS.json

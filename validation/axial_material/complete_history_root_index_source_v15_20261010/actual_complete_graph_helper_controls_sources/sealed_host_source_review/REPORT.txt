@@ -1,7 +1,7 @@
-最终 host 源码审查通过，无源级阻塞点。
+Final host source review passed, no source-level blockers.
 
-14 项有限变更正向生成 82a17c… host，逆向完整还原 95fd82… parent。driver 34ba58…、helper 173fc2… 完整核验。
-报告字段 original_insertion_order_compact_source 和 complete_original_metadata.complete_counts.read_trace_records 与 driver 一致。
-原监督程序、正常导入和真实资源对象保持；60 秒、512 MiB、HOST+OUT+SOURCE 64 MiB、历史 96 GiB、余量 8 GiB、单线程、单子进程、零重试保留。
-仅做源码读取和 AST 分析，未导入或运行 helper、host、driver，未读取数值 payload；不授予 INPUT、native RSS 或物理精度资格。
-初次审查工具因过宽审查断言 EXIT1，现改为 AST 检查赋值目标；失败返回将原样保留，不涉及业务重试。
+14 finite changes forward-generate the 82a17c… host and reverse-restore the complete 95fd82… parent. driver 34ba58… and helper 173fc2… fully verified.
+Report fields original_insertion_order_compact_source and complete_original_metadata.complete_counts.read_trace_records consistent with the driver.
+Original supervisor program, normal imports and real resource objects kept; 60 seconds, 512 MiB, HOST+OUT+SOURCE 64 MiB, history 96 GiB, margin 8 GiB, single thread, single child process, zero retries kept.
+Only source reading and AST analysis; helper, host and driver not imported or run, numeric payloads not read; grants no INPUT, native RSS or physical-accuracy qualification.
+The initial review tool hit EXIT1 due to an overly broad review assertion; now changed to an AST check of assignment targets; failure returns will be kept as-is, no business retry involved.

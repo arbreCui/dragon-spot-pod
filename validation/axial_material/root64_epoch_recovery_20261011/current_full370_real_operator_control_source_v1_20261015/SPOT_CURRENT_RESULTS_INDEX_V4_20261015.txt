@@ -1,23 +1,23 @@
-SPOT 最新结果入口（2026-10-15，B完整提取及B55控制已核验）
+SPOT latest result entry points (2026-10-15, B complete extraction and B55 control verified)
 
-已完成并独立核验：
-1. A完整字段构造：8快照、55事件、6阶段；19249字段/1829421已知元素，当前不匹配、未知来源及字段问题均0。
+Completed and independently verified:
+1. A full field construction: 8 snapshots, 55 events, 6 phases; 19249 fields/1829421 known elements; current mismatches, unknown sources and field issues all 0.
    SPOT_CURRENT_A_FULL_AGGREGATE_OVERV_RESOLVED_VERIFIED_RESULT_20261015.txt
-2. 旧副本回收：14个旧临时SQL/字节池149659264字节，加已无损归档的48份原文805236925字节，旧副本合计移除954896189字节。全部结果保留；此值为旧副本释放量，未扣除新归档与元数据。
+2. Old copy retirement: 14 old temporary SQL/byte pools, 149659264 bytes, plus 48 losslessly archived originals, 805236925 bytes, removing 954896189 bytes of old copies in total. All results retained; this value is the amount of old copies freed, not net of new archives and metadata.
    SPOT_CURRENT_A_EARLY14_TEMPORARY_SPOOL_RETIREMENT_VERIFIED_RESULT_20261015.txt
    SPOT_CURRENT48_RESULTS_LOSSLESS_ARCHIVE_VERIFIED_RESULT_20261015.txt
    SPOT_CURRENT48_PLAINTEXT_RETIREMENT_VERIFIED_RESULT_20261015.txt
-3. B新观察器：四次编译、一次链接及独立核验通过。
+3. B new observer: four compilations, one link and independent verification passed.
    SPOT_B_IO_BUILD_SDK_FIXED_VERIFIED_RESULT_20261015.txt
-4. B完整捕获：4产品、55上下文、8原生树；完整保存并核验，原输入目录保持完整。
+4. B complete capture: 4 products, 55 contexts, 8 native trees; fully saved and verified; the original input directory remains intact.
    SPOT_CURRENT_B_FULL_CAPTURE_VERIFIED_RESULT_20261015.txt
-5. B完整提取：55上下文、8组SQL/字节池、48输出文件440308871字节，完整性核验通过。原worker2/FAILED/error及先前超时均保留。
+5. B complete extraction: 55 contexts, 8 groups of SQL/byte pools, 48 output files of 440308871 bytes; integrity verification passed. The original worker2/FAILED/error and the earlier timeout all retained.
    SPOT_CURRENT_B_FULL_EXTRACTION_VERIFIED_RESULT_20261015.txt
 
-6. 本次B55控制：371 ENERGY、2960 OVERV、3常量；原程序与精确整数模型两类差异均0，三子阶段及独立核验通过。
+6. This B55 control: 371 ENERGY, 2960 OVERV, 3 constants; both differences, against the original program and against the exact integer model, are 0; the three sub-phases and the independent verification passed.
    SPOT_CURRENT_B55_OVERV_NATIVE_INTEGER_CONTROL_VERIFIED_RESULT_20261015.txt
 
-接下来：完整产品无损归档、精确退役原文副本以保持原累计空间限制→六阶段聚合→A/B在线读取凭证→AAA→独立耦合参考及ABA。阶段空间分别实测，完整范围和原验收阈值保持。
-当前B六阶段和物理精度尚未验收；旧来源缺项记录保留，等待六阶段消费本次控制后独立解析。AAA既有ν裂变偏差3.9525%仍大于3%阈值；反应处理/多重性完整来源、温度插值、完整370群算子控制与独立耦合参考仍有未完成项，总目标继续进行。
+Next: lossless archive of the complete products and exact retirement of the original copies to keep within the original cumulative space limit → six-phase aggregate → A/B online read credentials → AAA → independent coupled reference and ABA. Phase space measured separately; complete scope and original acceptance thresholds kept.
+The current B six phases and physics accuracy have not yet been accepted; the old source-gap record is retained, awaiting independent resolution after the six phases consume this control. The existing AAA ν-fission deviation of 3.9525% is still above the 3% threshold; complete sources for reaction processing/multiplicity, temperature interpolation, complete 370-group operator control and the independent coupled reference still have open items; the overall goal continues.
 
-本文是最新导航，各阶段原始回执、完整文件凭证、独立核验与失败记录从对应结果说明进入；旧版本导航作为历史阶段记录保留。
+This is the latest navigation; original receipts, complete file credentials, independent verification and failure records of each phase are reached from the corresponding result notes; old navigation versions are retained as historical phase records.

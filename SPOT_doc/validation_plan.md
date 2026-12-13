@@ -1,4 +1,4 @@
-> 历史文档（2026-10-16，以 D4-A 秩 2 为目标）。当前主线和结果见 [MAIN_LINE.md](../MAIN_LINE.md)。
+> Historical document (2026-10-16, targeting D4-A rank 2). For the current main line and results, see [MAIN_LINE.md](../MAIN_LINE.md).
 
 # SPOT validation and research plan
 

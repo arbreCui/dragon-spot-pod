@@ -5,9 +5,9 @@ SPOT implements an iterative **2D/1D + POD neutron-transport method**: online
 feedback. The target is a self-consistent, independently validated solution.
 The current release target is one D4-A component case, not an IRENA full core.
 
-- D4-A 已达到耦合收敛，反应性与独立参考相差 −1095.56 pcm，超过 558.65 pcm 容许值。[D4-A 最终比较](../validation/iterative/d4a_mesh12_map9_final_comparison_result.md)
-- 当前主线是解释均匀 AAA 算例两端的裂变率份额偏差，最大值为 3.95%，原门槛为 3%。[AAA 输入与结果](../INPUTS_AND_RESULTS.md#aaa-mainline)
-- A1—B2—A3 最近一次实际短测在 11 月 1 日，第 60 次内迭代达到观察上限，尚无轴向最终解。[短测结果](../INPUTS_AND_RESULTS.md#a1b2a3-jt60)
+- D4-A has reached coupled convergence; its reactivity differs from the independent reference by −1095.56 pcm, beyond the 558.65 pcm tolerance. [D4-A final comparison](../validation/iterative/d4a_mesh12_map9_final_comparison_result.md)
+- The current main line is explaining the fission-rate share deviation at both ends of the homogeneous AAA case; the maximum is 3.95% against the original 3% gate. [AAA inputs and results](../INPUTS_AND_RESULTS.md#aaa-mainline)
+- The most recent real short run of A1—B2—A3 was on 1 November; it reached the observation limit at inner iteration 60, and there is no final axial solution yet. [Short-run result](../INPUTS_AND_RESULTS.md#a1b2a3-jt60)
 
 **Validation in progress — not a validated production release.** The repaired
 implementation has completed nine 12-cell coupled maps (and preserves a separate

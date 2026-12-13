@@ -1,8 +1,8 @@
-V18 READY factory 与 genuine PREP host 有限源码审查通过。
-仅 doc/status 两处变化；70 个函数/类逐字节保持 ecfd；其余顶层源码保持。
-最终 host 9 项完整反向还原到 37d，再按 11 项完整反向还原到 310dd。
-原 genuine guard/class/MRO/resource/固定 prepare-build argv/API 全保持。资源仍 whole 1800 秒、prepare child 600 秒、512 MiB、2 GiB、history 96 GiB/free 8 GiB、1 thread/1 child/0 retry。
-SOURCE_ARCHIVE 全输入前后 pin 与 HOST+SOURCE+OUT+SOURCE_ARCHIVE 两次完整计数保留。TERMINAL 准备前后必须不存在。
-bcd/d490 保持原组件 INPUT-only 资格，6 项未来业务成功 pin 全 None。
-本审查只用标准库读取源码/JSON元数据并做 AST、全字节反向还原、全 SHA/7ID 前后检查；不 import 项目模块、不调用 API、不执行准备/构建/数值、不改 canonical/ART。
-没有阻塞；这是源码审查通过，不能视为新的 PREP、whole INPUT、build、native、AAA 或 ABA 成功，也不预测实际 RSS/运行通过。
+V18 READY factory and genuine PREP host finite source review passed.
+Only two doc/status changes; 70 functions/classes kept byte-for-byte as ecfd; remaining top-level source kept.
+The final host 9 items fully reverse-restore to 37d, then 11 more items fully reverse-restore to 310dd.
+Original genuine guard/class/MRO/resource/fixed prepare-build argv/API all kept. Resources still whole 1800 seconds, prepare child 600 seconds, 512 MiB, 2 GiB, history 96 GiB/free 8 GiB, 1 thread/1 child/0 retry.
+SOURCE_ARCHIVE before/after pins of all inputs and the two complete HOST+SOURCE+OUT+SOURCE_ARCHIVE counts kept. TERMINAL must not exist before or after preparation.
+bcd/d490 keep the original component INPUT-only qualification; the 6 future business success pins are all None.
+This review only uses the standard library to read source/JSON metadata and performs AST, full-byte reverse restoration and full SHA/7ID before/after checks; it does not import project modules, call the API, run preparation/build/numerics, or modify canonical/ART.
+No blockers; this is a source review pass and cannot be regarded as a new PREP, whole INPUT, build, native, AAA or ABA success, nor does it predict actual RSS/run success.

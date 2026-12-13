@@ -1,6 +1,6 @@
-完整370群源/反应只读diagnostic evaluator源码；SOURCE_ONLY/UNREADY，未导入、编译或执行。
-Root先源准入，有限转换READY并填写真sourcepin，正常genuine OwnRSS/完整dynamichistory资源监督下一次60秒/512MiB/64MiB/单线程单child零重试执行。
-不能称完整physicalbalance PASS：缺最终轴向R64 work-source/源相位合同和channels多重性定义。已存SOUR32与finalφ重建源差异仅作诊断；所有channel含NX全保留。
-输入固定为原refined AAA map012的4个XSM及原seal/status/export记录；真实固定SHA见EVALUATOR_INPUTS_BUDGETS_AND_SCOPE.json。
-输出完整370×384反应/源/碰撞/closure和370×8×49面电流raw，当前体积halfULP关系仅报告，原face0..48、全globalnorm及4→1观察投影保留；所有科学资格false。
-64MiB raw静态字节预报 48553420；这是源级整数shape估算，不是实际执行/RSS/归档PASS。
+Complete 370-group source/reaction read-only diagnostic evaluator source; SOURCE_ONLY/UNREADY, not imported, compiled or executed.
+Root first does source admission, finitely converts to READY and fills the real source pin, then executes once under normal genuine OwnRSS/complete dynamic history resource supervision with 60 seconds/512MiB/64MiB/single thread single child zero retries.
+Cannot be called a complete physical balance PASS: the final axial R64 work-source/source-phase contract and the channel multiplicity definitions are missing. The difference between the saved SOUR32 and the source reconstructed from final φ is diagnostic only; all channels including NX are fully kept.
+Inputs are fixed to the 4 XSM of the original refined AAA map012 and the original seal/status/export records; the real fixed SHAs are in EVALUATOR_INPUTS_BUDGETS_AND_SCOPE.json.
+Outputs the complete 370×384 reaction/source/collision/closure and 370×8×49 face current raw; the current volume half-ULP relation is only reported; the original face0..48, all global norms and the 4→1 observation projection are kept; all scientific qualifications false.
+64MiB raw static byte forecast 48553420; this is a source-level integer shape estimate, not an actual execution/RSS/archive PASS.

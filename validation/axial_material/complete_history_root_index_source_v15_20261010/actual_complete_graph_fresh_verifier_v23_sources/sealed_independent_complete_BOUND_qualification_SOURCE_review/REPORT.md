@@ -1,9 +1,9 @@
-完整 V23 实际绑定资格控制 Source 独审通过。真实标准库审查工具 7fddd8 整数退出0，6696项 typed检查全部通过，无阻断。
+Complete V23 actual binding qualification control Source independent review passed. Real standard-library review tool 7fddd8 integer exit 0, all 6696 typed checks passed, no blockers.
 
-完整读取134个绑定成员和其manifest（135 files）、125个母包文件，并独立保存全部文件/目录/root的before/after完整EOF SHA与精确Python七整数身份。四控制Source只发生3/6/4/6项全局绑定，全部25/2/16/9 definitions正文和AST原样；共享控制模块完整字节原样。四完整绑定逆回母版，再经原10/13/13/14项完整逆回Q89实际控制Source。
+Fully read the 134 binding members and their manifest (135 files) and 125 parent package files, and independently saved before/after full EOF SHA and exact Python seven-integer identities of all files/directories/root. The four control Sources have only 3/6/4/6 global bindings; all 25/2/16/9 definition bodies and AST unchanged; the shared control module full bytes unchanged. The four complete bindings invert back to the parent version, then via the original 10/13/13/14 complete items back to the Q89 actual control Source.
 
-Root真正Source安装10a0e4与Source绑定75f2f3的整数0终态、完整stdout、原helper/Q/canonical保护与完整Source安装记录均核对。所有时间戳身份使用Python精确整数，未通过JavaScript解析再写入。
+Checked the integer 0 terminal states, complete stdout, original helper/Q/canonical protection and complete Source install records of the real Root Source install 10a0e4 and Source binding 75f2f3. All timestamp identities use exact Python integers and were not parsed and rewritten through JavaScript.
 
-原pure60/60秒，fresh1800/600秒，512MiB、64MiB、history96GiB/free8GiB、thread1/child1/retry0、正常guard/MRO/history roots保留。全部27字段、37111输入/37112读取、三完整lossless gzip、fresh六输出文件与私有snapshot九字段/5正13拒3失败控制均保留。
+Original pure60/60 seconds, fresh1800/600 seconds, 512MiB, 64MiB, history96GiB/free8GiB, thread1/child1/retry0, normal guard/MRO/history roots kept. All 27 fields, 37111 inputs/37112 reads, three complete lossless gzip files, the six fresh output files and the private snapshot nine fields/5 positive 13 reject 3 failure controls kept.
 
-此结果只证明实际绑定Source；未执行controller/helper/guard/API，未读材料或数值载荷，不授新helper Q、RSS、complete build、whole INPUT、native/AAA/ABA或科学资格。新Q与六业务pins仍None。运行准入仍由Root在完整Source安装冻结、实际资源与输入前后核对后执行原资格控制。
+This result only proves the actual binding Source; no controller/helper/guard/API executed, no materials or numeric payloads read; grants no new helper Q, RSS, complete build, whole INPUT, native/AAA/ABA or scientific qualification. The new Q and the six business pins are still None. Run admission is still performed by Root executing the original qualification controls after the complete Source install freeze and actual resource and before/after input checks.

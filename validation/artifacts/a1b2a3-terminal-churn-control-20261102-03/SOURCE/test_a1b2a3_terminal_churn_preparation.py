@@ -112,7 +112,7 @@ class ConservedScopeTests(unittest.TestCase):
 class AuthorizationTests(unittest.TestCase):
     def authority(self):
         _,union=sources()
-        return p.authorization_template('批准9.625 GiB／640 MiB，继续构建与只读准入',union)
+        return p.authorization_template('approved 9.625 GiB/640 MiB, continue build and read-only admission',union)
 
     def test_approved_scope_is_build_and_readonly_only(self):
         value=self.authority()
@@ -151,7 +151,7 @@ class AuthorizationTests(unittest.TestCase):
 
 class ArchiveTests(unittest.TestCase):
     def record(self):
-        raw='历史文档\n'.encode();document=pin(r.DOC,len(raw));document['sha256']=hashlib.sha256(raw).hexdigest()
+        raw='historical document\n'.encode();document=pin(r.DOC,len(raw));document['sha256']=hashlib.sha256(raw).hexdigest()
         return raw,dict(schema=p.NATIVE_DOCUMENT_SCHEMA,status=p.NATIVE_DOCUMENT_STATUS,compression='gzip',
             document_pin=document,archive_pin=pin(p.NATIVE_DOCUMENT_ARCHIVE,20),
             original_bytes=len(raw),original_sha256=document['sha256'])

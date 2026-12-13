@@ -1,47 +1,47 @@
-SPOT 保存状态全 370 群终态源审计 — 当前 Source 准备（2026-10-13）
+SPOT saved-state full 370-group terminal source audit - current Source preparation (2026-10-13)
 
-本包只准备和冻结源码及真实当前输入声明，尚未运行科学审计。
-真实 Source 元数据生成工具 969b38 的退出码为 0。
-Root 必须先确认实际三段 GLOBAL、在线 BOOT 完整闭合为 0，复核本文
-对四个旧临时来源的明确分类，再调用 ROOT_REVIEWABLE_EXACT_SAVED_FULL370_V2_ARGV_SOURCE_ONLY.json。
-该参数文件引用已经存在的 Source 冻结凭证，不包含预测的 v8 业务报告身份。
+This package only prepares and freezes source code and real current input declarations; the scientific audit has not been run.
+The real Source metadata generation tool 969b38 exited 0.
+Root must first confirm that the actual three-segment GLOBAL and online BOOT are fully closed with 0, re-check this document's
+explicit classification of the four old temporary origins, and then call ROOT_REVIEWABLE_EXACT_SAVED_FULL370_V2_ARGV_SOURCE_ONLY.json.
+This parameter file references existing Source freeze credentials and contains no predicted v8 business report identity.
 
-原 fixed 清单 3305 项完整保留其来源会计。其中 3301 项当前存活，
-逐项在同一文件描述符上读取完整 EOF，并核验读取前、打开后、EOF 后
-及最终路径的七项真实身份。共读取 1,144,404,927 字节；SHA、路径、
-长度及除设备编号以外的其余六项身份完全相同，实际设备编号变化为
-16777234 → 16777229。原清单和原 Source 文件没有修改。
-原 Catalog 已覆盖 2168 项，另外 1133 项在本次逐项完整重证明。
+The original fixed list of 3305 items keeps its origin accounting in full. Of these, 3301 are currently live,
+each read to complete EOF on the same file descriptor, verifying the seven real identity items before read, after open, after EOF
+and at the final path. 1,144,404,927 bytes read in total; SHA, path,
+length and the other six identity items apart from device number are completely identical; the actual device number changed
+16777234 -> 16777229. The original list and original Source files were not modified.
+The original Catalog already covers 2168 items; the other 1133 items were fully re-proved item by item this time.
 
-另外四项为已经不存在的旧 TMP 源码生成来源：旧科学 Source、旧计划、
-旧 Parser Source 证明和旧手工 Source 交接说明。它们没有当前 PF，
-不宣称本次读取过其已不存在的内容，也没有恢复旧 inode 或伪造设备身份。
-新包明确提出将它们保留为历史 Source 来源，不再当作当前执行 mandatory。
-原四项全部历史 PF 保存在新的 Mapping/BIND；这一分类需要 Root 复核。
-科学程序实际读取新 Source、新 manifest 及其 inputs/roles，完全不读取
-这四个旧临时来源。现存 v1 科学 Source 与旧 Source 的历史 SHA 相同；
-现存 v1 manifest 可完整逆转原唯一 Source path 修改，恢复旧计划 SHA。
-因此本包是新的 current dataset 声明，并不冒充原 v1 原封不动的运行身份。
+The other four are old TMP source-generation origins that no longer exist: the old science Source, old plan,
+old Parser Source proof and old manual Source handoff note. They have no current PF;
+it is not claimed that their no-longer-existing content was read this time, and old inodes were not restored or device identities fabricated.
+The new package explicitly proposes to keep them as historical Source origins, no longer treated as current execution mandatory.
+All historical PFs of the original four items are saved in the new Mapping/BIND; this classification needs Root re-check.
+The science program actually reads the new Source, new manifest and its inputs/roles, and does not read
+these four old temporary origins at all. The existing v1 science Source has the same historical SHA as the old Source;
+the existing v1 manifest can fully reverse the original unique Source path modification, restoring the old plan SHA.
+Hence this package is a new current dataset declaration and does not pose as the untouched run identity of the original v1.
 
-全部 1129 个科学输入、102,109,901 字节，原 path/SHA 完全保留。
-科学 Source 29,339 字节逐字相同，SHA 为
-2027ec61895902575165869d753926808e882e5233e89c26a3ca9c973408024f。
-manifest 只改自绑定 Source path；host 仅六处可完整逆转的改动：
-新输出路径及版本、明确当前身份账目、报告末尾写后资源检查和诚实失败发布。
-已保存完整逐字逆变换，不导入候选 Source，也不运行数学、编译或输运。
-Source-only 生成器的三份字节原样副本永久保存在 Source_only_writers，
-新 mandatory 输入不依赖这些生成器的临时原路径。
+All 1129 science inputs, 102,109,901 bytes, with original path/SHA fully kept.
+Science Source 29,339 bytes, identical byte for byte, SHA
+2027ec61895902575165869d753926808e882e5233e89c26a3ca9c973408024f.
+The manifest only changes the self-bound Source path; the host has only six fully reversible changes:
+new output path and version, explicit current identity accounting, post-write resource check at the end of the report, and honest failure publication.
+A complete byte-by-byte inverse transform is saved; the candidate Source is not imported, and no math, compile or transport is run.
+Three byte-exact copies of the Source-only generators are permanently saved in Source_only_writers;
+new mandatory inputs do not depend on the temporary original paths of these generators.
 
-原 genuine OwnRSSSerialExecutor、MRO、support、helper 和资源扫描器不改。
-阶段 600 秒、总 1800 秒、SELF 和自身子进程各 512 MiB、单线程单子进程、
-history 96 GiB、新输出 2 GiB、空闲 8 GiB、cold 20,971,764,748 字节及
-metadata 64 MiB 的原约束不改。TMP 实际字节仍同时计入 history 和 fresh，
-并与保留在 ART 的结果副本一同完整计量。科学输出原 64 MiB 上限不改。
-最终报告写完后强制再次执行原资源检查；若失败，仅对刚创建的 owned
-单链接报告在同 FD 完整 SHA/七项身份核验后写 FAILED，并返回 1。
+The original genuine OwnRSSSerialExecutor, MRO, support, helper and resource scanner are unchanged.
+The original constraints of 600 s per stage, 1800 s total, 512 MiB each for SELF and own child, single thread single child process,
+history 96 GiB, new output 2 GiB, free 8 GiB, cold 20,971,764,748 bytes and
+metadata 64 MiB are unchanged. TMP actual bytes are still counted in both history and fresh,
+and fully metered together with the result copies kept in ART. The original 64 MiB science output limit is unchanged.
+After the final report is written the original resource check is forced again; on failure, only the just-created owned
+single-link report is written FAILED after complete SHA/seven-item identity verification on the same FD, and 1 is returned.
 
-370 群、8 个径向区、48 轴向格、SN32、rank1、全部 32 裂变项及
-P0/P1/P2 数学保持原样；已观测轴 [0,2,6]，其余 [1,3,4,5,7,8]
-继续 UNKNOWN。不拟合、不裁剪、不丢项、不局部重归一化。
-本包不证明新三段输入的科学结论，不准入独立全九矩参考，不授予
-AAA、ABA 或完整目标完成资格。
+370 groups, 8 radial regions, 48 axial cells, SN32, rank1, all 32 fission terms and
+P0/P1/P2 math are kept as-is; observed axes [0,2,6], the rest [1,3,4,5,7,8]
+remain UNKNOWN. No fitting, clipping, term dropping or local renormalization.
+This package does not prove the scientific conclusions of the new three-segment inputs, does not admit an independent full nine-moment reference, and does not grant
+AAA, ABA or complete-goal qualification.

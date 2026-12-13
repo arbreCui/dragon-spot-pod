@@ -139,7 +139,7 @@ with tempfile.TemporaryDirectory(prefix='real_tree_', dir=D) as temporary:
         ('original_order', [str(base/'c'), str(base/'a'), str(base/'b')], base, None, [base/'c', base/'a', base/'b']),
         ('future_root', [str(base/'future/deep')], base, None, [base/'future/deep']),
         ('valid_siblings_same_text_prefix', [str(base/'a'), str(base/'ab')], base, None, [base/'a', base/'ab']),
-        ('unicode_and_whitespace', [str(base/'空间'), str(base/' space ')], base, None, [base/'空间', base/' space ']),
+        ('unicode_and_whitespace', [str(base/'espaço€'), str(base/' space ')], base, None, [base/'espaço€', base/' space ']),
         ('string_subclass', [StringSubclass(str(base/'b'))], base, None, [base/'b']),
         ('trailing_slash_and_dot', [str(base/'b')+'///./'], base, None, [base/'b']),
         ('resolved_base_symlink', [str(base/'b')], base_alias, None, [base/'b']),

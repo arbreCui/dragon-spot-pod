@@ -36,11 +36,11 @@ class SnapshotTests(unittest.TestCase):
         (self.root / "dir/a").write_bytes(b"identical bytes\x00\xff\n")
         (self.root / "dir/b").write_bytes((self.root / "dir/a").read_bytes())
         (self.root / "empty").write_bytes(b"")
-        (self.root / "unicode-汉字").write_text('"quoted \\ text"\n', encoding="utf-8")
+        (self.root / "unicode-\u6c49\u5b57").write_text('"quoted \\ text"\n', encoding="utf-8")
         (self.root / "backup").mkdir()
         (self.root / "backup/excluded").write_bytes(b"not selected")
         self.selection = dict(schema=s.SCHEMA + "_SELECTION", source_root=str(self.root),
-                              paths=["dir", "empty", "unicode-汉字", "backup"],
+                              paths=["dir", "empty", "unicode-\u6c49\u5b57", "backup"],
                               exclude_prefixes=["backup"], metadata={"historical_identity": "not restored"})
         self.scope = s.prepare_scope(self.selection, lambda: None)
         self.package = self.root / "backup/package"

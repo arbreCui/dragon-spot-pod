@@ -1,11 +1,11 @@
-额外21通道反应捕获：第一入口准入生成失败
-日期：2026-10-15
+Extra 21-channel reaction capture: first-entry admission generation failed
+Date: 2026-10-15
 
-Source生成实际73061c退出1：计划文件预序列化超过原单个8MiB检查，在打开PLAN.json之前停止。生成的7168字节来源证明保留。PLAN/READY/SF/HF/CLI/独占声明与实际输出目录均未创建；没有开始科学捕获。
-原冻结Source、作者自身预检失败以及Root参数读取字段失败均保留。Root纠正参数字段后只执行了一次Source生成，未重试。
-问题来自将17核素的完整旧MF3/MF6清单嵌入计划，含大量未选通道的重复元数据。新入口将保留选定262段的直接信息和完整清单的有序摘要/计数，通过流式读取复核摘要，保留全文件原SHA及身份。原数值解析、矩阵、掩码与有符号诊断算法保持。
-不提高8MiB单文件、16MiBSource元数据、192MiB实际输出或2GiB累计上限。实际输出尚未创建，因此仍按既有59根追加同一待用输出为60根；新Source位于已计数的同一个上层目录。
+Source generation actual 73061c exited 1: plan-file pre-serialization exceeded the original single-file 8MiB check and stopped before opening PLAN.json. The generated 7168-byte provenance proof is retained. PLAN/READY/SF/HF/CLI/exclusivity declaration and the actual output directory were not created; scientific capture did not start.
+The original frozen Source, the author's own pre-check failure and the Root parameter-read field failure are all retained. After Root corrected the parameter field, Source generation was executed only once, without retry.
+The problem came from embedding the complete old MF3/MF6 manifests of 17 nuclides in the plan, including a large amount of duplicated metadata for unselected channels. The new entry will keep direct information for the selected 262 sections plus an ordered digest/count of the complete manifest, re-check the digest by streaming read, and keep the original whole-file SHA and identity. The original numerical parsing, matrix, mask and signed diagnostic algorithms are kept.
+The 8MiB single-file, 16MiB Source metadata, 192MiB actual output and 2GiB cumulative limits are not raised. The actual output has not yet been created, so the same pending output is still appended to the existing 59 roots to make 60 roots; the new Source is in the same already-counted parent directory.
 
-原返回：current_extra_reaction_source_v1/ROOT_SOURCE_PREPARATION_TRUE_TOOL_RETURNS.json
-原冻结：current_extra_reaction_source_v1/AUTHOR_PRE_ROOT_GENERATION_SOURCE_FREEZE.json
-整体目标仍active，反应完整性、物理精度、独立参考、AAA与ABA仍未通过。
+Original return: current_extra_reaction_source_v1/ROOT_SOURCE_PREPARATION_TRUE_TOOL_RETURNS.json
+Original freeze: current_extra_reaction_source_v1/AUTHOR_PRE_ROOT_GENERATION_SOURCE_FREEZE.json
+The overall goal is still active; reaction completeness, physics accuracy, independent reference, AAA and ABA have still not passed.

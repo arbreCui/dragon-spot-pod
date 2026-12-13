@@ -1,5 +1,5 @@
-V20完整准备实际退出0并关闭（Root81b621/session65180→ef6952）；原会话不再轮询。
-全程203.041762秒，子进程201.817889秒，峰值474.578125 MiB低于原512。
-完整图45,530,035字节/完整读取记录40,969,633字节及声明已保存。全部37份冻结来源与46项原固定输入前后全文件SHA7ID保持；SOURCE库存全部11份保持。
-Root5851b9整数0实际执行已独审af0凭证写入程序，保存诚实合并子进程流与真实外部host流。
-仍只证明完整PREP通过；新五阶段build/完整INPUT/native/AAA/ABA均未完成，物理目标不作通过。清理暂缓。
+V20 complete preparation actually exited 0 and was closed (Root81b621/session65180→ef6952); the original session is no longer polled.
+Total 203.041762 seconds, child process 201.817889 seconds, peak 474.578125 MiB, below the original 512.
+Complete graph 45,530,035 bytes/complete read record 40,969,633 bytes and the declaration saved. Full-file SHA7ID of all 37 frozen sources and the 46 original fixed inputs kept before and after; all 11 SOURCE inventory files kept.
+Root5851b9 integer 0: actually ran the independently reviewed af0 receipt writer, saving the honest merged child-process stream and the real outer host stream.
+Still only proves the complete PREP passed; the new five-stage build/complete INPUT/native/AAA/ABA are all not completed, and the physics goal is not counted as passed. Cleanup deferred.

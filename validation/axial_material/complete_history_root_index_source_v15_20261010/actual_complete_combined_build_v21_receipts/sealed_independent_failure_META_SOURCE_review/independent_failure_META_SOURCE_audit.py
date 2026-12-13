@@ -121,7 +121,7 @@ for argument in ('writer-sha256','root-terminal','root-terminal-sha256','source-
     check('ROOT_NEXT_STEPS supplies required argv '+argument,'--'+argument+' 'in usage)
 for sha in (WRITER_SHA,'38815705e9e27c62e423dd4501ff41308d6ec1c219ea8ab9c264a27807420791','0825b81036f1f7ad71a41444e4a87384a518f7d8ed7e9e38ee659f916e42909b','a9024656df7debc840a8f5f1394bae05ba31360c542e5a8b9d2da3d749164b42'):
     check('ROOT_NEXT_STEPS true supplied Source/META SHA '+sha,sha in usage)
-check('usage supplies real stdout/stderr placeholders and no invented child stderr','<actual_root_parent_stdout_full_EOF_SHA>'in usage and '<actual_root_parent_stderr_full_EOF_SHA>'in usage and '不得造空文件或子进程独立 stderr'in usage)
+check('usage supplies real stdout/stderr placeholders and no invented child stderr','<actual_root_parent_stdout_full_EOF_SHA>'in usage and '<actual_root_parent_stderr_full_EOF_SHA>'in usage and 'do not fabricate empty files or a separate child-process stderr'in usage)
 actual_tools=small_meta['actual_SOURCE_design_tool_returns.json']
 final_review=[r['actual']for r in actual_tools['records']if r['actual'].get('chunk_id')=='d70d63']
 check('original final failure Source self-review typed EXIT0 CLOSED captured',len(final_review)==1 and type(final_review[0].get('exit_code'))is int and final_review[0]['exit_code']==0 and 'session_id'not in final_review[0])

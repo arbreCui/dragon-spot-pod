@@ -1,18 +1,18 @@
-SPOT B2完整物理目录原文无损归档及精确回收实测结果（2026-10-15）
+SPOT B2 complete physical directory original lossless archive and exact retirement measured result (2026-10-15)
 
-B2 complete_native_physical_directory_slots.jsonl完整34371817字节已无损归档为1550218字节gzip，条目和完整查找索引保留。原输入SHA/长度与流式解压SHA/长度完全一致；完整物理槽位及顺序可恢复，未解析、更改或丢弃科学数据。此次仅删除该一份原文。
+The complete 34371817 bytes of B2 complete_native_physical_directory_slots.jsonl were losslessly archived to a 1550218-byte gzip, with the entry and complete lookup index retained. The original input SHA/length exactly match the streaming decompression SHA/length; the complete physical slots and order are recoverable, and no scientific data were parsed, changed or discarded. Only this one original file was deleted.
 
-真实归档b694cc/session95488→8e1107整数0，唯一子进程0/9.443466秒/58.484375MiB，无资源失败；独立归档post8898aa/session58854→1d8f37整数0。Root只读089080整数0/删除0，独立只读posta59435整数0；唯一实际回收47059c整数0/删除34371817字节，独立删除后post4e7ec9整数0，精确原文两次确认不存在。原PS/lsof空owner/UID501/nlink1/dirfd七项身份/fsync/最后unlink后强制fresh原资源检查均保持，无重试。
+Actual archive b694cc/session95488→8e1107 integer 0, single child 0/9.443466 s/58.484375MiB, no resource failure; independent archive post 8898aa/session58854→1d8f37 integer 0. Root read-only 089080 integer 0/deleted 0, independent read-only post a59435 integer 0; single actual retirement 47059c integer 0/deleted 34371817 bytes, independent post-deletion post 4e7ec9 integer 0, the exact original confirmed absent twice. The original PS/lsof empty owner/UID501/nlink1/dirfd seven-item identity/fsync/forced fresh original resource check after the last unlink were all kept; no retries.
 
-保留全部SQL/原字节池、19620记录/2264152原字的完整零差异比较结果、其他所有当前输出、B四产品归档、B2九个只读角色、v1超时全部8份文件及原未知结论、所有结果文档。完整80根前缀继续计账，不新建回收数据根。未来读取此历史物理目录路径须走唯一明确的gzip/条目/索引映射，不允许泛化跳过缺失文件。
+Retained: all SQL/raw byte pools, the complete zero-difference comparison results of 19620 records/2264152 raw words, all other current outputs, the B four-product archive, the nine B2 read-only roles, all 8 files of the v1 timeout with the original unknown conclusion, and all result documents. The complete 80 root prefixes continue to be accounted, with no new retired-data root created. Future reads of this historical physical-directory path must go through the single explicit gzip/entry/index mapping; generalized skipping of missing files is not allowed.
 
-本次删除量34371817字节；原文与gzip差额32821599字节，未扣除全部新增元数据，不作为净释放量。两轮本次原文回收量合计203987811字节（另169615994字节汇总原文），均保留无损归档；更早回收不重复计入。此次独立post写报告前记录joint2076497225字节/外部元数据16376587/open-unlinked0，后续阶段仍需重新实测预算。
+Deleted in this round: 34371817 bytes; original-vs-gzip difference 32821599 bytes, not net of all new metadata, so not counted as net freed. The two original-file retirements of this round total 203987811 bytes (plus 169615994 bytes of summary originals), all with lossless archives retained; earlier retirements are not counted again. Before writing its report the independent post recorded joint 2076497225 bytes/external metadata 16376587/open-unlinked 0; later phases still need to re-measure the budget.
 
-曾发现的独立核验脚本basename与Source16字段不匹配，均在执行业务前于新目录最小修正并独立审阅；原冻结版本未执行且保留，归档及删除核心未改。归档8MiB硬界、Source16MiB及原SELF/child512MiB、stage600秒/whole1800秒、fresh2GiB/history96GiB等上限不变。
+Mismatches found between the independent verification script basename and Source16 fields were each minimally fixed in a new directory and independently reviewed before any business execution; the original frozen versions were not executed and are retained, and the archive and deletion cores were unchanged. Archive 8MiB hard limit, Source 16MiB and the original SELF/child 512MiB, stage 600 s/whole 1800 s, fresh 2GiB/history 96GiB limits are unchanged.
 
-此项证明完整结果可恢复及唯一原文精确回收，不授予在线/物理精度/AAA/ABA资格。B55/B2原字等价已闭合，下一步仍需真正含B2的完整工程上下文和当前consumer实测，总goal active。
+This proves the complete result is recoverable and the single original file was exactly retired; it grants no online/physics-accuracy/AAA/ABA eligibility. B55/B2 raw-word equivalence is closed; the next step still requires a real complete engineering context containing B2 and a current consumer measurement; overall goal active.
 
-真实回执：
+Actual receipts:
 ${SPOT_ROOT}/validation/artifacts/axial-material-current-B2-physical-directory-slots-lossless-archive-20261015-v1/Root_actual_single_B2_physical_directory_lossless_archive_summary.json
 SHA256 10ef96370e99db00ee6177ad46a140e6c4cf12a1feba0179701a218b244e0d9b / 1097923 bytes
 ${SPOT_ROOT}/validation/axial_material/root64_epoch_recovery_20261011/current_full370_real_operator_control_source_v1_20261015/current_B2_physical_directory_slots_lossless_archive_source_v1_UNREADY/ROOT_ACTUAL24_TRUE_TOOL_RETURNS.json

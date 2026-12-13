@@ -1,14 +1,14 @@
-当前ART预算与十批清理结果入口：有限只读完成
+Current ART budget and ten-batch cleanup result entries: finite read-only check completed
 
-实际ART 79447184410字节，96532 regular，703 history roots；free 207955275776字节。ownPS无活业务host/child；v11 true工具 observed_closed、原EXIT1已核对。
-原history96GiB实际cap余23632030694字节；再扣cold20971764748+metadata64MiB余2593157082字节；再留fullfresh2GiB余445673434字节。
-813MB+64MiB（880108864B）或保守813MiB+64MiB（919601152B）可在本次原fresh2GiB窗口内执行，实际history/cold/meta/free约束均容纳。
-若诊断保留后另完整预留下一fresh2GiB：decimal方案缺434435430B；binary方案缺473927718B。不能把实际history cap尚有余量误称两个独立fresh窗口同时准入。
-这是一次真实当前快照；未来运行前仍需依原guard观察当时预算。未复制/删除/改原Source/重跑已有diagnostic。
+Actual ART 79447184410 bytes, 96532 regular, 703 history roots; free 207955275776 bytes. ownPS shows no live business host/child; v11 true tool observed_closed and original EXIT1 verified.
+The original history96GiB actual cap has 23632030694 bytes left; after further deducting cold20971764748+metadata64MiB, 2593157082 bytes left; after leaving fullfresh2GiB, 445673434 bytes left.
+813MB+64MiB (880108864B) or conservatively 813MiB+64MiB (919601152B) can be executed within this original fresh2GiB window; the actual history/cold/meta/free constraints all accommodate it.
+If, after keeping the diagnostic, another complete next fresh2GiB is reserved: the decimal plan is short by 434435430B; the binary plan is short by 473927718B. The remaining actual history cap margin must not be misstated as two independent fresh windows admitted simultaneously.
+This is a real current snapshot; before future runs the budget at that time must still be observed per the original guard. No copy/deletion/change of original Source/rerun of existing diagnostics.
 
-十批完整结果入口：79个唯一旧业务文件，12605160148字节，实际deletion_records确认和为Root累计数。
-最早三份REPORT仍叙述准备，但其实际完成receipt入口全部存在、完整EOF可读；原REPORT不改。14项原execute EXIT1/APFS父目录假设错误保持历史真实，独立Root只读后验完成凭证单独列入索引，未称原execute为EXIT0、未重删。
-所有REPORT/actualreceipt/补充后验当前完整PF在TEN_RELEASE_RESULT_DOCUMENT_INDEX.json。
+Ten-batch complete result entries: 79 unique old business files, 12605160148 bytes; the sum confirmed by actual deletion_records is the Root cumulative count.
+The earliest three REPORTs still describe preparation, but their actual completion receipt entries all exist and are readable with complete EOF; the original REPORTs are not changed. The 14 original execute EXIT1/APFS parent-directory assumption errors remain historical fact; the independent Root read-only post-verification completion credentials are listed separately in the index, without calling the original execute EXIT0 and without re-deleting.
+The current complete PF of all REPORT/actual receipt/supplementary post-verification is in TEN_RELEASE_RESULT_DOCUMENT_INDEX.json.
 
 1. 24 files /3566694788B
 ${SPOT_ROOT}/validation/axial_material/root64_epoch_recovery_20261011/storage_release_20261012/REPORT.txt
@@ -50,7 +50,7 @@ ${SPOT_ROOT}/validation/axial_material/root64_epoch_recovery_20261011/storage_re
 ${SPOT_ROOT}/validation/axial_material/root64_epoch_recovery_20261011/storage_release_old_v9_single_PROJECT_draft_source_20261013/REPORT.txt
 ${SPOT_ROOT}/validation/axial_material/root64_epoch_recovery_20261011/storage_release_old_v9_single_PROJECT_draft_source_20261013/ACTUAL_SINGLE_OLD_V9_PROJECT_RELEASE_RECEIPT.json
 
-CURRENT_ART_BUDGET_SNAPSHOT完整PF：
+CURRENT_ART_BUDGET_SNAPSHOT complete PF:
 {"path": "${SPOT_ROOT}/validation/axial_material/root64_epoch_recovery_20261011/readonly_current_ART_budget_and_ten_release_document_index_20261013/CURRENT_ART_BUDGET_SNAPSHOT.json", "sha256": "b37cc789b8d0587151e6c89e596466da6a2e45a566533d5f27c085d39c9ebe4f", "size_bytes": 1355, "identity": [16777229, 50026681, 33188, 1, 1355, 1791879233022157533, 1791879233022157533]}
 
-finished=true：预算和结果入口只读核对完成；不构成数值或goal资格。
+finished=true: read-only check of budget and result entries completed; does not constitute numeric or goal qualification.

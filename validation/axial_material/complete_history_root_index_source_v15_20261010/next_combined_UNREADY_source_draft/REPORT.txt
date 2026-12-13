@@ -1,6 +1,6 @@
-V15 combined 完整 SOURCE-only 草稿已生成，保持 UNREADY。
-七项真实组件成功 pin +六项未来 combined/native pin 均为 None。完整86+原68数学计数+14 sender 单位观察分域不变。
-生产三个 object 和原92 link 全序列逆向保持；whole7/e8两严格入口、原5阶段和1800/600/512/2GiB/96/free8原预算保持。
-完整 helper/resource 源准入函数逐字复制当前 V15，所有来源文件以两独立 owner 角色合入全图。当前资源类 normal load ebbb，旧 fe811 保留祖先描述；无 class/module overlay。
-故意无效的 helper 测试 symlink 仍由其原完整 namespace 门复核，未伪装成有效数值 native aliases。
-只生成 TMP 源码及 byte inverse 证据；未业务导入/调用/fixture/编译/项目写/Root轮询，也未获得86/combined/native/AAA/ABA资格。
+V15 combined complete SOURCE-only draft generated, kept UNREADY.
+The seven real component success pins + six future combined/native pins are all None. The complete 86 + original 68 math counts + 14 sender unit observation domain split unchanged.
+The full-sequence inversion of the three production objects and the original 92 links is kept; the whole7/e8 two strict entry points, the original 5 stages and the original 1800/600/512/2GiB/96/free8 budgets are kept.
+The complete helper/resource source admission function copies the current V15 verbatim; all source files are merged into the full graph under two independent owner roles. The current resource class normally loads ebbb; the old fe811 keeps the ancestor description; no class/module overlay.
+The deliberately invalid helper test symlink is still rechecked by its original complete namespace gate and is not disguised as valid numeric native aliases.
+Only TMP source and byte-inverse evidence were generated; no business import/call/fixture/compile/project write/Root polling, and no 86/combined/native/AAA/ABA qualification obtained.

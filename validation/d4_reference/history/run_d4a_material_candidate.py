@@ -108,7 +108,7 @@ def load():
 
 def authorization(path):
     a = json.loads(path.read_text())
-    expected = dict(status='EXPLICIT_USER_APPROVAL', user_approval_text='批准', scope=SCOPE,
+    expected = dict(status='EXPLICIT_USER_APPROVAL', user_approval_text='approved', scope=SCOPE,
         runtime_manifest_sha256=sha(RUNTIME/'result.sha256'), driver_sha256=sha(__file__),
         candidate_binary_sha256=BINARY_SHA, total_seconds=TOTAL, review_reserve_seconds=RESERVE,
         native_stages=3, temperatures_C=list(check.TEMPERATURES), attempts=1, retry=False)

@@ -1,41 +1,41 @@
-SPOT 当前挂载文件身份复核 — 2026-10-12
+SPOT current mounted file identity re-attestation - 2026-10-12
 
-真实核验已完成，工具 4ad8bf 实际退出码为 0。当前设备编号为
-16777229；旧冻结声明中的 16777234 只在其他六项身份、文件路径、
-完整 SHA256 和字节长度全部一致时，才与当前真实身份配对。
-系统 stat 未被修改，也没有把新的设备编号写入旧报告或旧冻结文件。
+Real verification is complete; tool 4ad8bf actually exited 0. The current device number is
+16777229; the 16777234 in old frozen declarations is paired with the current real identity only
+when the other six identity items, file path, complete SHA256 and byte length all match.
+System stat was not modified, and the new device number was not written into old reports or old frozen files.
 
-mandatory 覆盖原 COMMON BIND 的 2006 个 fixed_current_pins，以及
-当前 69 项构建、原 v4 的 69 项构建、17 项控制、A1/A2/A3/B 四个
-真实生产报告的 fixed/output pins；还覆盖新 rank1 缓存 Source 的
-完整冻结文件、原 Source、逐字节逆变换证明、控制源、计划和内存契约。
-这些 mandatory 声明去重后共有 2547 个路径，全部通过当前完整身份核验。
+Mandatory covers the 2006 fixed_current_pins of the original COMMON BIND, as well as
+the current 69 builds, the original v4's 69 builds, 17 controls, and the fixed/output pins of the four
+real production reports A1/A2/A3/B; it also covers the new rank1 cache Source's
+complete frozen files, original Source, byte-by-byte inverse-transform proof, control sources, plan and memory contract.
+These mandatory declarations total 2547 paths after deduplication, all passing current complete identity verification.
 
-完整清单共有 3040 个可重核配对，其中 2965 个声明仅设备编号由
-16777234 变为真实的 16777229，75 个原声明已经是当前真实设备编号。
-有限 JSON 依赖闭包中的 167 个历史声明单独保留，149 个路径已经删除，
-18 个与当前文件的其他身份项不同；其中还分别有 6 个 SHA 不同、
-5 个长度不同。这些历史声明没有可重绑定 current_pin，不能用于当前
-执行资格。其中没有任何 mandatory 声明。
+The complete catalog has 3040 re-verifiable pairs, of which 2965 declarations differ only in device number,
+16777234 changed to the real 16777229, and 75 original declarations already had the current real device number.
+The 167 historical declarations in the finite JSON dependency closure are kept separately; 149 paths have been deleted,
+and 18 differ from the current file in other identity items; among them 6 differ in SHA and
+5 differ in length. These historical declarations have no re-bindable current_pin and cannot be used for current
+execution qualification. None of them is a mandatory declaration.
 
-实际读取 2995 个唯一普通文件，共 3,108,192,175 字节。每个读取使用
-同一文件描述符，核验读取前、打开后、完整 EOF 后和路径最终身份；
-单次读取块不超过 1 MiB。耗时 3.2923 秒，SELF 峰值 344,145,920 字节。
-没有扫描整个历史目录，没有复制大型数据。
+Actually read 2995 unique regular files, 3,108,192,175 bytes in total. Each read used
+the same file descriptor, verifying identity before read, after open, after complete EOF and the final path identity;
+single read blocks were at most 1 MiB. Elapsed 3.2923 s, SELF peak 344,145,920 bytes.
+The whole history directory was not scanned, and no large data was copied.
 
-实际 diskutil 读取确认当前 APFS Data 卷：
-设备 /dev/disk3s5；挂载点 /System/Volumes/Data；
-Volume UUID 7A39AB88-95E2-4E32-91BF-B80F4735F6B8。
-完整原始返回保存在 ACTUAL_APFS_VOLUME_INFO.plist。
+Actual diskutil read confirms the current APFS Data volume:
+device /dev/disk3s5; mount point /System/Volumes/Data;
+Volume UUID 7A39AB88-95E2-4E32-91BF-B80F4735F6B8.
+The complete raw return is saved in ACTUAL_APFS_VOLUME_INFO.plist.
 
-CURRENT_MOUNT_FULL_EOF_IDENTITY_CATALOG.json 是新的当前身份凭证。
-其 SHA256 为 77d7e680863e87bcff590cfab4be023a306ca6b7981eb00290440ff8e24e1ab2。
-详细报告及该清单的真实完整 pin 保存在
-CURRENT_MOUNT_IDENTITY_REATTESTATION_REPORT.json；真实工具退出记录保存在
-ACTUAL_CATALOG_TRUE_CLOSED_TOOL_RETURN.json。
+CURRENT_MOUNT_FULL_EOF_IDENTITY_CATALOG.json is the new current identity credential.
+Its SHA256 is 77d7e680863e87bcff590cfab4be023a306ca6b7981eb00290440ff8e24e1ab2.
+The detailed report and the real complete pin of this catalog are saved in
+CURRENT_MOUNT_IDENTITY_REATTESTATION_REPORT.json; the real tool exit record is saved in
+ACTUAL_CATALOG_TRUE_CLOSED_TOOL_RETURN.json.
 
-本结果只证明现存数据和 Source 的当前文件身份。未导入项目候选代码，
-未启动编译、组件数值控制或业务求解，没有预测未来输出的身份。
-原监督器 Source、MRO、时间/内存/存储阈值和数学内容保持原样。
-此清单不会提升历史工程结论或科学精度资格；AAA、ABA 和整体目标
-均未因这次文件身份复核而完成。
+This result only proves the current file identity of existing data and Source. No project candidate code was imported,
+no compile, component numeric control or business solve was started, and no identity of future outputs was predicted.
+The original supervisor Source, MRO, time/memory/storage thresholds and math content are kept unchanged.
+This catalog does not promote historical engineering conclusions or scientific accuracy qualification; AAA, ABA and the overall goal
+are not completed by this file identity re-attestation.

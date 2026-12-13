@@ -1,15 +1,15 @@
-SPOT B 四产品归档及全部原文副本回收完成（2026-10-15）
+SPOT B four-product archive and retirement of all original copies completed (2026-10-15)
 
-已完成剩余u.asc/a.asc/t.asc三份原文副本回收346861973字节。Root只读0、独立只读核验0、Root实际回收0、独立执行后核验0均闭合；原资源及进程检查、精确文件身份、逐项日志、最后删除后强制新资源扫描均通过。
+Completed retirement of the remaining three original copies u.asc/a.asc/t.asc, 346861973 bytes. Root read-only 0, independent read-only verification 0, Root actual retirement 0 and independent post-execution verification 0 are all closed; original resource and process checks, exact file identities, per-item logs and the forced new resource scan after the last deletion all passed.
 
-与先前首个m.xsm副本76594248字节合计，已退役的原始产品副本恰好4项、423456221字节。另回收首次失败的不完整压缩残片25099039字节；残片不计为原始4产品之一。两次本批回收动作总移除448555260字节，属于删除量，未扣除新归档和核验文档占用。
+Together with the earlier first m.xsm copy of 76594248 bytes, exactly 4 original product copies have been retired, 423456221 bytes. In addition the incomplete compression fragment from the first failure, 25099039 bytes, was retired; the fragment is not counted as one of the original 4 products. The two retirement actions of this batch removed 448555260 bytes in total; this is the amount deleted, not net of the space taken by new archives and verification documents.
 
-完整原始结果仍可由4份gzip恢复，合计90356033字节；4归档条目、完整索引、原生树、55上下文、8组完整提取结果、11输入及全部结果文档保留。每个原文副本都在字节恢复校验及独立复核通过后才移除；未改科学数值或原验收阈值。
+The complete original results can still be restored from the 4 gzips, 90356033 bytes in total; the 4 archive entries, complete index, native tree, 55 contexts, 8 groups of complete extraction results, 11 inputs and all result documents are retained. Each original copy was removed only after byte restore verification and independent recheck passed; scientific values and original acceptance thresholds were not changed.
 
-完整归档结果：SPOT_CURRENT_B4_COMPLETE_LOSSLESS_ARCHIVE_VERIFIED_RESULT_20261015.txt
-首个原文与失败残片回收：SPOT_CURRENT_B4_EXACT2_RECOVERY_VERIFIED_RESULT_20261015.txt
-本次实际回执：current_B4_remaining3_original_products_retirement_source_v1_UNREADY/EXECUTION_RECEIPT.json
-真实工具返回：同目录ROOT_EXECUTION_TRUE_TOOL_RETURNS.json
-独立执行后核验：同目录execute_actual_postverify_20261015/REVIEW.json及TRUE_TOOL_RETURNS.json
+Complete archive result: SPOT_CURRENT_B4_COMPLETE_LOSSLESS_ARCHIVE_VERIFIED_RESULT_20261015.txt
+First original and failed fragment retirement: SPOT_CURRENT_B4_EXACT2_RECOVERY_VERIFIED_RESULT_20261015.txt
+This round's actual receipt: current_B4_remaining3_original_products_retirement_source_v1_UNREADY/EXECUTION_RECEIPT.json
+Actual tool return: ROOT_EXECUTION_TRUE_TOOL_RETURNS.json in the same directory
+Independent post-execution verification: execute_actual_postverify_20261015/REVIEW.json and TRUE_TOOL_RETURNS.json in the same directory
 
-下一步：将首1+后3的完整原文退役凭证纳入B六阶段汇总准入，保留所有8组SQL/字节池和55上下文，按原限制运行完整范围汇总。此存储阶段完成不代表总体物理、AAA或ABA验收完成。
+Next: include the complete original retirement credentials of the first 1 + later 3 in the B six-phase aggregate admission, retain all 8 groups of SQL/byte pools and 55 contexts, and run the full-scope aggregate under the original limits. Completing this storage phase does not mean overall physics, AAA or ABA acceptance is complete.

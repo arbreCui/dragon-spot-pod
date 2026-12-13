@@ -41,7 +41,7 @@ def fixture(phase='before'):
 def auth():
     return dict(schema=r.AUTHORIZATION_SCHEMA,status='APPROVED_PREPARATION_ONLY',
         **copy.deepcopy(r.common_fields()),allowed_operations=list(r.ALLOWED_OPERATIONS),
-        user_statement='同一用户，原4.25GiB/96MiB及时间内存限制，修复后冷构建，不输运。')
+        user_statement='Same user, original 4.25GiB/96MiB and time/memory limits, cold build after fix, no transport.')
 
 
 def preparation():

@@ -1,97 +1,97 @@
-# 修复版 D4-A：12-cell 第三轮 Picard 完成（2026-09-27）
+# Repaired D4-A: 12-cell third Picard map completed (2026-09-27)
 
-结论：**CLOSED/3，独立复核通过，VALID_NOT_MET**。三个外迭代缺陷继续下降，
-但均未达到原 5e-7 AND 门槛。没有改变 rank 2、alpha=1、网格、闭包、截面或容差。
+Conclusion: **CLOSED/3, independent review passed, VALID_NOT_MET**. All three outer-iteration defects continued to decrease,
+but none reached the original 5e-7 AND gate. Rank 2, alpha=1, mesh, closure, cross sections and tolerances are unchanged.
 
-北京时间 2026-09-26 20:01:50.261519 启动，2026-09-27 00:11:03.945880 完成，
-用时 14953.590 秒（4 小时 9 分 14 秒）；托管会话 48488 正常退出 0。
-原单轮预算为 32400/600/120 秒，总 33120 秒；无重试、无第四轮。
+Started 2026-09-26 20:01:50.261519 Beijing time, completed 2026-09-27 00:11:03.945880,
+elapsed 14953.590 seconds (4 h 9 min 14 s); managed session 48488 exited normally with 0.
+The original single-map budget was 32400/600/120 seconds, 33120 seconds in total; no retry, no fourth map.
 
-| 外迭代指标 | 第二轮 | 第三轮 | 相对第二轮下降 |
+| Outer-iteration metric | Second map | Third map | Decrease relative to second map |
 | --- | ---: | ---: | ---: |
 | Rrho | 6.3976308164026552e-4 | 2.0122073485906444e-4 | 68.55% |
 | Rleak | 1.4951802968240908e-2 | 1.8442580747878021e-3 | 87.67% |
 | Ra | 1.7680784094064076e-3 | 5.7209007513588637e-4 | 67.64% |
 
-k64=1.2846693106401121。三项分别仍约为门槛的 402、3689、1144 倍。
-这是两次连续相邻残差下降的证据，不是收敛保证，也不能保证剩余轮数或最终精度。
-旧 3-cell 链和已作废 maps 1–11 未混入本链。
+k64=1.2846693106401121. The three terms are still about 402, 3689 and 1144 times the gate, respectively.
+This is evidence of two consecutive decreases in adjacent residuals, not a convergence guarantee, and cannot guarantee the number of remaining maps or the final accuracy.
+The old 3-cell chain and the voided maps 1–11 are not mixed into this chain.
 
-## 独立复核
+## Independent review
 
-WORK：`validation/artifacts/d4a-scattering-mesh12-picard-map3-20260926`。
-结果清单 SHA-256：`4b2a6d45e3d65998a739252ef694b98c88e8e20b7e1d7bdedc007f2ee8c0917d`。
-复核：`validation/artifacts/d4a-scattering-mesh12-picard-map3-review-20260927`。
+WORK: `validation/artifacts/d4a-scattering-mesh12-picard-map3-20260926`.
+Result manifest SHA-256: `4b2a6d45e3d65998a739252ef694b98c88e8e20b7e1d7bdedc007f2ee8c0917d`.
+Review: `validation/artifacts/d4a-scattering-mesh12-picard-map3-review-20260927`.
 
-48 项结果路径无重复且覆盖完整；12 项 parent-input、8 项 input、6 项 output、
-两份 11 项 runtime、父态 map 2、map 1、bootstrap、CONTROL 的准备清单均核验通过。
-原清单在独立重放前后未变，八项预先固定的身份哈希相符。
-checker 使用 `--continued`；checker/gate 新日志与原件逐字节一致。
-B2J CLOSED/2→PROJECTED/3、错纪元拒绝、径向准入和 B2W CLOSED/3 一致。
-三轮整链来源与重放均通过，最终验收因 NOT_MET 正确拒绝。
-CLOSED/3 的无输运续接预检通过，未生成求解目录。未覆盖原控制器状态或日志。
+The 48 result paths have no duplicates and complete coverage; the 12 parent-input, 8 input and 6 output entries,
+two 11-entry runtime manifests, and the preparation manifests of parent map 2, map 1, bootstrap and CONTROL were all verified.
+The original manifests were unchanged before and after the independent replay, and the eight pre-fixed identity hashes match.
+The checker used `--continued`; the new checker/gate logs are byte-identical to the originals.
+B2J CLOSED/2→PROJECTED/3, wrong-epoch rejection, radial admission and B2W CLOSED/3 are consistent.
+Full-chain provenance and replay of all three maps passed, and the final acceptance correctly refused due to NOT_MET.
+The no-transport continuation pre-check of CLOSED/3 passed without creating a solve directory. The original controller state and logs were not overwritten.
 
-径向按 1→2→3 完成，线性子求解次数为 14/14/13，全部成对结束且 GROUPS=0。
-径向原准入通过，但完整终端 EEXT/EUNK/EINR 未打印，不能冒称独立重算了这些量。
-轴向 EEXT=3.30936813e-7、EUNK=EINR=1.63558517e-6，满足原 2e-6 内门槛；
-IEXTF=6、ITERF=1、EUNK-VALID=1、STATE=1。径向与轴向均有正常结束记录。
+Radial planes completed in order 1→2→3, with 14/14/13 linear sub-solves, all ending in pairs with GROUPS=0.
+The original radial admission passed, but the complete terminal EEXT/EUNK/EINR were not printed, so it cannot be claimed that these quantities were recomputed independently.
+Axial EEXT=3.30936813e-7, EUNK=EINR=1.63558517e-6, satisfying the original 2e-6 inner gate;
+IEXTF=6, ITERF=1, EUNK-VALID=1, STATE=1. Both radial and axial have normal end records.
 
-本轮允许运行中的独立进程查询；结束后已跟踪 PID/PGID 均无残留，完整且未截断
-的进程普查没有 Dragon。没有发送进程信号。现有监控已按约定暂停。
-复核包装的一次日志匹配正则漏写 `PASS:`，在整链检查正常返回预期拒绝后退出 4；
-已仅修正对保存日志的断言，不重跑输运或整链检查，记录保留在 review.json。
+This map allowed independent process queries while running; after completion no tracked PID/PGID remained, and a complete, untruncated
+process census showed no Dragon. No process signal was sent. The existing monitoring was paused as agreed.
+One log-matching regex in the review wrapper omitted `PASS:`, so it exited 4 after the full-chain check had normally returned the expected refusal;
+only the assertion on the saved log was fixed, without rerunning transport or the full-chain check; the record is kept in review.json.
 
-## 同态只读诊断（2026-09-27）
+## Read-only same-state diagnostics (2026-09-27)
 
-复用封存 reader，仅更换 CLOSED/3 路径、身份哈希和期号，保留每个提取/检查
-子进程的 10 秒上限。没有编译、输运、CE 重跑、裁剪或归一化修改。
-75 个燃料轨道/物理区记录展开为 651 个 pin-zone；九项精确有理数舍入界、
-651 项轨道除法和 CE 差值独立重算通过。这是 ν-fission 产生率，不是热功率。
+Reused the sealed reader, changing only the CLOSED/3 path, identity hash and epoch number, and keeping the 10-second cap on each extraction/check
+subprocess. No compilation, transport, CE rerun, clipping or normalization change.
+The 75 fuel track/physical-zone records expand to 651 pin-zones; the nine exact rational rounding bounds,
+651 track divisions and the CE differences were independently recomputed and passed. This is the ν-fission production rate, not thermal power.
 
-| 同态描述性指标 | 第二轮 | 第三轮 |
+| Same-state descriptive metric | Second map | Third map |
 | --- | ---: | ---: |
-| pin-zone 相对差最大值 | 2.02936% | 2.05402% |
-| pin-zone 相对差非加权 RMS | 0.901710% | 0.906526% |
-| SPOT−CE 源归一净泄漏差 | +1.499289 个百分点 | +1.495170 个百分点 |
-| k 对应的反应性差 | −1079.95038 pcm | −1100.07246 pcm |
+| pin-zone max relative difference | 2.02936% | 2.05402% |
+| pin-zone unweighted RMS relative difference | 0.901710% | 0.906526% |
+| SPOT−CE source-normalized net leakage difference | +1.499289 percentage points | +1.495170 percentage points |
+| Reactivity difference corresponding to k | −1079.95038 pcm | −1100.07246 pcm |
 
-第三轮 kL/F=0.0772533685323，既有 CE=0.0623016650759。
-分布差没有单调改善，泄漏差也没有随外迭代缺陷同幅降低；当前不能断言继续
-Picard 就会消除精度偏差，也不能在 NOT_MET 下把它归因于某一种误差。
-CE 归一化协方差不可用，这些对照均为 REPORTED_ONLY，不是最终精度验收。
+Third-map kL/F=0.0772533685323, existing CE=0.0623016650759.
+The distribution difference did not improve monotonically, and the leakage difference did not decrease in step with the outer-iteration defects; it cannot currently be asserted that continuing
+Picard will eliminate the accuracy bias, nor can it be attributed to any single error type under NOT_MET.
+The CE normalized covariance is unavailable; these comparisons are all REPORTED_ONLY, not a final accuracy acceptance.
 
-1110 项泄漏逐位重建、740 共面一致；端面负项 1641 个（底面1284、顶面357），
-原符号完整保留，负积分幅度约5.99946e-9。没有以“小”作为新的接受标准，
-符号警告仍未解除。电流为 REAL64；分布/裂变归一使用 REAL32 通量与 REAL64 累加。
+All 1110 leakage entries are rebuilt bitwise and 740 coplanar entries agree; there are 1641 negative end-face terms (bottom 1284, top 357),
+with original signs fully retained and a negative-integral magnitude of about 5.99946e-9. "Small" was not used as a new acceptance criterion,
+and the sign warning is still not lifted. Currents are REAL64; distribution/fission normalization uses REAL32 flux with REAL64 accumulation.
 
-证据目录为 `d4a-mesh12-map3-pin-diagnostic-20260927`（23项清单hash
-`58223ba85c42fdddc4908b43e03249575cd26d3be91b9148db6902c892494cf4`）及
-`d4a-mesh12-map3-current-diagnostic-20260927`（19项清单hash
-`54aa2565bc768bc5ab6e4f4b672326a85defd55b05727e7e1ca30217c748ba61`）。
-全部诊断/输入清单和原第三轮独立复核封印均再次验证通过，原证据未改。
+Evidence directories are `d4a-mesh12-map3-pin-diagnostic-20260927` (23-entry manifest hash
+`58223ba85c42fdddc4908b43e03249575cd26d3be91b9148db6902c892494cf4`) and
+`d4a-mesh12-map3-current-diagnostic-20260927` (19-entry manifest hash
+`54aa2565bc768bc5ab6e4f4b672326a85defd55b05727e7e1ca30217c748ba61`).
+All diagnostic/input manifests and the original third-map independent review seal were verified again; the original evidence is unchanged.
 
-## 修复版径向子空间诊断（只读）
+## Repaired radial-subspace diagnostic (read-only)
 
-用未改的Ganlib只读工具，直接投影本轮真实在线REAL64径向通量，未使用旧maps
-6–8的物理数据，也未对轴向重构场做自投影。完整BᵀWB和体积—高度加权范数下，
-rank-2空间外分量为2.6329186838974539e-4，即**0.0263292%**；下/中/上三平面
-分别为0.0254528% / 0.0271471% / 0.0242275%。最大单群相对值2.22612%在
-底面组363，但该项只占全局通量平方范数的2.06673e-25，不能用它代表全局误差。
+Using the unmodified Ganlib read-only tools, the real online REAL64 radial flux of this map was projected directly, without using the physical data of the old maps
+6–8 and without self-projecting the axially reconstructed field. Under the full BᵀWB and volume–height weighted norm, the
+component outside the rank-2 space is 2.6329186838974539e-4, i.e. **0.0263292%**; for the lower/middle/upper planes
+it is 0.0254528% / 0.0271471% / 0.0242275% respectively. The largest single-group relative value, 2.22612%, is in
+bottom group 363, but that term accounts for only 2.06673e-25 of the global squared flux norm and cannot represent the global error.
 
-七项合成测试通过；1110条比值及逐平面/全局汇总独立逐位重现。原48项清单
-读前/读后/复核均通过，候选/闭合径向权威、REAL32镜像及Gram核验通过。
-一次Python汇总因内置sum的运算顺序不同而拒绝；改为显式顺序加法后只复核
-保存输出，未重复提取、求解或加容差。证据：
-`validation/artifacts/d4a-mesh12-map3-offspace-diagnostic-20260927`。
-这不是k或反应率误差上界，不证明rank-2足够，也不与5e-7外迭代门槛混比。
+Seven synthetic tests passed; the 1110 ratios and the per-plane/global summaries were independently reproduced bitwise. The original 48-entry manifest
+passed before reading/after reading/at review, and the candidate/closed radial authority, REAL32 mirror and Gram checks passed.
+One Python summary was rejected because the built-in sum uses a different order of operations; after switching to explicit ordered addition only the
+saved output was re-checked, without repeating extraction or solve or adding a tolerance. Evidence:
+`validation/artifacts/d4a-mesh12-map3-offspace-diagnostic-20260927`.
+This is not an upper bound on k or reaction-rate error, does not prove rank 2 is sufficient, and is not to be compared with the 5e-7 outer-iteration gate.
 
-## 下一步与边界
+## Next step and limits
 
-最小下一步是同设置第四轮纯 Picard，以本 CLOSED/3 为父态；建议仍为单次
-32400/600/120 秒、不重试、不自动第五轮。用户随后明确回复“批准”，第四轮
-于2026-09-27 01:08:47北京时间启动，截止10:20:47；启动交接见当前状态文档。
-不先加松弛、经验系数、加速器或新闭包。
+The minimal next step is a fourth pure Picard map with the same settings, using this CLOSED/3 as the parent state; the recommendation is still a single
+32400/600/120-second run, no retry, no automatic fifth map. The user then explicitly replied "approved", and the fourth map
+started at 2026-09-27 01:08:47 Beijing time with a deadline of 10:20:47; for the launch handoff see the current status document.
+No relaxation, empirical coefficients, accelerator or new closure is added first.
 
-本轮没有重编译、重跑 CE 或放宽阈值。数值缺陷下降不代表物理精度通过；
-现有 CE 对照、负角通量/端面符号警告、网格/角阶/POD 误差和冷暖重复性仍待解决。
-这不是完整验证版本，更不是 IRENA 全堆验证。
+This map involved no recompilation, CE rerun or threshold relaxation. A decrease in numerical defects does not mean physical accuracy passes;
+the existing CE comparison, the negative angular-flux/end-face sign warning, mesh/angular-order/POD error and cold/warm reproducibility remain to be resolved.
+This is not a complete validated version, and still less an IRENA full-core validation.

@@ -1,18 +1,18 @@
-SPOT 真实轨迹全维度组件控制结果 — 2026-10-14
+SPOT real-track full-dimension component control result - 2026-10-14
 
-真实 track 0 的原顺序 16 个角向动作（4 polar × 2 sign × 2 orientation）完成控制。维度为 H150、NZ48、370 群、9 矩、offset32。材料总截面来自当前完整 A 观测，角向输入来自原 A1；九系数源是独立带符号测试输入，不是假造已观测混合矩。
+Control of the 16 angular actions of real track 0 in original order (4 polar x 2 sign x 2 orientation) is complete. Dimensions are H150, NZ48, 370 groups, 9 moments, offset32. Material total cross sections come from the current full A observation, angular inputs from the original A1; the nine-coefficient source is an independent signed test input, not a fabricated observed mixed moment.
 
-实际 Root 运行返回 0：6f2314/session71538 → f64aeb。耗时 216.56363775 秒。新原生 ABI 与保留的原逐群传输/白边界 ABI 比较，共 47,360 条比较、543,260,640 个值；逐位差异 0，最大绝对与相对差异均 0。全部九矩投影与加权 T/L/D 也在比较范围内。
+Actual Root run returned 0: 6f2314/session71538 -> f64aeb. Elapsed 216.56363775 s. The new native ABI was compared with the retained original per-group transport/white-boundary ABI: 47,360 comparisons, 543,260,640 values; 0 bitwise differences, maximum absolute and relative differences both 0. All nine-moment projections and the weighted T/L/D are also within the compared scope.
 
-子进程 SELF 峰值 475,938,816 字节，低于原 512 MiB；原 600 秒阶段上限、1800 秒整段上限、单线程/单子进程及累计 2 GiB 保持。没有创建完整白边界缓存。
+Child process SELF peak 475,938,816 bytes, below the original 512 MiB; the original 600 s per-stage limit, 1800 s overall limit, single thread/single child process and cumulative 2 GiB are kept. No full white-boundary cache was created.
 
-独立后验 bb87a3 返回 0，核验全部 6 个新文件、74 个固定输入，以及 16×370 的全部比较记录和摘要。原 v5 因严格 Python bool 检查误拒 NumPy 布尔量而失败的返回、报告、日志和后验完整保留。新 v6 仅接受真 Python bool/np.bool_；假值及整数、浮点、列表和数组仍拒绝，计算字节未改变。
+Independent post-verification bb87a3 returned 0, verifying all 6 new files, 74 fixed inputs, and all 16x370 comparison records and summaries. The returns, reports, logs and post-verification of the original v5, which failed because a strict Python bool check wrongly rejected NumPy booleans, are fully preserved. The new v6 accepts only true Python bool/np.bool_; false values and integers, floats, lists and arrays are still rejected, and the computed bytes are unchanged.
 
-本项仅控制一个真实轨迹。没有执行全 11,364 条轨迹/181,824 动作，没有声明原生角向规则与 SN32 等价、独立耦合参考、物理精度、AAA 或 ABA 通过。
+This item controls only one real track. The full 11,364 tracks/181,824 actions were not executed; no claim is made that the native angular rule is equivalent to SN32, or that the independent coupled reference, physical accuracy, AAA or ABA pass.
 
-实际结果：
+Actual result:
 ${SPOT_ROOT}/validation/artifacts/axial-material-one-actual-track-H150-NZ48-full370-component-20261014-v2/Root_actual_one_actual_track_component_summary.json
 SHA256 e2dbded484da358fe2c7b3495bcba81e692a14df04f03a685a8293db8a98e4b9
-独立后验：
+Independent post-verification:
 ${SPOT_ROOT}/validation/axial_material/root64_epoch_recovery_20261011/one_actual_track_H150_NZ48_full370_component_source_v1_20261014/v6/actual_postverify_20261014/REVIEW.json
 SHA256 38e115f7d572153df9af4adb2e654a645a388909befffe556cc6c12a6422f2c6

@@ -1,29 +1,29 @@
-# D4 三单元冷/热启动：已有证据复核
+# D4 three-cell cold/warm start: review of existing evidence
 
-本次仅解析已保存日志、比较文件字节及阅读源码；未编译、未运行求解、未修改运行包。结论不替代当前 12 单元耦合计算的验收。
+This review only parsed saved logs, compared file bytes and read source code; nothing was compiled, no solve was run, and no run package was modified. The conclusion does not replace acceptance of the current 12-cell coupled calculation.
 
-## 证据与输入一致性
+## Evidence and input consistency
 
-路径均相对 `${SPOT_ROOT}`：
+All paths are relative to `${SPOT_ROOT}`:
 
-- 热启动：`validation/artifacts/d4a-scattering-picard-map1-20260924/axial.log`、`axial.x2m`；初态为同目录 `parent_axial_closed.xsm`，输出为 `candidate_axial.xsm`。
-- 冷启动：`validation/artifacts/d4a-scattering-axial-mesh-run-20260925/case3/solve.log`、`probe.x2m`、`mesh_check.log`、`axial.xsm`。
-- 重新逐字节比较：热目录 `initial_axial_track.xsm` / `initial_axial_macrolib.xsm` / `candidate_radial.xsm` 分别与冷目录 `track.xsm` / `macro.xsm` / `radial.xsm` 完全一致。
-- 热 `candidate_system.xsm` 与冷 `system.xsm` 均为 3054272 字节，仅 16 字节不同，位于零基偏移 779–808 的三个 LINK 名称内；不是数值系数差异。不能据此声称全部解析器继承状态都已独立读出。
+- Warm start: `validation/artifacts/d4a-scattering-picard-map1-20260924/axial.log`, `axial.x2m`; the initial state is `parent_axial_closed.xsm` in the same directory, and the output is `candidate_axial.xsm`.
+- Cold start: `validation/artifacts/d4a-scattering-axial-mesh-run-20260925/case3/solve.log`, `probe.x2m`, `mesh_check.log`, `axial.xsm`.
+- Re-compared byte by byte: the warm-directory `initial_axial_track.xsm` / `initial_axial_macrolib.xsm` / `candidate_radial.xsm` are identical to the cold-directory `track.xsm` / `macro.xsm` / `radial.xsm` respectively.
+- The warm `candidate_system.xsm` and the cold `system.xsm` are both 3054272 bytes and differ in only 16 bytes, located inside three LINK names at zero-based offsets 779–808; these are not numerical coefficient differences. This does not justify claiming that all parser-inherited state has been read out independently.
 
-热终态 `k64=1.2719027660185727`，冷终态 `k64=1.2719105545187395`；绝对逆 k 差为 `4.814413082976365e-6`，即 `0.4814413083 pcm`。两者均通过原三项 `2e-6` 内层求解门槛，但此差为外层 Rrho 门槛 `5e-7` 的约 9.63 倍；它不是网格误差或已测定的精度下限。
+Warm final state `k64=1.2719027660185727`, cold final state `k64=1.2719105545187395`; the absolute inverse-k difference is `4.814413082976365e-6`, i.e. `0.4814413083 pcm`. Both pass the original three inner-solve gates of `2e-6`, but this difference is about 9.63 times the outer Rrho gate of `5e-7`; it is not a mesh error or a measured accuracy floor.
 
-## 冷启动逐轮记录
+## Cold-start per-iteration record
 
-下表直接取冷日志 `OUT(...)` 及其前一条末次 `IN(...)`。前 12 轮受原日志打印精度限制；第 13 轮使用终端完整记录。每轮末次 `IGDEB=371`。EUNK 在 EEXT 通过后才评估，空项不是零。
+The table is taken directly from the cold log `OUT(...)` and the last `IN(...)` preceding it. The first 12 iterations are limited by the original log print precision; iteration 13 uses the full terminal record. Each iteration ends with `IGDEB=371`. EUNK is evaluated only after EEXT passes; an empty entry is not zero.
 
-| 外迭代 | 内迭代数 | EEXT | EUNK | 末次 EINR |
+| Outer iteration | Inner iterations | EEXT | EUNK | Last EINR |
 | ---: | ---: | ---: | ---: | ---: |
-| 1 | 155 | 5.44e6 | 未评估 | 1.91e-6 |
-| 2 | 116 | 5.99e-2 | 未评估 | 1.96e-6 |
-| 3 | 110 | 1.15e-2 | 未评估 | 1.73e-6 |
-| 4 | 100 | 2.13e-3 | 未评估 | 1.53e-6 |
-| 5 | 65 | 9.39e-6 | 未评估 | 1.85e-6 |
+| 1 | 155 | 5.44e6 | not evaluated | 1.91e-6 |
+| 2 | 116 | 5.99e-2 | not evaluated | 1.96e-6 |
+| 3 | 110 | 1.15e-2 | not evaluated | 1.73e-6 |
+| 4 | 100 | 2.13e-3 | not evaluated | 1.53e-6 |
+| 5 | 65 | 9.39e-6 | not evaluated | 1.85e-6 |
 | 6 | 29 | 3.01e-7 | 1.65e-4 | 1.88e-6 |
 | 7 | 33 | 4.72e-7 | 7.08e-5 | 1.87e-6 |
 | 8 | 15 | 2.01e-7 | 2.99e-5 | 1.68e-6 |
@@ -33,24 +33,24 @@
 | 12 | 2 | 2.65e-8 | 4.93e-6 | 1.81e-6 |
 | 13 | 1 | 1.06019038e-8 | 1.90528769e-6 | 1.90528769e-6 |
 
-第 6 轮 k 门已过，继续迭代是通量形状缺陷未过。EUNK 非单调，不能从最后一步推断总误差。热日志为 `EDIT -3`，仅在第 111–112 行给出终端：6 轮、`EEXT=2.92894077e-7`、`EUNK=EINR=1.63279224e-6`；中间轨迹无法重建。冷终端完整记录在第 363754–363755 行。
+The k gate is passed at iteration 6; iteration continues because the flux-shape defect has not passed. EUNK is non-monotonic, so total error cannot be inferred from the last step. The warm log is `EDIT -3` and gives only the terminal state at lines 111–112: 6 iterations, `EEXT=2.92894077e-7`, `EUNK=EINR=1.63279224e-6`; the intermediate trajectory cannot be reconstructed. The full cold terminal record is at lines 363754–363755.
 
-## 停止语义与精度边界
+## Stopping semantics and accuracy limits
 
-- `src/FLU2DR64.f:1303–1345`：EEXT 比较原始输出 k 与实际输入 k（包含此前变分更新）；EUNK 是原始输入/输出的标量通量相对缺陷。终止要求三项严格通过、内解成功且 `IT>=2`，发生在本轮加速之前。**`IT>=2` 不等于连续两轮 AND 通过。**
-- `src/FLU2DR64.f:1090–1128`：EINR 同样检查各群标量通量，不是所有角矩/全部未知量的方程残差。未发现冷、热路径采用不同归一化公式或不同停止门槛。
-- `src/FLU2DR64.f:364–373`：重启从 REAL32 `FLUX` 读入并提升为 REAL64，而非从 `FLUX64` 初始化。
-- **补充旧审计遗漏**：`src/FLU2DR64.f:1207–1215` 每次 TYPE-K 外迭代均将当前通量转成 `FLX32`，交给 `FLUKEF` 更新 k；`src/FLUKEF.f:69–72,101` 的输入通量及部分乘积是 REAL32，之后才进入 REAL64 累积。因此应称“通量迭代及终止范数为 REAL64，k 更新仍有 REAL32 边界”，不能称整个 k 迭代链全程 REAL64。
+- `src/FLU2DR64.f:1303–1345`: EEXT compares the raw output k with the actual input k (including any previous variational update); EUNK is the relative scalar-flux defect between raw input/output. Termination requires all three to pass strictly, a successful inner solve and `IT>=2`, and happens before this iteration's acceleration. **`IT>=2` does not mean an AND pass on two consecutive iterations.**
+- `src/FLU2DR64.f:1090–1128`: EINR likewise checks the per-group scalar flux, not the equation residual of all angular moments/all unknowns. No different normalization formula or stopping gate was found between the cold and warm paths.
+- `src/FLU2DR64.f:364–373`: a restart reads from the REAL32 `FLUX` and promotes it to REAL64, rather than initializing from `FLUX64`.
+- **Addition missed by the earlier audit**: `src/FLU2DR64.f:1207–1215` converts the current flux to `FLX32` in every TYPE-K outer iteration and passes it to `FLUKEF` to update k; in `src/FLUKEF.f:69–72,101` the input flux and some products are REAL32 before entering REAL64 accumulation. It should therefore be stated as "the flux iteration and termination norms are REAL64, while the k update still has a REAL32 boundary"; it cannot be claimed that the whole k-iteration chain is REAL64 throughout.
 
-上述两份源码与 `/private/tmp/spot-cf469c8-clean.xZIfZa/src/` 对应文件逐字节一致。SHA-256：
+The two source files above are byte-identical to the corresponding files in `/private/tmp/spot-cf469c8-clean.xZIfZa/src/`. SHA-256:
 
-- FLU2DR64.f：`df3cfcb6c320f62afe91b6c63563173e4b510d1b142afb9baa2594d80d18db67`
-- FLUKEF.f：`5579931ae9b006019a2f4215af93e446c74193616077d85921032e7a76c49a42`
+- FLU2DR64.f: `df3cfcb6c320f62afe91b6c63563173e4b510d1b142afb9baa2594d80d18db67`
+- FLUKEF.f: `5579931ae9b006019a2f4215af93e446c74193616077d85921032e7a76c49a42`
 
-这些证据不能分离重启量化、迭代中量化和有限停止误差，更不能证明 REAL32 是差异的唯一原因。此处不据此修改当前物理运行时、门槛、闭包或秩。
+This evidence cannot separate restart quantization, in-iteration quantization and finite stopping error, and still less prove that REAL32 is the sole cause of the difference. The current physical runtime, gates, closure or rank are not modified on this basis.
 
-## 最小后续实验（未授权、未执行）
+## Minimal follow-up experiment (not authorized, not executed)
 
-当前运行结束并取得独立预算后，可只做一次固定算子再解：从原热启动 map1 的最终轴向态重启，复用相同二进制及原 SYSTEM/TRACK/MACRO，保持三项 `2e-6`、`ACCE 3 3`、EXTE/MAXINR 不变；仅提高到 `EDIT 1` 保存逐轮日志。不做径向响应、不重新 ASM、不进入 Picard 外循环。
+After the current run finishes and an independent budget is obtained, a single fixed-operator re-solve could be done: restart from the final axial state of the original warm-start map1, reuse the same binary and the original SYSTEM/TRACK/MACRO, keep the three `2e-6` gates, `ACCE 3 3`, and EXTE/MAXINR unchanged; only raise to `EDIT 1` to save the per-iteration log. No radial response, no re-ASM, no entry into the Picard outer loop.
 
-比较再解与原热终态的 k、归一化系数、泄漏，并列出与原冷终态的差。若同一已通过终态仍明显移动，可确认单次 PASS 不足以保证重启可重复性；若稳定，也不能证明不同起点会归于同一精度内。这个单次实验检验终态稳定性，不承诺独立识别全部量化与截断误差来源。
+Compare k, normalized coefficients and leakage of the re-solve against the original warm final state, and list the differences from the original cold final state. If the same already-passed final state still moves noticeably, this confirms that a single PASS is not enough to guarantee restart reproducibility; if it is stable, that still does not prove that different starting points converge to within the same accuracy. This single experiment tests final-state stability and does not promise to independently identify all sources of quantization and truncation error.

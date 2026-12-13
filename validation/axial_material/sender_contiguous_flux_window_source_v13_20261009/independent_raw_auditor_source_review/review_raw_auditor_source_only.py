@@ -115,12 +115,12 @@ report={'schema':'AXMAT_V13_SENDER_WINDOW_RAW_AUDITOR_INDEPENDENT_SOURCE_REVIEW_
  'runtime_RSS_credit':False,'original_SPOT_math_calls_credited':0,'native_AAA_ABA_credit':False}
 with (D/'REPORT.json').open('x') as f:json.dump(report,f,indent=2);f.write('\n')
 with (D/'REPORT.txt').open('x') as f:
- f.write('V13 wrapper原始字节审计器源码独审通过，仅SOURCE_CONTRACT。\n')
- f.write('最终64262e源码完整对应053747 driver/74ec contract；18字段、所有输入bits/title/maps、8planes、完整S2/输出/EOF逐项核对。\n')
- f.write('原B1顺序及重复KEY、负零、稀疏fallback/连续LOC、2步与4步carry、4真实XABORT负例均有明确门。\n')
- f.write('计划70 raw/288241824B；all 1800×370每record47970208B。原34observer不加2710真实SPOT数学调用。\n')
- f.write('新增全树7身份前后/unique nlink1和pin hash闭窗解决验证与hash之间变化；释放标签已改成实际数据transition。\n')
- f.write('线程1/单child/0retry来自原factory/SerialExecutor源门，不在旧watch里伪造字段。\n')
- f.write('未导入审计模块，未运行controls/fixture/编译/业务，也未写项目。所有实际输出与RSS/native资格仍None/false。\n')
+ f.write('V13 wrapper raw-byte auditor source independent review passed, SOURCE_CONTRACT only.\n')
+ f.write('The final 64262e source fully corresponds to the 053747 driver/74ec contract; 18 fields, all input bits/title/maps, 8 planes, complete S2/output/EOF checked item by item.\n')
+ f.write('The original B1 order and duplicate KEY, negative zero, sparse fallback/contiguous LOC, 2-step and 4-step carry, and 4 real XABORT negative cases all have explicit gates.\n')
+ f.write('Planned 70 raw/288241824B; all 1800x370 per record 47970208B. The original 34 observers do not add to the 2710 real SPOT math calls.\n')
+ f.write('Newly added full-tree 7 identities before/after/unique nlink1 and pin hash closed window resolve changes between verification and hash; the release label has been changed to the actual data transition.\n')
+ f.write('Thread 1/single child/0 retry come from the original factory/SerialExecutor source gates; no fields are fabricated in the old watch.\n')
+ f.write('The audit module was not imported, controls/fixture/compile/business were not run, and the project was not written. All actual outputs and RSS/native qualifications are still None/false.\n')
 print(json.dumps({'status':report['status'],'report_sha256':hashlib.sha256((D/'REPORT.json').read_bytes()).hexdigest(),
  'auditor_sha256':pin['sha256'],'functions':len(inventory),'raw_count':raw_count,'raw_bytes':raw_bytes}))

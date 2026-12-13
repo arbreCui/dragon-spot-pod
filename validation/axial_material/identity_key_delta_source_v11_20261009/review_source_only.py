@@ -50,11 +50,11 @@ report=dict(status='SOURCE_ONLY_DRAFT',draft_status='UNREADY',source_inverse_sta
  limits=['Source text and integer-storage reasoning only; no Fortran syntax compile, codec execution or business run.', 'Theoretical repeated white/moment components are not actual ndiff observations; compression always falls back safely when not smaller.', 'Cache accounting peak is not retained live bytes and is not own-PID RSS. V10 actual native failure remains 514.203125MiB, zero completed maps.', 'No caps, physics parameters, ranks, SN32, cells16, groups, reference or precision thresholds changed.'],
  pins=pins,project_written=False,business_executed=False)
 (D/'REPORT.json').write_text(json.dumps(report,indent=2)+'\n')
-(D/'REPORT.txt').write_text('V11 完整身份键无损 base+差异存储源码草稿\n\n状态：SOURCE_ONLY_DRAFT / UNREADY；未编译、未控制执行、未运行科学业务。\n'+
- '母本：5e0d4afc9a4ebfb6f26b2e3c4ab98c53f501afa861c33a098e6ab55031c5e809。候选：'+proof['candidate_sha256']+'。\n'+
- '6处源码替换可完整逆向回母本；原 full key 生成、Factor64/Solve64、Lower/Factor PACK/LOAD、boundary_solve 均完整字节不变。\n'+
- '每phase首个完整键只存一次；后续同长度键仅在12*差异数<8*键长时存int32位置+原int64值，否则回退完整键。零差异合法。每次完整逻辑键仍逐字比较，原phase2 raw门及ready hit计数保持。\n'+
- '新KEY_LOAD供真实controls输出完整键；KEY_STATS只观察元数据，不能充当准入。CLEAR释放全PLAN并清零两个base owner。原512MiB cap和4096/group描述符预留不变。\n'+
- '实际差异数和RSS收益均未知。必须独立源码审核、实际编译、原45阶段全控制，以及新编码边界/损坏/完整负例控制后，才可建立新family。V10失败事实不改。\n'+
- '另有可独立实施的缓存miss提前释放4个工作数组方案，理论临时重叠减少1212672B；当前候选未包含此改动。不得把Cprime假定为可删零列。\n')
+(D/'REPORT.txt').write_text('V11 complete identity-key lossless base+delta storage source draft\n\nStatus: SOURCE_ONLY_DRAFT / UNREADY; not compiled, not control-executed, no scientific business run.\n'+
+ 'Parent: 5e0d4afc9a4ebfb6f26b2e3c4ab98c53f501afa861c33a098e6ab55031c5e809. Candidate: '+proof['candidate_sha256']+'.\n'+
+ 'The 6 source replacements can be fully inverted back to the parent; the original full key generation, Factor64/Solve64, Lower/Factor PACK/LOAD and boundary_solve are all byte-for-byte unchanged.\n'+
+ 'The first complete key of each phase is stored only once; subsequent keys of the same length store int32 positions + original int64 values only when 12*number of deltas < 8*key length, otherwise fall back to the complete key. Zero deltas are legal. Each complete logical key is still compared verbatim; the original phase2 raw gate and ready-hit counts are kept.\n'+
+ 'The new KEY_LOAD outputs complete keys for real controls; KEY_STATS only observes metadata and cannot serve as admission. CLEAR releases the whole PLAN and zeroes both base owners. The original 512MiB cap and 4096/group descriptor reservation are unchanged.\n'+
+ 'The actual number of deltas and the RSS gain are both unknown. A new family can only be established after independent source review, actual compilation, full original 45-stage controls, and new encoding boundary/corruption/complete negative controls. The V10 failure facts are unchanged.\n'+
+ 'There is also an independently implementable plan to release 4 work arrays early on cache miss, theoretically reducing temporary overlap by 1212672B; the current candidate does not include this change. Cprime must not be assumed to have deletable zero columns.\n')
 print(json.dumps(dict(status=report['status'],report_sha256=hashlib.sha256((D/'REPORT.json').read_bytes()).hexdigest(),candidate_sha256=proof['candidate_sha256'],full_inverse=True,source_only=True)))

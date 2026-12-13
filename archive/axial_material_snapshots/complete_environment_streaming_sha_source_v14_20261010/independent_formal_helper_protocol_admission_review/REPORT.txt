@@ -1,3 +1,3 @@
-正式辅助协议凭证独立只读核验通过：117个完整字节引脚、两完整命名空间、21控制与真实Root/独审退出闭环均保持；两hardlink字面独立hash，故意broken link保持。
-e1cb仅对真实stdout/stderr的path+sha投影并校验size，完整逆回c505及V13，数学/86原控制未改；三个新pin仍None，工厂仍UNREADY且未执行门。
-仅helper协议资格，无明显计时收益，RSS0.0不是实测进程峰；不授86/native/AAA/ABA。
+Formal auxiliary protocol credential independent read-only verification passed: 117 full byte pins, two full namespaces, 21 controls and the real Root/independent-review exit loop all kept; the two hardlinks hashed independently by literal, the deliberate broken link kept.
+e1cb only projects path+sha of the real stdout/stderr and checks size; full inversion back to c505 and V13; math/86 original controls unchanged; three new pins still None, factory still UNREADY with gates not executed.
+Helper protocol qualification only, no clear timing gain; RSS 0.0 is not a measured process peak; no 86/native/AAA/ABA granted.

@@ -167,11 +167,11 @@ report=dict(schema='AXMAT_V15_COMPLETE_GRAPH_MEMORY_LAST_USE_SOURCE_PLAN_V1',sta
     budgets_unchanged=True,project_written=False,fixtures_run=False,business_imported_or_called=False,
     runtime_RSS_or_build_or_INPUT_or_native_or_AAA_or_ABA_credit=False)
 document('REPORT.json',report)
-write('REPORT.txt',('源码定位完成；正式 V15 PREP 实际失败，未形成 graph/declaration。\n'
-    '最小调用者修改只释放已完成完整 byte/codec/predicate 检查后不再使用的返回和重复映射；全部图数据、原追踪和后续谓词仍保留。\n'
-    '独立 fresh complete wire SOURCE 草稿使用原 compact requirements 与原完整 coverage/trace 检查，流式旧语义摘要，再计算 wire 摘要，避免整图 clone 和整套 int rows。旧公开与 consumer 函数逐字不变。\n'
-    '两份仅 UNREADY SOURCE；未运行任何项目函数/fixture/数值/资源扫描。没有实际 RSS 收益、图成功或 INPUT/native/AAA/ABA 信用。\n'
-    '仍须完整纯元数据等值/异常/所有权控制与实际 storedbytes 验证；原 64MiB 门保留。当前新图尚不存在，不将内存方案等同解决 JSON cap。\n').encode())
+write('REPORT.txt',('Source location completed; the formal V15 PREP actually failed; no graph/declaration was formed.\n'
+    'The minimal caller change only releases returns and duplicate mappings that are no longer used after the complete byte/codec/predicate checks have finished; all graph data, the original trace and subsequent predicates are still kept.\n'
+    'The independent fresh complete wire SOURCE draft uses the original compact requirements and the original complete coverage/trace checks, streams the old semantic digest, then computes the wire digest, avoiding a whole-graph clone and the full set of int rows. The old public and consumer functions are verbatim unchanged.\n'
+    'Two UNREADY-only SOURCE files; no project function/fixture/numeric/resource scan was run. No actual RSS gain, graph success or INPUT/native/AAA/ABA credit.\n'
+    'Complete pure-metadata equivalence/exception/ownership controls and actual storedbytes verification are still required; the original 64MiB gate is kept. The new graph does not exist yet; the memory plan is not equated with solving the JSON cap.\n').encode())
 products=['caller_last_use.UNREADY.py','caller_last_use_function.py.txt','fresh_complete_wire_helper.UNREADY.py',
           'fresh_complete_wire_function.py.txt','source_inverse_proof.json','REPORT.json','REPORT.txt']
 print(json.dumps(dict(status='SOURCE_ONLY_UNREADY',files=[pin(OUT/name) for name in products]),separators=(',',':')))

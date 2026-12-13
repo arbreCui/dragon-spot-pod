@@ -462,7 +462,7 @@ class CompactResultTests(NoExecution):
     def test_lossless_all_fields_int64_floats_strings_and_default_loader_unchanged(self):
         report={'status':'STOPPED_NO_RETRY','actual_stages':[{'status':'failed'}],
                 'ns':1792701024763817208,'negative':-0.0,'nested':{'false':False,'null':None},
-                'text':'[quoted] " \\ newline\n中文','array':[1,1e-40,-1e40]}
+                'text':'[quoted] " \\ newline\n\u4e2d\u6587','array':[1,1e-40,-1e40]}
         original=driver.pf.read_json;calls=[]
         p=driver.write_result_compact(report,checkpoint=lambda:calls.append(True))
         raw=self.result.read_bytes();expected=(json.dumps(report,sort_keys=True,separators=(',',':'),allow_nan=False)+'\n').encode()
@@ -980,7 +980,7 @@ class CompactPlanTests(NoExecution):
         self.stack.enter_context(mock.patch.object(driver,'PLAN_PATH',self.path))
         self.stack.enter_context(mock.patch.object(fd,'BUNDLE',self.root))
         self.plan={'plan_persistence_policy':copy.deepcopy(driver.PLAN_PERSISTENCE_POLICY),
-                   'ns':1792701024763817208,'nested':{'nullable':None,'flag':False},'text':'中文\n"quoted"'}
+                   'ns':1792701024763817208,'nested':{'nullable':None,'flag':False},'text':'\u4e2d\u6587\n"quoted"'}
 
     def test_complete_compact_plan_roundtrip_exact_bytes_and_shared_policy(self):
         original=driver.pf.write_new_json

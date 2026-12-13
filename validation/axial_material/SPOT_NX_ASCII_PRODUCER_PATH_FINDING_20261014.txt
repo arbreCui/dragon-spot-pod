@@ -1,11 +1,11 @@
-SPOT NX 差异实际生产链定位 — 2026-10-14
+SPOT locating the actual production chain behind the NX differences - 2026-10-14
 
-当前发现的 1,282 个 NX 原始字差异来自二进制 GENDF 直接回放。实际 DRAGR 输入链包含 ASCII 导出再转换：GROUPR 最后通过 moder -27 30 导出 ASCII，DRAGR 则以 moder 24 -25 读取对应 tape24，再读 -25。各核素 tape24 的输入哈希与 GROUPR 输出收据一致。
+The 1,282 NX raw-word differences currently found come from direct replay of the binary GENDF. The actual DRAGR input chain includes an ASCII export and re-conversion: GROUPR finally exports ASCII via moder -27 30, while DRAGR reads the corresponding tape24 via moder 24 -25 and then reads -25. The input hash of each nuclide's tape24 matches the GROUPR output receipt.
 
-历史 11 份 tape24 中间文件已不存在，当前不能声称重读这些历史 ASCII 文件或给它们重发实际文件身份。保存的二进制 GENDF 与生产收据提供来源线索。
+The 11 historical tape24 intermediate files no longer exist, so it cannot currently be claimed that these historical ASCII files were re-read or that actual file identities were re-issued for them. The saved binary GENDF and production receipts provide source leads.
 
-已核对当前与实际生产候选的 endf.f90、locale.f90、dragr.f90 整字节一致。a11 将数据格式化为 11 列，再由 E11.0 读回 double（kr=selected_real_kind(12,300)）；DRAGR 之后转换到原 binary32。该中转是直接回放缺失的一步，尚需实际原函数控制验证，不以 Python 近似格式或误差阈值代替。
+The current endf.f90, locale.f90 and dragr.f90 were checked to be byte-identical to the actual production candidates. a11 formats the data into 11 columns, which are then read back into double with E11.0 (kr=selected_real_kind(12,300)); DRAGR afterwards converts to the original binary32. This intermediate step is what the direct replay is missing; it still needs verification by an actual original-function control, and is not to be replaced by a Python approximate format or an error threshold.
 
-下一实验：复制原 a11 完整语句到私有控制程序，按原读回和转换顺序处理全部 79 个温度保存字值，与原 SCI NX 逐字比较。范围为原格式转换控制；它不能单独声称历史整个 ASCII 文件重建、完整 packed SCAT 回放或完整反应资格通过。
+Next experiment: copy the complete original a11 statement into a private control program, process all saved word values for the 79 temperatures in the original read-back and conversion order, and compare word for word with the original SCI NX. The scope is an original format-conversion control; on its own it cannot claim reconstruction of the entire historical ASCII files, a full packed SCAT replay or full reaction qualification.
 
-已保存差异结果保持未通过，所有原输入、失败报告和日志保留。整体目标 active，AAA 精度和 ABA 尚未完成。
+The saved difference result remains not passed; all original inputs, failure reports and logs are preserved. Overall goal active; AAA accuracy and ABA are not yet complete.

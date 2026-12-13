@@ -1,17 +1,17 @@
-V12 完整运行输入独立只读审查：PASS
+V12 full run input independent read-only review: PASS
 
-实际唯一 host 3900c7/session49432 → bbe76b，int0 CLOSED；postrecorder 8ea1c6 真0。持久化载荷9件，加独立Root回执共10件，26,415,645载荷字节；完整25,695,231B API 返回与正式返回逐字节相同，host全stdout JSON与result完全一致，stderr0。
+Actual single host 3900c7/session49432 → bbe76b, int0 CLOSED; postrecorder 8ea1c6 real 0. 9 persisted payloads, plus the independent Root receipt 10 in total, 26,415,645 payload bytes; the full 25,695,231B API return is byte-identical to the formal return, the host full stdout JSON fully matches result, stderr0.
 
-全36804 descriptor准确来源合并；36776 canonical完整7字段身份前后稳定；237767条完整五列 requirements、重复数与原排序、owners、86 namespace、186 aliases、449 absence、完整62332 trace records和181554 attempts保持。storage→wire→原semantic SHA均准确，原64MiB界未提高。
+All 36804 descriptors merged with exact provenance; 36776 canonical full 7-field identities stable before and after; 237767 full five-column requirements, duplicate counts and original ordering, owners, 86 namespace, 186 aliases, 449 absence, full 62332 trace records and 181554 attempts kept. storage→wire→original semantic SHA all exact; the original 64MiB bound not raised.
 
-图声明260资源根完整保留，当前动态根由实际目录重新推导，不固定旧filecount；原96GiB/free8GiB及2GiB保留量均核实。所有新额外descriptor端点完整SHA，本reader没有第二次读取35GB或调用业务phase；历史主输入全fresh字节证明来自唯一真实guarded API g._phase，独立metadata读前后稳定。
+The 260 resource roots declared by the graph fully kept; current dynamic roots re-derived from the actual directories, not fixed to the old filecount; the original 96GiB/free8GiB and 2GiB reserve all verified. All new extra descriptor endpoints full SHA; this reader did not read the 35GB a second time or call a business phase; the historical main input full fresh byte proof comes from the single real guarded API g._phase, and independent metadata was stable before and after reading.
 
-互补源码/body审完成65字段全部550009节点、5634 binary64位，真实七INPUT、V11 trim完整75字段、30计数、68阶段和SOURCE11/5af/e8来源。3次图reader假设错误及5项body reader错误全部透明保留，均只修TMP审查代码，业务未重跑。
+Complementary source/body review covered all 550009 nodes of the 65 fields, 5634 binary64 bits, the real seven INPUT, V11 trim full 75 fields, 30 counts, 68 stages and SOURCE11/5af/e8 provenance. 3 graph-reader assumption errors and 5 body-reader errors all transparently kept, each fixed only in TMP review code; business not re-run.
 
-本审实际 e58493/session18566 → 2e4f41 int0 CLOSED；小联合798012 int0 CLOSED。只授予完整runtime INPUT审查通过；C/B/F未改，cold/native/AAA/ABA均false。
+This review actual e58493/session18566 → 2e4f41 int0 CLOSED; small joint 798012 int0 CLOSED. Only grants a full runtime INPUT review pass; C/B/F unchanged, cold/native/AAA/ABA all false.
 
-主报告：REPORT.json
-全域联合：combined_scope_binding.json
-真实图审回执：actual_readonly_tool_terminal_return.json
-真实联合回执：actual_joint_tool_terminal_return.json
-完整小证据清单：evidence_file_manifest.json
+Main report: REPORT.json
+Full-domain joint: combined_scope_binding.json
+Real graph-review receipt: actual_readonly_tool_terminal_return.json
+Real joint receipt: actual_joint_tool_terminal_return.json
+Full small-evidence manifest: evidence_file_manifest.json

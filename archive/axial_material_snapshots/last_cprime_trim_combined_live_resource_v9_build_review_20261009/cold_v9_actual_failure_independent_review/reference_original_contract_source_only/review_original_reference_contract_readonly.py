@@ -226,14 +226,14 @@ for path, item in PINS.items():
 with (D/'REPORT.json').open('x') as f:
     json.dump(report, f, ensure_ascii=False, indent=2, allow_nan=False); f.write('\n')
 with (D/'REPORT.txt').open('x') as f:
-    f.write('原完整独立参考契约只读审查：PASS（仅源码与小元数据，不是精度准入）。\n\n'
-        '2000活跃批次的原producer、完整CE样本和分析入口均存在。固定100 inactive、2000 active、10000粒子/代、10代/批；statepoint.0101.h5至statepoint.2100.h5全部2000文件当前存在。这里只核文件身份与原manifest，没有读取H5数值或重验其全文SHA。\n'
-        '保留recipe56eb：重新读取整个原样本及全部历史，不追加transport、不选子样本、不换阈值；48细格全部先验通过，再按固定4格归并到12观察格/96区域格，保留13平面，仅一次全局nu-fission归一化。\n'
-        '原nu-fission阈值3%，scalar flux阈值1%；两个固定block长度都需保守upper95不超原阈值，同时完整八门一致PASS。跨线仍INCONCLUSIVE，不能用点估计或7/8代替。旧assessment恰nu_fission FAIL，其余7门PASS，必须原样保留。\n'
-        '原CE生成入口：prepare_qualified_AAA_ce_white_trace_precision_specpin.py；有界执行runtime/ce_execution.py EXECUTION --sha256 17c4…，实际native命令openmc -s 1，原transport cap64800秒。已有完整样本，此recipe不授权重跑transport。\n'
-        '原monitored reference factory固定旧rank1目录，不能直接拿来绑定V9；原六阶段export/physical/project/statistics/currents/collect与120秒总cap、首export60秒、512MiB/256MiB归档/96GiB历史/free8/单线程单子进程零重试均须保留。\n'
-        '下一步缺项：真实新V9 AAA完成及全后验、当前final_directory/三份导出输入、针对V9源码审过的完整reference绑定、新物理等价/投影/三独立报告及全部八门collect。全部未来SHA仍None。完整CLI/绝对路径/源码行号/当前小pin见REPORT.json。\n'
-        '当前case_spec仍250诊断批次；与独立2000批recipe是两个原边界，不修改250、不据此取得精度信用。新native0或VALID_MET也不等于独立accuracy PASS。\n'
-        '未import业务、未启动任何参考/native/API、未写项目、未改数值/预算/门。\n')
+    f.write('Original full independent reference contract read-only review: PASS (source and small metadata only, not accuracy admission).\n\n'
+        'The original producer of the 2000 active batches, the full CE sample and the analysis entry all exist. Fixed 100 inactive, 2000 active, 10000 particles/generation, 10 generations/batch; all 2000 files statepoint.0101.h5 to statepoint.2100.h5 currently exist. Only file identities and the original manifest are checked here; H5 values were not read and their full SHA was not re-verified.\n'
+        'Keep recipe56eb: re-read the entire original sample and all history, no added transport, no sub-sample selection, no threshold change; all 48 fine cells must first pass, then be merged by a fixed 4 cells into 12 observation cells/96 region cells, keeping 13 planes, with a single global nu-fission normalization.\n'
+        'Original nu-fission threshold 3%, scalar flux threshold 1%; both fixed block lengths require the conservative upper95 not to exceed the original threshold, and the full eight gates must all PASS consistently. Straddling stays INCONCLUSIVE; point estimates or 7/8 cannot substitute. The old assessment was exactly nu_fission FAIL with the other 7 gates PASS, and must be kept as is.\n'
+        'Original CE generation entry: prepare_qualified_AAA_ce_white_trace_precision_specpin.py; bounded execution runtime/ce_execution.py EXECUTION --sha256 17c4…, actual native command openmc -s 1, original transport cap 64800 s. The full sample already exists; this recipe does not authorize re-running transport.\n'
+        'The original monitored reference factory hard-codes the old rank1 directory and cannot be used directly to bind V9; the original six stages export/physical/project/statistics/currents/collect with the 120 s total cap, first export 60 s, 512MiB/256MiB archive/96GiB history/free8/single thread single child zero retries must all be kept.\n'
+        'Missing for the next step: the real new V9 AAA completion and full post-check, the current final_directory/three exported inputs, a full reference binding source-reviewed against V9, new physical equivalence/projection/three independent reports, and collect of all eight gates. All future SHAs still None. Full CLI/absolute paths/source line numbers/current small pins are in REPORT.json.\n'
+        'The current case_spec still has 250 diagnostic batches; it and the independent 2000-batch recipe are two original boundaries; 250 is not modified and no accuracy credit is derived from it. A new native 0 or VALID_MET is also not an independent accuracy PASS.\n'
+        'No business import, no reference/native/API started, no project writes, no changes to values/budgets/gates.\n')
 print(json.dumps(dict(status='PASS', scope=report['scope'], fresh_small_file_pins=len(PINS), statepoint_metadata_count=2000,
     V9_reference_ready_for_execution=False, report_sha256=hashlib.sha256((D/'REPORT.json').read_bytes()).hexdigest()), sort_keys=True))

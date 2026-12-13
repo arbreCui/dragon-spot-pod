@@ -1,5 +1,5 @@
-V11组合TMP草稿仅填入6项真实新组件凭据，仍UNREADY。
-声明/封存/Root实际退出0收据按指定完整SHA鲜核；object、runtime、source_admission从真正V11路径全文读取，分别与封存和声明一致。
-六行修改完整逆回45e；此前17区域继续逆回711身份草稿，合计23区域。
-65顶层/70全部函数、whole INPUT、物理、预算、真实类/MRO完全不变。
-正式组件admit完成状态仍None；新combined/INPUT/cold成功全None，不能执行本草稿。
+V11 combined TMP draft only fills in the 6 real new component credentials; still UNREADY.
+Declaration/seal/Root actual exit-0 receipts freshly checked against the specified full SHA; object, runtime and source_admission read in full from the real V11 paths, each consistent with the seal and the declaration.
+The six-line change fully inverts back to 45e; the earlier 17 regions continue to invert back to the 711 identity draft, 23 regions in total.
+65 top-level/70 total functions, whole INPUT, physics, budget, real class/MRO completely unchanged.
+The formal component admit completion status is still None; new combined/INPUT/cold success all None; this draft must not be executed.

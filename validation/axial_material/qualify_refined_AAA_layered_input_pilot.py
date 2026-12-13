@@ -214,14 +214,14 @@ def audit():
         AAA_accuracy_qualified=False,ABA_admitted=False))
     checks_result=read(OUT/'pilot_checks.json')
     with (OUT/'REPORT.txt').open('x') as handle:
-        handle.write('AAA 当前数据有限高度输入试验（2026-10-05）\n\n')
-        handle.write('全部 11,364 条原始径向轨迹的几何记录与原已核验库存逐字节一致。\n')
-        handle.write('旧截面与当前截面不一致，旧响应没有复用；新试验使用当前三个预选能群的实际总截面。\n')
-        handle.write('16 个预选原始记录，20 cm 高度、4 层，全部原生极点及正负方向；共 1536 个新物理状态。\n')
-        handle.write(f"每状态保留完整输入坐标；16/32 阶积分最大整字段变化 {max(r['order_relative'] for r in checks_result['rows']):.3e}。\n")
-        for a in rows:handle.write(f"独立矩形参考：群 {a['group']}、原始记录 {a['track']}，整字段差 {a['independent_full_field_relative']:.3e}。\n")
-        handle.write('\n完成当前数据接口与所选记录的有限高度试验，尚未完成全轨迹白返回、传播闭合或耦合精度验收。\n')
-        handle.write('AAA 原裂变率门槛仍 FAIL；ABA 未准入。下一步须另行声明全库存当前数据响应。\n')
+        handle.write('AAA current-data finite-height input trial (2026-10-05)\n\n')
+        handle.write('The geometry records of all 11,364 original radial tracks match the original verified inventory byte for byte.\n')
+        handle.write('Old cross sections differ from the current cross sections, so old responses were not reused; the new trial uses the actual total cross sections of the current three preselected energy groups.\n')
+        handle.write('16 preselected original records, 20 cm height, 4 layers, all native polar points and both directions; 1536 new physical states in total.\n')
+        handle.write(f"Complete input coordinates kept for each state; maximum whole-field change between 16th/32nd-order quadrature {max(r['order_relative'] for r in checks_result['rows']):.3e}.\n")
+        for a in rows:handle.write(f"Independent rectangular reference: group {a['group']}, original record {a['track']}, whole-field difference {a['independent_full_field_relative']:.3e}.\n")
+        handle.write('\nThe finite-height trial of the current data interface and the selected records is completed; full-track white return, propagation closure and coupled accuracy acceptance are not yet completed.\n')
+        handle.write('The original AAA fission-rate gate still FAILS; ABA not admitted. Next, the current-data response for the full inventory must be declared separately.\n')
     print('AXMAT-CURRENT-LAYERED-INDEPENDENT-AUDIT-PASSED')
 
 

@@ -1,26 +1,26 @@
-SPOT 继续执行：传输核与 NX 生产链结果 — 2026-10-14
+SPOT continuation: transport kernel and NX production-chain results - 2026-10-14
 
-本轮已完成实际运行与独立后验：
+This round completed actual runs and independent post-verification:
 
-1. 私有传输核按原选项编译成功，两组共 12 项组件测试通过，生成真实库来源凭证。运行约 8.78 秒，仍为组件范围，未代替完整 48 层/370 群/全射线的正式控制。
+1. The private transport kernel compiled successfully with the original options; two sets totalling 12 component tests passed, producing a real library provenance receipt. Ran about 8.78 seconds; still component scope, not a substitute for the formal full 48-layer/370-group/all-ray control.
 
-2. NX 直接二进制回放完成 11 核素、79 个温度，发现 9,294 个原始字中 1,282 个不同。失败报告与原始运行返回完整保留。
+2. The NX direct binary replay covered 11 nuclides and 79 temperatures, finding 1,282 differing words out of 9,294 original words. The failure report and original run returns are fully kept.
 
-3. 沿实际生产链补原 ASCII 格式转换后，原生 Fortran 控制的三个阶段通过。全部 79 个温度、9,294 个 NX 字与当前原库逐字一致，1,282 个差异全部得到解释。实际运行约 56.21 秒；独立后验对全部 29,230 个输入与输出值及比较明细复核通过。
+3. After adding the original ASCII format conversion along the actual production chain, the three stages of the native Fortran control passed. All 79 temperatures and 9,294 NX words match the current original library word for word; all 1,282 differences are explained. Actual run about 56.21 seconds; independent post-verification re-checked all 29,230 input and output values and comparison details and passed.
 
-4. 核素覆盖描述更正：实际最终材料含 34 个唯一核素引用（候选库 27 加 Mo7）和 62 个正密度材料槽。“28”是候选库准备条目数，包含未使用 C12，不是当前材料唯一核素数。原实际材料未修改。
+4. Correction to the nuclide coverage description: the actual final material contains 34 unique nuclide references (27 from the candidate library plus Mo7) and 62 positive-density material slots. "28" is the number of candidate-library preparation entries, including the unused C12, not the number of unique nuclides in the current material. The original actual material was not modified.
 
-原内存、时长、单线程及累计 2 GiB 限额全部保持。NX 后验完成后累计余量约 10,847,310 字节。完整白边界传输缓存至少需 260,858,880 字节，下一正式控制前需精确退役已完成工作的多余中间数据，保留科学原始输入、完整结果文档和日志。
+The original memory, duration, single-thread and cumulative 2 GiB limits are all kept. After the NX post-verification the cumulative headroom is about 10,847,310 bytes. The full white-boundary transport cache needs at least 260,858,880 bytes; before the next formal control, surplus intermediate data of completed work must be precisely retired, keeping scientific original inputs, full result documents and logs.
 
-整体目标仍 active。当前没有宣称历史完整 ASCII 文件重建、完整 NJOY 构建复现、packed SCAT 全反应、当前 SPH/MASK 反应多重性、中子平衡、AAA 物理精度、独立耦合参考或 ABA 已通过。部分核素的原扩展温度 GENDF 中间文件需要核查恢复来源；完整覆盖按 34 个实际核素引用执行。
+The overall goal remains active. There is currently no claim that historical full ASCII file reconstruction, full NJOY build reproduction, packed SCAT all reactions, current SPH/MASK reaction multiplicity, neutron balance, AAA physical accuracy, the independent coupled reference or ABA have passed. For some nuclides the original extended-temperature GENDF intermediate files need their recovery source verified; full coverage is executed over the 34 actual nuclide references.
 
-下一顺序：精确腾出完整正式控制空间；补齐实际 34 核素的 GENDF/生成上下文并回放 SCAT 与反应语义；运行完整传输核控制；满足原准入和精度门槛后执行 AAA 独立参考，再推进 B 完整上下文及 ABA。
+Next order: precisely free space for the full formal control; complete the GENDF/generation context of the actual 34 nuclides and replay SCAT and reaction semantics; run the full transport-kernel control; after meeting the original admission and accuracy gates run the AAA independent reference, then advance the B full context and ABA.
 
-结果索引：
+Result index:
 ${SPOT_ROOT}/validation/axial_material/SPOT_KERNEL_ORIGIN_COMPONENT_RESULT_20261014.txt
 ${SPOT_ROOT}/validation/axial_material/SPOT_NX_ALL_TEMPERATURE_RAW_COMPARISON_RESULT_20261014.txt
 ${SPOT_ROOT}/validation/axial_material/SPOT_NX_ORIGINAL_FORMATTER_CONTROL_RESULT_20261014.txt
 ${SPOT_ROOT}/validation/axial_material/SPOT_CURRENT_MATERIAL_NUCLIDE_COVERAGE_CORRECTION_20261014.txt
 
-原格式控制最终独立后验：
+Final independent post-verification of the original-format control:
 ${SPOT_ROOT}/validation/axial_material/root64_epoch_recovery_20261011/original_a11_NX_formatter_component_source_v1_20261014/actual_postverify_20261014/REVIEW.json

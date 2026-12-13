@@ -1,9 +1,9 @@
-V12 冷入口实际 INPUT 源绑定：PASS_SOURCE_ONLY，F 保持 UNREADY
+V12 cold-entry actual INPUT source binding: PASS_SOURCE_ONLY, F stays UNREADY
 
-依据 Root 正式 whole INPUT 准入 c47dfa，已将真实 durable10/1完整namespace/3目录、graph4ba5/ee2cab、原3helpers、最终C6688及完整30控制计数绑定到B。descriptor36804、alias186、payload9均来自实际完整返回，不采用旧45阶段计数。B没有 own binding_descriptor 或 selfSHA。
+Based on the Root formal whole INPUT admission c47dfa, the real durable10/1 full namespace/3 directories, graph4ba5/ee2cab, the original 3 helpers, final C6688 and the full 30 control counts are bound into B. descriptor36804, alias186, payload9 all come from the actual full return; the old 45-stage counts are not used. B has no own binding_descriptor or selfSHA.
 
-F仅16个顶层 None 赋值变为真实事实，完整逆向回194137；全部55defs、AST、四生成模板、MRO、物理输入和预算逐字未改。COMBINED1f0/396/8328、V11六个实际pins、PREPf431正确，C/B新SHA精确。DRAFT_STATUS UNREADY，FORMAL_FACTORY_SHA 与 BINDING_CONTROLS_ACTUAL 及7个futurecold字段仍 None，外部AXMAT_COLD_FACTORY_SHA256机制未动。
+In F only 16 top-level None assignments became real facts; full inversion back to 194137; all 55 defs, AST, four generated templates, MRO, physical inputs and budgets are verbatim unchanged. COMBINED1f0/396/8328, V11 six actual pins, PREPf431 correct, C/B new SHA exact. DRAFT_STATUS UNREADY; FORMAL_FACTORY_SHA and BINDING_CONTROLS_ACTUAL and 7 futurecold fields still None; the external AXMAT_COLD_FACTORY_SHA256 mechanism untouched.
 
-纯source binder 真5d4e71 EXIT0 CLOSED；完整namespace双观察与C/F facts兼容补审真16f308 EXIT0 CLOSED。未运行业务、fixture、科学或cold。新source待Root独立源审及唯一READY转换安装，本报告不授native/AAA/ABA信用。
+Pure source binder real 5d4e71 EXIT0 CLOSED; full namespace double observation and C/F facts compatibility supplementary review real 16f308 EXIT0 CLOSED. No business, fixture, science or cold run. The new source awaits Root independent source review and the single READY conversion install; this report grants no native/AAA/ABA credit.
 
-REPORT.json、source_inverse_proof.json、actual_binder_tool_terminal_return.json、namespace_and_fact_compatibility_supplement.json、actual_supplement_tool_terminal_return.json 及 evidence_file_manifest.json 为全部小证据入口。
+REPORT.json, source_inverse_proof.json, actual_binder_tool_terminal_return.json, namespace_and_fact_compatibility_supplement.json, actual_supplement_tool_terminal_return.json and evidence_file_manifest.json are all the small-evidence entry points.

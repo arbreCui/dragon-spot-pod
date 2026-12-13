@@ -1,61 +1,61 @@
-# Na23、O16、He4实际温度参照：完成结果与原计划
+# Na23, O16, He4 actual-temperature reference: completed results and original plan
 
-## 当前运行：剩余8种燃料的最小补算（2026-10-02已获批准）
+## Current run: minimal supplementary processing of the remaining 8 fuels (approved 2026-10-02)
 
-用户明确批准一次8小时总上限。北京时间10月2日01:09:59.957682启动，
-原生/初验截止08:59:59.957682，总截止09:09:59.957682；独立复核最多600秒。
-WORK为`d4a-remaining-fuel-temperature-run-20261001`，控制/复核为同名
-`-control`/`-review`目录，日期是准备日期。启动前567项身份核验通过，
-Am241复用控制已重新通过，新增温度低遍PENDF实际开始；本批尚未验收。
-失败/超时不重试、不自动进入材料或输运，详见当前交接记录和运行状态。
+The user explicitly approved one run with an 8-hour total cap. Started at 01:09:59.957682 Beijing time on October 2,
+native/initial-check deadline 08:59:59.957682, overall deadline 09:09:59.957682; independent review at most 600 s.
+WORK is `d4a-remaining-fuel-temperature-run-20261001`, control/review are the `-control`/`-review` directories
+of the same name; the date is the preparation date. 567 identity checks passed before start,
+the Am241 reused control passed again, and the low-pass PENDF for the new temperatures actually started; this batch is not yet accepted.
+Failure/timeout means no retry and no automatic entry into material or transport; see the current handoff record and run status.
 
-以下为已获批准的静态准备记录，不再是待授权状态：
+The following is the approved static preparation record, no longer awaiting authorization:
 
-已封存`d4a-remaining-fuel-temperature-prepared-20261001`，清单hash
-`fe53976ce30fcb1da9dc9618a4694ba27192b20e2d43c872aed561bd02447249`。
-仅补8种燃料的24个新温度组合：83个新阶段、5个Am241缓存阶段；16种
-已完成实际温度结果不重算。低/高双遍、全部18个有限稀释点及原检查不变。
-6项静态图测试和4项单次调度测试通过，567项入口预检通过，原生执行数为零。
+Sealed `d4a-remaining-fuel-temperature-prepared-20261001`, manifest hash
+`fe53976ce30fcb1da9dc9618a4694ba27192b20e2d43c872aed561bd02447249`.
+Only the 24 new temperature combinations of the 8 fuels are added: 83 new stages, 5 Am241 cached stages; the 16
+nuclides with completed actual-temperature results are not recomputed. Low/high double pass, all 18 finite-dilution points and the original checks are unchanged.
+6 static graph tests and 4 single-dispatch tests pass, 567 entry pre-checks pass, and the number of native executions is zero.
 
-批准范围为一次8小时总硬上限，含最多10分钟独立复核；只加工数据参照，
-失败/超时即停、不重试、不自动进入材料或输运。执行入口及详细边界见
-最新交接记录；这是独立新预算，不使用此前已结束批次的剩余时长。
+The approved scope is a single 8-hour total hard cap, including at most 10 minutes of independent review; only data references are processed,
+failure/timeout means stop, no retry, no automatic entry into material or transport. Execution entry point and detailed boundaries are in
+the latest handoff record; this is an independent new budget and does not use the remaining time of earlier finished batches.
 
-## 最新：Am241遗漏分支的原五温度对照通过（2026-10-01）
+## Latest: original five-temperature comparison of the missed Am241 branch passes (2026-10-01)
 
-独立批准的一次600秒验证已结束：北京时间21:51:25.949763至
-21:55:41.789513，含独立复核/清理255.839秒，无重试。
-仅4阶段低/高GROUPR、DRAGR，复用原PENDF，没有新温度或其他核素加工。
-状态`PASS_AM241_CONTROL_ONLY`，不是剩余8种燃料或生产库验收。
+The independently approved single 600 s validation has finished: 21:51:25.949763 to
+21:55:41.789513 Beijing time, 255.839 s including independent review/cleanup, no retry.
+Only the 4 stages of low/high GROUPR and DRAGR, reusing the original PENDF; no new temperatures or other nuclides processed.
+Status `PASS_AM241_CONTROL_ONLY`; this is not acceptance of the remaining 8 fuels or of a production library.
 
-内部mfd=8/MT51的修补使低/高五温度NZ均由1变10，非MT51内容和网格
-精确一致；两遍共600条散射存储精确重放，823条非散射记录不变，低遍
-630条有限稀释记录保留。原五温度×18有限稀释点的90张重建加权P0表
-均非负，P1保留符号。无限稀释MT51主群89也有变化，不能声称完全不变。
-低遍范围比较仍仅针对封存的原输入重建控制，历史低GENDF缺失限制不变。
+The fix to the internal mfd=8/MT51 changes NZ from 1 to 10 at all five low/high temperatures; non-MT51 content and the grid
+agree exactly; the 600 scattering storage records of the two passes are replayed exactly, the 823 non-scattering records are unchanged, and the
+630 finite-dilution records of the low pass are retained. The 90 reconstructed weighted P0 tables at the original five temperatures × 18 finite-dilution points
+are all non-negative, and P1 keeps its signs. The infinite-dilution MT51 main group 89 also changed, so it cannot be claimed that nothing else changed.
+The low-pass range comparison still applies only to the reconstruction control of the sealed original input; the limitation of the missing historical low-pass GENDF is unchanged.
 
-独立复核目录`d4a-mt51-mf6-control-run-20261001-review`，清单hash
-`a34f33befde7386cb4e4fcf4bc0c9700459b3fd7a6d16f8df2151a3a5e4fe1aa`；
-515项文件身份再次核验通过，原生产库、程序及此前16种已完成证据未改。
-下一步复用已完成数据，仅准备剩余燃料范围；新加工必须另获预算批准。
-无材料态/输运/Picard/CE或新k，SPOD的−1095.56 pcm精度差尚未通过。
-以下待批准字样保留为当时提案历史，以本节及最新交接记录为准。
+Independent review directory `d4a-mt51-mf6-control-run-20261001-review`, manifest hash
+`a34f33befde7386cb4e4fcf4bc0c9700459b3fd7a6d16f8df2151a3a5e4fe1aa`;
+515 file identities re-verified, and the original production library, programs and the evidence of the 16 earlier completed nuclides are unchanged.
+Next step: reuse the completed data and only prepare the remaining fuel scope; new processing must get separate budget approval.
+No material state/transport/Picard/CE or new k; SPOD's −1095.56 pcm accuracy gap has not yet passed.
+The "awaiting approval" wording below is kept as the proposal history of that time; this section and the latest handoff record take precedence.
 
-## 结果：独立复核通过，仅限三核素数据参照
+## Result: independent review passed, limited to the three-nuclide data reference
 
-2026-10-01北京时间02:24:52.661060加工/首次检查完成，用时461.885秒；
-02:25:05.786426独立复核完成，距02:17:10.775376启动共475.011秒，早于
-02:27:10.775376硬截止。没有重试，全部原生/监督进程已退出。
+On 2026-10-01 processing/first check completed at 02:24:52.661060 Beijing time, taking 461.885 s;
+the independent review completed at 02:25:05.786426, 475.011 s after the 02:17:10.775376 start, before
+the 02:27:10.775376 hard deadline. No retry; all native/supervisor processes have exited.
 
-- 三核素原五点及全局不变量共236条记录逐位一致：Na23 82、O16 102、He4 52。
-- 8个新增实际温度点的全370群P0均无负项；全部23个新旧节点也均通过。
-- 双解析器一致，两种独立矩阵展开对全部23节点P0/P1的6297400个元素位像一致。
-- 156项输入/程序/结果文件独立核验通过，原生产整库和Dragon保持原哈希。
-- P1有符号数据完整保留，没有截断、全局线性化、拟合系数或新容差。
+- 236 records of the original five points plus global invariants of the three nuclides are bit-identical: Na23 82, O16 102, He4 52.
+- The full 370-group P0 of the 8 new actual-temperature points has no negative entries; all 23 new and old nodes pass as well.
+- The two parsers agree, and two independent matrix unfoldings agree in bit pattern on all 6297400 P0/P1 elements of the 23 nodes.
+- 156 input/program/result files independently verified; the original production whole library and Dragon keep their original hashes.
+- Signed P1 data are fully preserved; no truncation, global linearization, fitted coefficients or new tolerances.
 
-热群G282–370对直接节点的矩阵比较（相对L1未作通量/体积/伴随加权）：
+Thermal-group G282-370 matrix comparison against the direct nodes (relative L1 without flux/volume/adjoint weighting):
 
-| 核素 | 温度K（显示值） | 原三次插值负P0数 | 直接节点负P0数 | 一次插值相对L1 | 三次插值相对L1 |
+| Nuclide | Temperature K (displayed) | Negative P0 count, original cubic interpolation | Negative P0 count, direct node | Linear interpolation relative L1 | Cubic interpolation relative L1 |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Na23 | 748.1500244 | 876 | 0 | 0.890995% | 0.107733% |
 | O16 | 923.1500244 | 1343 | 0 | 0.112033% | 0.0127433% |
@@ -66,246 +66,246 @@ Am241复用控制已重新通过，新增温度低遍PENDF实际开始；本批�
 | He4 | 1023.1500244 | 1841 | 0 | 0.370659% | 0.0513408% |
 | He4 | 1123.1500244 | 1632 | 0 | 0.271714% | 0.0389676% |
 
-一次插值虽也无负项，矩阵误差却为三次的6.97–8.79倍；结果不支持仅为
-消除负项而改全局插值。直接节点提供本批实际温度的独立数据参照，未新增
-误差接受门槛。这里的矩阵误差不能换算为k、功率或反应率误差。
+Although linear interpolation also has no negative entries, its matrix error is 6.97-8.79 times that of cubic; the results do not support changing
+the global interpolation just to remove negative entries. The direct nodes provide an independent data reference at this batch's actual temperatures, and no
+error acceptance gate is added. The matrix errors here cannot be converted into k, power or reaction-rate errors.
 
-实际各阶段墙钟秒：Na23 8.902/7.033/103.842，O16 11.247/11.311/138.744，
-He4 11.350/9.312/156.098（依次PENDF/GROUPR/DRAGR）。DRAGR明显主导，
-以后不能仅依据前两阶段CPU记录估算整批加工预算。
+Actual wall-clock seconds per stage: Na23 8.902/7.033/103.842, O16 11.247/11.311/138.744,
+He4 11.350/9.312/156.098 (PENDF/GROUPR/DRAGR in order). DRAGR clearly dominates,
+so in future the whole-batch processing budget cannot be estimated from the CPU records of the first two stages alone.
 
-冻结运行清单自身hash：
-`5dcaf988f6114a7a4508e61bd8480c4497a53e45d91bdc2341ef18c6ca246f37`。
-独立复核清单自身hash：
-`76b5f359d61bc00271d4f18168bd3e454eacc302857aa52918792cff3c5ed0ff`。
-清单按各自所在目录核验；运行目录仍保留原PENDING_INDEPENDENT_REVIEW状态，
-不覆写封存文件，最终判断来自独立目录的PASS_THREE_NUCLIDE_REFERENCE_ONLY。
+Frozen run manifest's own hash:
+`5dcaf988f6114a7a4508e61bd8480c4497a53e45d91bdc2341ef18c6ca246f37`.
+Independent review manifest's own hash:
+`76b5f359d61bc00271d4f18168bd3e454eacc302857aa52918792cff3c5ed0ff`.
+Each manifest is verified relative to its own directory; the run directory still keeps the original PENDING_INDEPENDENT_REVIEW status,
+sealed files are not overwritten, and the final judgment comes from the independent directory's PASS_THREE_NUCLIDE_REFERENCE_ONLY.
 
-没有TONE、输运、Picard、CE重算或新k。其他24种已发现负P0的核素仍待
-实际温度处理，后续应补齐数据后统一做完整材料验证，不把三核素局部参照
-冒充材料验收。新计算须另定范围和总预算，不能沿用本次已结束的600秒。
+No TONE, transport, Picard, CE recomputation or new k. The other 24 nuclides found to have negative P0 still await
+actual-temperature treatment; afterwards the data should be completed and a full material validation done together, without passing off the three-nuclide local reference
+as material acceptance. New computation needs its own scope and total budget and cannot reuse this finished 600 s.
 
-## 最新修正：燃料原本双遍，必须保留18个有限稀释点
+## Latest correction: fuels were originally double-pass, the 18 finite-dilution points must be kept
 
-下节原4小时提案已撤回，原因不是放宽物理要求，而是成本与输入范围
-漏了8种燃料的第一遍。原PyNJOY与Dragon侧已有捕获清单均为低/高两遍：
-每遍9个有限稀释点，最终18点；保存目录只留最后一遍的PENDF/GENDF/甲板。
-两遍配置仅稀释表不同，其他物理处理一致。清单hash
-`1e90549faead3c541c173d2713250db16be1dba28c0bc02be64e6b237b12367f`，
-原生产脚本hash `0aeed226da53967957fd4309a92336deee9c808f8b790baa0410e44e3cf24177`；
-只读使用这些事实，未导入执行PyNJOY、未改动Dragon任务。
+The original 4-hour proposal in the next section has been withdrawn, not to relax physics requirements, but because the cost and input scope
+missed the first pass of the 8 fuels. The original PyNJOY and the existing capture lists on the Dragon side both use low/high passes:
+9 finite-dilution points per pass, 18 points in the end; the saved directory keeps only the PENDF/GENDF/decks of the last pass.
+The two pass configurations differ only in the dilution table; the other physics processing is identical. Manifest hash
+`1e90549faead3c541c173d2713250db16be1dba28c0bc02be64e6b237b12367f`,
+original production script hash `0aeed226da53967957fd4309a92336deee9c808f8b790baa0410e44e3cf24177`;
+these facts were used read-only; PyNJOY was not imported or executed and the Dragon task was not changed.
 
-原90份单遍草案不能运行：8种燃料若只用末次GENDF独立建库，会丢失
-另一组9点。草案保留并写明`DO_NOT_RUN.json`，没有发生新原生尝试。
-正确配置是低遍建新库、高遍从低遍输出追加，两遍温度表完全相同；
-无需修改DRAGR代码，也不修改原稀释表、PURR种子、阶数或处理阈值。
-8种燃料全部五个旧温度的18点浮点位像已与两张原输入表并集逐位核对。
+The original 90 single-pass drafts cannot be run: if the 8 fuels built independent libraries from only the last GENDF, the other
+set of 9 points would be lost. The drafts are kept and marked with `DO_NOT_RUN.json`; no new native attempt took place.
+The correct configuration is: the low pass builds a new library and the high pass appends to the low-pass output, with identical temperature tables in both passes;
+no DRAGR code change is needed, and the original dilution tables, PURR seeds, orders and processing thresholds are not changed.
+The floating-point bit patterns of the 18 points at all five old temperatures of the 8 fuels have been checked bit for bit against the union of the two original input tables.
 
-修正版输入保存在`d4a-remaining-temperature-twopass-prepared-20261001`：
-15种普通单遍共45阶段，Cr52的扩温度/五点对照共5阶段，8种燃料的原双遍
-扩温度及完整五点对照共88阶段，合计138。旧高稀释PENDF复用，缺失的低
-稀释控制PENDF需原样重建，不能冒充为高稀释那份；已完成Fe/Na/O/He不重做。
+The corrected input is saved in `d4a-remaining-temperature-twopass-prepared-20261001`:
+45 stages for 15 ordinary single-pass nuclides, 5 stages for the Cr52 extended-temperature/five-point comparison, 88 stages for the original double-pass
+extended temperatures and full five-point comparison of the 8 fuels, 138 in total. The old high-dilution PENDF is reused; the missing low-
+dilution control PENDF must be rebuilt as is and cannot pass for the high-dilution one; the completed Fe/Na/O/He are not redone.
 
-14.565秒静态准备、5.413秒保存态自测通过。138份输入重放一致；C12、
-Cr52、Am241三类样本旧控制87/665/1392条精确匹配；单ULP变化、错误温度、
-丢失低稀释点负例拒绝。143项清单复核通过，清单自身hash：
-`94c5373cfce61979fe0270c1b0a0fb386907fea1c9c40a9642a92c0bb1dda656`。
-这些不是完整原生批次资格；受控驱动现已静态接好，MT51检查器的限定资格见下节。
+14.565 s of static preparation and 5.413 s of saved-state self-test pass. The 138 inputs replay consistently; the old controls of the three sample types C12,
+Cr52 and Am241 match exactly on 87/665/1392 records; negative cases with a single-ULP change, wrong temperature and
+missing low-dilution points are rejected. 143 manifest items re-verified, manifest's own hash:
+`94c5373cfce61979fe0270c1b0a0fb386907fea1c9c40a9642a92c0bb1dda656`.
+These do not qualify a full native batch; the controlled driver is now statically wired, and the limited qualification of the MT51 checker is in the next section.
 
-保存CPU合计3636.1秒只计末次保留日志，还漏8个低遍，且未含DRAGR、
-新温度及独立对照。下一批修正建议为**单次总硬上限28800秒（8小时），
-含600秒后验预留，不重试**。尚未获批、未启动，不保证在该上限内完成；
-失败或超时停止并保留证据。不自动进入材料、输运、Picard、CE或生产替换。
+The saved CPU total of 3636.1 s counts only the last retained logs, still misses 8 low passes, and excludes DRAGR,
+new temperatures and independent comparisons. The corrected suggestion for the next batch is **a single total hard cap of 28800 s (8 hours),
+including 600 s reserved for post-checks, no retry**. Not yet approved, not started, and completion within this cap is not guaranteed;
+failure or timeout stops and keeps evidence. No automatic entry into material, transport, Picard, CE or production replacement.
 
-## MT51数值检查器：Fe56保存态资格通过，不替代其余核素验收
+## MT51 numerical checker: Fe56 saved-state qualification passes, does not replace acceptance of the other nuclides
 
-`check_mt51_repair.py`从原ASCII GENDF按原DRAGR的反应累加、有限稀释
-通量比、矩阵压缩/REAL32存储独立重放，不调用原生程序。
-`qualify_mt51_repair.py`在8.120秒内完成旧/修正版Fe56两路各300条记录
-逐位核对；346条非散射记录不变。原压缩常数原样重放，不是新接受容差。
-7个负例拒绝（两种散射矩单ULP、非散射单ULP、MAT/温度错、非MT51改动、
-缺稀释点），保留有符号P1与有限稀释修正，不裁剪数据。
+`check_mt51_repair.py` independently replays, from the original ASCII GENDF, the original DRAGR reaction accumulation, finite-dilution
+flux ratios and matrix compression/REAL32 storage, without calling native programs.
+`qualify_mt51_repair.py` completed, in 8.120 s, a bit-for-bit check of 300 records each for the old/fixed Fe56 paths;
+the 346 non-scattering records are unchanged. The original compression constants are replayed as is; they are not a new acceptance tolerance.
+7 negative cases are rejected (single ULP in two scattering moments, single ULP in non-scattering, wrong MAT/temperature, non-MT51 change,
+missing dilution point); signed P1 and finite-dilution corrections are kept, and data are not clipped.
 
-GENDF非MF6/MT51内容相同。990个无限稀释变化在G27/28直接来自MT51；
-7038个有限稀释存储变化中48个在G61/62/73/86/114，压缩前数据完全相同，
-由原压缩造成；不是允许任意散射变化的白名单。
-证据目录`d4a-mt51-storage-checker-review-20261001`，清单hash：
-`d9c644cdbd1e931496ab3d60f44fe4047757dba57531a1c54e5d025f12df823b`。
+The non-MF6/MT51 GENDF content is identical. The 990 infinite-dilution changes at G27/28 come directly from MT51;
+48 of the 7038 finite-dilution storage changes are at G61/62/73/86/114, where the pre-compression data are identical,
+so they are caused by the original compression; this is not a whitelist allowing arbitrary scattering changes.
+Evidence directory `d4a-mt51-storage-checker-review-20261001`, manifest hash:
+`d9c644cdbd1e931496ab3d60f44fe4047757dba57531a1c54e5d025f12df823b`.
 
-原生产库/Dragon未改，无新材料解或k。这是Fe56数据链资格，不是其余
-9种自屏蔽核素已通过，也不证明MT51积分误差或SPOD精度通过。
-新28800秒批次仍未授权。既有驱动与检查已完成静态连接，见下节。
+The original production library/Dragon are unchanged, no new material solution or k. This qualifies the Fe56 data chain; it does not mean the other
+9 self-shielded nuclides have passed, nor does it prove the MT51 integral error or SPOD accuracy passes.
+The new 28800 s batch is still not authorized. The existing driver and checks have been statically connected; see the next section.
 
-## 受控批次准备完成，未启动
+## Controlled batch prepared, not started
 
-`remaining_temperature_batch.py`连接原138份输入及数值闸门；
-`run_remaining_temperature_batch.py`复用原有监督/超时清理，不加新调度框架。
-燃料高遍只接匹配低遍输出；旧高遍PENDF复用，低遍必须按原配置再生成。
-控制失败即停，实际温度库五点回归不通过即停；运行及独立复核都检查
-原有记录、来源和P0，保留有符号P1。新批次处理尚未发生，这不是数值全过。
+`remaining_temperature_batch.py` connects the original 138 inputs and the numerical gates;
+`run_remaining_temperature_batch.py` reuses the existing supervision/timeout cleanup without a new scheduling framework.
+The fuel high pass only takes the matching low-pass output; the old high-pass PENDF is reused, and the low pass must be regenerated with the original configuration.
+Stop on control failure, and stop if the five-point regression of the actual-temperature library fails; the run and the independent review both check
+the original records, provenance and P0, keeping signed P1. The new batch processing has not happened yet; this does not mean all numbers pass.
 
-6项短自测通过（6.194秒），包括138步原始输入/依赖检查、拒绝错依赖、
-拒绝缺授权启动、原生终止完整性、Cr52/Am241各300条保存态重放。
-4项准备清单及合并355项身份通过；运行包
-`d4a-remaining-temperature-runtime-prepared-20261001`的清单hash：
-`6a64f5d9418e1cec170a10db022593eb04f8cebbade6af804caba989246bef0a`。
-准备中一次路径笔误被静态校验拦截并修正，没有原生计算/重试。
+6 short self-tests pass (6.194 s), including the 138-step original input/dependency check, rejection of wrong dependencies,
+rejection of start without authorization, native termination integrity, and 300 saved-state replay records each for Cr52/Am241.
+The 4 preparation manifests and the merged 355 identities pass; manifest hash of the runtime package
+`d4a-remaining-temperature-runtime-prepared-20261001`:
+`6a64f5d9418e1cec170a10db022593eb04f8cebbade6af804caba989246bef0a`.
+One path typo during preparation was caught by the static check and fixed, with no native computation/retry.
 
-总预算仍为待批的28800秒：28200秒原生/初验，600秒独立重放；不保证
-上限内完成，超时保留证据并停止。没有批准记录，不启动、不后台等待。
-下一步仅待明确用户授权；不自动TONE、输运、Picard、CE或替换生产库。
+The total budget is still the 28800 s awaiting approval: 28200 s native/initial check, 600 s independent replay; completion
+within the cap is not guaranteed, and on timeout evidence is kept and the run stops. There is no approval record, so nothing is started and nothing waits in the background.
+The next step awaits only explicit user authorization; no automatic TONE, transport, Picard, CE or production-library replacement.
 
-## 历史：剩余24种末次范围普查（下面成本/单遍假设已被上节纠正）
+## History: last-pass scope survey of the remaining 24 nuclides (the cost/single-pass assumptions below were corrected in the section above)
 
-4.032秒只读核查完成：逐核素核对原处理甲板、GENDF的全部五温度
-MF1/MF3-MT51/MF6-MT51头和PURR日志，原生产XSM与Dragon身份不变。
-剩余55个实际温度组合，加120个旧控制节点。不是24种都可复制轻核素路线：
+A 4.032 s read-only check completed: per nuclide, the original processing decks, the MF1/MF3-MT51/MF6-MT51 headers of the GENDF at all five temperatures
+and the PURR logs were checked; the original production XSM and Dragon identities are unchanged.
+55 actual-temperature combinations remain, plus 120 old control nodes. Not all 24 nuclides can copy the light-nuclide route:
 
-| 对照类别 | 核素数 | 新温度组合 | 原始数据事实 |
+| Comparison category | Nuclides | New temperature combinations | Facts of the original data |
 | --- | ---: | ---: | --- |
-| 原五点严格逐位对照 | 15 | 29 | NSIGZ=1，MT51修正不改变稀释维数；无PURR |
-| 先建立同一修正版五点对照 | 9 | 26 | NSIGZ=10；五点MF3/MT51均为10列，而MF6/MT51仅1列 |
+| Strict bit-for-bit comparison at the original five points | 15 | 29 | NSIGZ=1, the MT51 fix does not change the dilution dimension; no PURR |
+| First build a five-point comparison with the same fixed version | 9 | 26 | NSIGZ=10; at the five points MF3/MT51 has 10 columns, while MF6/MT51 has only 1 |
 
-第一类：C12、Cr50/53/54、Fe54/57/58、Mn55、Ni58/60/61/62/64、Si28、Ti48。
-第二类：Cr52、Am241、U235/238、Pu238/239/240/241/242。
-Cr52的原PURR实际走“无未分辨共振、原样复制”；其余8种燃料核素实际生成
-URR概率表，必须保留原输入、固定算法和原种子，不能为逐位通过而调种子。
-候选与控制PURR源码逐字节相同。源码的随机能量网格/共振梯生成位于温度
-循环之外，不能预先把旧温度差异归咎于随机性并放宽检查；仍须实测旧点回归。
+Category 1: C12, Cr50/53/54, Fe54/57/58, Mn55, Ni58/60/61/62/64, Si28, Ti48.
+Category 2: Cr52, Am241, U235/238, Pu238/239/240/241/242.
+The original PURR for Cr52 actually takes "no unresolved resonances, copy as is"; the other 8 fuel nuclides actually generate
+URR probability tables, so the original input, fixed algorithm and original seeds must be kept; seeds must not be tuned to get a bit-for-bit pass.
+The candidate and control PURR sources are byte-identical. The source's random energy grid/resonance ladder generation lies outside the temperature
+loop, so differences at old temperatures cannot be blamed on randomness in advance to relax the check; the old-point regression must still be measured.
 
-后续按一批24种安排，不再逐核素申请小试验。两类采用不同的合法对照：
+Further work is arranged as one batch of 24 nuclides, no longer requesting small trials per nuclide. The two categories use different legitimate comparisons:
 
-1. 第一类直接复用已通过的旧五点/全局不变量精确检查。
-2. 第二类用**保存的原PENDF**，由现有修正版GROUPR/DRAGR建立五点对照，
-   不重新做这份对照的PENDF/PURR；旧GENDF除MF6/MT51外的内容须保持一致，
-   MT51的稀释维数和相应有限稀释变化须有直接来源核对，不能白名单接受
-   任意散射变化。然后扩温度产物的原五点应逐位匹配该修正版对照。
-3. 两类均检查全部新增节点的温度身份、有限性、全群P0与完整有符号P1，
-   双解析器/独立展开一致，原输入和生产库不变。遇到未解释的控制差异即停，
-   不增加容差、不把旧缺陷固化为“正确答案”。
+1. Category 1 directly reuses the already-passed exact check of the old five points/global invariants.
+2. Category 2 uses the **saved original PENDF** and builds a five-point comparison with the existing fixed GROUPR/DRAGR,
+   without redoing the PENDF/PURR for this comparison; the old GENDF content except MF6/MT51 must stay identical,
+   the MT51 dilution dimension and the corresponding finite-dilution changes must be checked against their direct source, and arbitrary scattering changes
+   must not be accepted by whitelist. Then the original five points of the extended-temperature products must match this fixed-version comparison bit for bit.
+3. Both categories check the temperature identity, finiteness, full-group P0 and full signed P1 of all new nodes,
+   with agreement between the two parsers/independent unfoldings, and unchanged original input and production library. Stop on any unexplained control difference,
+   add no tolerance, and do not freeze old defects in as the "right answer".
 
-旧24种PENDF/GROUPR CPU合计3636.1秒（3099.3+536.8），不含DRAGR、
-新增节点及9份修正版对照；其中9种自屏蔽核素占3290.3秒。考虑已测DRAGR
-主导耗时，**建议下一批单次总上限14400秒（4小时），含600秒后验预留**。
-这是拟申请的硬上限，不是保证完成时间，也不是已获授权。任何失败/超时
-保留全部证据并停止，不重试、不自动追加预算。输入/检查器准备尚待完成；
-此预算不含TONE、输运、Picard或CE，不替换生产库、不重算已完成Fe/Na/O/He。
+The CPU total of the old 24-nuclide PENDF/GROUPR is 3636.1 s (3099.3+536.8), excluding DRAGR,
+the new nodes and the 9 fixed-version comparisons; the 9 self-shielded nuclides account for 3290.3 s. Given the measured DRAGR
+dominance, **the suggested single total cap for the next batch is 14400 s (4 hours), including 600 s reserved for post-checks**.
+This is the hard cap to be requested, not a guaranteed completion time, and not yet authorized. Any failure/timeout
+keeps all evidence and stops, with no retry and no automatic budget extension. Input/checker preparation is still to be completed;
+this budget excludes TONE, transport, Picard or CE, does not replace the production library, and does not recompute the completed Fe/Na/O/He.
 
-普查证据：`validation/artifacts/d4a-remaining-temperature-scope-20261001/`，
-清单自身hash `4ef73af448e7dfd5f01123a92f73c390d8bac7609acc5324aabcb3447f118731`。
-这里只确认处理范围与旧数据结构；未生成新截面、材料态或k，不能据此宣称
-MT51修正已通过其他核素的数值验收，也不能宣称−1095.56 pcm已解决。
+Survey evidence: `validation/artifacts/d4a-remaining-temperature-scope-20261001/`,
+manifest's own hash `4ef73af448e7dfd5f01123a92f73c390d8bac7609acc5324aabcb3447f118731`.
+This only confirms the processing scope and the old data structure; no new cross sections, material states or k were generated, so it cannot be used to claim
+that the MT51 fix has passed numerical acceptance for other nuclides, nor that −1095.56 pcm is resolved.
 
-## 剩余24种批次结束记录（2026-10-01，拒绝后停止）
+## Closing record of the remaining-24 batch (2026-10-01, stopped after rejection)
 
-补充只读独立重放：失败后另建`d4a-completed16-temperature-review-20261001`，
-30.916秒复核16种/31个新增节点、50份终止收据，2120条控制记录精确一致，
-P0非负、有符号P1和双解析器检查重现。状态`PARTIAL_REFERENCE_REPLAY_PASS`，
-不改变原失败批次，不接受未完成8种，也不接受生产/材料/输运。
-已完成的16份参照无需因整批失败而丢弃或先全部重做。
+Supplementary read-only independent replay: after the failure, `d4a-completed16-temperature-review-20261001` was built separately;
+in 30.916 s it re-checked 16 nuclides/31 new nodes and 50 termination receipts, 2120 control records agree exactly,
+and the P0 non-negativity, signed P1 and dual-parser checks were reproduced. Status `PARTIAL_REFERENCE_REPLAY_PASS`;
+it does not change the original failed batch, does not accept the unfinished 8 nuclides, and does not accept production/material/transport.
+The 16 completed references need not be discarded or all redone first because the whole batch failed.
 
-后续静态准备已完成：`d4a-mt51-mf6-control-prepared-20261001`中只补
-内部mfd=8/MT51的NZ选择；5项短测试和隔离编译通过，没有执行核数据加工。
-建议先只做Am241四阶段五温度低/高控制，复用既有PENDF；申请一次600秒
-总上限（含120秒独立复核），不重试、不自动继续剩余燃料或输运。
-该新预算尚未批准，不能挪用失败批次剩余的8小时额度。
+Subsequent static preparation is complete: `d4a-mt51-mf6-control-prepared-20261001` only adds
+the NZ selection for the internal mfd=8/MT51; 5 short tests and an isolated build pass, and no nuclear-data processing was executed.
+Suggested first step: only the four-stage five-temperature low/high control for Am241, reusing the existing PENDF; request one 600 s
+total cap (including 120 s independent review), no retry, no automatic continuation to the remaining fuels or transport.
+This new budget is not yet approved, and the remaining 8-hour allowance of the failed batch cannot be diverted to it.
 
-北京时间04:59:33.189670结束，含清理3306.530秒，状态`FAILED_NO_RETRY`。
-55/138阶段正常终止，前16种/31个新增温度点初验通过；Am241低/高控制
-加工完成后被`MT51 width not repaired`拒绝，未开始其新增温度加工。
-全批独立复核未执行，不能宣称24种参照通过。无重试/续跑/材料/输运，
-监控已暂停，所有已生成产物保留。
+Ended at 04:59:33.189670 Beijing time, 3306.530 s including cleanup, status `FAILED_NO_RETRY`.
+55/138 stages terminated normally, and the first 16 nuclides/31 new temperature points passed the initial check; the Am241 low/high control
+was rejected after processing with `MT51 width not repaired`, and its new-temperature processing did not start.
+The full-batch independent review was not executed, so the 24-nuclide reference cannot be claimed to pass. No retry/resume/material/transport;
+monitoring is paused and all generated products are kept.
 
-只读核验确认Am241候选GENDF与原GENDF整文件逐字节相同：MF3/MT51
-为10个稀释点，MF6/MT51仍1点。原ENDF MF6在GROUPR内部走`mfd=8`，
-输出才写为MF6；补丁只覆盖内部`mfd=6`。不是放宽检查器即可接受的问题。
-同一路径还涉及Pu239、Pu242、U235。下一步应先对遗漏分支做隔离短验证，
-不重做已过初验的16种，不自动启动剩余燃料。新原生预算须另外批准。
-细节见交接记录及`d4a-remaining-temperature-failure-review-20261001/diagnosis.json`。
+Read-only verification confirmed that the Am241 candidate GENDF is byte-identical to the original GENDF as a whole file: MF3/MT51
+has 10 dilution points, MF6/MT51 still 1. The original ENDF MF6 goes through `mfd=8` inside GROUPR
+and is only written as MF6 on output; the patch covered only the internal `mfd=6`. This is not a problem that relaxing the checker could accept.
+The same path also involves Pu239, Pu242 and U235. Next, the missed branch should first get an isolated short validation,
+without redoing the 16 nuclides that passed the initial check, and without automatically starting the remaining fuels. A new native budget needs separate approval.
+Details in the handoff record and `d4a-remaining-temperature-failure-review-20261001/diagnosis.json`.
 
-## 剩余24种批次启动记录（2026-10-01，历史）
+## Start record of the remaining-24 batch (2026-10-01, historical)
 
-用户明确批准双遍修正后的单次8小时提案。静态身份复核355项通过后，
-北京时间04:04:26.647031启动，硬截止12:04:26.647031；原生阶段/逐核素
-初验最多28200秒，剩余600秒给独立重放。旧4小时提案不再适用。
-WORK为`validation/artifacts/d4a-remaining-temperature-run-20261001`，
-控制/复核分别为同名`-control`/`-review`目录；托管会话37193。
-冻结RUNTIME清单hash为
-`6a64f5d9418e1cec170a10db022593eb04f8cebbade6af804caba989246bef0a`。
-首个C12的PENDF/GROUPR已正常结束，DRAGR实际启动；全批尚未验收。
+The user explicitly approved the single 8-hour proposal after the double-pass correction. After 355 static identity checks passed,
+it started at 04:04:26.647031 Beijing time, hard deadline 12:04:26.647031; the native stages/per-nuclide
+initial checks get at most 28200 s, and the remaining 600 s go to the independent replay. The old 4-hour proposal no longer applies.
+WORK is `validation/artifacts/d4a-remaining-temperature-run-20261001`,
+control/review are the `-control`/`-review` directories of the same name; managed session 37193.
+The frozen RUNTIME manifest hash is
+`6a64f5d9418e1cec170a10db022593eb04f8cebbade6af804caba989246bef0a`.
+The PENDF/GROUPR of the first nuclide, C12, ended normally and DRAGR actually started; the whole batch is not yet accepted.
 
-只执行既定138阶段、24种/55个实际温度组合，不重试、不换生产库、
-不自动进入TONE/材料态/输运/Picard/CE。Fe/Na/O/He已完成，不重复加工。
-当前仍没有新k或SPOD精度通过证据；监控与后验只读核对，不改活动输入。
+Only the planned 138 stages, 24 nuclides/55 actual-temperature combinations are executed; no retry, no production-library change,
+no automatic entry into TONE/material state/transport/Picard/CE. Fe/Na/O/He are complete and not reprocessed.
+There is still no new k or evidence of SPOD accuracy passing; monitoring and post-checks are read-only and do not change active inputs.
 
-## 三种轻核素执行记录（2026-10-01，已结束）
+## Execution record of the three light nuclides (2026-10-01, finished)
 
-用户回复“继续”，本次按紧邻的明确预算执行一次：三核素合计600秒，
-预留120秒后验、不重试。北京时间02:17:10.775376启动，硬截止02:27:10.775376。
-运行目录为`validation/artifacts/d4a-light-nuclide-actual-temperature-run-20261001/`，
-独立检查写入相邻`d4a-light-nuclide-actual-temperature-review-20261001/`。
-准备清单与22项输入静态检查通过；三核素原数据自比较、单ULP篡改拒绝、
-错误温度拒绝、合成新增节点检查路径测试通过（合成数据不作物理证据）。
-启动前自测发现并修正检查器对目录记录空键的处理，未启动原生阶段前完成。
+The user replied "continue", so this run executed once under the explicit budget immediately preceding: 600 s total for the three nuclides,
+120 s reserved for post-checks, no retry. Started at 02:17:10.775376 Beijing time, hard deadline 02:27:10.775376.
+Run directory `validation/artifacts/d4a-light-nuclide-actual-temperature-run-20261001/`;
+independent checks are written to the adjacent `d4a-light-nuclide-actual-temperature-review-20261001/`.
+The preparation manifest and the 22-item static input check pass; tests pass for self-comparison of the three nuclides' original data, rejection of single-ULP tampering,
+rejection of a wrong temperature, and the check path for synthetic new nodes (synthetic data are not physical evidence).
+A pre-start self-test found and fixed the checker's handling of empty keys in directory records, completed before any native stage started.
 
-复用已有NJOY、私有动态库与限时监督，不编译、不替换生产库、不启动输运。
-下面的“待批准”字样是本项原提案历史；本次不挪用上次Fe56材料授权。
+Reuses the existing NJOY, private dynamic library and time-limited supervision; no compilation, no production-library replacement, no transport.
+The "awaiting approval" wording below is the original proposal history of this item; this run does not divert the previous Fe56 material authorization.
 
-## 为什么先做这三种
+## Why these three first
 
-保存态已逐位证明原非负节点经三次sqrt(T)插值产生负P0。Fe56直接温度
-节点的材料验证已通过，但其他核素仍有负项。三平面元数据盘点表明：
-本材料态中受影响的27种核素，覆盖D4共63个实际温度组合；不是原单态43个。
-这27种的旧PENDF/GROUPR CPU记录合计3677.3秒，尚不包括完整DRAGR及新温度，
-不能把整批加工当成短测试。先合并三种低成本、无限稀释的核素验证路线。
+The saved state has proven bit for bit that the original non-negative nodes produce negative P0 through cubic sqrt(T) interpolation. The material validation of the Fe56 direct
+temperature nodes has passed, but other nuclides still have negative entries. A metadata inventory of the three planes shows that
+the 27 nuclides affected in this material state cover 63 actual-temperature combinations of D4, not the 43 of the original single state.
+The old PENDF/GROUPR CPU records of these 27 total 3677.3 s, still excluding the full DRAGR and the new temperatures,
+so processing the whole batch cannot be treated as a short test. First, three low-cost infinite-dilution nuclides are combined to validate the route.
 
-补充保存态定量核对：7.603秒分析、两种矩阵展开逐位一致，原六材料
-821400个宏观P0值再次由原密度和REAL32累加精确数值重现。Na/O/He对应
-43个含负项条目中的4个，占全部微观负项密度加权绝对值之和的70.8652%。
-5844个宏观负项中4491个含有这三种核素的负贡献；这不是预测新加工会
-消除4491项，更不是70.9%的反应率、功率或k误差，统计没有通量/体积权重。
-Cr52/Pu240/Fe54等其他24种核素仍需后续验证，不能用批次优先级豁免它们。
+Supplementary quantitative check of the saved state: 7.603 s of analysis, the two matrix unfoldings agree bit for bit, and the original six materials'
+821400 macroscopic P0 values are again reproduced exactly from the original densities and REAL32 accumulation. Na/O/He correspond to
+4 of the 43 entries with negative values, accounting for 70.8652% of the sum of absolute density-weighted values of all microscopic negative entries.
+4491 of the 5844 macroscopic negative entries contain negative contributions from these three nuclides; this is not a prediction that new processing will
+remove 4491 entries, let alone a 70.9% reaction-rate, power or k error; the statistics carry no flux/volume weighting.
+The other 24 nuclides such as Cr52/Pu240/Fe54 still need later validation and cannot be exempted by batch priority.
 
-该分析未改变任何散射值，也没有构造“把负项置零”的候选。证据目录
-`validation/artifacts/d4a-light-nuclide-priority-audit-20260930/`，清单自身hash
-`fd9014027f52e46bc6a2a4be435a96e5de9736d04628455d3d5f6913bc7563c0`。
-当前只量化650°C燃料材料态，后两平面的实际材料求解仍未执行。
+This analysis changed no scattering value and did not construct a candidate that "sets negative entries to zero". Evidence directory
+`validation/artifacts/d4a-light-nuclide-priority-audit-20260930/`, manifest's own hash
+`fd9014027f52e46bc6a2a4be435a96e5de9736d04628455d3d5f6913bc7563c0`.
+Currently only the 650°C fuel material state is quantified; the actual material solves of the last two planes have not been executed.
 
-| 核素 | 新增实际温度K | 含原五点的总节点数 |
+| Nuclide | New actual temperatures K | Total nodes including the original five points |
 | --- | --- | ---: |
 | Na23 | 748.1500244140625 | 6 |
-| O16 | 923.1500244140625、1023.1500244140625、1123.1500244140625 | 8 |
-| He4 | 893.1500244140625、923.1500244140625、1023.1500244140625、1123.1500244140625 | 9 |
+| O16 | 923.1500244140625, 1023.1500244140625, 1123.1500244140625 | 8 |
+| He4 | 893.1500244140625, 923.1500244140625, 1023.1500244140625, 1123.1500244140625 | 9 |
 
-温度取自实际保存REAL32值，精确代表三个材料态；不另选四舍五入温度。
-每种保留293/550/900/1200/2000 K，合计15个原控制点、8个新点。
+Temperatures are taken from the actual saved REAL32 values and represent the three material states exactly; no separately rounded temperatures are chosen.
+Each nuclide keeps 293/550/900/1200/2000 K, for 15 original control points and 8 new points in total.
 
-## 修改范围与验证
+## Scope of changes and validation
 
-准备目录：`validation/artifacts/d4a-light-nuclide-actual-temperature-prepared-20260930/`。
-仅修改原PENDF/GROUPR的温度表、计数与对应重复反应卡；空白格式不参与
-输入语义比较，三份DRAGR与原件逐字节相同。原ENDF、370群、P0/P1、
-谱权重、误差控制、热处理与压缩设置不变；不增加原来没有的PURR阶段。
-三者原GROUPR均为NSIGZ=1，仅1e10无限稀释，保留原分支。
+Prepared directory: `validation/artifacts/d4a-light-nuclide-actual-temperature-prepared-20260930/`.
+Only the temperature tables, counts and corresponding repeated reaction cards of the original PENDF/GROUPR are changed; whitespace formatting is excluded from
+the input semantic comparison, and the three DRAGR decks are byte-identical to the originals. The original ENDF, 370 groups, P0/P1,
+spectral weights, error control, thermal treatment and compression settings are unchanged; no PURR stage that did not exist before is added.
+The original GROUPR of all three has NSIGZ=1, only 1e10 infinite dilution, and the original branch is kept.
 
-执行前后核验输入、程序和原控制库身份。执行后必须：
+Input, program and original control library identities are verified before and after execution. After execution it is required that:
 
-1. 各阶段正常结束，双解析器一致；三个核素的全部原五温度子树和全局
-   物理不变量精确匹配，结构字段精确、REAL32数值位像精确。节点编号
-   重排及温度数量变化不冒充物理差异；任何实际控制数据差异均拒绝。
-2. 对8个新点核对温度与全部数据有限性、全群P0符号，保存完整P0/P1。
-   报告直接节点与原三次/一次插值的热群G282–370差异；其他群分开报告。
-   P1允许物理有符号值；不截断P0或P1，不新增拟合参数或接受容差。
-3. 原始输出与结果封存并独立复核。这只是核数据参照，不是TONE材料态、
-   新k或−1095.56 pcm偏差已修复的证据，更不能用于替换旧CLOSED/9的库血缘。
+1. Every stage ends normally and the two parsers agree; all original five-temperature subtrees and global
+   physical invariants of the three nuclides match exactly, with exact structural fields and exact REAL32 bit patterns. Renumbering of nodes
+   and the change in the number of temperatures do not count as physical differences; any actual difference in control data is rejected.
+2. For the 8 new points, check temperatures and finiteness of all data, and the full-group P0 sign; save the full P0/P1.
+   Report the thermal-group G282-370 differences between the direct nodes and the original cubic/linear interpolation; report other groups separately.
+   P1 may have physically signed values; P0 or P1 is not truncated, and no fitted parameters or acceptance tolerances are added.
+3. Raw outputs and results are sealed and independently reviewed. This is only a nuclear-data reference, not a TONE material state,
+   a new k or evidence that the −1095.56 pcm deviation is fixed, and still less can it be used to replace the library lineage of the old CLOSED/9.
 
-## 历史提案预算（本次已获批并执行完毕）
+## Historical proposal budget (approved and executed in this round)
 
-建议**三种核素合计600秒，含检查，预留120秒后验**，不是每种600秒。
-顺序执行，共用唯一截止时刻；任何失败或超时立即停止、保留证据，不重试。
-旧三种PENDF/GROUPR CPU分别7.4/5.8、7.8/7.9、6.8/5.5秒；这些既不含
-完整DRAGR也不是墙钟保证。Fe56七温度加工曾313.425秒完成，仅作规模参考。
+Suggested **600 s total for the three nuclides, including checks, with 120 s reserved for post-checks**, not 600 s each.
+Executed sequentially with one shared deadline; any failure or timeout stops immediately and keeps evidence, no retry.
+The old PENDF/GROUPR CPU for the three were 7.4/5.8, 7.8/7.9 and 6.8/5.5 s; these neither include
+the full DRAGR nor are a wall-clock guarantee. The Fe56 seven-temperature processing once finished in 313.425 s, for scale reference only.
 
-不进入TONE、输运、Picard或CE，不自动扩至其他24种核素，不写原库。
-若本项通过，再依据实际成本提出剩余实际温度数据和三材料态验证预算；
-本项自身不保证全部材料负P0消失或最终SPOD精度达标。
+No entry into TONE, transport, Picard or CE, no automatic extension to the other 24 nuclides, no writes to the original library.
+If this item passes, budgets for the remaining actual-temperature data and the three-material-state validation will be proposed based on the actual cost;
+this item itself does not guarantee that all material negative P0 entries vanish or that final SPOD accuracy is met.

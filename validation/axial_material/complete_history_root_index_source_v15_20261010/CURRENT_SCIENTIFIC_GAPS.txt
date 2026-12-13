@@ -1,193 +1,193 @@
-SPOT当前整体进度（2026-10-11T11:00:01.870211+08:00）
+SPOT current overall progress (2026-10-11T11:00:01.870211+08:00)
 
-总体目标是二维径向与一维轴向耦合方法的独立精度验证。旧D4-A装配算例完成九次耦合迭代并满足数值收敛，独立CE精度仍未通过；当前150 cm单棒AAA→ABA是排查材料、边界和耦合误差的研究子线。三段各50 cm，A/B均为同温燃料。项目整体尚未验收，清理暂缓。
+The overall goal is independent accuracy validation of the 2D radial and 1D axial coupling method. The old D4-A assembly case completed nine coupled iterations and met numerical convergence, but independent CE accuracy still does not pass; the current 150 cm single-pin AAA→ABA is a research sub-line for investigating material, boundary and coupling errors. Three segments of 50 cm each; A/B are both same-temperature fuel. The project as a whole is not yet accepted; cleanup is deferred.
 
-已完成：A/B真实双精度快照与全370群严格读回；分区输运、P2角向、逐群总截面、WHITE边界传输四个组件各6项实际检查通过。组件控制不替代完整真实材料耦合精度。
+Completed: real A/B double-precision snapshots and strict readback of all 370 groups; the four components (partitioned transport, P2 angular, per-group total cross section, WHITE boundary transmission) each passed 6 actual checks. Component controls do not replace full real-material coupling accuracy.
 
-最新工程进展：d19监测修正的10项新控制已真实达到预期并独立复核；随后新16项编译控制真实执行一次，16项均观察到原期望结果，独立保存复核通过。五个正常库/链接阶段PASS、四个故意异常阶段保持FAILED，十一项前置拒绝没有启动新业务；这些属于不同层次，不相加为控制总数。完整两流和58个真实退出记录保存，74次原总2秒监测窗口均接受，invalid/fatal为0；整次入口约61.68秒。有限当前进程范围检查无已记录遗留；小控制RSS采样为0，不授予完整Native内存或科学精度资格。
+Latest engineering progress: the 10 new controls of the d19 monitoring fix actually reached expectations and were independently re-checked; then the new 16 compile controls actually executed once, all 16 showed the originally expected result, and the independent saved re-check passed. Five normal library/link stages PASS, four deliberately abnormal stages stay FAILED, and eleven pre-rejections did not start new business; these are at different levels and are not summed into a control total. Both full streams and 58 real exit records are saved; all 74 original total-2 s monitoring windows were accepted, invalid/fatal 0; whole entry about 61.68 s. The bounded current-process-scope check found no recorded leftovers; small-control RSS sampling was 0, granting no full Native memory or scientific accuracy qualification.
 
-最新完整构建：具体20份输入/源码及A/B工作流绑定、独立完整运行前检查通过。真实工具86af28/session74929执行一次，最终f331ee CLOSED EXIT1，整次85.61171816696879秒。Ganlib的16条和Utilib的10条实际命令所属阶段PASS；Trivac已有3条命令返回，阶段FAILED。60个真退出凭证均0、unknown为空；退出不代替完整当前范围检查或全历史清理证明。
+Latest full build: the specific 20 inputs/sources and A/B workflow binding, and the independent full pre-run check passed. Real tool 86af28/session74929 executed once, final f331ee CLOSED EXIT1, whole run 85.61171816696879 s. The stages owning Ganlib's 16 and Utilib's 10 actual commands PASS; Trivac had 3 commands return, stage FAILED. All 60 real exit receipts are 0, unknown empty; exits do not replace a full current-scope check or a full-history cleanup proof.
 
-第一次记录错误为同一固定总2秒窗口3次invalid后的第4帧完整写前核验返回时超限，第87条未追加；原postfailure_freeze_checked=False及原保护错误保留。日志真94行（65 candidate、21 invalid、8失败后诊断/清理），summary95仅是尝试数；另有1条完整candidate未持久化。第4帧写前account独立耗时未保存，不猜测或放宽限时。完整两流0/4039字节。完整库/链接、真实A/B材料观察未完成。当前范围：已保存的有限当前完整表无已记录PID/进程组命中；该记录写后account完成证据仍待独立核验；保存复核：独立保存复核尚待完成。旧版本完整构建失败独审仍按旧版本保留。
+The first recorded error: after 3 invalids within the same fixed total-2 s window, the 4th frame's full pre-write verification exceeded the limit on return, and entry 87 was not appended; the original postfailure_freeze_checked=False and the original protection error are kept. The log really has 94 lines (65 candidate, 21 invalid, 8 post-failure diagnostic/cleanup); summary 95 is only the attempt count; 1 more complete candidate was not persisted. The independent time of the 4th frame's pre-write account was not saved; the time limit is neither guessed nor relaxed. Both full streams 0/4039 bytes. Full library/link and real A/B material observation not completed. Current scope: the saved bounded current full table has no recorded PID/process-group hits; evidence that the post-write account completed still awaits independent verification; saved re-check: the independent saved re-check is still pending. The old-version full build failure independent review is kept as the old version.
 
-科学卡点：原统一rank2只有353/370群满足原门槛，1至17群未准入。另一条rank1 AAA诊断的端部裂变产生率误差由3.952526%降至3.798223%，仍大于3%；保守5%下界3.526347%也大于门槛。后续正式发布失败，无新的正式AAA资格；ABA未开始、未准入。两条卡点尚不能认定同因。真实材料反应聚合、同数据完整独立耦合参考、WHITE全轨迹闭合及物理中子平衡仍待完成。
+Scientific blockers: the original unified rank2 has only 353/370 groups meeting the original gate; groups 1 to 17 not admitted. In another rank1 AAA diagnostic, the end fission production rate error dropped from 3.952526% to 3.798223%, still above 3%; the conservative 5% lower bound 3.526347% also exceeds the gate. The subsequent formal publication failed; no new formal AAA qualification; ABA not started, not admitted. The two blockers cannot yet be established as having the same cause. Real-material reaction aggregation, a same-data full independent coupled reference, WHITE full-track closure and physical neutron balance remain to be done.
 
-下一步：完成本次失败的完整当前范围检查和独立保存复核，补齐固定2秒窗口内真实核验计时，准备保留真写前/写后完整预算和全部证据的最小修正。先独立审查和验证，再在原上限内完成完整构建、真实材料反应核验、同数据独立参考与中子平衡，定位AAA端部误差；原全部准入通过后执行ABA。
+Next: complete the full current-scope check and the independent saved re-check of this failure, fill in real verification timing within the fixed 2 s window, and prepare a minimal fix that keeps the real pre-write/post-write full budget and all evidence. First review and verify independently, then within the original limits complete the full build, real-material reaction verification, a same-data independent reference and neutron balance, and locate the AAA end error; execute ABA after all original admissions pass.
 
-本轮16项编译实测：${SPOT_ROOT}/validation/artifacts/axial-material-invalid-prepost-d19-grouped16-controls-v1-20261011-host/REPORT.txt
-本轮16项独立保存复核：${SPOT_ROOT}/validation/artifacts/axial-material-invalid-prepost-d19-grouped16-controls-v1-20261011-host/SAVED_RESULT_REVIEW.txt
-最新完整构建失败事实：${SPOT_ROOT}/validation/artifacts/axial-material-grouped-native-AB-d19-v2-20261011-host/failed_host_result.json
-最新结果报告：${SPOT_ROOT}/validation/artifacts/axial-material-grouped-native-AB-d19-v2-20261011-host/REPORT.txt
-最新AAA保存诊断：${SPOT_ROOT}/validation/artifacts/axial-material-AAA-rank1-cache-diagnostic-closeout-20261007/REPORT.txt
-完整构建失败独审：${SPOT_ROOT}/validation/artifacts/axial-material-grouped-native-AB-v1-20261011-host/SAVED_RESULT_REVIEW.txt
-机器可读进度：${SPOT_ROOT}/validation/axial_material/last_cprime_trim_build_review_20261008/current_progress.json
+16 compile measurements this round: ${SPOT_ROOT}/validation/artifacts/axial-material-invalid-prepost-d19-grouped16-controls-v1-20261011-host/REPORT.txt
+16-item independent saved re-check this round: ${SPOT_ROOT}/validation/artifacts/axial-material-invalid-prepost-d19-grouped16-controls-v1-20261011-host/SAVED_RESULT_REVIEW.txt
+Latest full build failure facts: ${SPOT_ROOT}/validation/artifacts/axial-material-grouped-native-AB-d19-v2-20261011-host/failed_host_result.json
+Latest result report: ${SPOT_ROOT}/validation/artifacts/axial-material-grouped-native-AB-d19-v2-20261011-host/REPORT.txt
+Latest AAA saved diagnostic: ${SPOT_ROOT}/validation/artifacts/axial-material-AAA-rank1-cache-diagnostic-closeout-20261007/REPORT.txt
+Full build failure independent review: ${SPOT_ROOT}/validation/artifacts/axial-material-grouped-native-AB-v1-20261011-host/SAVED_RESULT_REVIEW.txt
+Machine-readable progress: ${SPOT_ROOT}/validation/axial_material/last_cprime_trim_build_review_20261008/current_progress.json
 
-此前记录（保留）：
+Earlier records (kept):
 
-SPOT最新进度（2026-10-11T08:15:17.696746+08:00）
+SPOT latest progress (2026-10-11T08:15:17.696746+08:00)
 
-当前目标：150 cm单棒、三个50 cm同温A/B燃料区，验证二维径向与一维轴向耦合。先完成AAA（三段同材料）同质控制，再执行ABA（中段换B材料）。整体验收尚未完成；清理按用户要求暂缓。
+Current goal: 150 cm single pin, three 50 cm same-temperature A/B fuel zones, validating 2D radial and 1D axial coupling. First complete the AAA (same material in all three segments) homogeneous control, then run ABA (middle segment switched to material B). Overall acceptance not yet complete; cleanup deferred at the user's request.
 
-已经完成：A/B真实双精度快照、严格读回、共同训练消费及全370群保存复核。分区输运、完整P2角向、逐群总截面和WHITE原始流入/透射/端部泄漏四个组件各6项实际检查通过。此前10项新监测控制和四工具小任务已完成独立保存复核。
+Completed: real A/B double-precision snapshots, strict readback, joint training consumption and saved re-check of all 370 groups. The four components (partitioned transport, full P2 angular, per-group total cross section, WHITE raw inflow/transmission/end leakage) each passed 6 actual checks. The earlier 10 new monitoring controls and the four-tool small task completed independent saved re-check.
 
-最新工程进展：原分组直接编译方案的固定16项小控制已真正执行一次并关闭，所有期望结果均观察到，独立保存复核已完成。5个正向库/链接阶段PASS，4个故意制造异常的实际阶段保持FAILED，另11项前置拒绝没有启动新业务；这些是不同层次的记录，不相加为控制总数。覆盖真实模块依赖、原编译参数、预处理对象映射、归档/模块复制和最终链接。整次入口约60.10秒，58个编译器/监护退出记录闭合，74个完整窗口被接受，invalid/fatal均0；保留完整真实stdout/stderr。当前关闭检查只支持已记录进程/组在当次检查中无遗留，不证明持续或历史清理。小任务RSS采样为0，不授予有效Native内存资格，也不能预测完整构建耗时。
+Latest engineering progress: the fixed 16 small controls of the original grouped direct-compile scheme were actually executed once and closed; all expected results were observed, and the independent saved re-check is complete. 5 positive library/link stages PASS, 4 deliberately abnormal actual stages stay FAILED, and another 11 pre-rejections did not start new business; these are records at different levels and are not summed into a control total. Covers real module dependencies, original compile parameters, preprocessing object mapping, archive/module copying and the final link. Whole entry about 60.10 s; 58 compiler/guardian exit records closed, 74 full windows accepted, invalid/fatal both 0; full real stdout/stderr kept. The current close check only supports that recorded processes/groups had no leftovers at that check; it does not prove continuous or historical cleanup. Small-task RSS sampling was 0, granting no valid Native memory qualification, and it cannot predict full build time.
 
-下一版完整入口与工作流源码已准备，独立静态审查通过，仍保持UNREADY；尚未建立具体完整运行准入，也没有用新方案完成1337个原编译单元及真实A/B材料上下文。旧完整构建的超内存或观察失败仍为失败。小控制、源码审查和保存复核均不计作完整构建或科学精度完成。
+The next full entry and workflow sources are prepared and passed independent static review, still UNREADY; no specific full-run admission has been established yet, and the new scheme has not yet completed the 1337 original compile units and the real A/B material context. The old full build's out-of-memory or observation failures are still failures. Small controls, source review and saved re-check do not count as a completed full build or scientific accuracy.
 
-科学卡点一：原统一rank2仍只有353/370群满足原门槛，1至17群未准入。保存原始基底、GREP及独立SVD读回一致，不能靠宣称双精度已接通来绕过门槛。
+Scientific blocker 1: the original unified rank2 still has only 353/370 groups meeting the original gate; groups 1 to 17 not admitted. The saved original basis, GREP and independent SVD readback agree; the gate cannot be bypassed by claiming double precision is wired in.
 
-科学卡点二：另立rank1的旧AAA诊断为原8项7/8，端部裂变产生率最大偏差3.952526%>3%。10/07后续保存统计为3.798223%，保守5%下界3.526347%也超过3%；较旧结果改善约0.154303个百分点，仍未达标。后续运行在publication末尾总预算失败，保存统计只作有限诊断，没有正式AAA资格；不能以7/8相同推断修正无作用，也不能把它视为原rank2 AAA已通过。
+Scientific blocker 2: the old AAA diagnostic with a separate rank1 gave 7/8 of the original 8 items, with the maximum end fission production rate deviation 3.952526% > 3%. The later 10/07 saved statistics give 3.798223%, and the conservative 5% lower bound 3.526347% also exceeds 3%; an improvement of about 0.154303 percentage points over the old result, still not meeting the criterion. The subsequent run failed on the total budget at the end of publication; the saved statistics are only a limited diagnostic, with no formal AAA qualification; the same 7/8 cannot be used to infer the fix had no effect, nor can it be regarded as the original rank2 AAA having passed.
 
-真实材料TRANC、SPH/MASK、反应多重性及完整聚合核验，同数据全370群/150 cm独立耦合参考、全轨迹WHITE闭合和物理中子平衡仍待完成。ABA未开始、未准入；不提供项目完成百分比。
+Real-material TRANC, SPH/MASK, reaction multiplicity and full aggregation verification, a same-data all-370-group/150 cm independent coupled reference, full-track WHITE closure and physical neutron balance remain to be done. ABA not started, not admitted; no project completion percentage is given.
 
-下一步顺序：完成完整运行的具体准入与有界构建，取得真实A/B材料上下文并核对反应聚合；据此继续检查原rank2未达门槛的17群，补齐独立参考和中子平衡，定位AAA端部误差。原rank2科学准入和AAA原八项验收全部通过后，才执行ABA。原物理输入、rank2约定、精度门槛和9资源上限保持。
+Next steps in order: complete the specific admission and bounded build of the full run, obtain the real A/B material context and verify the reaction aggregation; on that basis continue checking the 17 groups of the original rank2 that did not meet the gate, fill in the independent reference and neutron balance, and locate the AAA end error. Only after the original rank2 scientific admission and all eight original AAA acceptance items pass, run ABA. The original physical inputs, rank2 convention, accuracy gates and 9 resource limits are kept.
 
-关键结果：
-最新16项实测：${SPOT_ROOT}/validation/artifacts/axial-material-original-grouped16-tiny-controls-v3-20261011-host/REPORT.txt
-最新16项独立保存复核：${SPOT_ROOT}/validation/artifacts/axial-material-original-grouped16-tiny-controls-v3-20261011-host/SAVED_RESULT_REVIEW.txt
-完整入口源码静态审查：/private/tmp/axmat_full_workflow_v3_CLI_v2_Source_review__3hlm6qb/SOURCE_REVIEW.txt
-原rank2保存复核：${SPOT_ROOT}/validation/artifacts/axial-material-real64-common-rank2-training-20261011/training/rank_admission_saved_replay.json
-旧已复核AAA诊断记录：${SPOT_ROOT}/validation/artifacts/axial-material-AAA-white-trace-refined-closeout-20261005/REPORT.txt
-后续AAA有限保存诊断：${SPOT_ROOT}/validation/artifacts/axial-material-AAA-rank1-cache-diagnostic-closeout-20261007/REPORT.txt
-机器可读进度：${SPOT_ROOT}/validation/axial_material/last_cprime_trim_build_review_20261008/current_progress.json
+Key results:
+Latest 16-item measurements: ${SPOT_ROOT}/validation/artifacts/axial-material-original-grouped16-tiny-controls-v3-20261011-host/REPORT.txt
+Latest 16-item independent saved re-check: ${SPOT_ROOT}/validation/artifacts/axial-material-original-grouped16-tiny-controls-v3-20261011-host/SAVED_RESULT_REVIEW.txt
+Full entry source static review: /private/tmp/axmat_full_workflow_v3_CLI_v2_Source_review__3hlm6qb/SOURCE_REVIEW.txt
+Original rank2 saved re-check: ${SPOT_ROOT}/validation/artifacts/axial-material-real64-common-rank2-training-20261011/training/rank_admission_saved_replay.json
+Old re-checked AAA diagnostic record: ${SPOT_ROOT}/validation/artifacts/axial-material-AAA-white-trace-refined-closeout-20261005/REPORT.txt
+Later AAA limited saved diagnostic: ${SPOT_ROOT}/validation/artifacts/axial-material-AAA-rank1-cache-diagnostic-closeout-20261007/REPORT.txt
+Machine-readable progress: ${SPOT_ROOT}/validation/axial_material/last_cprime_trim_build_review_20261008/current_progress.json
 
-此前记录（保留）：
+Earlier records (kept):
 
-本次完整准备真实通过（2026-10-10T18:44:27.640586+00:00）
+This full preparation actually passed (2026-10-10T18:44:27.640586+00:00)
 
-临时对象回收修正已实际安装，完整准备真实EXIT0关闭：whole203.790466秒、child202.580179秒，原监控采样峰值477.625MiB低于原512；424保护输入及415源码文件保持，真实外层两流分别保存且stderr0字节，子进程仍原合并捕获。正式收尾已生成，保存结果独审进行中；新的完整BUILD尚未启动，不能把PREP内存值当作BUILD修正效果。材料真实链接数修正完整Source作者639项通过及封存，独立Source复核进行中，尚无真实k输出或新的完整12项控制通过。旧控制02超时及旧BUILD513.546875MiB失败保留。科学验收仍AAA7/8、端部3.952526%超过原3%，ABA未开始；仍需真实材料反应聚合、同数据未降阶独立参考和中子平衡。原物理、精度及资源条件保持；清理暂缓，goal active。
+The temporary-object reclamation fix was actually installed, and the full preparation really closed with EXIT0: whole 203.790466 s, child 202.580179 s; the original monitor sampling peak 477.625 MiB is below the original 512; 424 protected inputs and 415 source files kept; the real outer two streams were saved separately with stderr 0 bytes, the child process still captured merged as originally. The formal closeout was generated and the independent review of the saved result is in progress; the new full BUILD has not started, and the PREP memory value cannot be taken as the effect of the BUILD fix. The material real link-count fix: full Source authoring passed 639 items and was sealed, independent Source re-check in progress; no real k output or new full 12-item control pass yet. The old control 02 timeout and the old BUILD 513.546875 MiB failure are kept. Scientific acceptance is still AAA 7/8, end 3.952526% exceeds the original 3%, ABA not started; still needs real-material reaction aggregation, a same-data non-reduced independent reference and neutron balance. Original physics, accuracy and resource conditions kept; cleanup deferred, goal active.
 
-本次准备正式结果：${SPOT_ROOT}/validation/axial_material/complete_history_root_index_source_v15_20261010/actual_complete_combined_prepare_v25_memory_observation_capture_pre_graph_gc_receipts/Root_actual_complete_combined_prepare_summary.json
+Formal result of this preparation: ${SPOT_ROOT}/validation/axial_material/complete_history_root_index_source_v15_20261010/actual_complete_combined_prepare_v25_memory_observation_capture_pre_graph_gc_receipts/Root_actual_complete_combined_prepare_summary.json
 
-此前记录（保留）：
+Earlier records (kept):
 
-最新实际控制核对（2026-10-10T18:28:43.470779+00:00）
+Latest actual control check (2026-10-10T18:28:43.470779+00:00)
 
-科学精度仍AAA 7/8，端部3.952526%超过原3%，ABA未开始。控制01实际通过，控制02因真实REG持有文件无删除后缀而持续被计0，达到原期限失败；监控整套未资格化，不能执行新A/B材料观测。修正将新增真实k链接数读取，尚未实际验证。构建回收修正仅Source独审与Source入口绑定通过，尚未证明完整构建及512 MiB达标。仍需真实材料反应聚合、同数据未降阶独立参考和中子平衡、AAA原8项全通过及后续ABA。所有原条件保持，清理暂缓。
+Scientific accuracy still AAA 7/8, end 3.952526% exceeds the original 3%, ABA not started. Control 01 actually passed; control 02 kept counting 0 because the real REG-held file has no deletion suffix, and failed at the original deadline; the monitoring suite is not qualified as a whole, so new A/B material observation cannot be run. The fix will add real k link-count reading, not yet actually verified. The build reclamation fix has only passed independent Source review and Source entry binding; full build and meeting 512 MiB are not yet proven. Still needs real-material reaction aggregation, a same-data non-reduced independent reference and neutron balance, all 8 original AAA items passing and subsequent ABA. All original conditions kept; cleanup deferred.
 
-此前记录（保留）：
+Earlier records (kept):
 
-最新核对：科学验收仍未完成（2026-10-10T17:59:27.123645+00:00）
+Latest check: scientific acceptance still not complete (2026-10-10T17:59:27.123645+00:00)
 
-AAA原8项精度7项通过，端部裂变产生率最大偏差3.952526%超过原3%，ABA未启动。新完整构建在前两个内部阶段PASS后，第三阶段完整输入图核验入口附近以513.546875 MiB超过原512而失败；仅有定位进展，根因和修正效果未证明。材料采集源码154项及实际绑定31项复核通过，12项真实控制和新A/B观测尚未执行。
+AAA original 8 accuracy items: 7 pass; the maximum end fission production rate deviation 3.952526% exceeds the original 3%; ABA not started. The new full build, after the first two internal stages PASS, failed near the entry of the third stage's full input-graph verification at 513.546875 MiB, exceeding the original 512; only localization progress, root cause and fix effect not proven. Material collection source 154 items and actual binding 31 items re-check passed; the 12 real controls and new A/B observation not yet executed.
 
-仍需完成实际构建与材料上下文采集、真实反应聚合、同数据未降阶全370群150 cm独立耦合参考及中子平衡；定位端部误差，AAA原8项全部通过后再执行ABA。保持同温、材料、原精度门槛和资源上限；源码复核不计作物理验收，AAA 7/8不计作整体项目完成比例。清理暂缓。
+Still needs the actual build and material context collection, real reaction aggregation, a same-data non-reduced all-370-group 150 cm independent coupled reference and neutron balance; locate the end error, and run ABA after all 8 original AAA items pass. Same temperature, materials, original accuracy gates and resource limits kept; source re-checks do not count as physical acceptance, and AAA 7/8 does not count as an overall project completion fraction. Cleanup deferred.
 
-此前记录（保留）：
+Earlier records (kept):
 
-最新用户状态核对（2026-10-10T17:26:19.338979+00:00）
+Latest user status check (2026-10-10T17:26:19.338979+00:00)
 
-当前是150 cm单棒三段同温轴向验证，A/B均为燃料。A/B双精度快照及读回已通过；AAA数值收敛，精度8项中7项通过，端部裂变产生率最大偏差3.952526%高于原3%，ABA未启动。最新完整准备真实成功：207.661236秒、采样峰值486.6875 MiB低于原512，正式收尾和31项保存复核通过。材料采集四项代码修正154项独立源码检查通过，尚未进行新控制或A/B观测。新构建入口接线仍在修正声明元数据读取路径，实际0b88da失败发生在输出创建和业务执行之前；新完整构建尚未运行，此前512.109375 MiB超原512的失败保留。近期推进是工程和数据可信度，科学精度未新增通过项。接下来完成实际构建/采集验证、真实反应聚合和同数据未降阶独立参考与中子平衡，按原8项重验AAA，全通过后执行ABA。清理暂缓，goal active。
+Currently a 150 cm single-pin three-segment same-temperature axial validation; A/B are both fuel. A/B double-precision snapshots and readback passed; AAA numerically converged, 7 of 8 accuracy items pass, maximum end fission production rate deviation 3.952526% above the original 3%, ABA not started. The latest full preparation really succeeded: 207.661236 s, sampling peak 486.6875 MiB below the original 512; formal closeout and 31-item saved re-check passed. The four material-collection code fixes passed 154 independent source checks; no new controls or A/B observation yet. The new build entry wiring is still fixing the declaration metadata read path; the actual 0b88da failure occurred before output creation and business execution; the new full build has not run; the earlier 512.109375 MiB failure exceeding the original 512 is kept. Recent progress is in engineering and data credibility; no new scientific accuracy pass. Next: complete the actual build/collection verification, real reaction aggregation, a same-data non-reduced independent reference and neutron balance, re-verify AAA against the original 8 items, and run ABA after all pass. Cleanup deferred, goal active.
 
-当前结果：${SPOT_ROOT}/validation/axial_material/complete_history_root_index_source_v15_20261010/sealed_independent_actual_P4_complete_PREP_saved_review_consumer_view_20261011/REVIEW.json
-材料代码复核：${SPOT_ROOT}/validation/axial_material/complete_history_root_index_source_v15_20261010/sealed_independent_N8_V2_four_blocker_Source_review_20261011/REVIEW.json
-AAA正式结果：${SPOT_ROOT}/validation/artifacts/axial-material-AAA-white-trace-refined-closeout-20261005/REPORT.txt
+Current result: ${SPOT_ROOT}/validation/axial_material/complete_history_root_index_source_v15_20261010/sealed_independent_actual_P4_complete_PREP_saved_review_consumer_view_20261011/REVIEW.json
+Material code re-check: ${SPOT_ROOT}/validation/axial_material/complete_history_root_index_source_v15_20261010/sealed_independent_N8_V2_four_blocker_Source_review_20261011/REVIEW.json
+AAA formal result: ${SPOT_ROOT}/validation/artifacts/axial-material-AAA-white-trace-refined-closeout-20261005/REPORT.txt
 
-此前记录（保留）：
+Earlier records (kept):
 
-最新实际完整准备与材料采集修复（2026-10-10T17:04:14.378042+00:00）
+Latest actual full preparation and material collection fix (2026-10-10T17:04:14.378042+00:00)
 
-P4完整准备已真实EXIT0关闭并生成正式收尾记录：207.661236秒，采样峰值486.6875 MiB低于原512，395项保护输入全EOF/SHA7ID保持、386源码文件/34子目录冻结不变。真实外层stdout/stderr分别保存，stderr为空；子进程仍原合并捕获，不称独立子stderr为空。完整联合结果164070586字节在原2GiB内。保存结果独审进行中，尚未执行新BUILD。N8材料观测Source独审102项98通过4失败：成功结果字段错接、控制07/10具体拒绝证据、已有整数条件、完整raw pins消费；四项最小修复正在派生，未准入实际控制或A/B观测。AAA精度仍7/8、端部3.952526%超过原3%，ABA未开始；清理暂缓，goal active。
+The P4 full preparation really closed with EXIT0 and generated the formal closeout record: 207.661236 s, sampling peak 486.6875 MiB below the original 512; 395 protected inputs all EOF/SHA7ID kept, 386 source files/34 subdirectories frozen unchanged. The real outer stdout/stderr were saved separately, stderr empty; the child process still captured merged as originally, so the independent child stderr is not claimed empty. The full combined result of 164070586 bytes is within the original 2GiB. Independent review of the saved result in progress; new BUILD not yet executed. N8 material observation Source independent review: 102 items, 98 pass, 4 fail: success result field miswired, specific rejection evidence for controls 07/10, existing integer condition, full raw pins consumption; four minimal fixes being derived; actual controls or A/B observation not admitted. AAA accuracy still 7/8, end 3.952526% exceeds the original 3%, ABA not started; cleanup deferred, goal active.
 
-此前记录（保留）：
+Earlier records (kept):
 
-最新实际准备与记录缺口（2026-10-10T16:29:12.952919+00:00）
+Latest actual preparation and record gap (2026-10-10T16:29:12.952919+00:00)
 
-V3完整内存观测Source独审186项与实际三角色绑定独审38项通过；已真实安装并冻结381源码文件/32目录。Root一次完整准备实际EXIT0关闭，whole216.313147秒、child215.059935秒、采样峰值472.796875 MiB低于原512，390项完整保护输入全EOF/SHA/7ID复核不变。此次外层启动未分别重定向stdout/stderr，只有真实工具合并文本；不能证明独立stderr为空，因此尚未生成正式PREP终端或执行BUILD。完整实际结果保持，未伪造empty stderr、未运行冻结metadata writer、未重跑旧命名空间。恢复采用新capture命名空间并保持原输入/物理/阈值/caps，实际启动前分别捕获两流。AAA科学精度仍7/8，端部3.952526%高于原3%，ABA未开始；清理暂缓，goal active。
+V3 full memory observation Source independent review (186 items) and actual three-role binding independent review (38 items) passed; 381 source files/32 directories actually installed and frozen. Root ran one full preparation that actually closed with EXIT0: whole 216.313147 s, child 215.059935 s, sampling peak 472.796875 MiB below the original 512; 390 full protected inputs all EOF/SHA/7ID re-checked unchanged. This outer launch did not redirect stdout/stderr separately; there is only the real tool's merged text, so an empty independent stderr cannot be proven; therefore no formal PREP terminal was generated and BUILD was not executed. The full actual result is kept; no empty stderr was fabricated, the frozen metadata writer was not run, and the old namespace was not rerun. Recovery uses a new capture namespace, keeping the original inputs/physics/thresholds/caps, and captures the two streams separately before the actual launch. AAA scientific accuracy still 7/8, end 3.952526% above the original 3%, ABA not started; cleanup deferred, goal active.
 
-此前记录（保留）：
+Earlier records (kept):
 
-最新科学边界与实际诊断（2026-10-10T15:04:42.196603+00:00）
+Latest scientific boundary and actual diagnostics (2026-10-10T15:04:42.196603+00:00)
 
-SPOT仍在单组件同温轴向验证。A/B双精度快照及保存态读回保持通过；AAA数值收敛、原精度7/8，端部裂变产生率3.952526%超过原3%，ABA未开始。新材料观测N7完整Source5213项及实际绑定4299项独审通过后，由Root实际一次运行并EXIT1关闭：原PS选中host51052、编译器51076和watchdog51077，原lsof返回1、stderr为空，完整stdout仅有host与watchdog文件记录，缺编译器；随后原SIGTERM清理遇PermissionError。11条原始诊断完整保存无记录错误，真实host14.147055秒；watchdog9.764044秒包括额外失败诊断与清理，采样RSS0.0为早退，不能计作原生内存资格。尚未查询原扫描时进程state，不能确定退出竞态原因；末尾编译器return0不能倒推原扫描时状态。Root实际后检查三组当前均无遗留，不补作原清理通过。Root保存完整HOCDE常规文件23,380,698字节，D186/24及E5/1完全冻结，154原有序输入完整EOF保持；保存证据独审18项通过，完整审查包已保存到项目，没有新的A/B材料上下文结果。构建仍第一链接后至第二元数据记录前512.109375 MiB超过512而失败，内存观测新Source正在完整派生。未放宽输入、物理条件、原验收及资源上限，没有新增科学资格；清理继续暂缓，goal active。
+SPOT is still in single-assembly same-temperature axial validation. A/B double-precision snapshots and saved-state readback still pass; AAA numerically converged, original accuracy 7/8, end fission production rate 3.952526% exceeds the original 3%, ABA not started. After the new material observation N7 full Source (5213 items) and actual binding (4299 items) passed independent review, Root ran it once and it closed with EXIT1: the original PS selected host 51052, compiler 51076 and watchdog 51077; the original lsof returned 1 with empty stderr, and the full stdout only had file records for host and watchdog, missing the compiler; the subsequent original SIGTERM cleanup hit PermissionError. The 11 original diagnostics were fully saved with no record errors; real host 14.147055 s; watchdog 9.764044 s including extra failure diagnostics and cleanup; sampled RSS 0.0 is due to early exit and cannot count as native memory qualification. The process state at the time of the original scan has not been queried, so the cause of the exit race cannot be determined; the compiler's final return 0 cannot be used to infer its state at the original scan. Root's actual post-check found no leftovers in any of the three groups currently; this is not retroactively counted as the original cleanup passing. Root saved the full HOCDE regular files, 23,380,698 bytes; D186/24 and E5/1 fully frozen; the 154 original ordered inputs kept full EOF; the saved-evidence independent review passed 18 items; the full review package is saved to the project; no new A/B material context result. The build still fails after the first link and before the second metadata record at 512.109375 MiB exceeding 512; the new memory-observation Source is being fully derived. Inputs, physical conditions, original acceptance and resource limits not relaxed; no new scientific qualification; cleanup still deferred, goal active.
 
-下一步：完成N7真实失败Source/小META保存独审；针对短命编译子进程与完整PS/lsof现场提出有限修正，必须保留全部真实活进程、后代及进程组、原strict扫描/9caps/MRO/guard Source并完整新controls后实际验证，不将lsof1改记成功。同时完成构建阶段内存journal新Source独审、resource实际环境小META接线与新完整PREP/BUILD诊断。随后完成真实材料上下文和反应聚合、同数据未降阶全370群150cm耦合参考与独立平衡，AAA原8项全通过后执行ABA。
+Next: complete the independent review of the N7 real failure Source/small META saved results; propose a limited fix for the short-lived compiler child process and the full PS/lsof scene, which must keep all real live processes, descendants and process groups, the original strict scan/9caps/MRO/guard Source, and be actually verified with complete new controls; lsof 1 must not be re-recorded as success. At the same time complete the independent review of the new Source for the build-stage memory journal, the resource actual-environment small META wiring and the new full PREP/BUILD diagnostics. Then complete the real material context and reaction aggregation, a same-data non-reduced all-370-group 150 cm coupled reference and independent balance, and run ABA after all 8 original AAA items pass.
 
-此前记录（保留）：
+Earlier records (kept):
 
-最新科学边界（2026-10-10T14:16:02.170431+00:00）
+Latest scientific boundary (2026-10-10T14:16:02.170431+00:00)
 
-科学验收仍为AAA 7/8，端部3.952526%>3%，ABA未开始。新完整构建在第一链接后、第二元数据步骤尚无RUNNING记录时因512.109375 MiB达到原512上限失败；收尾临时释放尚未执行。材料观测也未产生新A/B结果。完整失败记录、输入后核对和进程无遗留证据均已保存，但不授整套构建、原生RSS、INPUT或科学资格。真实反应聚合、同数据未降阶独立参考、中子平衡与AAA原门槛复验仍未完成；清理暂缓。
+Scientific acceptance still AAA 7/8, end 3.952526% > 3%, ABA not started. The new full build failed after the first link, while the second metadata step had no RUNNING record yet, at 512.109375 MiB reaching the original 512 limit; the closeout temporary release had not yet executed. The material observation also produced no new A/B result. The full failure record, post-input check and no-leftover process evidence are all saved, but grant no whole-build, native RSS, INPUT or scientific qualification. Real reaction aggregation, a same-data non-reduced independent reference, neutron balance and re-verification against the original AAA gates are still not done; cleanup deferred.
 
-下一步：完成本次新构建失败保存独审，随后给第一链接后至第二元数据步骤前的完整输入复核添加有限、独立文件的内存阶段观测，保持原完整两次图解析及所有核验。完成新材料观测失败原始PS/lsof和清理异常的有限仪器化源码独审，再由Root在fresh命名空间实际诊断；不提高上限、不重跑旧命名空间。工程闭合后补齐真实材料上下文、最终反应聚合、同数据未降阶全370群有限高度耦合参考与独立中子平衡，定位并复验AAA，原八项全部通过后执行ABA。
+Next: complete the independent review of this new build failure's saved results, then add limited, separate-file memory stage observation for the full input re-check between the first link and the second metadata step, keeping the original two full graph parses and all verifications. Complete the independent source review of limited instrumentation for the new material observation failure's raw PS/lsof and cleanup exception, then have Root run the actual diagnostic in a fresh namespace; do not raise limits or rerun the old namespace. After engineering closure, fill in the real material context, final reaction aggregation, a same-data non-reduced all-370-group finite-height coupled reference and independent neutron balance, locate and re-verify AAA, and run ABA after all eight original items pass.
 
-此前记录（保留）：
+Earlier records (kept):
 
-最新科学边界（2026-10-10T13:52:58.608417+00:00）
+Latest scientific boundary (2026-10-10T13:52:58.608417+00:00)
 
-AAA精度仍7/8，端部裂变产生率3.952526%超过3%，ABA未开始。最新准备和源码独审通过不改变科学验收。材料观测实际失败关闭，无新A/B上下文或反应聚合结果；进程后检查无遗留。仍需真实反应聚合、同数据全370群未降阶有限高度耦合参考、独立中子平衡及AAA原阈值复验。原温度、材料、几何、验收阈值及资源上限保持，清理暂缓。
+AAA accuracy still 7/8, end fission production rate 3.952526% exceeds 3%, ABA not started. The latest preparation and independent source review passing do not change scientific acceptance. The material observation actually closed as failed, with no new A/B context or reaction aggregation result; process post-check found no leftovers. Still needs real reaction aggregation, a same-data all-370-group non-reduced finite-height coupled reference, independent neutron balance and re-verification against the original AAA thresholds. Original temperatures, materials, geometry, acceptance thresholds and resource limits kept; cleanup deferred.
 
-下一步：先保留材料观测失败证据，补齐进程监控原始诊断并按原资源上限修复核验；实际执行新五阶段构建及完整收尾。随后完成A/B真实材料处理上下文、最终反应聚合、同数据未降阶全370群有限高度独立耦合参考与中子平衡，定位AAA端部误差并按原八项重验；全部通过后执行ABA材料界面对照。
+Next: first keep the material observation failure evidence, fill in the raw process-monitoring diagnostics and repair/verify under the original resource limits; actually execute the new five-stage build and full closeout. Then complete the real A/B material processing context, final reaction aggregation, a same-data non-reduced all-370-group finite-height independent coupled reference and neutron balance, locate the AAA end error and re-verify against the original eight items; after all pass, run the ABA material-interface comparison.
 
-此前记录（保留）：
+Earlier records (kept):
 
-最新科学边界（2026-10-10T13:32:04.211620+00:00）：本轮新完整准备203.680566秒、470.28125 MiB实际成功，N6共享库Source完成独审与Root绑定；尚未完成新构建/材料观测/同数据全370群未降阶有限高度本征参考。科学状态保持AAA原7/8、端部3.952526%>3%、ABA未开始。完整反应聚合、中子平衡与独立参考驱动仍有待闭合。
-此前记录：
+Latest scientific boundary (2026-10-10T13:32:04.211620+00:00): this round's new full preparation actually succeeded at 203.680566 s, 470.28125 MiB; the N6 shared-library Source completed independent review and Root binding; the new build/material observation/same-data all-370-group non-reduced finite-height eigenvalue reference are not yet complete. Scientific status remains AAA original 7/8, end 3.952526% > 3%, ABA not started. Full reaction aggregation, neutron balance and the independent reference driver still need to be closed.
+Earlier records:
 
-最新科学状态（2026-10-10T13:07:30.106901+00:00）：AAA原精度仍7/8，端部nu_fission最大偏差3.952526%超过3%，ABA未开始。新的只读扫描诊断、准备入口源码绑定及共享库布局源码均不新增科学精度资格；同数据未降阶耦合参考、真实材料处理上下文、最终反应聚合和独立中子平衡仍需实际闭合。清理暂缓。
-此前记录：
+Latest scientific status (2026-10-10T13:07:30.106901+00:00): AAA original accuracy still 7/8, end nu_fission maximum deviation 3.952526% exceeds 3%, ABA not started. The new read-only scan diagnostic, preparation entry source binding and shared-library layout source add no scientific accuracy qualification; a same-data non-reduced coupled reference, the real material processing context, final reaction aggregation and independent neutron balance still need to be actually closed. Cleanup deferred.
+Earlier records:
 
-最新科学状态（2026-10-10T12:31:28.664270+00:00）：AAA原精度仍7/8，端部nu_fission 3.9525%超过3%，ABA未开始。工程五阶段通过后的整体收尾内存失败，以及材料观测入口的初始进程扫描失败均已关闭；源码修正独审不能替代实际运行或科学验收。仍需真实材料上下文、最终反应聚合、同数据未降阶耦合参考和独立中子平衡，再按原八项重验AAA，全部通过后进入ABA。清理暂缓。
-此前记录：
+Latest scientific status (2026-10-10T12:31:28.664270+00:00): AAA original accuracy still 7/8, end nu_fission 3.9525% exceeds 3%, ABA not started. The overall closeout memory failure after the five engineering stages passed, and the initial process scan failure of the material observation entry, are both closed; independent review of source fixes cannot replace an actual run or scientific acceptance. Still needs the real material context, final reaction aggregation, a same-data non-reduced coupled reference and independent neutron balance, then re-verify AAA against the original eight items, and enter ABA after all pass. Cleanup deferred.
+Earlier records:
 
-最新状态（2026-10-10T12:02:42.500879+00:00）：完整构建五阶段本身PASS，整套后续收尾RSS512.578125 MiB超过原512，故整体失败关闭；没有完整build/INPUT/native/科学资格。AAA仍7/8，nu_fission端部3.9525%>3%，ABA未开始；清理暂缓。材料上下文观测、最终微观到宏观反应聚合、同数据未降阶耦合参考和独立中子平衡仍待实际验证。
-此前记录：
+Latest status (2026-10-10T12:02:42.500879+00:00): the five full-build stages themselves PASS, but the whole-suite subsequent closeout RSS 512.578125 MiB exceeded the original 512, so it closed as an overall failure; no full build/INPUT/native/scientific qualification. AAA still 7/8, nu_fission end 3.9525% > 3%, ABA not started; cleanup deferred. Material context observation, final micro-to-macro reaction aggregation, a same-data non-reduced coupled reference and independent neutron balance still await actual verification.
+Earlier records:
 
-最新工程结果与科学缺口（2026-10-10T11:28:01.357540+00:00）
-完整准备成功并通过保存独审：203.821717秒、478.359375 MiB，21204项全通过；五阶段构建入口已完成真实Source绑定与独审，完整安装及原限预检准备中。材料观测Source修正66项独审通过，尚未运行观测。AAA精度仍7/8，端部裂变产生率3.952526%高于原3%；ABA未开始，清理暂缓。
-完整保存复核仅证明准备结果可信；Source通过不授构建/观测/物理精度资格。
-此前记录：
+Latest engineering results and scientific gaps (2026-10-10T11:28:01.357540+00:00)
+Full preparation succeeded and passed independent saved review: 203.821717 s, 478.359375 MiB, all 21204 items pass; the five-stage build entry completed real Source binding and independent review; full installation and original-limit pre-check in preparation. Material observation Source fix passed 66-item independent review; observation not yet run. AAA accuracy still 7/8, end fission production rate 3.952526% above the original 3%; ABA not started, cleanup deferred.
+The full saved re-check only proves the preparation result is credible; a Source pass grants no build/observation/physical accuracy qualification.
+Earlier records:
 
-最新工程闭合（2026-10-10T11:13:21.966910+00:00）：新完整PREP实际成功，原512 MiB上限内478.359375 MiB，203.821717秒。只有准备及完整收尾事实；保存独审、完整五阶段BUILD、材料观测生产与反应聚合仍待完成。AAA原精度7/8，端部3.9525259224%高于原3%，ABA未开始；无新的科学验收结果。
-此前科学缺口：
+Latest engineering closure (2026-10-10T11:13:21.966910+00:00): the new full PREP actually succeeded, 478.359375 MiB within the original 512 MiB limit, 203.821717 s. Only the preparation and full closeout facts exist; independent saved review, the full five-stage BUILD, material observation production and reaction aggregation are still to be done. AAA original accuracy 7/8, end 3.9525259224% above the original 3%, ABA not started; no new scientific acceptance result.
+Earlier scientific gaps:
 
-最新核对（2026-10-10；2026-10-10T10:40:15.136281+00:00）
-AAA正式精度仍7/8，nu_fission最大偏差3.9525259224%高于原3%门槛；ABA尚未开始。近期新增源码准入、主流程接入与真实准备失败证据，无新的科学验收结果。此次准备因为原进程监控读取权限被拒绝而关闭，没有有效RSS测量；冻结源码未改，进程已清理，原资源上限保持。主流程整套构建、真实材料处理上下文、最终反应聚合、同数据未降阶有限高度参考与中子平衡仍需完成。
-历史科学缺口记录（原文保留）：
+Latest check (2026-10-10; 2026-10-10T10:40:15.136281+00:00)
+AAA formal accuracy still 7/8, nu_fission maximum deviation 3.9525259224% above the original 3% gate; ABA not yet started. Recently added source admission, main-workflow integration and real preparation failure evidence; no new scientific acceptance result. This preparation closed because the original process monitor's read permission was denied, so there is no valid RSS measurement; frozen sources unchanged, processes cleaned up, original resource limits kept. The main-workflow full build, real material processing context, final reaction aggregation, a same-data non-reduced finite-height reference and neutron balance still need to be completed.
+Historical scientific gap records (original text kept):
 
-当前科学验收缺口（2026-10-10；已纳入完整 raw 软件转移、原生布局及后处理TRANC源码复核）
+Current scientific acceptance gaps (2026-10-10; includes the full raw software transfer, native layout and post-processing TRANC source re-checks)
 
-AAA 的原 7/8 是与独立连续能 OpenMC 比较；只有 nu_fission 未通过。原判据为一次全局 nu-fission 归一化后燃料 bin 最大相对差不大于 3%，并满足原统计规则。实际最大点差 3.9525259224%，95% 上限 4.6963660269%，参考统计充分。差异同时包含方法与数据差异，尚不能单独归因 POD 或轴向闭合。
+AAA's original 7/8 is a comparison with independent continuous-energy OpenMC; only nu_fission fails. The original criterion is that after one global nu-fission normalization the maximum relative difference of fuel bins is not greater than 3%, satisfying the original statistical rules. The actual maximum point difference is 3.9525259224%, 95% upper bound 4.6963660269%, reference statistics sufficient. The difference contains both method and data differences and cannot yet be attributed to POD or axial closure alone.
 
-已完成的新增证据：当前 A/B 原始 MACROLIB ASCII 全记录转移实际退出 0，每状态 19,619 条记录、2,264,113 个数值，两读取器完整一致；保存证据独审 4,752 项检查通过。全部 370 群、8 区、三矩、裂变字段及原缺口均保留。该成功限于软件保存和读取一致性，本轮V23已完成原生XSM保存态与原ASCII的完整数值位核验；历史XSM内存位仍未核验。
+New evidence completed: the current A/B original MACROLIB ASCII full-record transfer actually exited 0, 19,619 records and 2,264,113 values per state, the two readers fully agree; the saved-evidence independent review passed 4,752 checks. All 370 groups, 8 regions, three moments, fission fields and the original gaps are kept. This success is limited to software save and read consistency; this round's V23 completed full numerical bit verification of the native XSM saved state against the original ASCII; historical XSM in-memory bits are still not verified.
 
-原生源码与有限保存元数据复核 149 项通过：FISSIONINDEX 为 8 区×8 同位素槽的 64 个微观库同位素索引；宏观 32 裂变组件为 8 槽×4 能量相关谱，完整裂变场仍有 8×32=256 项。原转移报告 256/64 合同差异没有修改；尚需原生索引与同位素/区域绑定以及内存位证据，才可准入未来科学合同。
+Native source and limited saved metadata re-check passed 149 items: FISSIONINDEX is the 64 microscopic-library isotope indices of 8 regions × 8 isotope slots; the macroscopic 32 fission components are 8 slots × 4 energy-dependent spectra, and the full fission field still has 8×32=256 entries. The original transfer report's 256/64 contract difference was not modified; native index-to-isotope/region binding and in-memory bit evidence are still needed before admission to a future scientific contract.
 
-新增253项有限源码/小型元数据调查：材料输入使用CTRA APOL ANIS3与TONE TRAN PIJ。初始APOL TRANC可包含NTOT0−NTOT1及P1转移列和；不是吸收截面。若实际TONE SPH分支执行，TRANC除SPH因子，named event edits/NUSIGF乘因子，NTOT保持；P0/P2与P1的矩阵变换规则不同，且有自散射修正。因此最终TRANC不能无条件等于最终NTOT0−NTOT1加P1列和。实际SPH因子未保存、未独立重放，不能假定为1。本次是源码条件式证据，无新的物理数值通过结果。
-原生V23修正版已在fresh目录实际完整执行，外部工具5a01da退出0并关闭；A/B每材料宏观库19,619记录、2,264,113数值，微观库23,895记录、18,670,730数值，完整保存态与原ASCII数值位差异均为0。两库完整记录域一致、零长记录无遗漏；原LCM复制物理记录顺序一致。直接XSM再导出API顺序与旧ASCII不相同，此区别原样保留，没有名称排序。子进程37.247113秒、采样峰值49.96875 MiB，whole39.105851秒，完整H/O/C/D/E保存约1.046 GB，均在原限内；D957文件及执行前E374文件保持冻结不变。完整成功证据已保存，19,431项独立已保存源码/小元数据复核通过，完整审查包已保存到项目；独审没有重新读取材料或SQLite大载荷，其全EOF数值证据归属Root实际执行与保存。新原生walker异常控制尚未执行，历史RAM位、原二进制源码关联、完整build/INPUT和科学资格仍未授予。V22首次检查器条件错误失败结果原样保留。
-下一步完成新walker控制，并按最终62同位素的实际别名、混合区、密度和字段存在性，重放全部370×8宏观TRANC、总截面、18项额外反应、全部三矩及32裂变组件；保留缺失字段与REAL32分步舍入。没有完整编译和浮点来源，不称逐位算术重放。真实MF3/MF6事件和中子产额来源仍需独立证明。
+New 253-item limited source/small metadata investigation: the material input uses CTRA APOL ANIS3 and TONE TRAN PIJ. The initial APOL TRANC can contain NTOT0−NTOT1 and P1 transfer column sums; it is not an absorption cross section. If the actual TONE SPH branch executes, TRANC is divided by the SPH factor, named event edits/NUSIGF are multiplied by the factor, and NTOT is kept; the matrix transformation rules of P0/P2 and P1 differ, and there is a self-scattering correction. Therefore the final TRANC cannot unconditionally equal the final NTOT0−NTOT1 plus the P1 column sum. The actual SPH factors were not saved or independently replayed and cannot be assumed to be 1. This is conditional source evidence; no new physical numerical pass.
+The native V23 fixed version actually ran fully in a fresh directory; external tool 5a01da exited 0 and closed; for A/B each material macroscopic library has 19,619 records and 2,264,113 values, the microscopic library 23,895 records and 18,670,730 values; the full saved state differs from the original ASCII by 0 in numerical bits. The full record domains of the two libraries agree with no missed zero-length records; the original LCM copy physical record order agrees. The direct XSM re-export API order differs from the old ASCII; this difference is kept as is, with no name sorting. Child process 37.247113 s, sampling peak 49.96875 MiB, whole 39.105851 s, full H/O/C/D/E saved about 1.046 GB, all within the original limits; the D957 files and the pre-execution E374 files stayed frozen. The full success evidence is saved; 19,431 independent saved source/small metadata re-checks passed; the full review package is saved to the project; the independent review did not reread the materials or the large SQLite payload, whose full EOF numerical evidence belongs to Root's actual execution and save. The new native walker exception controls are not yet executed; historical RAM bits, the original binary-source association, full build/INPUT and scientific qualification are still not granted. The V22 first checker-condition error failure result is kept as is.
+Next: complete the new walker controls and, according to the actual aliases, mixture regions, densities and field existence of the final 62 isotopes, replay all 370×8 macroscopic TRANC, total cross sections, 18 extra reactions, all three moments and the 32 fission components; keep missing fields and REAL32 step-wise rounding. Without full compilation and floating-point provenance, this is not called a bitwise arithmetic replay. The real MF3/MF6 events and neutron yield sources still need independent proof.
 
-仍需补足：新walker控制，历史RAM位及原生二进制源码对应；真实输运修正 TRANC 及反应多重性；径向/角向/轴向交换、白边界与真空端部；同数据未降阶有限高度全多群耦合参考；完整方程残差、正性、归一化后幅度唯一性、物理反应平衡及角向/轴向细化。MGXEXP 的合成 ABSORPTION 不能直接提供真实反应平衡。
+Still to be filled in: new walker controls, historical RAM bits and native binary-source correspondence; real transport-corrected TRANC and reaction multiplicity; radial/angular/axial exchange, white boundary and vacuum ends; a same-data non-reduced finite-height full multigroup coupled reference; full equation residuals, positivity, amplitude uniqueness after normalization, physical reaction balance and angular/axial refinement. The synthesized ABSORPTION of MGXEXP cannot directly provide real reaction balance.
 
-历史未降阶研究入口 ${SPOT_ROOT}/validation/iterative/qualify_native_axial_coupling.py 使用旧针型 20 cm 人工轴向延伸、S2-DD 和旧 8×370×32 数据。保存的 4–64 cell 细化出现负出射角通量，不能替代当前 150 cm 同温 A/B 的有效耦合参考。
+The historical non-reduced research entry ${SPOT_ROOT}/validation/iterative/qualify_native_axial_coupling.py uses the old pin-type 20 cm artificial axial extension, S2-DD and the old 8×370×32 data. Its saved 4–64 cell refinement shows negative outgoing angular fluxes and cannot replace a valid coupled reference for the current 150 cm same-temperature A/B.
 
-源相位一致性、全 8 区同模型固定源控制和完整 raw 软件转移均不能替代未降阶耦合本征参考或 AAA 物理精度。原温度 750/620/475°C、A/B 配比、几何和验收阈值保持。AAA 和 ABA 资格仍为 false。
+Source phase consistency, the all-8-region same-model fixed-source control and the full raw software transfer cannot replace a non-reduced coupled eigenvalue reference or AAA physical accuracy. Original temperatures 750/620/475°C, A/B composition, geometry and acceptance thresholds kept. AAA and ABA qualification still false.
 
-核对来源：
+Check sources:
 ${SPOT_ROOT}/validation/artifacts/axial-material-qualified-AAA-white-trace-refined-reference-hostpath-20261005/AAA/reference_assessment.json
 ${SPOT_ROOT}/validation/axial_material/case_spec.json
 ${SPOT_ROOT}/validation/iterative/native_axial_refinement_result.md
 ${SPOT_ROOT}/validation/axial_material/material_inputs.py
 ${SPOT_ROOT}/validation/axial_material/complete_history_root_index_source_v15_20261010/finite_current150_AB_reference_source_route_20261010/REPORT.txt
-完整 raw 保存证据：actual_full_AB_rawrecord_transfer_v22_admitted_receipts/sealed_independent_actual_complete_full_AB_rawrecord_review/MANIFEST.json
-原生布局有限证据：actual_full_AB_rawrecord_transfer_v22_admitted_receipts/sealed_finite_native_FISSIONINDEX_layout_SOURCE_META_review/MANIFEST.json
+Full raw saved evidence: actual_full_AB_rawrecord_transfer_v22_admitted_receipts/sealed_independent_actual_complete_full_AB_rawrecord_review/MANIFEST.json
+Native layout limited evidence: actual_full_AB_rawrecord_transfer_v22_admitted_receipts/sealed_finite_native_FISSIONINDEX_layout_SOURCE_META_review/MANIFEST.json
 
-新增反应/TRANC源码证据：${SPOT_ROOT}/validation/axial_material/complete_history_root_index_source_v15_20261010/finite_current150_AB_reaction_TRANC_post_TONE_source_META_20261010/REPORT.txt
+New reaction/TRANC source evidence: ${SPOT_ROOT}/validation/axial_material/complete_history_root_index_source_v15_20261010/finite_current150_AB_reaction_TRANC_post_TONE_source_META_20261010/REPORT.txt
 
-最新完整协议执行结果：新增完整pure控制V23已实际一次执行并失败关闭：外部437ca4 EXIT1。失败发生在新增私有状态检查：子进程身份记录是(key,typename,id)元组，原只接受JSON值的比较器在该元组处断言失败；不是已证实的helper状态改变，也不是本次内存超限。完整协议尚未完成，采样RSS0.0只因很早退出，不能计作零内存或内存修正成功。D509文件/47目录及E执行前5文件/1目录均全EOF与身份保持；完整失败H/O/D/E约26.71MB已保存，已保存失败证据独审2,922项通过，完整审查包63文件已保留到项目；这只证明失败证据可信，不授控制或内存资格。新helper资格未授予，V23 fresh未执行，正式canonical未接入。正在准备V24有限检查器修正：保留完整原字段和子进程实际身份，对私有元组作正确比较；原输入、门槛和资源上限不变。
+Latest full protocol execution result: the new full pure control V23 actually executed once and closed as failed: external 437ca4 EXIT1. The failure occurred in the new private state check: the child-process identity record is a (key,typename,id) tuple, and the original comparator, which only accepts JSON values, asserted at that tuple; this is not a confirmed helper state change, nor a memory overrun this time. The full protocol is not yet complete; sampled RSS 0.0 is only due to the very early exit and cannot count as zero memory or a successful memory fix. D509 files/47 directories and the pre-execution E 5 files/1 directory all kept full EOF and identity; the full failure H/O/D/E of about 26.71 MB is saved; the saved failure evidence independent review passed 2,922 items; the full review package of 63 files is kept in the project; this only proves the failure evidence is credible and grants no control or memory qualification. New helper qualification not granted, V23 fresh not executed, formal canonical not integrated. Preparing a V24 limited checker fix: keep the full original fields and the child process actual identity, and compare the private tuple correctly; original inputs, gates and resource limits unchanged.
 
-最终反应聚合完整诊断Source已保存164文件（含原manifest与实际seal），作者静态1535项通过；仍未执行。旧XSM完整提取接线、旧宏观库/初始化/MASK/SPH/flags上下文继承、同输入带观测生产及编译来源核验尚未闭合。正常诊断EXIT2只是未来设计，不能授完整聚合资格；新Source正在补前两项，未假设旧宏观值为零、SPH为1或MASK恒真。
+The final reaction aggregation full diagnostic Source has saved 164 files (including the original manifest and actual seal); author static check passed 1535 items; still not executed. Old XSM full extraction wiring, old macroscopic library/initialization/MASK/SPH/flags context inheritance, same-input production with observation and compile provenance verification are not yet closed. A normal diagnostic EXIT2 is only a future design and cannot grant full aggregation qualification; the new Source is filling in the first two items, without assuming old macroscopic values are zero, SPH is 1 or MASK is always true.
 
-V24 最新实际控制（2026-10-10）：子进程完整旧协议及新增私有5/13/3控制实际PASS，16.655067秒、采样峰值396.53125 MiB；外层工具a1dcb2 EXIT1并关闭。完整原输出加重复未压缩Source使H+O+D约80.606 MB，超过原64 MiB归档上限，完整HODE约81.917 MB均已保存；D353文件/30目录与执行前E3文件/1目录保持不变。子控制成功不能替代整次外层准入，新helper Q仍无，freshV24未运行，正式构建仍2/5，AAA仍7/8、ABA未开始。正在准备新V25无损完整Source归档：不删成员或记录、不放宽门槛，逐成员解压SHA/bytes核验，五个运行Source入口原字节单独保留。旧XSM全树提取和上下文继承的完整Source已补齐并保留196文件，尚未独审或实际执行；字符转换、DOUBLE运算、未初始化分量、同输入观测生产和编译来源仍待闭合。未删除文件。
+V24 latest actual control (2026-10-10): the child process's full old protocol and the new private 5/13/3 controls actually PASS, 16.655067 s, sampling peak 396.53125 MiB; outer tool a1dcb2 EXIT1 and closed. The full original output plus a duplicate uncompressed Source made H+O+D about 80.606 MB, exceeding the original 64 MiB archive limit; the full HODE of about 81.917 MB is all saved; D353 files/30 directories and the pre-execution E 3 files/1 directory unchanged. Child control success cannot replace whole outer admission; new helper Q still absent, fresh V24 not run, formal build still 2/5, AAA still 7/8, ABA not started. Preparing a new V25 lossless full Source archive: no members or records deleted, no gates relaxed, per-member decompress SHA/bytes verification, the original bytes of the five run Source entries kept separately. The full Source for old XSM full-tree extraction and context inheritance has been filled in and 196 files kept; not yet independently reviewed or actually executed; character conversion, DOUBLE arithmetic, uninitialized components, same-input observation production and compile provenance still to be closed. No files deleted.
 
-V24 已保存失败证据独审16,447项通过，完整审查包61文件已保留。这确认子控制PASS和外层归档FAIL证据可信，不授整体协议、新helper、构建或科学资格。V25母Source已封存，独立源码复核进行中，尚未实际运行。
+V24 saved failure evidence independent review passed 16,447 items; the full review package of 61 files is kept. This confirms the child control PASS and outer archive FAIL evidence is credible; it grants no whole-protocol, new helper, build or scientific qualification. The V25 parent Source is sealed; independent source re-check in progress, not yet actually run.
 
-V25最新实际进展：无损完整Source归档已逐成员解压复读并冻结，全部成员/manifest/目录保留，五个运行入口原字节单独保存。完整pure外部ca2666严格EXIT0关闭：15.438756秒、393.703125 MiB、正常HOD62.499 MB；完整fresh外部d1d77b严格EXIT0关闭：31.954344秒、338.4375 MiB、完整HODE5.203 MB，均满足原限。fresh完整保留27字段、37111规范文件+1图读取共37112次实际读取、三完整gzip与六输出；同一实际phase释放前后全部21,411,449个wire字节和九字段一致，owned records map全清空且其他state不变。两次完整保存证据独审正在进行，新helper Q尚未授予，canonical未接入，正式构建仍2/5。未运行新的输运，AAA仍7/8、ABA未启动；原输入、门槛和caps不变，未清理文件。
+V25 latest actual progress: the lossless full Source archive was decompressed and reread per member and frozen; all members/manifest/directories kept, the original bytes of the five run entries saved separately. Full pure external ca2666 strictly closed with EXIT0: 15.438756 s, 393.703125 MiB, normal HOD 62.499 MB; full fresh external d1d77b strictly closed with EXIT0: 31.954344 s, 338.4375 MiB, full HODE 5.203 MB; all within the original limits. Fresh fully kept 27 fields, 37111 canonical files + 1 graph read for 37112 actual reads, three full gzips and six outputs; within the same actual phase, all 21,411,449 wire bytes and nine fields agree before and after release, the owned records map was fully cleared and other state unchanged. Independent reviews of the two full saved evidences in progress; new helper Q not yet granted, canonical not integrated, formal build still 2/5. No new transport run; AAA still 7/8, ABA not started; original inputs, gates and caps unchanged; files not cleaned up.
 
-V25实际成功的已保存证据独审已完成并完整保留：pure55整体检查及辅助136小控制，fresh42整体检查，全typedTrue/blockers[]；真Source审查、封存和封存后复读均CLOSED0。Root完整保留pure68文件、fresh33文件（分别真实01d879/9b8c47），未修改冻结D或原实际结果。新联合helper元数据Qwriter正在独审，Q尚未写、canonical未接入，正式构建仍2/5、AAA仍7/8、ABA未开始，清理暂缓。
+The independent review of the saved evidence of V25's actual success is complete and fully kept: pure 55 overall checks and 136 auxiliary small controls, fresh 42 overall checks, all typedTrue/blockers[]; the real Source review, sealing and post-seal reread all CLOSED0. Root fully kept pure 68 files and fresh 33 files (real 01d879/9b8c47 respectively), without modifying frozen D or the original actual results. The new joint helper metadata Q writer is under independent review; Q not yet written, canonical not integrated, formal build still 2/5, AAA still 7/8, ABA not started, cleanup deferred.
 
-V25最新实际进展：Root 94520a CLOSED0生成联合helper元数据凭证c6efd7（689741B）；保存结果48项独审全typedTrue/blockers[]，Root79b8c6完整保留11文件。此前pure55/fresh42已保存独审保持。新凭证仅覆盖辅助模块，canonical尚未接入，完整PREP/BUILD未重跑。完整材料上下文Source40项独审38通过，发现六处真实入口错误，六hunk修正版完整211文件已保留，独立Source复核进行中。正式构建仍2/5、AAA仍7/8（nu_fission 3.9525%高于3%阈值）、ABA未开始；清理暂缓，goal继续。
+V25 latest actual progress: Root 94520a CLOSED0 generated the joint helper metadata receipt c6efd7 (689741 B); the 48-item independent review of the saved result is all typedTrue/blockers[]; Root 79b8c6 fully kept 11 files. The earlier pure 55/fresh 42 saved independent reviews stand. The new receipt covers only the auxiliary modules; canonical not yet integrated, full PREP/BUILD not rerun. Full material context Source independent review: 40 items, 38 pass, six real entry errors found; the six-hunk fixed version of the full 211 files is kept; independent Source re-check in progress. Formal build still 2/5, AAA still 7/8 (nu_fission 3.9525% above the 3% threshold), ABA not started; cleanup deferred, goal continues.
 
-材料上下文六hunk修正的54项独立Source复核全部通过；Root5754d4完整保留16文件，Rootf05c95真实CLOSED0完成Source-only准入，完整209 Source成员及目录重新核验。尚未生产AXOBSCTXv2实际观察、未运行old/pre/post/final extraction或聚合，物理验收仍AAA7/8、ABA未开始。
+The 54-item independent Source re-check of the material context six-hunk fix all passed; Root 5754d4 fully kept 16 files; Root f05c95 really CLOSED0 completed Source-only admission, and the full 209 Source members and directories were re-verified. No AXOBSCTXv2 actual observation produced yet, no old/pre/post/final extraction or aggregation run; physical acceptance still AAA 7/8, ABA not started.
 
-完整V25 canonical/PREP/BUILD UNREADY Source 79项独审通过且真seal/postseal CLOSED0，Root0571d2完整保留26文件。Rootb4bd6d实际标准库Source绑定CLOSED0，产生canonical7861841/214072B、host0d38c4、writer22579b、完整340显式typed owners和69实际Source_META读取pin、全部六未来业务pin仍None。绑定结果完整Source独审进行中，尚未安装canonical，尚未运行新PREP/BUILD；AAA7/8、ABA未开始。
+Full V25 canonical/PREP/BUILD UNREADY Source passed 79-item independent review with real seal/postseal CLOSED0; Root 0571d2 fully kept 26 files. Root b4bd6d actual standard-library Source binding CLOSED0, producing canonical 7861841/214072 B, host 0d38c4, writer 22579b, the full 340 explicit typed owners and 69 actual Source_META read pins; all six future business pins still None. Full Source independent review of the binding result in progress; canonical not yet installed, new PREP/BUILD not yet run; AAA 7/8, ABA not started.

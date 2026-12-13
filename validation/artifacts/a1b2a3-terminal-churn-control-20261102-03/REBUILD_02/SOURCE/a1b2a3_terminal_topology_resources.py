@@ -260,7 +260,7 @@ def validate_clean(value,check=lambda:None):
     need(exact(usage,value['outside_usage']),'independent preserved physical/source debts')
     validate_document_archive(value['document_archive'],check)
     need(exact(value['approved_caps'],CAPS) and exact(value['limits'],LIMITS) and
-         value['user_statement']=='批准9.625 GiB／640 MiB，继续构建与只读准入','same actual approved complete scope')
+         value['user_statement']=='approved 9.625 GiB/640 MiB, continue build and read-only admission','same actual approved complete scope')
     gate,gp=read(value['failed_build_pin']['path'],check);actual,ap=read(value['failed_build_tool_pin']['path'],check)
     need(exact(gp,value['failed_build_pin']) and exact(ap,value['failed_build_tool_pin']) and gp['path']==str(PARENT_C/'BUILD_GATE.json.gz') and
          ap['path']==str(PARENT_C/'BUILD_GATE_TOOL_RETURN.json') and exact(gate['source_pins'],value['source_pins']),'consumed failed build retained')

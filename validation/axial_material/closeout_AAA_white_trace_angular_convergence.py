@@ -121,26 +121,26 @@ def run(expected):
                       'The cold result does not qualify AAA or admit ABA.')
         changes = previous['comparisons']['angular_changes']
         points = previous['comparisons']['diagnostic_CE_saved_mean_comparisons']
-        lines = ['AAA 角度细化阶段报告','',
-            '固定 48 层，8/16/32 阶冷态对照完成。8 阶复用已完成保存结果；只新增两项求解。',
-            '18 个有界阶段全部通过，总耗时 %.3f 秒；16/32 阶原内外迭代、真实标量正值、电流符号、消去求和及镜像检查通过。' % previous['elapsed_seconds'],
-            '三者的 3330 个径向/基底记录逐项相同；物理材料、几何和原验收阈值不变。',
-            '8 阶编译算子逐字节等同原版本；各阶编译算子与同一解析公式一致，并通过守恒与半正定检查。',
-            '该边界模型仍采用常数外钠区边界迹和均匀横向方位角近似，不等于精确三维非均匀边界算子。','',
-            '内部角度变化（保守映射回原 12 层，并各用一个全局 ν 裂变归一化）：']
+        lines = ['AAA angular refinement stage report','',
+            'Fixed 48 layers; cold comparison of orders 8/16/32 completed. Order 8 reuses the completed saved results; only two new solves were added.',
+            'All 18 bounded stages passed, total time %.3f s; for orders 16/32 the original inner/outer iterations, true scalar positivity, current signs, telescoping sums and mirror checks passed.' % previous['elapsed_seconds'],
+            'The 3330 radial/basis records of all three are identical item by item; physical materials, geometry and original acceptance thresholds unchanged.',
+            'The order-8 compiled operator is byte-identical to the original version; the compiled operators of every order agree with the same analytic formula and pass the conservation and positive-semidefiniteness checks.',
+            'This boundary model still uses the constant outer-sodium-region boundary trace and the uniform transverse azimuth approximation; it is not the exact 3D heterogeneous boundary operator.','',
+            'Internal angular changes (conservatively mapped back to the original 12 layers, each with one global ν-fission normalization):']
         for label,values in changes.items():
-            lines.append('%s：反应性 %+.6f pcm，通量 L2 %.6f%%，燃料份额最大相对变化 %.6f%%。' %
+            lines.append('%s: reactivity %+.6f pcm, flux L2 %.6f%%, maximum relative change of fuel fraction %.6f%%.' %
                 (label,values['reactivity_change_pcm'],100*values['normalized_flux_l2'],100*values['max_fuel_fraction_relative']))
-        lines += ['','与已完成独立参考的保存均值对照，仅用于诊断：']
+        lines += ['','Comparison with saved means of the completed independent reference, for diagnosis only:']
         for case,values in points.items():
-            lines.append('%s：通量 L2 %.6f%%，燃料份额最大相对差异 %.6f%%，最差位置为径向区 %d、原轴向层 %d。' %
+            lines.append('%s: flux L2 %.6f%%, maximum relative difference of fuel fraction %.6f%%, worst location radial region %d, original axial layer %d.' %
                 (case,100*values['CE_saved_mean_flux_l2'],100*values['CE_saved_mean_max_fuel_relative'],
                  locations[case]['worst_radial_region'],locations[case]['worst_original_axial_cell']))
-        lines += ['','角度细化变化减小，但与参考的燃料分布诊断差异增大；不能选择更粗设置来拟合参考。',
-            '这些是固定最终径向算子的冷态数值结果，没有新增完整耦合解，也没有新的独立原八项精度分类。',
-            '原完整 AAA 评估仍为七项通过、燃料份额一项失败，3% 门槛保持不变，ABA 未准入。',
-            '下一步在已研究的最细 48 层/32 阶设置下执行新完整耦合控制，随后重新执行全部原精度检查。',
-            '没有局部归一化、删去端部、拟合修正系数或精度资格提升；消去求和仍不等于完整吸收/源粒子平衡证明。']
+        lines += ['','Changes under angular refinement decrease, but the diagnostic difference from the reference fuel distribution increases; a coarser setting must not be chosen to fit the reference.',
+            'These are cold numerical results with the final radial operator fixed; no new full coupled solution and no new independent original eight-item accuracy classification.',
+            'The original full AAA assessment is still seven passes and one failure (fuel fraction); the 3% gate is unchanged, ABA not admitted.',
+            'Next: run a new full coupled control at the finest studied setting of 48 layers/order 32, then rerun all original accuracy checks.',
+            'No local normalization, end removal, fitted correction coefficients or accuracy-qualification upgrade; the telescoping sum is still not a proof of full absorption/source particle balance.']
         with (OUT / 'REPORT.txt').open('x') as stream:
             stream.write('\n'.join(lines)+'\n')
     except BaseException as error:

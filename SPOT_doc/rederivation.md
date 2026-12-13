@@ -316,7 +316,7 @@ Since 2 December 2026 the D4-A main line, and the IRENA axial calculations
 that reuse its basis, change three parts of the default map. Each part is
 switched on explicitly; with the switches unset the main-line runtime
 reproduces the production 12-layer D4-A probe bit for bit. Switches, commands and results are in
-[MAIN_LINE.md](../MAIN_LINE.md) and [MAIN_LINE_ZH.md](MAIN_LINE_ZH.md).
+[MAIN_LINE.md](../MAIN_LINE.md) and [MAIN_LINE_DETAILS.md](MAIN_LINE_DETAILS.md).
 
 **Basis.** For each group, $B_g$ is the $W$-orthonormalized set
 $\{b_{g,1},o_g,\mathbf 1\}$ (Gram–Schmidt with the weights of section 1,

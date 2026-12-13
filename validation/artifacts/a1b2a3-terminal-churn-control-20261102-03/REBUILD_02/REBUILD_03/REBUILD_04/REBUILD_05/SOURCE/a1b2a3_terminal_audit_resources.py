@@ -346,9 +346,9 @@ def validate_clean(value,check=lambda:None):
     for p in value['old_anchors'].values():verify(p,check)
     usage=validate_outside_shape(value['retained_snapshots'],value['outside_binary_pins']);need(exact(usage,value['outside_usage']),'independent frozen debts')
     validate_document_archive(value['document_archive'],check)
-    need(exact(value['approved_caps'],CAPS) and exact(value['limits'],LIMITS) and value['user_statement']=='继续' and
-         type(value['authorization_context']) is str and '9.625 GiB／688 MiB' in value['authorization_context'] and
-         '不启动初始化或输运' in value['authorization_context'],'actual user words plus concrete prior proposal context')
+    need(exact(value['approved_caps'],CAPS) and exact(value['limits'],LIMITS) and value['user_statement']=='continue' and
+         type(value['authorization_context']) is str and '9.625 GiB/688 MiB' in value['authorization_context'] and
+         'no initialization or transport is started' in value['authorization_context'],'actual user words plus concrete prior proposal context')
     proposal,pp=read(value['proposal_pin']['path'],check);actual,ap=read(value['proposal_tool_pin']['path'],check)
     previous.strict_terminal(actual,pp,proposal['status'])
     need(exact(pp,value['proposal_pin']) and exact(ap,value['proposal_tool_pin']) and exact(proposal,value['proposal']) and

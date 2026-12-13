@@ -1,14 +1,14 @@
-SPOT B55与B2完整逐字比较v1时限失败事实（2026-10-15）
+SPOT B55 vs B2 complete word-by-word comparison v1 time-limit failure facts (2026-10-15)
 
-本次比较未完成，不能判断完整原字或元数据是否相等，不能准入B在线消费。原始数据和已生成的部分明细保留。此前B2完整物理提取62798记录/完整19620宏记录及独立核验仍有效。
+This comparison was not completed; it cannot determine whether the complete raw words or metadata are equal, and B online consumption cannot be admitted. The original data and the partial details already generated are retained. The earlier B2 complete physical extraction of 62798 records/complete 19620 macro records and its independent verification remain valid.
 
-真实Root执行bcc5b6/session81598→b833ec整数1；原唯一子进程-15。原watch记录598.724680秒、有效wallcap598.605592秒、limit_failure为own-child wall cap reached，峰值141.828125MiB，原FAILED/error保持。Root最终资源检查通过，不等于比较完成。没有在原进程中重试或提高上限。
+Actual Root execution bcc5b6/session81598→b833ec integer 1; original single child process -15. The original watch record: 598.724680 s, effective wallcap 598.605592 s, limit_failure own-child wall cap reached, peak 141.828125MiB; original FAILED/error kept. Root's final resource check passed, which does not mean the comparison completed. No retry in the original process and no limit raised.
 
-独立失败事实复核9f17c7整数0，仅证明这些失败事实及保留范围与真实回执一致；它不是比较通过。complete=false，comparison_counts=None，equality=None。复核未读取部分比较明细或科学值，完整78根前缀和旧成果保留。
+Independent failure-facts recheck 9f17c7 integer 0 only proves these failure facts and the retention scope match the actual receipts; it is not a comparison pass. complete=false, comparison_counts=None, equality=None. The recheck did not read partial comparison details or scientific values; the complete 78 root prefixes and old results are retained.
 
-后续：独立v2仅优化新资源检查中own_bytes的目录遍历，保留每次完整遍历、逐文件stat、拒绝符号链接、不缓存、不减少频率；全部19620记录、类型/计数/路径及原字比较、原512MiB/600秒/1800秒等门限不变。v2需重新完成来源绑定、完整空间准入、独立源码审阅、真实运行与独立复核，当前不视为已执行或通过。总goal仍active。
+Follow-up: the independent v2 only optimizes the directory traversal for own_bytes in the new resource check, keeping full traversal each time, per-file stat, symlink rejection, no caching and no reduced frequency; all 19620 records, type/count/path and raw-word comparisons, and the original 512MiB/600 s/1800 s gates are unchanged. v2 must redo source binding, complete space admission, independent source review, actual run and independent recheck; it is not currently regarded as executed or passed. Overall goal still active.
 
-真实回执：
+Actual receipts:
 ${SPOT_ROOT}/validation/artifacts/axial-material-current-B55-nativeWarmB2-complete-typed-macro-compare-20261015-v1/Root_actual_current_B55_nativeWarm_B2_complete_comparison_summary.json
 SHA256 c95a54c3935d28c7352f6c2debe6c0c9f1effa112f193507dde09bfbb0a8ddf1 / 675424 bytes
 ${SPOT_ROOT}/validation/axial_material/root64_epoch_recovery_20261011/current_full370_real_operator_control_source_v1_20261015/current_B55_vs_nativeWarmB2_full_macro_compare_source_v1_UNREADY/ROOT_ACTUAL24_TRUE_TOOL_RETURNS.json

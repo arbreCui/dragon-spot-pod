@@ -124,23 +124,23 @@ def run(expected):
                       'Mesh changes alone have not established a qualified candidate.')
         changes = previous['comparisons']['mesh_changes']
         points = previous['comparisons']['diagnostic_CE_saved_mean_comparisons']
-        lines = ['AAA 轴向网格细化阶段报告', '',
-            '12、24、48 层冷态轴向试验完成；20 个有界阶段全部通过，耗时 %.3f 秒。' % previous['elapsed_seconds'],
-            '三者沿用同一完整 AAA 最终径向算子、公共基底和物理材料输入；没有新增径向或耦合计算。',
-            '每次核对 3330 个径向/基底记录，370 群真实保存标量均为正；原内外迭代、端面电流符号、消去求和和镜像检查通过。', '',
-            '内部网格变化（所有细网格完整积分保守映射回原 12 层）：']
+        lines = ['AAA axial mesh refinement stage report', '',
+            'Cold axial trials with 12, 24, 48 layers completed; all 20 bounded stages passed, time %.3f s.' % previous['elapsed_seconds'],
+            'All three use the same final full-AAA radial operator, common basis and physical material inputs; no new radial or coupled calculation.',
+            'Each run checks 3330 radial/basis records; all saved true scalars for 370 groups are positive; the original inner/outer iterations, end-face current signs, telescoping sums and mirror checks passed.', '',
+            'Internal mesh changes (all fine-mesh full integrals conservatively mapped back to the original 12 layers):']
         for label, values in changes.items():
-            lines.append('%s：反应性 %+.6f pcm，通量 L2 %.6f%%，燃料份额最大相对变化 %.6f%%。' %
+            lines.append('%s: reactivity %+.6f pcm, flux L2 %.6f%%, maximum relative change of fuel fraction %.6f%%.' %
                 (label, values['reactivity_change_pcm'], 100*values['normalized_flux_l2'], 100*values['max_fuel_fraction_relative']))
-        lines += ['', '与已完成独立参考的保存均值对照，仅用于诊断：']
+        lines += ['', 'Comparison with saved means of the completed independent reference, for diagnosis only:']
         for case, values in points.items():
-            lines.append('%s：通量 L2 %.6f%%，燃料份额最大相对差异 %.6f%%，最差位置为径向区 %d、原轴向层 %d。' %
+            lines.append('%s: flux L2 %.6f%%, maximum relative difference of fuel fraction %.6f%%, worst location radial region %d, original axial layer %d.' %
                 (case, 100*values['CE_saved_mean_flux_l2'], 100*values['CE_saved_mean_max_fuel_relative'],
                  locations[case]['worst_radial_region'], locations[case]['worst_original_axial_cell']))
-        lines += ['', '网格细化变化减小，但这些是固定径向算子的冷态结果，不能证明完整耦合解或外推极限已达到物理精度门槛。',
-            '完整 AAA 原八项独立评估仍为七项通过、燃料份额一项失败；原 3% 门槛不变，ABA 未准入。',
-            '端部偏差集中仅为位置诊断，不能由单因素试验认定误差原因。电流消去求和不等于完整吸收/源粒子平衡证明。',
-            '下一步在固定 48 层下检查角度阶数收敛；不拟合独立参考，不局部归一化，不删去端部。随后仍需完整耦合和原独立精度检查。']
+        lines += ['', 'Changes under mesh refinement decrease, but these are cold results with a fixed radial operator; they cannot prove that the full coupled solution or the extrapolated limit has reached the physical accuracy gate.',
+            'The original eight-item independent assessment of full AAA is still seven passes and one failure (fuel fraction); the original 3% gate is unchanged, ABA not admitted.',
+            'The concentration of deviation at the ends is only a location diagnostic; single-factor trials cannot establish the error cause. The current telescoping sum is not a proof of full absorption/source particle balance.',
+            'Next: check angular-order convergence at fixed 48 layers; no fitting to the independent reference, no local normalization, no end removal. A full coupled run and the original independent accuracy checks are still needed afterwards.']
         with (OUT / 'REPORT.txt').open('x') as stream:
             stream.write('\n'.join(lines)+'\n')
     except BaseException as error:

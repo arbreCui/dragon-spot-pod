@@ -104,10 +104,10 @@ report={
  'native_RSS_qualified':False,'AAA_accuracy_qualified':False,'ABA_admitted':False,'business_executed':False,'project_written':False,
 }
 (D/'REPORT.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
-(D/'REPORT.txt').write_text('V11 最小接入计划已保存，全部新实际凭据为None，UNREADY。\n'
- 'TMP combined身份草稿完整逆回V10 c55，65顶层/70全部函数逐字不改。\n'
- '待新组件完整源合同及真实68stage构建后，改当前schema/codec/计数与0800 proof层；factor5e、last-cprime343e祖先证据保留。\n'
- '随后新combined PREP+5stage+4tail、真实bounded whole INPUT9+Root10、cold F/C/B独立逐阶段接入；不能复用V10成功或FAILED bootstrap。\n'
- '完整物理/角度/快照、原7INPUT与完整owner/alias/ns/absence/resource闭包、原512/4200/43200门和P14/P12分离保持。\n'
- '具体常量与函数行参见source_plan.json绑定报告；当前onlyidentity草稿不具备新的component guard，故不可READY或执行。\n')
+(D/'REPORT.txt').write_text('V11 minimal integration plan saved; all new actual credentials are None; UNREADY.\n'
+ 'The TMP combined identity draft fully inverts back to V10 c55; 65 top-level/70 total functions verbatim unchanged.\n'
+ 'After the new component complete source contract and the real 68-stage build, change the current schema/codec/counts and the 0800 proof layer; factor5e and last-cprime343e ancestor evidence kept.\n'
+ 'Then new combined PREP+5stage+4tail, real bounded whole INPUT9+Root10, and cold F/C/B are integrated independently stage by stage; V10 success or the FAILED bootstrap must not be reused.\n'
+ 'Complete physics/angles/snapshots, the original 7 INPUT and complete owner/alias/ns/absence/resource closure, the original 512/4200/43200 gates and P14/P12 separation are kept.\n'
+ 'For specific constants and function lines see the source_plan.json binding report; the current identity-only draft has no new component guard, so it cannot be READY or executed.\n')
 print(json.dumps(dict(status=report['status'],report_sha256=sha((D/'REPORT.json').read_bytes()),draft_sha256=sha(draftpath.read_bytes()),full_functions=70,top_functions=65)))

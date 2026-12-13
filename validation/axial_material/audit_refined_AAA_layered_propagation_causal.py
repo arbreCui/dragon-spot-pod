@@ -1349,21 +1349,21 @@ def main(root=OUT):
         scope="Three selected groups, H20/Nz4, two declared algebraic hypotheses; same-discrete-program agreement and complete comparison archive only.")
     _write_new(root / "result.json", result)
     with (root / "REPORT.txt").open("x") as handle:
-        handle.write("当前数据有限高度因果排序模型比较（2026-10-05）\n\n")
-        handle.write("三个预选群51/61/98，20 cm/4粗层，固定8角与原始非单位Gram。\n")
-        handle.write("数学控制20对/40次求解及11项负控制；六组模型比较36对/72次求解。\n")
-        handle.write("共112次实际线性求解、3800个实际RHS列，395个科学归档文件逐项核验。\n")
-        handle.write("全部32单位源与6固定正源、原始字段及代数残差通过原始数学门槛。\n")
-        handle.write("原始与实际因果排序矩阵、右端项、解及残差均归档；排序按上游到下游独立复核。\n")
-        handle.write("实际分解排列为恒等且保存的枢轴有限正；枢轴来源绑定冻结程序及数值库，未独立重建LU。\n")
-        handle.write("几何白返回的物理账目与存储体积的角均值分别保留；基测试逃逸不冒充物理总逃逸。\n\n")
+        handle.write("Current-data finite-height causally ordered model comparison (2026-10-05)\n\n")
+        handle.write("Three preselected groups 51/61/98, 20 cm/4 coarse layers, fixed 8 angles and the original non-unit Gram.\n")
+        handle.write("Mathematical controls: 20 pairs/40 solves and 11 negative controls; six model-comparison sets: 36 pairs/72 solves.\n")
+        handle.write("112 actual linear solves, 3800 actual RHS columns, 395 scientific archive files verified item by item.\n")
+        handle.write("All 32 unit sources and 6 fixed positive sources, raw fields and algebraic residuals pass the original mathematical gates.\n")
+        handle.write("Original and actual causally ordered matrices, right-hand sides, solutions and residuals are all archived; the ordering was independently re-checked from upstream to downstream.\n")
+        handle.write("The actual factorization permutation is the identity and the saved pivots are finite and positive; the pivot source is bound to the frozen program and numerical library; LU was not independently rebuilt.\n")
+        handle.write("The physical accounting of geometric white return and the angular mean of the stored volume are kept separately; the basis-test escape is not presented as the physical total escape.\n\n")
         for row in model_audits:
             last = row["refinements"][-1]
             error = last["native_discrepancy_per_coordinate"]["complete_angular_region_mean"]
-            handle.write(f"群{row['group']} {row['model']} m32完整角/区域均值相对差范围 "
-                         f"{min(error):.6e}至{max(error):.6e}（38个源列，完整数组见result.json）。\n")
-        handle.write("\n全部固定细分与模型差异仅报告；不宣称连续问题已收敛、原生传播已资格或模型已选择。\n")
-        handle.write("原AAA精度规则保持，AAA仍未资格，ABA未准入；最终第11个watchdog由父进程核验后封存。\n")
+            handle.write(f"Group {row['group']} {row['model']} m32 full angular/region-mean relative difference range "
+                         f"{min(error):.6e} to {max(error):.6e} (38 source columns; full arrays in result.json).\n")
+        handle.write("\nAll fixed refinements and model differences are reported only; no claim that the continuous problem has converged, native propagation is qualified, or a model has been selected.\n")
+        handle.write("The original AAA accuracy rules are kept; AAA is still not qualified and ABA is not admitted; the final 11th watchdog was verified by the parent process and then sealed.\n")
     print("AXMAT-LAYERED-COMPARISON-ARCHIVE-VERIFIED")
     return result
 

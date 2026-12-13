@@ -1,21 +1,21 @@
-正式材料观测接入actual70 exact cache Source：v5，未执行业务。
+Formal material observation integration into the actual70 exact cache Source: v5, business not executed.
 
-完整70顺序保留（包括SPOT1P64.o）：第一archive前只插5个原数学观测object，完整75输入，计划5编译+1链接。18份原Fortran/数值helper/数学复制全字节相同，原7个捕获及library lifecycle函数和6个科学/预算函数逐字不变。
+The complete 70 order is kept (including SPOT1P64.o): only 5 original math observation objects are inserted before the first archive, 75 inputs in total, planned 5 compiles + 1 link. The 18 copied original Fortran/numeric helper/math files are byte-identical in full; the original 7 capture and library lifecycle functions and 6 science/budget functions are verbatim unchanged.
 
-v4被冻结保留，其prerequisite将FAILED negative记录错误当成含log_sha256；实际原runner的FAILED记录没有这个字段。v5精准修改：只有PASS取真实log_sha256；33个negative必须全index覆盖、original label一致，actual_operator_refusals的actual_log_pin/actual_watchdog_pin与完整output表PF完全相同，读到EOF并严格检查唯一原expected_abort。真实FAILED记录不添加字段、不改PASS、不改33拒绝原判据。
+v4 is frozen and kept; its prerequisite wrongly treated FAILED negative records as containing log_sha256; the actual original runner's FAILED records have no such field. v5 makes a precise change: only PASS takes the real log_sha256; the 33 negatives must have full index coverage with consistent original labels, the actual_log_pin/actual_watchdog_pin of actual_operator_refusals must be identical to the complete output table PF, read to EOF, with a strict check of the unique original expected_abort. No fields are added to real FAILED records, PASS is unchanged, and the original criteria for the 33 rejections are unchanged.
 
-v5另补真实最终资源控制：build summary、producer phase budget/最后manifest、evidence summary的最后resource scan后，都强制检查time.monotonic()-start<1800及SELF<512MiB。任何越限沿已有exact owned same-FD如实发布FAILED。不是通过常量存在推断guard覆盖。
+v5 also adds real final resource controls: after the last resource scan of the build summary, the producer phase budget/last manifest and the evidence summary, time.monotonic()-start<1800 and SELF<512MiB are forcibly checked. Any overrun truthfully publishes FAILED via the existing exact owned same-FD. Guard coverage is not inferred from the existence of constants.
 
-原caps完全保留：SELF和每child512MiB、stage600s/whole1800s、1线程/1串行child/0数值重试；history96GiB/fresh2GiB/free8GiB/cold20971764748B+metadata64MiB。只对完整exact immutable compiler PF保留原nlink2例外，owned输出和其他证据仍single-link。
+The original caps are fully kept: SELF and each child 512MiB, stage600s/whole1800s, 1 thread/1 serial child/0 numeric retries; history96GiB/fresh2GiB/free8GiB/cold20971764748B+metadata64MiB. The original nlink2 exception is kept only for the complete exact immutable compiler PF; owned outputs and other evidence remain single-link.
 
-顺序硬要求仍是actual v9 AAA3 GLOBAL/PROJECT/onlineBOOT工程真实闭合0，然后真实savedfull370 v2 audit，再actual observer75 build和单次当前A材料捕获。Static CLI明示不完整，缺两项上游报告的6个实际path/SHA/all7ID参数；未来observer75报告也必选真实完整PF，不能预测未来资格。已失败上游不能通过这个gate；下一次上游若另换Source/namespace，Root必须明确新Source重绑定，不能把失败v9作为成功或临时绕过顺序。
+The hard order requirement is still: the actual v9 AAA3 GLOBAL/PROJECT/online BOOT engineering really closes 0, then the real savedfull370 v2 audit, then the actual observer75 build and a single current material A capture. The static CLI is explicitly incomplete, missing the 6 actual path/SHA/all7ID parameters of the two upstream reports; the future observer75 report also mandatorily requires a real complete PF; future qualification cannot be predicted. A failed upstream cannot pass this gate; if the next upstream changes Source/namespace, Root must explicitly rebind to the new Source; the failed v9 must not be taken as success or used to bypass the order temporarily.
 
-实际作者prefreeze只读核验1d3bdd EXIT0：165checks，检查25份真正v8 expected-negative record field keys及完整log/watch EOF/expectedabort，PASS-only分支和三host最终guard控制流。v8 aggregate本身失败，没有准入为prerequisite。d73a6d EXIT1仅是prefreeze核验器AST选中两个try导致筛选失败；核验器缩小到最终failure-publishing phase try后通过，候选Source未改，未跑业务。
+Actual author pre-freeze read-only verification 1d3bdd EXIT0: 165 checks, checking the field keys of 25 real v8 expected-negative records and complete log/watch EOF/expected abort, the PASS-only branch and the final guard control flow of the three hosts. The v8 aggregate itself failed and was not admitted as a prerequisite. d73a6d EXIT1 was only the pre-freeze verifier's AST selecting two try blocks, causing a filter failure; after narrowing the verifier to the final failure-publishing phase try it passed; the candidate Source was unchanged and no business was run.
 
-最终freeze679be6 EXIT0；全EOF作者复核5388b3 EXIT0，23533checks/3133当前fullEOF文件3,138,980,896B，SELF133,414,912B。均为Source-only；Root独立审核和实际true tool terminal仍必要，不能授予AAA/ABA/reference/reaction资格。
+Final freeze 679be6 EXIT0; full-EOF author recheck 5388b3 EXIT0, 23533 checks/3133 current full-EOF files 3,138,980,896B, SELF133,414,912B. All Source-only; Root independent review and an actual true tool terminal are still required; no AAA/ABA/reference/reaction qualification can be granted.
 
-入口build_current_observation_runtime.py、produce_current_formal_material_observations.py、run_current_material_lineage_evidence.py。
-冻结COMPLETE_CURRENT_OBSERVATION_BUILD_HOST_SOURCE_FREEZE.json、COMPLETE_CURRENT_MATERIAL_OBSERVATION_MATH_SOURCE_FREEZE.json、COMPLETE_CURRENT_MATERIAL_OBSERVATION_HOST_SOURCE_FREEZE.json、COMPLETE_CURRENT_MATERIAL_EVIDENCE_SOURCE_FREEZE.json、COMPLETE_CURRENT_MATERIAL_EVIDENCE_HOST_SOURCE_FREEZE.json。
-精确v4→v5 old/new全Source差分EXACT_V4_TO_V5_GATE_AND_FINAL_GUARD_BYTE_DELTA.json。
-原完整数学/来源70→75 inverse COMPLETE_CURRENT70_CURRENT_MATERIAL_SOURCE_INVERSE.json。
-所有真实作者核验和tool返回在兄弟material_exact_cache70_v5_author_finite_source_review_20261013。
+Entry points build_current_observation_runtime.py, produce_current_formal_material_observations.py, run_current_material_lineage_evidence.py.
+Freezes COMPLETE_CURRENT_OBSERVATION_BUILD_HOST_SOURCE_FREEZE.json, COMPLETE_CURRENT_MATERIAL_OBSERVATION_MATH_SOURCE_FREEZE.json, COMPLETE_CURRENT_MATERIAL_OBSERVATION_HOST_SOURCE_FREEZE.json, COMPLETE_CURRENT_MATERIAL_EVIDENCE_SOURCE_FREEZE.json, COMPLETE_CURRENT_MATERIAL_EVIDENCE_HOST_SOURCE_FREEZE.json.
+Exact v4->v5 old/new full Source diff EXACT_V4_TO_V5_GATE_AND_FINAL_GUARD_BYTE_DELTA.json.
+Original complete math/source 70->75 inverse COMPLETE_CURRENT70_CURRENT_MATERIAL_SOURCE_INVERSE.json.
+All real author verifications and tool returns are in the sibling material_exact_cache70_v5_author_finite_source_review_20261013.

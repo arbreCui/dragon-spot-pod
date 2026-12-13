@@ -4,7 +4,7 @@
   "status": "PREDECLARED_BEFORE_NEW_PHYSICAL_SOLVES",
   "user_authorization": {
     "thread_id": "01a0fd86-bbcb-72f1-b86b-7d14848a90b5",
-    "exact_text": "按照这个顺序你做，设定个goal，你自动批准，做完汇报",
+    "exact_text": "Do them in this order, set a goal, approve automatically, and report when done",
     "scope": "Execute the agreed ordered tasks and bounded scientific computations; retain negative results and original gates. Do not represent this as a different historical approval."
   },
   "question": "Does the production fixed-space iterative 2D/1D SPOT method remain accurate across an axial fuel-composition interface?",

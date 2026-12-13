@@ -96,7 +96,7 @@ class RoundtripTests(unittest.TestCase):
 
     def test_gaps_and_multiple_records_preserve_order_and_values(self):
         values = [one_sample(), sample(), one_sample()]
-        values[-1]['exit_boundary_evidence'].append(dict(seq=2, pid=1846, arbitrary={'s': '中文'}))
+        values[-1]['exit_boundary_evidence'].append(dict(seq=2, pid=1846, arbitrary={'s': '\u4e2d\u6587'}))
         original = streams_from_samples(values)
         saved = copy.deepcopy(original)
         decoded = m.decode_streams(m.encode_streams(original, 3))

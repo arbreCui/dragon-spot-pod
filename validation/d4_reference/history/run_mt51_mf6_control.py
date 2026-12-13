@@ -55,7 +55,7 @@ def load():
 def authorization(path):
     auth = json.loads(path.read_text())
     require(auth.get('status') == 'EXPLICIT_USER_APPROVAL' and
-            auth.get('user_approval_text') == '批准', 'explicit approval missing')
+            auth.get('user_approval_text') == 'approved', 'explicit approval missing')
     require(auth.get('prepared_manifest_sha256') == PREP_SHA and
             auth.get('driver_sha256') == sha(Path(__file__)), 'approval identity mismatch')
     require(auth.get('scope') == SCOPE and auth.get('native_stages') == 4 and

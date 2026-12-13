@@ -1,9 +1,9 @@
-仅标准库 Source render 与作者有限源码自审通过，未执行生成后的 host / 项目 API / guard / 构建 / 数值。
-新 host ebe99a7aaf7abd4e073d0e206bea205344e186d5a3be144a012443f1cd51a196：21 项整字节及 AST 逆回 cf2c，再原13项逆回37d；generator15项全字节逆回c8cf。
-九个真实 argv 与同一 Root V21 PREP summary/整数0closed终端/完整五namespace逐项匹配，五prepared输出path/fullSHA/typed7ID完整；source_admission来自SOURCE目录。
-真实canonicalREADY Source023abc已安装，六未来业务pins仍None。new helperdc01/new联合Q29ac四literal均绑定，原component/support/guard/MRO/资源不变。
-五stage和静态commands完整等于原V20命令必要版本及真PREP pin retarget；canonical stage_commands函数与旧Source整字节及AST一致，NM/OTOOL/OLD/PHYSICAL/DEDUP/TRIM全AST一致。此Source自审未解析ART declaration命令值，运行时仍保留原全部exact5commands gate。
-outer1800/inner600/RSS512/联合HOST+SOURCE+OUT+TERMINAL+buildSourceArchive2GiB/history96GiB/free8GiB/1thread/1child/0retry，完整raw4logs-before-identity/5watch/fullseal/runtimeidentity/4tails与动态SOURCE inventory原样。
-Source与Root META显式输入完整EOF/SHA/7ID前后不变；原sealed设计包、D/E、canonical和ART未改。
-Root需另行完成真实PREP保存独审、第三方Source review、全SOURCE安装freeze和真正一次新目录build；此包不授build/wholeINPUT/native/AAA/ABA/physics资格。
-复制设计包旧sealed_manifest只用于lineage，新完整绑定清单另封存。
+Standard-library-only Source render and the finite author source self-review passed; the generated host / project API / guard / build / numerics were not executed.
+New host ebe99a7aaf7abd4e073d0e206bea205344e186d5a3be144a012443f1cd51a196: 21 items invert byte-for-byte and by AST back to cf2c, then the original 13 items back to 37d; generator 15 items invert byte-for-byte back to c8cf.
+The nine real argv match item by item the same Root V21 PREP summary/integer 0 closed terminal/complete five namespaces; the five prepared output path/fullSHA/typed 7ID are complete; source_admission comes from the SOURCE directory.
+Real canonical READY Source 023abc installed; the six future business pins remain None. New helper dc01/new joint Q 29ac four literals all bound; original component/support/guard/MRO/resources unchanged.
+The five stages and static commands fully equal the necessary version of the original V20 commands plus the real PREP pin retarget; the canonical stage_commands function matches the old Source byte-for-byte and by AST, NM/OTOOL/OLD/PHYSICAL/DEDUP/TRIM all AST-identical. This Source self-review did not parse the ART declaration command values; at runtime the original full exact-5-commands gate is still kept.
+outer1800/inner600/RSS512/combined HOST+SOURCE+OUT+TERMINAL+buildSourceArchive 2GiB/history96GiB/free8GiB/1thread/1child/0retry, complete raw4logs-before-identity/5watch/fullseal/runtimeidentity/4tails and dynamic SOURCE inventory unchanged.
+Explicit Source and Root META inputs have unchanged full EOF/SHA/7ID before and after; the original sealed design package, D/E, canonical and ART unmodified.
+Root must separately complete the independent review of the real saved PREP, a third-party Source review, the full SOURCE install freeze and one genuine build in a new directory; this package grants no build/wholeINPUT/native/AAA/ABA/physics qualification.
+The old sealed_manifest of the copied design package is used only for lineage; the new complete binding list is sealed separately.

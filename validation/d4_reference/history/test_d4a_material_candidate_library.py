@@ -52,7 +52,7 @@ class LibraryTests(unittest.TestCase):
             (root/'result.sha256').write_text('synthetic only\n')
             receipt = root/'authorization.json'
             with patch.object(r, 'RUNTIME', root):
-                valid = dict(status='EXPLICIT_USER_APPROVAL', user_approval_text='批准', scope=r.SCOPE,
+                valid = dict(status='EXPLICIT_USER_APPROVAL', user_approval_text='approved', scope=r.SCOPE,
                     prepared_manifest_sha256=r.SEAL, runtime_manifest_sha256=r.sha(root/'result.sha256'),
                     driver_sha256=r.sha(r.__file__), total_seconds=r.TOTAL, review_reserve_seconds=r.RESERVE,
                     native_stages=30, attempts=1, retry=False)

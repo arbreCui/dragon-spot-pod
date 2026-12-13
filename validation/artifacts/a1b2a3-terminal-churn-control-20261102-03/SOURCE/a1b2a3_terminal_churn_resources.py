@@ -182,7 +182,7 @@ def validate_clean(value,check=lambda:None):
     validate_snapshots_shape(value['retained_snapshots'])
     validate_document_archive(value['document_archive'],check)
     need(exact(value['approved_caps'],CAPS) and exact(value['limits'],LIMITS) and
-         value['user_statement']=='批准9.625 GiB／640 MiB，继续构建与只读准入','exact user scope and unchanged limits')
+         value['user_statement']=='approved 9.625 GiB/640 MiB, continue build and read-only admission','exact user scope and unchanged limits')
     for key in ('proposal_pin','failed_build_pin','failed_build_tool_pin','closeout_pin','closeout_tool_pin','pure338_pin'):
         verify(value[key],check)
     gate,gp=read(value['failed_build_pin']['path'],check);tool,tp=read(value['failed_build_tool_pin']['path'],check)

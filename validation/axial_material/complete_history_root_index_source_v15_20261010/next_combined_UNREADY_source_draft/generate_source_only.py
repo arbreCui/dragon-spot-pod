@@ -270,11 +270,11 @@ report=write('REPORT.json',dict(schema='AXMAT_V15_ROOT_INDEX_COMBINED_SOURCE_ONL
  original_5_stage_caps=dict(whole_seconds=1800,stage_seconds=600,rss_mib=512,archive_bytes=2*2**30,history_bytes=96*2**30,free_floor_bytes=8*2**30,threads=1,children=1,retries=0),
  API_build_regression_transport_started=False,business_imported_or_called=False,fixtures_run=False,Root_polled=False,
  project_written=False,big35GB_rehashed=False,new_component_86_credit=False,new_combined_success_credit=False,native_RSS_credit=False,AAA_credit=False,ABA_credit=False))
-write('REPORT.txt','V15 combined 完整 SOURCE-only 草稿已生成，保持 UNREADY。\n'
-    '七项真实组件成功 pin +六项未来 combined/native pin 均为 None。完整86+原68数学计数+14 sender 单位观察分域不变。\n'
-    '生产三个 object 和原92 link 全序列逆向保持；whole7/e8两严格入口、原5阶段和1800/600/512/2GiB/96/free8原预算保持。\n'
-    '完整 helper/resource 源准入函数逐字复制当前 V15，所有来源文件以两独立 owner 角色合入全图。当前资源类 normal load ebbb，旧 fe811 保留祖先描述；无 class/module overlay。\n'
-    '故意无效的 helper 测试 symlink 仍由其原完整 namespace 门复核，未伪装成有效数值 native aliases。\n'
-    '只生成 TMP 源码及 byte inverse 证据；未业务导入/调用/fixture/编译/项目写/Root轮询，也未获得86/combined/native/AAA/ABA资格。\n')
+write('REPORT.txt','V15 combined complete SOURCE-only draft generated, kept UNREADY.\n'
+    'The seven real component success pins + six future combined/native pins are all None. The complete 86 + original 68 math counts + 14 sender unit observation domain split unchanged.\n'
+    'The full-sequence inversion of the three production objects and the original 92 links is kept; the whole7/e8 two strict entry points, the original 5 stages and the original 1800/600/512/2GiB/96/free8 budgets are kept.\n'
+    'The complete helper/resource source admission function copies the current V15 verbatim; all source files are merged into the full graph under two independent owner roles. The current resource class normally loads ebbb; the old fe811 keeps the ancestor description; no class/module overlay.\n'
+    'The deliberately invalid helper test symlink is still rechecked by its original complete namespace gate and is not disguised as valid numeric native aliases.\n'
+    'Only TMP source and byte-inverse evidence were generated; no business import/call/fixture/compile/project write/Root polling, and no 86/combined/native/AAA/ABA qualification obtained.\n')
 print(json.dumps(dict(status='UNREADY_SOURCE_ONLY',candidate=candidate,report=report,proof=proof,region_count=len(regions),
  original_segments=len(oldscope),byteexact_original_segments=len(oldscope)-len(modified),modified=modified,added=len(added)),indent=2))

@@ -249,7 +249,7 @@ class ChurnTests(unittest.TestCase):
 
     def test_capacity_failure_bounds_long_cause_without_losing_accounting(self):
         f=Fixture();v=f.snapshot();partial=m.previous._partial(f.backend.observed)
-        message='长'*50000
+        message='\u957f'*50000
         proof=m.capacity_refusal_evidence(m.Refusal(message),partial,f.backend.metrics,set(),[],0,200000)
         self.assertEqual(proof['partial_observed']['rss_bytes'],v['rss_bytes'])
         self.assertTrue(proof['cause']['message_truncated'])

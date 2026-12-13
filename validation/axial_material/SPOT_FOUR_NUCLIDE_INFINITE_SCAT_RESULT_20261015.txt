@@ -1,20 +1,20 @@
-SPOT 四核/32温度无限稀释 P0 散射生产控制 — 2026-10-15
+SPOT four-nuclide/32-temperature infinite-dilution P0 scattering producer control - 2026-10-15
 
-Am241、Pu238、Pu239、Pu240 的原 ASCII GENDF 按原热散射处理、原 47 MT 顺序、原 fmatr LIST 累加与 group 反向索引回放，逐字比较当前 SCI1 的 SCAT00、NJJS00、IJJS00。ASCII 已经经过原 a11，未二次量化；只保留单核单温度的 compact P0/无限稀释数据，没有大型矩阵副本。
+The original ASCII GENDF of Am241, Pu238, Pu239 and Pu240 was replayed with the original thermal-scattering treatment, the original 47-MT order, the original fmatr LIST accumulation and the reversed group indexing, and compared word for word against the current SCI1 SCAT00, NJJS00 and IJJS00. The ASCII had already passed through the original a11 and was not quantized a second time; only compact single-nuclide, single-temperature P0/infinite-dilution data were kept, with no large matrix copies.
 
-实际 Root 运行 cb9918/session41990 → e7c858，整数退出码 0；耗时 39.202877 秒。四核共 32 个温度节点、96 个记录、1,926,639 个原始字，差异 0。实际热反应均包含 MT221，igrest/ngther 均为 85；4核为原 nimpo29 导入上下文，能源网格按已有 SCI ENERGY 的 REAL32 原分支使用。仅选择性读取 SCI 7,887,164 字节，原 SCI 全文件哈希在 parent 初始核验。
+Actual Root run cb9918/session41990 -> e7c858, integer exit code 0; elapsed 39.202877 s. Across the four nuclides: 32 temperature nodes, 96 records, 1,926,639 raw words, 0 differences. All actual thermal reactions include MT221, igrest/ngther both 85; the 4 nuclides are in the original nimpo29 import context, and the energy grid uses the original REAL32 branch of the existing SCI ENERGY. Only 7,887,164 bytes of SCI were read selectively; the full-file hash of the original SCI was checked at the parent's initial verification.
 
-独立后验 a9e33b 整数退出码 0，核验全部 7 份新输出及 204 个输入身份、96 个记录的类型/长度/偏移/hash、逐字零差异及原限额。没有由 peer 重读 SCI/gzip 科学体或重算矩阵。
+Independent post-verification a9e33b, integer exit code 0, verified all 7 new outputs and 204 input identities, the type/length/offset/hash of the 96 records, word-for-word zero difference, and the original limits. The peer did not re-read the SCI/gzip science payload or recompute matrices.
 
-原 47 个累计根、原累计 2 GiB、SELF/child 512 MiB、阶段 600 秒、整段 1800 秒、单线程/单子进程/不重试保持。此前解析失败、NumPy 类型失败、原位置比较失败等历史仍完整保留。科学原始输入与结果文档保留。
+The original 47 cumulative roots, original cumulative 2 GiB, SELF/child 512 MiB, 600 s per stage, 1800 s overall, single thread/single child process/no retry are all kept. The earlier history of parse failures, NumPy type failures, original-position comparison failures, etc. is fully preserved. Scientific raw inputs and result documents are preserved.
 
-这仅证明四核原无限稀释 P0 packed producer。没有声明全 34 核、有限 18 个点、温度插值、SPH/MASK、物理平衡、完整传输、AAA 或 ABA 通过。
+This only proves the four-nuclide original infinite-dilution P0 packed producer. No claim is made that all 34 nuclides, the 18 finite points, temperature interpolation, SPH/MASK, physical balance, full transport, AAA or ABA pass.
 
-实际结果：
+Actual result:
 ${SPOT_ROOT}/validation/artifacts/axial-material-four-original-ASCII-infinite-SCAT-producer-20261014-v1/Root_actual_four_original_ASCII_infinite_SCAT_summary.json
 SHA256 4b985fe28662618d666a8416d0e100dc302074b0df08794beabae519c8903e19
-独立后验：
+Independent post-verification:
 ${SPOT_ROOT}/validation/axial_material/root64_epoch_recovery_20261011/four_original_ascii_infinite_SCAT_producer_source_v1_20261014/actual_postverify_20261015/REVIEW.json
 SHA256 83c999b9e99e3debdd1a081041de6c5f7886035d8ce2dbcc0dc6419ce685dbcd
-真实工具：
+True tool returns:
 ${SPOT_ROOT}/validation/axial_material/root64_epoch_recovery_20261011/four_original_ascii_infinite_SCAT_producer_source_v1_20261014/ROOT_ACTUAL24_TRUE_TOOL_RETURNS.json

@@ -226,7 +226,7 @@ class PreparationPoolTests(unittest.TestCase):
 
     def test_exact_resource_authorization_required_before_capture_or_publish(self):
         auth=dict(schema='SPOT_GATE_EXECUTION_RESOURCE_AUTHORIZATION_V1',scope=str(m.C),approved_caps=dict(m.CAPS),
-                  unchanged_limits=dict(m.LIMITS),user_statement='批准仅执行准备',transport_authorized=False)
+                  unchanged_limits=dict(m.LIMITS),user_statement='Approved: execution preparation only',transport_authorized=False)
         with patch.object(m,'read',return_value=(auth,fp(m.C/'RESOURCE_AUTHORIZATION.json.gz'))):m.resource_authorization()
         for key,value in (('scope',str(m.previous.C)),('approved_caps',m.REFERENCE_CAPS),('transport_authorized',True),('user_statement','')):
             bad=dict(auth);bad[key]=value

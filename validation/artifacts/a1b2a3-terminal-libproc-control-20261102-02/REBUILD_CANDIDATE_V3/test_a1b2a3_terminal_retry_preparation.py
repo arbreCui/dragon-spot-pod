@@ -301,7 +301,7 @@ class SourceAndRetentionTests(unittest.TestCase):
 
 class PreparationTests(unittest.TestCase):
     def test_authority_binds_all_sources_and_both_path_layers(self):
-        _,new=sources();value=p.authorization_template('同一额度内修复并完整重建，只读准入，不输运。',new)
+        _,new=sources();value=p.authorization_template('Repair and fully rebuild within the same quota, read-only admission, no transport.',new)
         self.assertEqual(p.validate_authorization(value,new),value)
         for kind in ('caps','paths','accounting','source','scope','transport'):
             bad=deepcopy(value)

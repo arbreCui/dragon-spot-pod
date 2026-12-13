@@ -1,9 +1,9 @@
-独立 SOURCE 审查通过：没有发现阻止一次受限保存态诊断的正确性问题。
+Independent SOURCE review passed: no correctness issue found that would block one limited saved-state diagnostic.
 
-覆盖全部370群×1800 unknowns、384 cells、392 faces、3 moments；136 dispatch 按真实 NGIND/NPSYS 重建每群最后调用，没有按误差选样。post-SIGS S2 的源矩与 qext、原顺序 projection，完整 field flux/current/xnei 与 return/PRENORMAL，以及同一原 AKEFF/FISOUR 后的 published REAL64 flux/source，均以 dtype、shape 和全部字节相等为唯一合同。三 XSM 的完整 FLUX64/FLUX/SOUR 和既有全群诊断数组以原精度逐字核验，保留 signed zero，无新 tolerance。
+Covers all 370 groups × 1800 unknowns, 384 cells, 392 faces, 3 moments; 136 dispatches rebuild the last call of each group from the real NGIND/NPSYS, with no sample selection by error. The post-SIGS S2 source moments and qext, the original-order projection, the complete field flux/current/xnei and return/PRENORMAL, and the published REAL64 flux/source after the same original AKEFF/FISOUR all use equality of dtype, shape and all bytes as the sole contract. The complete FLUX64/FLUX/SOUR of the three XSM and the existing all-group diagnostic arrays are verified word for word at original precision, keeping signed zero, with no new tolerance.
 
-本次只读源码/JSON并 stat：候选没有 import/运行，全部numeric payload没有读。1,140输入共96,042,876 bytes来自本次 metadata身份观察；numeric SHA只向原sealed JSON重绑，没有伪称本次EOF读数。成熟parser六段原文逐字一致，两份Fortran全文逆转插入恢复原SHA，仍不能证明完整原编译源码身份。
+This run read only source/JSON and stat: the candidate was not imported/run, and no numeric payload was read. The 1,140 inputs totaling 96,042,876 bytes come from the metadata identity observation of this run; numeric SHAs are only rebound to the original sealed JSON, without falsely claiming EOF reads in this run. The six segments of the mature parser are verbatim identical in original text; the inverse insertion over the two full Fortran texts restores the original SHAs, which still cannot prove the complete original compiled source identity.
 
-仅可在Root一次真实受限运行成功后授“原map012保存态工作RHS与源阶段的字一致”证据。构源分项/旧flux输入、完整编译链、反应multiplicity、完整物理balance、same-MG全阶参考、AAA和ABA均未qualified。
+Only after one real limited Root run succeeds can evidence of "word consistency of the original map012 saved-state working RHS and source stage" be granted. Source construction components/old flux input, the complete compile chain, reaction multiplicity, complete physical balance, same-MG full-order reference, AAA and ABA are all not qualified.
 
-预算估算：完整数组19,820,160 bytes；预计compact总计≤30MiB、OwnRSS约150MiB、60s内。此为SOURCE估算，不是实测；Root须把host+out+source归档和凭证共同算入原64MiB，并保持60s/512MiB/96GiB历史/8GiB空闲/1线程/1child/0retry。真实失败不得改门槛重跑。
+Budget estimate: complete arrays 19,820,160 bytes; expected compact total ≤30MiB, OwnRSS about 150MiB, within 60s. This is a SOURCE estimate, not a measurement; Root must count the host+out+source archive and receipts together within the original 64MiB, and keep 60s/512MiB/96GiB history/8GiB free/1 thread/1child/0retry. A real failure must not be rerun with changed gates.

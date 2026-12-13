@@ -1,49 +1,49 @@
-# 修复版 D4-A：第八轮 12-cell 纯 Picard（2026-09-28）
+# Repaired D4-A: eighth 12-cell pure Picard map (2026-09-28)
 
-**CLOSED/8 已独立复核，VALID_NOT_MET；本轮正常完成，尚未达到三项同时收敛。**
-北京时间 14:56:15 启动，19:02:56 完成，用时 14801.073 秒（4 小时 6 分 41 秒）。
-托管会话 71078 正常退出 0；预算仍为径向 32400、轴向 600、后验 120 秒，
-总计 33120 秒。没有重试、自动第九轮、编译或 CE 重跑；rank 2、alpha=1、
-三个物理区/12 数值单元、闭包与所有阈值保持不变。
+**CLOSED/8 independently reviewed, VALID_NOT_MET; this map completed normally but has not yet reached simultaneous convergence of all three terms.**
+Started 14:56:15 Beijing time, completed 19:02:56, elapsed 14801.073 seconds (4 h 6 min 41 s).
+Managed session 71078 exited normally with 0; the budget was still 32400 s radial, 600 s axial, 120 s post-processing,
+33120 seconds in total. No retry, automatic ninth map, compilation or CE rerun; rank 2, alpha=1,
+the three physical zones/12 numerical cells, closure and all thresholds remain unchanged.
 
-| 外迭代缺陷 | 第七轮 | 第八轮 | 本轮变化 |
+| Outer-iteration defect | Seventh map | Eighth map | Change in this map |
 | --- | --- | --- | --- |
-| Rrho | 6.082921861771951e-7 | 5.658711610401213e-9 | 下降 99.07%，达标 |
-| Rleak | 2.908499933596241e-6 | 1.073954315039271e-6 | 下降 63.08%，未达标 |
-| Ra | 5.467138747419887e-6 | 9.049971157417880e-7 | 下降 83.45%，未达标 |
+| Rrho | 6.082921861771951e-7 | 5.658711610401213e-9 | decreased 99.07%, meets gate |
+| Rleak | 2.908499933596241e-6 | 1.073954315039271e-6 | decreased 63.08%, does not meet gate |
+| Ra | 5.467138747419887e-6 | 9.049971157417880e-7 | decreased 83.45%, does not meet gate |
 
-原判据仍是三项同时 <=5e-7；当前分别为门槛的 0.0113、2.1479、1.8100 倍。
-k64=1.2847437095912226。Dleak=1.6515886818975825e-9、
-representation=9.3047219348143736e-8 均为非门控诊断，不能替代三项判据。
-本轮三项均下降，不等于已经收敛，也不能保证下一轮必过。
+The original criterion is still all three simultaneously <=5e-7; they are currently 0.0113, 2.1479 and 1.8100 times the gate, respectively.
+k64=1.2847437095912226. Dleak=1.6515886818975825e-9 and
+representation=9.3047219348143736e-8 are both non-gating diagnostics and cannot replace the three-term criterion.
+All three decreased in this map; this does not mean convergence has been reached, nor does it guarantee that the next map will pass.
 
-## 独立复核
+## Independent review
 
-- 48 项结果文件/链接精确覆盖且无重复；九项独立身份钉、全部输入、父态、
-  创世、控制准备与 runtime 清单在检查前后验证通过。
-- 只在新 review 目录重放原 checker（`--continued`）和 gate；与原日志逐字节一致。
-  B2J CLOSED/7→PROJECTED/8、错纪元拒绝、B2W CLOSED/8 均核实。
-- 三平面实际线性终端数为 14/14/13，全部 GROUPS=0；径向原生产准入通过。
-  径向完整 EEXT/EUNK/EINR 未打印，未冒称已独立重算这些范数。
-- 轴向实际终止 IEXTF=2、ITERF=1；EEXT=6.64676941e-9，
-  EUNK=EINR=1.79750334e-6，均满足原内部 2e-6 门槛。
-- 八轮来源链与独立日志回放通过；最终验收正确拒绝 NOT_MET。下一父态预检通过，
-  不创建输出、不求解。1107 行完整进程普查无 Dragon 或本轮 PID/PPID/PGID。
-- 监控已通过应用暂停并回读确认，原控制器 PENDING 状态及封存证据不改。
+- The 48 result files/links have exact coverage with no duplicates; the nine independent identity pins, all inputs, parent state,
+  genesis, control preparation and runtime manifests were verified before and after the checks.
+- The original checker (`--continued`) and gate were replayed only in the new review directory; byte-identical to the original logs.
+  B2J CLOSED/7→PROJECTED/8, wrong-epoch rejection and B2W CLOSED/8 were all verified.
+- The actual numbers of linear terminals of the three planes are 14/14/13, all GROUPS=0; the original radial production admission passed.
+  The complete radial EEXT/EUNK/EINR were not printed, and it is not claimed that these norms were recomputed independently.
+- Actual axial termination IEXTF=2, ITERF=1; EEXT=6.64676941e-9,
+  EUNK=EINR=1.79750334e-6, all satisfying the original inner 2e-6 gate.
+- The provenance chain of all eight maps and the independent log replay passed; final acceptance correctly refused NOT_MET. The next-parent pre-check passed,
+  creating no output and running no solve. A complete 1107-line process census showed no Dragon or PID/PPID/PGID of this map.
+- Monitoring was paused via the app and confirmed by readback; the original controller PENDING state and sealed evidence are unchanged.
 
-WORK：`validation/artifacts/d4a-scattering-mesh12-picard-map8-20260928`；
-结果清单 SHA-256：`20337979601e98312f7882360cb196908d8752cfbab374aebe4f3562d74399e7`。
-REVIEW：`validation/artifacts/d4a-scattering-mesh12-picard-map8-review-20260928`；
-10 项复核清单 SHA-256：`c303dd812e71cda511c58542350efac35830b1255e44cc1b02b7f608d70caa53`。
+WORK: `validation/artifacts/d4a-scattering-mesh12-picard-map8-20260928`;
+result manifest SHA-256: `20337979601e98312f7882360cb196908d8752cfbab374aebe4f3562d74399e7`.
+REVIEW: `validation/artifacts/d4a-scattering-mesh12-picard-map8-review-20260928`;
+10-entry review manifest SHA-256: `c303dd812e71cda511c58542350efac35830b1255e44cc1b02b7f608d70caa53`.
 
-## 精度与下一步边界
+## Accuracy and next-step limits
 
-本轮保存 k 相对既有 CE 的反应性差约 −1095.56471 pcm，与第七轮几乎不变；
-不是精度通过。本轮没有重新提取 pin/泄漏诊断；最新完整泄漏差仍来自第六轮，
-约 +1.496 个百分点，不能改称第八轮数据。网格、角阶、POD 误差、冷暖重复性与
-负角通量/端面符号问题仍不能用残差下降代替验证；D4 组件不等于 IRENA 全堆。
+The reactivity difference of this map's saved k relative to the existing CE is about −1095.56471 pcm, almost unchanged from the seventh map;
+this is not an accuracy pass. This map did not re-extract pin/leakage diagnostics; the latest complete leakage difference still comes from the sixth map,
+about +1.496 percentage points, and cannot be relabelled as eighth-map data. Mesh, angular-order and POD error, cold/warm reproducibility and
+the negative angular-flux/end-face sign issue still cannot be validated by residual decrease; the D4 assembly is not the IRENA full core.
 
-本轮授权已执行完毕。第九轮如继续，需另行明确批准单轮预算；不得自动续跑。
+The authorization for this map has been fully executed. If a ninth map is to continue, a single-map budget must be explicitly approved separately; no automatic continuation.
 
-后续用户已单独批准第九轮，2026-09-28 21:23:56启动；其状态见
-[当前交接](d4a_final_validation_handoff.md)。这不改变本轮已封存的NOT_MET结论。
+The user later separately approved the ninth map, which started at 2026-09-28 21:23:56; for its status see the
+[current handoff](d4a_final_validation_handoff.md). This does not change the sealed NOT_MET conclusion of this map.

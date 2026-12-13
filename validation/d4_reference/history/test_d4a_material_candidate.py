@@ -151,7 +151,7 @@ class MaterialChecks(unittest.TestCase):
                 q.nonnegative_p0([np.asarray([[value]])], 'synthetic')
 
     def test_new_authorization_required(self):
-        good = dict(status='EXPLICIT_USER_APPROVAL', user_approval_text='批准', scope=run.SCOPE,
+        good = dict(status='EXPLICIT_USER_APPROVAL', user_approval_text='approved', scope=run.SCOPE,
             runtime_manifest_sha256='frozen', driver_sha256='frozen', candidate_binary_sha256=run.BINARY_SHA,
             total_seconds=1800, review_reserve_seconds=300, native_stages=3,
             temperatures_C=[650, 750, 850], attempts=1, retry=False)

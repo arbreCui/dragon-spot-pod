@@ -1,19 +1,19 @@
-SPOT 完整370群算子生命周期修正版实际失败结果 — 2026-10-15
+SPOT full 370-group operator lifetime fix: actual failure result - 2026-10-15
 
-v5 实际 Root f7d5ee/session3970→c59d97，原始整数1；子进程原始整数1。失败结果不改写。
-输出 ${SPOT_ROOT}/validation/artifacts/axial-material-current-full370-real-operator-control-20261015-v3。
-Root Host SHA256 0d1a4413288175df15ba296f336bc07bdd5f6dd9a8ea68dd23d3bb0d950b1332，1132811字节。
-Root真工具返回 v5/ROOT_ACTUAL24_TRUE_TOOL_RETURNS.json。
+v5 actual Root f7d5ee/session3970->c59d97, raw integer 1; child process raw integer 1. The failure result is not rewritten.
+Output ${SPOT_ROOT}/validation/artifacts/axial-material-current-full370-real-operator-control-20261015-v3.
+Root Host SHA256 0d1a4413288175df15ba296f336bc07bdd5f6dd9a8ea68dd23d3bb0d950b1332, 1132811 bytes.
+Root true tool returns v5/ROOT_ACTUAL24_TRUE_TOOL_RETURNS.json.
 
-本次按原正性/对称性检查验证完整输入后，在白边界准备期间释放约11.4MB输入及最后临时数组；保持全部数学、几何、库、原Budget检查、时间起点和限额。该修正不足以完成控制。
+This run, after validating the complete input with the original positivity/symmetry checks, released about 11.4MB of input and the final temporary arrays during white-boundary preparation; all math, geometry, libraries, original Budget checks, time origin and limits were kept. This fix was not enough to complete the controls.
 
-固定大小诊断文件 control/ORIGINAL_BUDGET_FAILURE_CHECKPOINT.json 明确记录：
-阶段 WHITE_PREPARATION；原Budget时间532.198535584秒；SELF精确峰值542736384字节，即517.59375MiB，高于原512MiB上限。
-因此可以确认SELF峰值保护触发，不是600秒超时，也不是监视器RSS杀进程。监视采样峰值原值511.078125MiB，limit_failure=None，保持不改写。
-阶段检查计数6860、总检查计数8858，均为原Budget检查调用数；不是native动作数，不能据此填造进度或物理结果。
+The fixed-size diagnostic file control/ORIGINAL_BUDGET_FAILURE_CHECKPOINT.json records explicitly:
+stage WHITE_PREPARATION; original Budget time 532.198535584 s; SELF exact peak 542736384 bytes, i.e. 517.59375MiB, above the original 512MiB limit.
+It is therefore confirmed that the SELF peak guard fired; it was not a 600 s timeout, nor a monitor RSS kill. The monitor sampled peak raw value 511.078125MiB, limit_failure=None, kept unrewritten.
+Stage check count 6860 and total check count 8858 are both numbers of original Budget check calls; they are not native action counts, and no progress or physics result may be fabricated from them.
 
-子监视耗时533.216027秒，Root阶段534.035081秒，Root全过程537.512616秒。没有完成子报告、白缓存或 actual_control_results。Root最终资源检查通过。
-当前独立失败事实后验正在进行；后续将核对实际峰值和Source分配来源，原512MiB/600秒/1800秒/累计2GiB限额不提高、不重置。
+Child monitor elapsed 533.216027 s, Root stage 534.035081 s, Root whole process 537.512616 s. No child report, white cache or actual_control_results was completed. Root final resource check passed.
+The current independent post-verification of failure facts is in progress; next, the actual peak and the Source allocation origin will be checked. The original 512MiB/600 s/1800 s/cumulative 2GiB limits are not raised or reset.
 
-同一轮已完成：A1精确清理202708660字节并独立后验通过；104字节原角度保存；62槽原温度/名称/混合编号共1984字节捕获并独立后验通过。温度结果不等于插值、节点选择或完整反应权威通过。
-总目标保持active；完整耦合参考、科学精度、AAA与ABA均未完成。
+Completed in the same round: A1 exact cleanup of 202708660 bytes with independent post-verification passed; 104-byte original angles saved; 62 slots of original temperature/name/mixture numbers, 1984 bytes in total, captured with independent post-verification passed. The temperature result does not equal interpolation, node selection, or a complete reaction-authority pass.
+The overall goal stays active; complete coupled reference, scientific accuracy, AAA and ABA are all not completed.

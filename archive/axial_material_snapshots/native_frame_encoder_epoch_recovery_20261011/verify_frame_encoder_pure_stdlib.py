@@ -159,9 +159,9 @@ def main():
             padding=max(0,10**power-base+delta)
             result=compare(synthetic('x'*padding),encoder)
             result.update(decimal_boundary=10**power,delta=delta);boundary.append(result)
-    unicode=compare(synthetic('中文🙂\n\r\t\"\\é𝄞',dict(
+    unicode=compare(synthetic('€₹🙂\n\r\t\"\\é𝄞',dict(
         signed_zero=-0.0,positive_zero=0.0,minimum_subnormal=5e-324,
-        largest_finite=sys.float_info.max,nested={'中文':['🙂',None,True,False]})),encoder)
+        largest_finite=sys.float_info.max,nested={'€₹':['🙂',None,True,False]})),encoder)
     e=synthetic(extra=-0.0);raw=encoder(e,e['actual_diagnostic_write_byte_account_before'],bounded)
     need(b'"extra": -0.0'in raw and struct.pack('>d',strict(raw)['extra'])==struct.pack('>d',-0.0),
         'signed zero bytes and IEEE sign retained')

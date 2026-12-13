@@ -150,7 +150,7 @@ for key in('source_admission_pin','actual_Root_Source_admission_tool_return_pin'
 contract=read(P/'COMPLETE_ENGINE_SCOPE_AND_UNVERIFIED_COMPONENTS.json')
 check('all8 original scope families',len(contract['families'])==8)
 check('no fake complete success exit',contract['normal_completed_diagnostic_exit']==2 and contract['success_qualification_exit_available']is False)
-check('full original Source事实319253359引用',contract['Source_fact_parents']==[319,253,359])
+check('full original Source facts 319253359 cited',contract['Source_fact_parents']==[319,253,359])
 extension=read(P/'EXACT_READONLY_OBSERVATION_PRODUCTION_EXTENSION_CONTRACT.json')
 check('honest still incomplete extraction/oldstate replay',len(extension['missing_implementation'])==3 and 'yet unimplemented here'in extension['full_XSM_extraction_extension_required'])
 check('all observation events retained',len(extension['events'])==8)

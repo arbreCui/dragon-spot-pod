@@ -153,7 +153,7 @@ directory or calling a host/solver. These tests establish orchestration, not
 physical convergence.
 
 **Authorized 2026-09-24:** the user accepted the stated budget by replying
-"继续" to the explicit budget question. One radial half-step is
+"continue" (in Chinese) to the explicit budget question. One radial half-step is
 capped at **32400 seconds (9 h)**, then one axial half-step capped at
 **180 seconds**, stop on failure or after this single map, no retry or map 2.
 This reuses the previous half-step caps. The historical first D4 Picard map

@@ -26,7 +26,7 @@ CONTEXT=OUT/'context'
 SELF=Path(__file__).absolute()
 PYTHON='${HOME}/Projects/_tools/envs/openmc-dev/bin/python3.12'
 FORMAL_SHA='3935b0512c0556546af806c4b69267205a1b232cec98157a4ec6f131235a4a4f'
-REQUEST='接下来基于新的正式 PLAN 完成执行准入和资源核对，复用初始化结果做一次全370群诊断短测，保持20秒、512 MiB RSS、300秒Host、单线程且不重试，按固定判别条件分析1—278供源区与279—370循环块，把结论更新到同一份文档，不启动长时间输运计算。'
+REQUEST='Next, based on the new formal PLAN, complete execution admission and resource checks, reuse the initialization results for one full 370-group diagnostic short test, keeping 20 s, 512 MiB RSS, 300 s Host, single thread and no retries; analyze the 1-278 source-feeding region and the 279-370 cyclic block with the fixed decision criteria, update the conclusions in the same document, and do not start a long transport calculation.'
 LIMITS=dict(native_seconds=20,rss_bytes=512*2**20,host_seconds=300,threads=1,attempts=1,retries=0,
             output_bytes=128*2**20,log_bytes=32*2**20)
 SOURCE_NAMES=tuple(prefix+suffix+'.py' for prefix in

@@ -137,7 +137,7 @@ class PlanBoundaryTests(unittest.TestCase):
             p.publish('should_not_exist.json.gz',{'x':1},lambda:None)
     def test_new_exact_resource_authorization(self):
         auth=dict(schema=p.AUTH_SCHEMA,scope=str(p.C),approved_caps=dict(p.CAPS),
-            unchanged_limits=dict(p.LIMITS),user_statement='本轮6 GiB/248 MiB，只读PLAN',transport_authorized=False)
+            unchanged_limits=dict(p.LIMITS),user_statement='This round 6 GiB/248 MiB, read-only PLAN',transport_authorized=False)
         registry=mock.Mock();registry.doc.return_value=(auth,{'path':'authorized'})
         with mock.patch.object(p,'Registry',return_value=registry):self.assertEqual(p.authorization(lambda:None),{'path':'authorized'})
         for key,value in (('scope',str(p.frozen.CONTROL)),('schema',p.resources.previous.AUTHORIZATION_SCHEMA),

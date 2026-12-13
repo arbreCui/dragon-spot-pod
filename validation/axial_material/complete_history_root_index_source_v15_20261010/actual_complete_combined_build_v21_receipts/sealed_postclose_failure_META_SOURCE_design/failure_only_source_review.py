@@ -99,13 +99,13 @@ report=dict(schema='AXMAT_V21_ACTUAL_FAILED_BUILD_POSTCLOSE_WRITER_FINITE_SOURCE
  AAA_accuracy_qualified=False,ABA_admitted=False,physics_qualified=False,goal_complete=False)
 (ROOT/'FAILURE_ONLY_SOURCE_REVIEW.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
 (ROOT/'FAILURE_ONLY_SOURCE_REVIEW.txt').write_text(
- '专用 V21 真实失败关闭后 META writer：有限 SOURCE 自审通过，未 import/执行 writer。\n'
- '拒绝 Root EXIT0；源码无成功 terminal receipt 的构造入口。Root 必须传真实 CLOSED 非零原 tool record、freeze、preflight 及真实两个 parent 流的 path+SHA，所有参数必需。\n'
- '完整保存 H/S/O/T/D/E、原 child merged stream、真实外部 host stderr/stdout、阶段和watch；按实际 stages 表动态报告两项或其它真实 prefix，不固定1/5或2/5。\n'
- 'D 全部文件/目录以及固定输入有序重复项完整前后 EOF SHA/7ID；原 S/T 和 PREP O4 独立 metadata 核对。Root postclose pin 检查不替代未到达的 host final input PASS。\n'
- 'Root告知实际终态为 int1 CLOSED，peak514.203125MiB、child170.787905792s、前两项PASS；本SOURCE审查没有读取本次实际 ART 输出、没有独立授这些actual事实信用。\n'
- '原whole1800/stage600/512MiB/联合2GiB/history96/free8/1线程1子进程0retry不变。联合archive包括全部五namespace及E、canonical和writer，保存未来META tool return还需Root封存完整清单。\n'
- '本包含通用成功合同SOURCE reference，仅本 failure-only writer供此失败使用。无whole INPUT/native/AAA/ABA/physics成功信用，无科学参数修改。\n')
+ 'Dedicated V21 real-failure post-close META writer: finite SOURCE self-review passed; writer not imported/executed.\n'
+ 'Rejects Root EXIT0; the source has no construction path for a success terminal receipt. Root must pass the real CLOSED non-zero original tool record, freeze, preflight and the path+SHA of the two real parent streams; all arguments are required.\n'
+ 'Fully saves H/S/O/T/D/E, the original child merged stream, the real outer host stderr/stdout, stages and watch; dynamically reports two items or another real prefix from the actual stages table, not fixed at 1/5 or 2/5.\n'
+ 'Full before/after EOF SHA/7ID for all D files/directories and ordered duplicate fixed inputs; original S/T and PREP O4 checked by independent metadata. The Root postclose pin check does not replace the unreached host final input PASS.\n'
+ 'Root reports the actual terminal state as int1 CLOSED, peak514.203125MiB, child170.787905792s, first two items PASS; this SOURCE review did not read the actual ART output of this run and grants no independent credit for these actual facts.\n'
+ 'Original whole1800/stage600/512MiB/combined 2GiB/history96/free8/1 thread 1 child process 0retry unchanged. The combined archive includes all five namespaces plus E, canonical and the writer; saving the future META tool return still requires Root to seal the complete list.\n'
+ 'This package contains the generic success-contract SOURCE reference; only this failure-only writer is for this failure. No whole INPUT/native/AAA/ABA/physics success credit, no scientific parameter changes.\n')
 print(json.dumps(dict(status=report['status'],writer_sha256=first['sha256'],writer_bytes=first['identity'][4],
  source_AST_full=True,failure_only_no_success_receipt=True,writer_executed=False)))
 

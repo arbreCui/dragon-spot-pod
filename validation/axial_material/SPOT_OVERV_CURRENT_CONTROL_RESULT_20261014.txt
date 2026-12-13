@@ -1,15 +1,15 @@
-SPOT 速度倒数项独立控制实际结果 — 2026-10-14
+SPOT inverse-velocity term independent control actual result - 2026-10-14
 
-使用原 Fortran 混合精度计算语句、原编译选项及原四份链接库，一次完成编译、链接、运行，三个阶段均 PASS，主进程真实退出 0。
+Using the original Fortran mixed-precision computation statements, the original compile options and the original four link libraries, compile, link and run completed in one pass; all three stages PASS, the main process truly exited 0.
 
-全部常量及 370 群 × 8 材料 = 2,960 个字值严格满足：当前原生计算结果 = 独立整数舍入模型 = 已保存的当前材料观测结果。没有浮点容差放宽，没有拟合。
+All constants and the 370 groups x 8 materials = 2,960 word values strictly satisfy: current native result = independent integer-rounding model = saved current material observation. No floating-point tolerance relaxation, no fitting.
 
-输入取自已经提取的最后完整材料快照，仅读取 13,324 字节相关原始记录；未再次解码 XSM，也未重读整个 SQLite 或原始池。主过程报告时长 117.73 秒，原 512 MiB / 单阶段 600 秒 / 总时长 1800 秒 / 单线程 / 累计 2 GiB 限额保持。
+Inputs were taken from the already extracted last complete material snapshot, reading only 13,324 bytes of relevant raw records; XSM was not decoded again, and the whole SQLite or raw pool was not re-read. The main process reported 117.73 s; the original 512 MiB / 600 s per stage / 1800 s total / single thread / cumulative 2 GiB limits are kept.
 
-范围：验证当前速度倒数项的混合精度和舍入行为，未执行完整历史 LIBDEN 过程，不能恢复历史原生内存或原 XSM 机器字状态。原 SOURCE_CONTEXT_NOT_SAVED 记录保留；物理验收、AAA 和 ABA 资格仍为 false。
+Scope: verifies the mixed precision and rounding behavior of the current inverse-velocity term; the full historical LIBDEN process was not executed, and the historical native memory or original XSM machine-word state cannot be recovered. The original SOURCE_CONTEXT_NOT_SAVED record is preserved; physical acceptance, AAA and ABA qualification remain false.
 
-证据：
+Evidence:
 ${SPOT_ROOT}/validation/artifacts/axial-material-new-OVERV-original-integer-current-control-20261014-v1/Root_actual_OVERV_original_current_integer_control_summary.json
 ${SPOT_ROOT}/validation/axial_material/root64_epoch_recovery_20261011/ROOT_ACTUAL_OVERV_ORIGINAL_INTEGER_ACTUAL24_TRUE_TOOL_RETURNS_20261014.json
 
-后续：唯一独立实际结果核验；继续三组材料对照。
+Next: single independent verification of the actual result; continue the three material comparisons.

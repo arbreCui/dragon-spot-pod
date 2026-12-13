@@ -141,21 +141,21 @@ source_proof=dict(schema='AXMAT_V21_FULL_BUILD_GENERATOR_SOURCE_ONLY_FINITE_INVE
 (P/'source_inverse_proof.json').write_text(json.dumps(source_proof,ensure_ascii=False,indent=2)+'\n')
 report=dict(schema='AXMAT_V21_COMPLETE_BUILD_GENERATOR_SOURCE_ONLY_DESIGN_V1',status='UNREADY_SOURCE_TEMPLATE_AWAIT_ACTUAL_ROOT_V21_CLOSED_SUCCESSFUL_PREP',candidate_generator=source_proof['candidate_generator'],required_metadata_argument_order=['actual_fixed_Root_V21_PREP_summary_path','actual_full_summary_sha256','actual_Root_closed_terminal_sha256','actual_complete_namespace_manifest_sha256','actual_declaration_sha256','actual_source_admission_sha256','actual_formal_PREP_terminal_sha256','actual_complete_input_graph_sha256','actual_complete_creation_trace_sha256'],required_root_summary_schema='ROOT_V21_ACTUAL_COMPLETE_COMBINED_PREPARE_SUMMARY_V1',required_root_summary_status='ACTUAL_COMPLETE_PREPARE_EXIT0_CLOSED_ONLY_NOT_COMPLETE_BUILD',Root_terminal_must_be_exact_integer0_closed_no_session_no_repoll=True,all_five_prepared_namespaces_required=True,source_admission_pin_taken_from_exact_full_SOURCE_namespace_with_all_seven_integer_OS_fields=True,summary_source_admission_if_present_must_equal_namespace=True,mandatory_future_PREP_argument_values=None,all_original_five_stages=labels,all_five_exact_static_commands_preserved=True,raw_four_stage_logs_before_binary_identity_gate_preserved=True,all_five_inner_watchdogs_and_full_seal_and_four_tails_preserved=True,source_archive_dynamic_inventory_and_prepared_SOURCE_TERMINAL_inventory_preserved=True,fixed_helper_Q_retarget_count=4,future_host_total_finite_hunks=21,caps=dict(outer_whole_seconds=1800,inner_stage_seconds=600,rss_mib=512,joint_HOST_SOURCE_OUT_TERMINAL_SOURCE_ARCHIVE_bytes=2*2**30,history_bytes=96*2**30,min_free_bytes=8*2**30,threads=1,children=1,retries=0),genuine619_705_production_bounded_resource_guard_and_MRO_unchanged=True,original_component_seal_b6b3_and_terminal_ad1d_unchanged=True,original_support_3c1856_unchanged=True,new_actual_build_SOURCE_root=str(B/'actual_complete_combined_build_v21_sources'),new_actual_build_HOST='${SPOT_ROOT}/validation/artifacts/axial-material-complete-combined-build-host-v21-20261010',all_six_future_business_FACTORY_pins_remain_None_before_actual_business_binding=True,failed_V20_namespace_not_reused_or_retried=True,build_success_or_whole_INPUT_or_native_or_science_not_qualified=True,business_executed=False,helper_API_or_guard_called=False,ART_read_or_written=False,canonical_or_D_or_E_written=False,future_BINDING_not_run=True,normal_host_generated=False)
 (P/'SOURCE_DESIGN_REPORT.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
-steps='''V21 完整五阶段 build generator 只源码模板接线；本包不是 READY、不是业务或构建结果。
+steps='''V21 complete five-stage build generator: source-template wiring only; this package is not READY and is not a business or build result.
 
-精确基线：
-B/actual_complete_combined_build_v20_sources/combined_build_host.py，SHA d5fa7063b8031d5efecd50e157062e7b2faae771788fe105f2d8486d37f19128。
-生成器 B/actual_complete_combined_build_v20_sources/sealed_actual_bound_SOURCE_generation/generate_build_host.py，SHA c8cf1a7c0a3e60c4cfb2edfc88e496e9fedccb25330c11c5bbb7421d23c52f72。
-新 generator Source 全字节逆回 c8cf；c8cf 3 changes 逆回 dc48；d5fa host 17 changes 逆回 cf2c，再13 changes 逆回37d。原完整 host 算法、检查次序、guard/MRO、资源和stage不会改写。
-V21 将原17个 host retarget 增加4个 helper/Q literal substitutions 共21（15 fixed+6真实PREP动态），新helperdc01/newQ29ac。原 component b6b3/ad1d、3c1856 support、真实619/705/production/bounded/resource保持。
+Exact baseline:
+B/actual_complete_combined_build_v20_sources/combined_build_host.py, SHA d5fa7063b8031d5efecd50e157062e7b2faae771788fe105f2d8486d37f19128.
+Generator B/actual_complete_combined_build_v20_sources/sealed_actual_bound_SOURCE_generation/generate_build_host.py, SHA c8cf1a7c0a3e60c4cfb2edfc88e496e9fedccb25330c11c5bbb7421d23c52f72.
+The new generator Source inverts byte-for-byte back to c8cf; c8cf 3 changes invert back to dc48; d5fa host 17 changes invert back to cf2c, then 13 changes invert back to 37d. The original complete host algorithm, check order, guard/MRO, resources and stages are not rewritten.
+V21 adds 4 helper/Q literal substitutions to the original 17 host retargets, 21 in total (15 fixed + 6 real PREP dynamic), new helper dc01/new Q 29ac. Original component b6b3/ad1d, 3c1856 support, real 619/705/production/bounded/resource kept.
 
-必须先完成的真实步骤：
-1. 安装并独审 Root固定 READY canonical Source：${SPOT_ROOT}/validation/axial_material/prepare_sender_window_root_index_graph_trace_table_combined_runtime_v21.py，SHA023abc88dd60e89cb49ebacb881f555850b7732149b14caf14503bd135a391e5。安装 exact Source/7ID、joint helper Q 与六未来业务 pins=None；本包不安装、不执行该 Source。
-2. 在 V21 全新 PREP namespace 正常执行一次完整 PREP，取得真实 Root integerEXIT0/CLOSED、正式 declaration_terminal_return、完整 declaration、source_admission、input_graph、creation trace。
-3. Root仅META封存完整H/SOURCE/OUT/TERMINAL/PREP_SOURCE五namespace与全部原输入 fullEOF SHA/精确7ID，并保存真实 Root成功terminal、summary/namespace schema V21。必须有 SOURCE/files/source_admission.json 完整真实pin；不能以 Source PASS或helper Q替代PREP0。
-4. 独立复核真实 PREP保存证据；从该同一 Root summary/namespace取得九个必需生成器参数。
+Real steps that must be completed first:
+1. Install and independently review the fixed Root READY canonical Source: ${SPOT_ROOT}/validation/axial_material/prepare_sender_window_root_index_graph_trace_table_combined_runtime_v21.py, SHA023abc88dd60e89cb49ebacb881f555850b7732149b14caf14503bd135a391e5. Install the exact Source/7ID, joint helper Q and the six future business pins=None; this package does not install or execute that Source.
+2. Run one complete PREP normally in a brand-new V21 PREP namespace, obtaining the real Root integerEXIT0/CLOSED, formal declaration_terminal_return, complete declaration, source_admission, input_graph and creation trace.
+3. Root seals META only: the complete H/SOURCE/OUT/TERMINAL/PREP_SOURCE five namespaces and fullEOF SHA/exact 7ID of all original inputs, and saves the real Root success terminal and summary/namespace schema V21. A complete real pin of SOURCE/files/source_admission.json is required; Source PASS or helper Q cannot replace PREP0.
+4. Independently re-review the real saved PREP evidence; obtain the nine required generator arguments from that same Root summary/namespace.
 
-未来仅标准库 Source render 的参数顺序（这里所有未来实际 SHA 均未填写）：
+Argument order for the future standard-library-only Source render (all future actual SHAs here are left unfilled):
 generate_build_host.py
   B/actual_complete_combined_prepare_v21_receipts/Root_actual_complete_combined_prepare_summary.json
   actual SUMMARY_SHA
@@ -167,18 +167,18 @@ generate_build_host.py
   actual COMPLETE_GRAPH_SHA
   actual COMPLETE_CREATION_TRACE_SHA
 
-生成器读取 Source 和 Root保存META，拒绝直接读取 ART；五个 prepared输出path/SHA/七项typed identity只从Root真实完整namespace交叉核对，source_admission来自SOURCE而非OUT。真实 Root terminal必须整数0、closed/no live session/no repoll，全部原caps/flags/type完整保留。源候选只有在真实参数全部匹配后才render host和fullinverse；不能填None、零散旧V20成功哈希或预造PREP成功。
-请复制本sealed设计包到新的TMP生成位置后才运行该标准库生成器；不要修改本已封存包。
+The generator reads the Source and the Root-saved META and refuses to read ART directly; the five prepared output path/SHA/seven typed identity items are cross-checked only against the real Root complete namespace, and source_admission comes from SOURCE, not OUT. The real Root terminal must be integer 0, closed/no live session/no repoll, with all original caps/flags/types fully kept. The source candidate renders the host and fullinverse only after all real arguments match; it must not be filled with None, scattered old V20 success hashes, or a pre-fabricated PREP success.
+Copy this sealed design package to a new TMP generation location before running this standard-library generator; do not modify this sealed package.
 
-render后的入口候选：新TMP/combined_build_host.py 与 Root_finite_build_host_source_inverse.json。Root需独立有限SOURCE复核后，byte-exact安装到B/actual_complete_combined_build_v21_sources，完整SOURCE inventory前后动态pin并freeze；正常HOST为新 axial-material-complete-combined-build-host-v21-20261010，不能复用旧失败V20。
+Entry candidates after render: new TMP/combined_build_host.py and Root_finite_build_host_source_inverse.json. After an independent finite SOURCE review, Root installs them byte-exact into B/actual_complete_combined_build_v21_sources, with dynamic before/after pins of the complete SOURCE inventory and a freeze; the normal HOST is the new axial-material-complete-combined-build-host-v21-20261010 and must not reuse the old failed V20.
 
-原host固定输入完整范围：
-support、READYcanonical、原v15 component source+seal+terminal；新helper/newQ；所有build SOURCE_ARCHIVE文件；
-真实V21 declaration/formalPREPterminal/input_graph/creationtrace；所有 prepared SOURCE（含source_admission）和TERMINAL文件；
-真实RootPREP terminal与固定summary；真实original619与resource Module Source。运行前后全部不变。
-资源联合范围为HOST+SOURCE+OUT+TERMINAL+buildSOURCE_ARCHIVE（2GiB），正常outerwhole1800，五inner每项600，RSS512/history96GiB/free8GiB/1thread/1child/0retry。
-完整五stage：build/link、metadata/objects、metadata/executable、metadata/dependencies、audit/audit。每个原command必须精确且PASS，所有5watch/raw4log-before-identity/fullseal+runtime identity/原4tails完整保留。
-正常whole build不代替后续完整INPUT、native RSS、AAA原8项、ABA或物理平衡准入。Q只helper元数据资格。
+Complete scope of the fixed inputs of the original host:
+support, READY canonical, original v15 component source+seal+terminal; new helper/new Q; all build SOURCE_ARCHIVE files;
+real V21 declaration/formal PREP terminal/input_graph/creation trace; all prepared SOURCE (including source_admission) and TERMINAL files;
+real Root PREP terminal and fixed summary; real original 619 and resource Module Source. All unchanged before and after the run.
+The combined resource scope is HOST+SOURCE+OUT+TERMINAL+build SOURCE_ARCHIVE (2GiB), normal outer whole 1800, five inner 600 each, RSS512/history96GiB/free8GiB/1thread/1child/0retry.
+Complete five stages: build/link, metadata/objects, metadata/executable, metadata/dependencies, audit/audit. Every original command must be exact and PASS; all 5 watches/raw 4 logs before identity/full seal + runtime identity/original 4 tails kept in full.
+A normal whole build does not replace the later complete INPUT, native RSS, original 8 AAA items, ABA or physical-balance admission. Q is helper-metadata qualification only.
 '''
 (P/'ROOT_BINDING_STEPS.txt').write_text(steps)
 for ref in source_inputs:

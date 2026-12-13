@@ -1,8 +1,8 @@
-旧 v11 / v12 两 PROJECT 精确释放 Source-only 草稿
+Old v11 / v12 two-PROJECT exact release Source-only draft
 
-只写稿并静态解析，没有导入业务/编译/准备 manifest/读取候选/删除。未来 v14 HF、CLI 与两组 Source 审核报告和真实工具0均为空，由 Root 在实际冻结和审核后明确传入。
-历史 protected5186 的两项释放分类明确记录；其余5184、全部 v13 299 文件（含 Q/MAC/44字节 final）、当前/下游科学与 Source、所有旧结果/日志/v12曲线及两份 finite REVIEW 本体保护。finite.complete_input_pins 仍是过去闭合 fixture 证据；释放会丢失旧 PROJECT/GLOBAL 全树和 exact fixture 路径回放，不重新分类真实 GLOBAL/PROJECT PASS。
-两旧运行实际各45记录=15正向闭合0+30预期拒绝闭合1，运行时从完整 raw/stages/watchdog/日志和真实 Root1动态核验，未假设33。
-最后 v14 的 host/全 dependencies 实际完整 EOF；其精确 catalog 与明示额外绑定仅允许旧dev16777234到29，其余6身份字段/SHA/大小完全相等，并保留事件。无科学行静默跳过。
-Readonly默认。真执行前 Root权限下检查真实PS与两个namespace的lsof。两literal目标须owned/nlink1且path/inode disjoint；dirfd unlink每一个即fsync同owned receipt。失败保留首个错误/已删除事实且不自动重跑。
-事后两个AAA父各nlink−1/size−32，其他旧树所有条目7身份不变；所有保留文件完整EOF；原轴向家族逻辑字节减少1498711904/文件2且完整原fresh2GiB/cold/meta预留准入。所有物理阈值、SELF512、stage600/whole1800、history96GiB/free8GiB保持。
+Only drafted and statically parsed; no business import/compile/manifest preparation/candidate read/deletion. The future v14 HF, CLI and the two groups of Source review reports and real tool 0 are all empty, to be passed explicitly by Root after actual freeze and review.
+The release classification of the two items of the historical protected5186 is explicitly recorded; the remaining 5184, all v13 299 files (including Q/MAC/44-byte final), current/downstream science and Source, all old results/logs/v12 curves and the two finite REVIEW bodies are protected. finite.complete_input_pins are still past closed fixture evidence; release would lose old PROJECT/GLOBAL full-tree and exact fixture path replay, and does not reclassify the real GLOBAL/PROJECT PASS.
+The two old runs actually have 45 records each = 15 positive closed 0 + 30 expected-rejection closed 1, dynamically verified at run time from the complete raw/stages/watchdog/logs and real Root1; 33 is not assumed.
+The final v14 host/all dependencies get actual complete EOF; its exact catalog and explicit extra bindings only allow old dev16777234 to 29, with the other 6 identity fields/SHA/size completely equal, and the event kept. No science row is silently skipped.
+Readonly by default. Before real execution, check real PS and lsof of both namespaces under Root permission. The two literal targets must be owned/nlink1 and path/inode disjoint; dirfd unlink of each is immediately fsynced to the same owned receipt. On failure, keep the first error/already-deleted facts and do not rerun automatically.
+Afterwards the two AAA parents each nlink-1/size-32, all entries of other old trees with 7 identity fields unchanged; all retained files complete EOF; original axial family logical bytes decrease by 1498711904/files by 2, and the complete original fresh2GiB/cold/meta reserve admission holds. All physics thresholds, SELF512, stage600/whole1800, history96GiB/free8GiB kept.

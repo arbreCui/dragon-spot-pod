@@ -140,16 +140,16 @@ report = dict(
        original_native_result=pins[str(CE/'AAA/native_result.json')], original_execution=pins[str(CE/'AAA/execution.json')],
        statistical_rules=pins[str(CE/'statistical_rules.json')], contract=pins[str(CE/'AAA/reference_contract.json')],
        immutable_statistics_implementation=recipe['unchanged_reference_implementations']['reference_statistics.py'],
-       note='原sample可作为待核依赖。当前仅2000文件元数据fresh完整；未来实际分析须全SHA与完整历史重验，当前不替代该门。'),
+       note='The original sample can serve as a dependency pending verification. Currently only the 2000-file metadata is fresh and complete; future actual analysis must re-verify full SHA and full history, and the current state does not replace that gate.'),
     required_current_parameter_sources=[
-       dict(parameter='CURRENT_PREPARED_PATH/SHA', source='actual V12 WORK/prepared_cold.json and successful run-AAA Root terminal prepared descriptor', rule='AAA status.prepared_sha256与collector/physical/qualify_aba全处必须一致；不改原standard prepared.json冒充coldSHA'),
-       dict(parameter='CURRENT_STATUS_PATH/SHA', source='actual V12 WORK/AAA/run_status.json after genuine run-AAA exit0', rule='WAITING_REFERENCE/caseAAA/VALID_MET/连续maps至首次MET/全部stage+seals+ownPID512/原43200完整尾'),
-       dict(parameter='CURRENT_FINAL', source='status.cases.AAA.final_directory', rule='必须是WORK/AAA/mapNNN；所有archives/training/bootstrap/maps封存。读该final/closed_axial.xsm，不指定旧map012'),
-       dict(parameter='CURRENT_SPEC/RANK/BASIS/EXPERIMENT', source='actual prepared.case_spec/rank_addendum/experiment_id; WORK/training/common_basis.xsm', rule='完整typed源值/SHA，不借旧experiment或固定k/nu_fission结果'),
-       dict(parameter='CURRENT_BUILD_AND_FULL_INPUT_CHAIN', source='actual V11 component seal5517/source admission/object/runtime + actual V12 combined seal1f0/TERM3966/PREPf431/whole INPUT durable ten-member Root449d and Rootadmissionc47dfa', rule='新component仅INPUT资格；analysis需精确source/current runtime/whole65七body/current owner图/物理字段；不能调用旧92d build资格给新kernel'),
-       dict(parameter='CURRENT_COLD_SOURCE/DECL/PREP/BINDING/CONTROL/FINALIZATION/TERMINAL', source='genuine actual V12阶段 Root receipt与SOURCE/WORK/TERM/CT小proof', rule='future未取得保持None；currentcoldterminal完整封存+4tails不可以源码READY代替'),
-       dict(parameter='STAGED_EXPORT_INPUTS', source='WORK/AAA/bootstrap/initial_axial_track.xsm; currentfinal/closed_axial.xsm; WORK/AAA/bootstrap/initial_axial_macrolib.xsm', rule='每源实际SHA/不可变stage receipt；track/axial/macro独立副本，原exporter81da2+fdfb unchanged'),
-       dict(parameter='COLLECTOR_RECEIPT', source='fresh exported/physical/projection/statistics/currents/measurement bindings; generated collector actual declarationSHA', rule='formal新receipt须由原collector派生，whole2000/21000/2100/type等完整，不能手填8PASS'),
+       dict(parameter='CURRENT_PREPARED_PATH/SHA', source='actual V12 WORK/prepared_cold.json and successful run-AAA Root terminal prepared descriptor', rule='AAA status.prepared_sha256 must match everywhere in collector/physical/qualify_aba; do not alter the original standard prepared.json to pose as coldSHA'),
+       dict(parameter='CURRENT_STATUS_PATH/SHA', source='actual V12 WORK/AAA/run_status.json after genuine run-AAA exit0', rule='WAITING_REFERENCE/caseAAA/VALID_MET/contiguous maps up to first MET/all stage+seals+ownPID512/original 43200 full tail'),
+       dict(parameter='CURRENT_FINAL', source='status.cases.AAA.final_directory', rule='must be WORK/AAA/mapNNN; all archives/training/bootstrap/maps sealed. Read that final/closed_axial.xsm, do not hard-code the old map012'),
+       dict(parameter='CURRENT_SPEC/RANK/BASIS/EXPERIMENT', source='actual prepared.case_spec/rank_addendum/experiment_id; WORK/training/common_basis.xsm', rule='full typed source values/SHA, do not borrow the old experiment or fixed k/nu_fission results'),
+       dict(parameter='CURRENT_BUILD_AND_FULL_INPUT_CHAIN', source='actual V11 component seal5517/source admission/object/runtime + actual V12 combined seal1f0/TERM3966/PREPf431/whole INPUT durable ten-member Root449d and Rootadmissionc47dfa', rule='new component has INPUT qualification only; analysis needs exact source/current runtime/whole65 seven body/current owner graph/physical fields; the old 92d build qualification cannot be applied to the new kernel'),
+       dict(parameter='CURRENT_COLD_SOURCE/DECL/PREP/BINDING/CONTROL/FINALIZATION/TERMINAL', source='genuine actual V12 stage Root receipt and SOURCE/WORK/TERM/CT small proof', rule='future items not yet obtained stay None; currentcoldterminal full seal+4tails cannot be replaced by source READY'),
+       dict(parameter='STAGED_EXPORT_INPUTS', source='WORK/AAA/bootstrap/initial_axial_track.xsm; currentfinal/closed_axial.xsm; WORK/AAA/bootstrap/initial_axial_macrolib.xsm', rule='actual SHA/immutable stage receipt per source; track/axial/macro independent copies, original exporter81da2+fdfb unchanged'),
+       dict(parameter='COLLECTOR_RECEIPT', source='fresh exported/physical/projection/statistics/currents/measurement bindings; generated collector actual declarationSHA', rule='the formal new receipt must be derived by the original collector, whole2000/21000/2100/type etc. complete; 8PASS must not be filled in by hand'),
     ],
     analysis_execution_source_template=dict(
        primary=str(monitored), scientific_ancestor=str(AM/'prepare_qualified_AAA_source_factor_reference_analysis.py'),
@@ -158,11 +158,11 @@ report = dict(
        cli_run=['ANALYSIS_P12','NEW_REVIEWED_REFERENCE_FACTORY','run','--sha256','ACTUAL_NEW_REFERENCE_DECL_SHA','--input-terminal-evidence-sha256','ACTUAL_NEW_REFERENCE_DECL_ROOT_RECEIPT_SHA'],
        cli_qualification=['ANALYSIS_P12','NEW_REVIEWED_REFERENCE_FACTORY','admit-qualification','--sha256','ACTUAL_NEW_REFERENCE_SEAL_SHA','--qualification-sha256','ACTUAL_NEW_FORMAL_QUALIFICATION_SHA','--terminal-evidence','ACTUAL_NEW_REFERENCE_ROOT_EXIT0_RECEIPT_PATH','--terminal-evidence-sha256','ACTUAL_NEW_REFERENCE_ROOT_EXIT0_RECEIPT_SHA'],
        all_cli_templates_not_executed=True,
-       no_as_is_v12_ready_claim='旧factory PROD/BUILD/controller身份、prepared.json字面、coupling schema/cache observer与旧source图写死；需新独立roots+精确身份/source/完整当前输入接线及inverse审，不可直接运行旧脚本。V12新coldF没有run-ABA CLI。'),
+       no_as_is_v12_ready_claim='The old factory PROD/BUILD/controller identity, prepared.json literal, coupling schema/cache observer and old source graph are hard-coded; new independent roots + exact identity/source/full current input wiring and an inverse review are needed; the old script cannot be run directly. The new V12 coldF has no run-ABA CLI.'),
     six_analysis_stages=[
-       dict(label='fine/export',source='原export_observables executable',arguments=['track.xsm','axial.xsm','macro.xsm','observables'],cwd='NEW_REFERENCE_OUT/fine',max_seconds=60),
-       dict(label='fine/physical',source='原review_qualified_AAA_refined_input_identity.py仅当前来源路径/SHA与prepared_cold basename接线',arguments=['ANALYSIS_P12','NEW_OUT/runtime/current_physical_identity.py']),
-       dict(label='AAA/project',source='原完整fine checks + 固定48→12 conservative projection',arguments=['ANALYSIS_P12','NEW_FACTORY','project-worker','--sha256','ACTUAL_DECL_SHA']),
+       dict(label='fine/export',source='original export_observables executable',arguments=['track.xsm','axial.xsm','macro.xsm','observables'],cwd='NEW_REFERENCE_OUT/fine',max_seconds=60),
+       dict(label='fine/physical',source='original review_qualified_AAA_refined_input_identity.py with only current provenance path/SHA and prepared_cold basename wiring',arguments=['ANALYSIS_P12','NEW_OUT/runtime/current_physical_identity.py']),
+       dict(label='AAA/project',source='original full fine checks + fixed 48→12 conservative projection',arguments=['ANALYSIS_P12','NEW_FACTORY','project-worker','--sha256','ACTUAL_DECL_SHA']),
        dict(label='AAA/statistics',source=recipe['unchanged_reference_implementations']['reference_statistics.py'],arguments=['ANALYSIS_P12','NEW_OUT/runtime/reference_statistics.py','analyze','--rules','NEW_OUT/statistical_rules.json','--case-spec','NEW_OUT/observation_case_spec.json','--contract',str(CE/'AAA/reference_contract.json'),'--statepoints',str(CE/'AAA'),'--production-regions','NEW_OUT/observation/observables.regions.csv','--production-summary','NEW_OUT/observation/observables.summary.txt','--output','NEW_OUT/AAA/statistics.json']),
        dict(label='AAA/currents',source=recipe['unchanged_reference_implementations']['compare_balance_symmetry.py'],arguments=['ANALYSIS_P12','NEW_OUT/runtime/compare_balance_symmetry.py','compare','--rules','NEW_OUT/balance_symmetry_rules.json','--statistics-rules','NEW_OUT/statistical_rules.json','SAME_COMMON_SPEC_CONTRACT_STATEPOINT_REGION_SUMMARY_ARGS','--production-faces','NEW_OUT/observation/observables.faces.csv','--output','NEW_OUT/AAA/currents_balance_symmetry.json']),
        dict(label='AAA/collect',source=recipe['unchanged_reference_implementations']['assess_qualified_AAA_white_trace_precision.py'],arguments=['ANALYSIS_P12','NEW_OUT/runtime/current_reference_collector.py','ACTUAL_DECL_SHA'],output='assessment + only all8PASS pending receipt, publication/terminal eligibility separate'),
@@ -171,50 +171,50 @@ report = dict(
     all_eight_gates=gates,
     scientific_thresholds=dict(flux_volume_weighted_global_normalized_l2=.01, fuel_normalized_nu_fission_max=.03, block_lengths=[5,10], bootstrap_replicates=4000, quantiles=[.05,.95],keff_abs_reactivity_pcm='500+3*sigma_pcm', keff_sigma_pcm_max=50, z_max=3.29,lag1_abs_max=.5, physical_volume_relative_tolerance=5e-6, independent_current_full_neutron_balance='NOT_ASSESSED without independent absorption/source tally; keep original current/symmetry gate, no invented threshold'),
     reusable_old_sample_conditions=[
-       '新实际AAA完整MET/WAITING_REFERENCE与原whole输入/所有源/原物理参数匹配；新saved fine字段完整export原REAL64/SN32而非旧观测拷贝。',
-       '新archives所有AAA材料槽MICROLIB2同A snapshot的名称、混合编号、密度、温度、使用/体积、ENERGY字节；TRACK radial/white/vacuum/material/geometry/boundary与原匹配。',
-       '实际48单元各3.125cm、3区各50cm，原12观测单元12.5cm；384完整volume→96bins/13planes，原5e-6volume tolerance与全global nu-fission normalization；所有finechecks先PASS，不删bin/fit。',
-       'CE execution/native/log/model/libraries/sampling/source proofs fullSHA及2000连续statepoints全SHA保持，原k_generation/entropy各21000raw、2100batched、10代聚合及所有统计充分门完整。',
-       'recipe与旧measurement/inputphysical仅dependency，当前newphysical/export/projection/measurement/collector receipt重新绑定actualnewprepared/status/final/spec/rank/basis/currentruntime。',
+       'The new actual AAA full MET/WAITING_REFERENCE matches the original whole input/all sources/original physical parameters; new saved fine fields fully export the original REAL64/SN32, not a copy of the old observables.',
+       'All AAA material slots MICROLIB2 in the new archives match the A snapshot in name, mixture number, density, temperature, usage/volume and ENERGY bytes; TRACK radial/white/vacuum/material/geometry/boundary match the original.',
+       'Actual 48 cells of 3.125cm each, 3 regions of 50cm each, original 12 observation cells of 12.5cm; 384 full volumes→96bins/13planes, original 5e-6 volume tolerance and the full global nu-fission normalization; all fine checks PASS first, no bin deleted/fitted.',
+       'CE execution/native/log/model/libraries/sampling/source proofs full SHA and full SHA of the 2000 contiguous statepoints kept; original k_generation/entropy 21000 raw each, 2100 batched, 10-generation aggregation and all statistical sufficiency gates complete.',
+       'recipe and the old measurement/inputphysical are dependencies only; the current newphysical/export/projection/measurement/collector receipts re-bind actualnewprepared/status/final/spec/rank/basis/currentruntime.',
     ],
     actual_new_reference_transport_required_if=[
-       '当前物理材料组分/密度/温度/核数据源、几何/边界/参考模型或tally契约有改变，原样本不再覆盖目标物理状态；需先新独立采样声明与源审，不能直接借AAA旧sample。',
-       '完整2000statepoints/history/provenance或original reference model/library/executable identity不能验证；若精确恢复不可行需新独立参考计算，不得截短原样本。',
-       '原统计规则判reference统计不足或source/history不稳定：保持INCONCLUSIVE；追加/重算采样必须新预声明并独立审查，不是本recipe授权，不能事后调block/门槛或偷偷拼样本。',
-       '进入真正ABA后材料槽为ABA，AAA样本不能证明ABA；原ABA CE入口要求新ABA物理/观测/完整独立sample与资格。',
+       'If the current physical material composition/density/temperature/nuclear data source, geometry/boundary/reference model or tally contract changes, the original sample no longer covers the target physical state; a new independent sampling declaration and source review are needed first, and the old AAA sample cannot be borrowed directly.',
+       'If the full 2000 statepoints/history/provenance or the original reference model/library/executable identity cannot be verified, and exact recovery is not feasible, a new independent reference computation is needed; the original sample must not be truncated.',
+       'If the original statistical rules judge reference statistics insufficient or source/history unstable: keep INCONCLUSIVE; additional/recomputed sampling must be newly pre-declared and independently reviewed, is not authorized by this recipe, and block/gates must not be tuned afterwards nor samples secretly stitched together.',
+       'After entering real ABA the material slots are ABA, and the AAA sample cannot prove ABA; the original ABA CE entry requires new ABA physics/observables/a full independent sample and qualification.',
     ],
-    not_automatic_new_transport_reason='仅storage/缓存/运行时/source身份变更且新物理匹配PASS，不自动要求另跑AAA CE；nu_fission确定FAIL也不能靠重抽样/拟合掩盖。当前V12物理匹配尚未来，不能预先断言样本已可消费。',
+    not_automatic_new_transport_reason='If only storage/cache/runtime/source identity changes and the new physical match PASSes, a new AAA CE run is not automatically required; a definite nu_fission FAIL also cannot be masked by resampling/fitting. The current V12 physical match is still in the future, so it cannot be asserted in advance that the sample is consumable.',
     current_qualification_blockers=[
-       '当前V12真正冷AAA成功/WAITING_REFERENCE与当前observables/physical/collector/qualification均未来，不允许填成功。',
-       '旧refined/source-factor 7PASS+nu_fissionFAIL；后续rank1 monitored参考虽6stages完成，仍nu_fissionFAIL且120s fullcloseout失败。旧qualification不能转移。',
-       '原120秒预算已有真实entry重复准入/最终closeout耗时失败；新参考接线必须以完整原INPUT/科学体等价保持降低重复驻留/重读成本，不能移计时、减范围、信stat代替fullSHA或加时。',
-       '新V12独立reference factory及ABA ownPID-bound wrapper尚未实现/审查，旧脚本硬绑定旧身份；不授新当前CLI READY。',
+       'The current V12 real cold AAA success/WAITING_REFERENCE and the current observables/physical/collector/qualification are all in the future; filling them as success is not allowed.',
+       'Old refined/source-factor 7PASS+nu_fissionFAIL; the later rank1 monitored reference completed 6 stages but was still nu_fissionFAIL and the 120s fullcloseout failed. The old qualification cannot be transferred.',
+       'The original 120 s budget already had a real failure from repeated entry admission/final closeout time; the new reference wiring must reduce repeated residency/re-read cost while keeping the full original INPUT/scientific equivalence; timing must not be moved, scope reduced, stat trusted in place of full SHA, or time added.',
+       'The new V12 independent reference factory and the ABA ownPID-bound wrapper are not yet implemented/reviewed; the old scripts hard-bind the old identity; no new current CLI READY granted.',
     ],
     actual_readonly_tool_terminal=None,
 )
 put('REPORT.json',report)
 put('small_source_evidence_manifest.json',{'schema':'READONLY_ROUTE_SMALL_SOURCE_EVIDENCE_MANIFEST_V1','pins':pins,'function_line_inventory':source_lines})
-text = '''V12 AAA 独立精度验收 → ABA 原路线（只读源码准备，尚未运行）
+text = '''V12 AAA independent accuracy acceptance → ABA original route (read-only source preparation, not yet run)
 
-结论：先完成新的冷 AAA，真实退出 0、完整 ownPID512/阶段封存/四尾门通过且 WAITING_REFERENCE/VALID_MET，才能做独立参考复核。旧 refined/source-factor 的七通过一失败不是新 V12 资格。
+Conclusion: first complete the new cold AAA, with a real exit 0, full ownPID512/stage seals/four-tail gates passed and WAITING_REFERENCE/VALID_MET; only then can the independent reference review be done. The old refined/source-factor seven-pass-one-fail is not a new V12 qualification.
 
-1. 当前身份从哪取
-用真正 WORK/prepared_cold.json（其 SHA 是冷 AAA status 和 Root terminal 绑定的 SHA），不能错用旧标准 prepared.json 的 SHA。真实 status.cases.AAA.final_directory 决定导出 closed_axial；bootstrap 的 initial_axial_track / initial_axial_macrolib 另两项按实际封存绑定。当前 prepared 中的完整 case_spec/rank_addendum、training/common_basis、current runtime、V11 component/V12 full INPUT/cold 真实来源链均重新接入。
+1. Where the current identity comes from
+Use the real WORK/prepared_cold.json (its SHA is the SHA bound by the cold AAA status and the Root terminal); do not mistakenly use the SHA of the old standard prepared.json. The real status.cases.AAA.final_directory determines the exported closed_axial; bootstrap's initial_axial_track / initial_axial_macrolib, the other two items, are bound per their actual seals. The full case_spec/rank_addendum, training/common_basis, current runtime, and the V11 component/V12 full INPUT/cold real provenance chain in the current prepared are all re-wired.
 
-2. 完整参考与旧数据复用条件
-原 recipe56ebbf 固定 100 inactive +2000 active（0101..2100）、10000 particles/10代；k/entropy 每项保留21000 raw+2100 batch。原 CE sample metadata 2000 文件仍在（439558000字节），本次没有重哈H5内容。未来真正复核须全SHA+模型/核数据/日志来源与完整历史。必须新导出全部48单元实数观测、新核材料/温度/密度/核数据、radial/white/vacuum/geometry，384 fine volume完整合并96观察bins并保留13planes。只有这些新物理等价检查通过，旧独立样本才能用于新结果；不能借旧 assessment/qualification。若物理/参考契约变更或原完整证据无法恢复验证，才需要新独立参考输运。统计不足必须INCONCLUSIVE，追加采样另行预声明，不能重抽样掩盖确定FAIL。
+2. Full reference and conditions for reusing old data
+The original recipe56ebbf fixes 100 inactive +2000 active (0101..2100), 10000 particles/10 generations; k/entropy each keep 21000 raw+2100 batch. The original CE sample metadata of 2000 files is still present (439558000 bytes); H5 content was not re-hashed this time. A future real review must do full SHA + model/nuclear data/log provenance and full history. All 48-cell real observables must be newly exported, along with new nuclide materials/temperatures/densities/nuclear data, radial/white/vacuum/geometry; the 384 fine volumes fully merged into 96 observation bins keeping 13 planes. Only if these new physical-equivalence checks pass can the old independent sample be used for the new result; the old assessment/qualification cannot be borrowed. Only if the physics/reference contract changes or the original full evidence cannot be recovered and verified is a new independent reference transport needed. Insufficient statistics must be INCONCLUSIVE; extra sampling must be pre-declared separately, and resampling must not mask a definite FAIL.
 
-3. 可复用的原执行接口
-原 prepare_qualified_AAA_rank1_cache_monitored_graph_reference.py 的 declare/prepare/run/admit-qualification 是完整有界接口祖先。必须另建当前身份 source/OUT/TERM 并 source inverse审查：旧PROD/BUILD/controller/schema/observer/旧图与prepared.json路径不能原样调用V12。参考分析用原P12环境，生产仍P14。尤其复制 recipe冻结 reference_statistics.py（1578b8…；active2000/10代），不要换成AM通用默认250/1代版本。
-六个原stage：fine/export、fine/physical、AAA/project、AAA/statistics、AAA/currents、AAA/collect。参数模板和精确源行号见机器报告。原120秒从run入口完整覆盖准入、导出、六stage、最终全输入核验和发布/hash/seal/四尾；export60秒、ownRSS512、1线程/1子/0retry、SOURCE+OUT256MiB、history96GiB/free8全部保留。前次实际120秒失败是落实路线风险，不能调整门槛或挪出计时。
+3. Reusable original execution interface
+declare/prepare/run/admit-qualification in the original prepare_qualified_AAA_rank1_cache_monitored_graph_reference.py is the full bounded interface ancestor. A current-identity source/OUT/TERM must be built separately with a source inverse review: the old PROD/BUILD/controller/schema/observer/old graph and prepared.json paths cannot be called as is for V12. Reference analysis uses the original P12 environment; production stays P14. In particular, copy the recipe-frozen reference_statistics.py (1578b8…; active2000/10 generations), and do not switch to the AM generic default 250/1-generation version.
+Six original stages: fine/export, fine/physical, AAA/project, AAA/statistics, AAA/currents, AAA/collect. Parameter templates and exact source line numbers are in the machine report. The original 120 s, counted from the run entry, fully covers admission, export, the six stages, the final full-input verification and publish/hash/seal/four tails; export 60 s, ownRSS512, 1 thread/1 child/0retry, SOURCE+OUT256MiB, history96GiB/free8 all kept. The previous actual 120 s failure is an implementation-route risk; gates cannot be adjusted or work moved out of the timing.
 
-4. 八门及资格发布
-input_equivalence/source_convergence/block_stability/statistical_resolution/keff/scalar_flux/nu_fission/currents_balance_symmetry 必须全PASS。原通量全局体积加权L2 1%、燃料nu-fission最大差3%、keff允许500+3sigma pcm且sigma<=50；block5/10与4000bootstrap/完整entropy等不变。原collector从当前证据派生prepared/spec/rank/basis/status和三份独立报告receipt。pending不准入；正式receipt+完整科学seal+真实Root0/完整stdout+最终四尾+原qualify_aba全部通过，才允许下一阶段。
+4. Eight gates and qualification publication
+input_equivalence/source_convergence/block_stability/statistical_resolution/keff/scalar_flux/nu_fission/currents_balance_symmetry must all PASS. Original flux global volume-weighted L2 1%, fuel nu-fission maximum difference 3%, keff allowed 500+3sigma pcm with sigma<=50; block5/10 and 4000 bootstrap/full entropy etc. unchanged. The original collector derives prepared/spec/rank/basis/status and the three independent report receipts from the current evidence. pending is not admitted; only when the formal receipt + full scientific seal + real Root0/full stdout + final four tails + original qualify_aba all pass is the next stage allowed.
 
-5. ABA 入口
-等价原入口是当前 production_runner run CURRENT_PREPARED --sha256 CURRENT_SHA --case ABA --reference-qualification CURRENT_FORMAL_Q --reference-sha256 CURRENT_Q_SHA；原qualify_aba先于创建ABA。新V12 coldF目前没有run-ABA，下一步须从原guarded ABA execution祖先精确接线保持ownPID512/原预算，不直接裸跑旧wrapper。ABA重新bootstrap/mapping，数值MET后仍WAITING_REFERENCE；AAA旧sample不能证明ABA，需后续独立ABA参考。
+5. ABA entry
+The equivalent original entry is the current production_runner run CURRENT_PREPARED --sha256 CURRENT_SHA --case ABA --reference-qualification CURRENT_FORMAL_Q --reference-sha256 CURRENT_Q_SHA; the original qualify_aba runs before ABA is created. The new V12 coldF currently has no run-ABA; the next step must wire exactly from the original guarded ABA execution ancestor keeping ownPID512/original budgets, rather than running the old wrapper bare. ABA re-does bootstrap/mapping, and after numerical MET is still WAITING_REFERENCE; the old AAA sample cannot prove ABA, and a later independent ABA reference is needed.
 
-当前仅源路线PASS，future reference/AAA/ABA全部未知。所有读取证据保持七项身份前后相同。无业务import/call、CLI执行、fixture、Root轮询、数值子进程或项目写；实际只读工具终态另存回执。
+Currently only the source route PASS; future reference/AAA/ABA all unknown. All read evidence keeps seven identities identical before and after. No business import/call, CLI execution, fixture, Root polling, numerical child process or project write; the actual read-only tool terminal state is saved as a separate receipt.
 '''
 with (OUT / 'REPORT.txt').open('x', encoding='utf-8') as f:
     f.write(text)

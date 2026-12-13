@@ -169,15 +169,15 @@ for k in ('source_candidate_admitted','Q_created','Native_solver_train_PS_starte
 closed=json.loads(payload['pure_wire_controls/ACTUAL_CLOSED_TOOL_RETURN.json'])
 assert closed['exit_code']==0
 asof=datetime.now(ZoneInfo('Asia/Shanghai')).isoformat()
-report=f"""保存时间：{asof}
+report=f"""Saved at: {asof}
 
-完整输入排序的第二项内存优化已完成真实纯数据对照：全部238,780条逻辑边的编码表与原表逐字节一致；67项正常、重复、类型、异常和自定义迭代控制全部一致。新程序仅在字段为原生字符串的私有记录上使用稳定排序，保留完整输入和原逐行检查。其函数分配测量峰值降低10,474,299字节；该量不是整段构建的RSS，也不能和此前7.09MiB简单相加后宣称512MiB达标。
+The second memory optimization of full input sorting has completed a real pure-data comparison: the encoding tables of all 238,780 logical edges are byte-for-byte identical to the original table; 67 normal, duplicate, type, exception and custom-iteration controls all consistent. The new program only uses a stable sort on private records whose fields are native strings, keeping the full input and the original line-by-line checks. Its measured function allocation peak dropped by 10,474,299 bytes; this amount is not the RSS of the whole build, and cannot simply be added to the earlier 7.09MiB to claim 512MiB is met.
 
-本次另名安装152,950字节的新Source-only候选，保留前一候选和所有旧记录。没有生成准入Q、改生产factory或执行物理/Native求解。下一步是一次完整fresh输入核验与真实内存测量，随后仍需完整接入与整段构建验证。
+This time a new 152,950-byte Source-only candidate was installed under a different name, keeping the previous candidate and all old records. No admission Q generated, no production factory changed, no physics/Native solve executed. Next step is one full fresh input verification with a real memory measurement, after which full integration and whole-build verification are still required.
 
-证据边界补充：此前原完整fresh profile保存了完整27返回，但真实审计snapshot仅保存其canonical摘要和覆盖/计数见证；没有保留旧完整字节buffer。因此旧新snapshot证据可表述摘要、计数及实现/控制一致，不可声称旧buffer已逐字节比较。下一次将保存新的完整真实snapshot，原Source/result均不改。
+Evidence boundary supplement: the earlier original full fresh profile saved the full 27 returns, but the real audit snapshot only saved their canonical digest and coverage/count witnesses; the old full byte buffer was not kept. Therefore old/new snapshot evidence can state that digests, counts and implementation/controls are consistent, but cannot claim the old buffer was compared byte by byte. Next time a new full real snapshot will be saved; the original Source/result remain unchanged.
 
-科学目标和原阈值不变；AAA与ABA尚未准入。未清理文件。
+Scientific goal and original thresholds unchanged; AAA and ABA not yet admitted. No files cleaned up.
 """
 payload['REPORT.txt']=report.encode()
 payload['ROOT_INSTALL_SOURCE.py']=Path(__file__).read_bytes()

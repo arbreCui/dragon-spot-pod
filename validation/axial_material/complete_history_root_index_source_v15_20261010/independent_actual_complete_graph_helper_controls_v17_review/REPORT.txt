@@ -1,7 +1,7 @@
-V17 实际纯元数据控制证据审查通过，无阻塞。
+V17 actual pure-metadata control evidence review passed, no blockers.
 
-Root 实际 d1734f / session 59994 → e2794c 整数 EXIT0、会话关闭、零重试。5 个完整 checkpoint，两种字符串子类型的全部输出及 caller 完整性，63379 条新 trace、旧图 62332 条 trace / 237767 条 requirements / 36776 个 canonical files，默认完整逆变换与两种 strict 入口均有实际断言和结果一致证据。
-旧图实际压缩存储 45300566 字节、新 trace 8488204 字节，两者均保存；没有用新 trace 替换旧图 trace。
-实际 whole 16.507847333 秒、子进程 15.391886166995391 秒、峰值 392.140625 MiB；完整 HOST+SOURCE+OUT 59130306 字节，低于原 64 MiB。60 秒、512 MiB、历史 96 GiB / 余量 8 GiB、单线程、单子进程、零重试保持。
-独立审查完整重新读取并核验 namespace 所有普通文件的 SHA 和 7 项身份、目录、符号链接与前后不变；所有 host 输入 pin、原 2 个固定 metadata、实际输出 pin 均匹配。9 + 14 个有限 host delta 精确还原原 host；helper / driver 有限源码还原和原 guard class / 控制文件一致。
-这只准入纯 helper 控制证据；没有生成或准入新 production graph、完整 INPUT、native RSS、AAA 精度或 ABA。审查器未导入或运行 helper / business。
+Root actual d1734f / session 59994 -> e2794c integer EXIT0, session closed, zero retries. 5 complete checkpoints, all outputs of the two string subtypes and caller integrity, 63379 new trace records, old graph 62332 trace records / 237767 requirements / 36776 canonical files; the default complete inverse transform and both strict entry points have actual assertions and evidence of consistent results.
+Old graph actual compressed storage 45300566 bytes, new trace 8488204 bytes, both saved; the old graph trace was not replaced by the new trace.
+Actual whole 16.507847333 s, subprocess 15.391886166995391 s, peak 392.140625 MiB; complete HOST+SOURCE+OUT 59130306 bytes, below the original 64 MiB. 60 s, 512 MiB, history 96 GiB / headroom 8 GiB, single thread, single subprocess, zero retries kept.
+The independent review completely re-read and verified the SHA and 7-item identity of all regular files in the namespace, directories, symlinks and before/after invariance; all host input pins, the original 2 fixed metadata files and actual output pins match. The 9 + 14 finite host deltas exactly restore the original host; the helper / driver finite source restoration matches the original guard class / control files.
+This only admits pure helper control evidence; no new production graph, complete INPUT, native RSS, AAA accuracy or ABA is generated or admitted. The reviewer did not import or run helper / business.

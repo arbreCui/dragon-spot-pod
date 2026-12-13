@@ -117,10 +117,10 @@ report=dict(schema='AXMAT_V11_ACTUAL_FAILED_GRAPH_READ_BOUND_SERIALIZER_DIAGNOSI
  formal_graph_rewritten=False,max_read_bound_raised=False,fields_filtered=False,owner_edges_pruned=False,
  business_imported=False,business_executed=False,compiled=False,project_written=False,native_RSS_qualified=False,AAA_accuracy_qualified=False,ABA_admitted=False)
 (D/'REPORT.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
-(D/'REPORT.txt').write_text('真实V11 combined失败发生在全图读取前的64MiB stat门，尚无execution_claim/driver_result/stages/seal。\n'
- 'graph原始67,624,825B，超过67,108,864B原门515,961B。真实writer在combined create_complete_input_graph，不在graph helper；已是无indent紧凑JSON。\n'
- '全图STDlib严格JSON读取并重编码：仅EOF换行1B；无unicode转义/非ASCII字符。ensure_ascii True/False都得67,624,824B，仍超门515,960B。\n'
- '两种compact字节全文SHA与原图去1B换行完全相同，全部值、顺序、类型、浮点、字面字符串、所有owner/rows/ns/alias不变；canonical content SHA重新计算完全等于原图。\n'
- '因此不能交付满足原门的whitespace-only修复；未伪造新helper/新图/READY。原图和1d7 helper不改，读取上限不改。\n'
- '后续若要压缩完整表示，须Root选择单独lossless wire codec/schema审查；本轮没有实现该codec，更没有business或科学资格。\n')
+(D/'REPORT.txt').write_text('The real V11 combined failure occurred at the 64MiB stat gate before reading the full graph; there is no execution_claim/driver_result/stages/seal yet.\n'
+ 'Original graph 67,624,825B, exceeding the original 67,108,864B gate by 515,961B. The real writer is in combined create_complete_input_graph, not in the graph helper; it is already compact JSON without indent.\n'
+ 'Full-graph stdlib strict JSON read and re-encode: only the EOF newline 1B; no unicode escapes/non-ASCII characters. ensure_ascii True/False both give 67,624,824B, still 515,960B over the gate.\n'
+ 'The full-text SHA of both compact byte forms is identical to the original graph minus the 1B newline; all values, order, types, floats, literal strings, all owner/rows/ns/alias unchanged; the recomputed canonical content SHA exactly equals the original graph.\n'
+ 'Therefore no whitespace-only fix satisfying the original gate can be delivered; no new helper/new graph/READY was fabricated. The original graph and the 1d7 helper are unchanged; the read limit is unchanged.\n'
+ 'If the complete representation is to be compressed later, Root must choose a separate lossless wire codec/schema review; this round did not implement that codec, let alone any business or scientific qualification.\n')
 print(json.dumps(dict(status=report['status'],graph_sha256=raw_hash.hexdigest(),bytes=size,cap=CAP,compact_bytes=compact_ascii['bytes'],compact_excess=compact_ascii['bytes']-CAP,format_whitespace=1,unicode_escapes=0,saved_content_sha256=original_content,recomputed_content_sha256=content['sha256'],report_sha256=sha((D/'REPORT.json').read_bytes()))))

@@ -91,7 +91,7 @@ class ShapeTests(unittest.TestCase):
 class AuthorizationTests(unittest.TestCase):
     def auth(self):
         return dict(schema=p.AUTH_SCHEMA,scope=str(p.C),approved_caps=dict(p.CAPS),
-            unchanged_limits=dict(p.LIMITS),user_statement='新范围精确额度，仅正式只读准入',transport_authorized=False)
+            unchanged_limits=dict(p.LIMITS),user_statement='New scope exact quota, formal read-only admission only',transport_authorized=False)
 
     def test_new_exact_scope_authority_only(self):
         registry=mock.Mock();registry.doc.return_value=(self.auth(),{'path':'authorized'})

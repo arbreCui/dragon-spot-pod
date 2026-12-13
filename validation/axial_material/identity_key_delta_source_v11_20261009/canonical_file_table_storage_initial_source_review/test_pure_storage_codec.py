@@ -89,7 +89,7 @@ assert type(decoded['canonical_files'])is list and len(decoded['canonical_files'
 assert all(tuple(row)==('path','sha256','size_bytes') for row in decoded['canonical_files'])
 del decoded;gc.collect()
 def model():
- graph=dict(schema=new['WIRE_GRAPH_SCHEMA'],scope=new['INPUT_SCOPE'],canonical_files=[dict(path='/tmp/same',sha256='1'*64,size_bytes=0),dict(path='/tmp/same',sha256='1'*64,size_bytes=0),dict(path='/tmp/other',sha256='2'*64,size_bytes=2**70)],extra=dict(negative_zero=-0.0,positive_zero=0.0,value=0.1,unicode='燃料α',literal='\\u4e00',flag=True,nothing=None,rows=[[1,1],[1,1]],shape={'x':{'s':'same'},'y':{'s':'same'}}))
+ graph=dict(schema=new['WIRE_GRAPH_SCHEMA'],scope=new['INPUT_SCOPE'],canonical_files=[dict(path='/tmp/same',sha256='1'*64,size_bytes=0),dict(path='/tmp/same',sha256='1'*64,size_bytes=0),dict(path='/tmp/other',sha256='2'*64,size_bytes=2**70)],extra=dict(negative_zero=-0.0,positive_zero=0.0,value=0.1,unicode='fuel€α',literal='\\u4e00',flag=True,nothing=None,rows=[[1,1],[1,1]],shape={'x':{'s':'same'},'y':{'s':'same'}}))
  graph['content_sha256']=new['_content_digest'](graph);return graph
 results=[]
 for case in ('duplicate_rows','unicode_literal_strings','float_bits_int_bool_null','new_mutable_containers'):
@@ -164,11 +164,11 @@ report=dict(schema='AXMAT_COMPLETE_GRAPH_CANONICAL_FILE_TABLE_STORAGE_PURE_CODEC
  native_RSS_qualified=False,AAA_accuracy_qualified=False,ABA_admitted=False,
  limit='Only isolated pure AST metadata codec/UTF8 JSON wrapper tests and the old failed graph diagnostic fixture. No source/env/module constructor or full fresh INPUT/API gates run; Root must create unique new source/OUT/TERM and perform separate full qualification.')
 (D/'PURE_CODEC_REPORT.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
-(D/'REPORT.txt').write_text('canonical_files显式三列无损存储已在TMP pure codec验证，helper仍UNREADY。\n'
- f'真实旧graph={before[str(G)]["size"]}B；透明诊断storage={actual_storage_bytes}B；节省{before[str(G)]["size"]-actual_storage_bytes}B，原64MiB门余{CAP-actual_storage_bytes}B。\n'
- f'实际{count}个canonical pin全部3字段/值/型/行序保持；整个decoded JSON typed-order/IEEE浮点位及content_sha逐项全遍历摘要相同。\n'
- '普通JSON保持原入口结果及异常；新strict_json和fresh parent payload wrapper都仅exact新storage schema decode，原parse_text/verify_graph/_phase/consumer_lineage/所有数学和原bound逐字不改。\n'
- f'{len(results)}项必要pure roundtrip/reject/ordinary兼容控制通过，坏列/坏行/bool尺寸/缺行/多行/坏header/content/truncatedEOF被拒绝。\n'
- 'encode新浅storage view不改producer的原graph；decode保留完整其他data且新canonical pin dict独立。不复制整graph，不维护globalcache。\n'
- '未写项目，未导入业务/调用phase/API/控制器/编译器；诊断fixture不作为正式V12图或成功凭据。新真实V12图仍须原限额内完整PREP与5stage独立审查。\n')
+(D/'REPORT.txt').write_text('canonical_files explicit three-column lossless storage verified in the TMP pure codec; helper still UNREADY.\n'
+ f'Real old graph={before[str(G)]["size"]}B; transparent diagnostic storage={actual_storage_bytes}B; saved {before[str(G)]["size"]-actual_storage_bytes}B, {CAP-actual_storage_bytes}B headroom below the original 64MiB gate.\n'
+ f'All 3 fields/values/types/row order of the actual {count} canonical pins kept; the full-traversal digest of the whole decoded JSON typed-order/IEEE float bits and content_sha is identical item by item.\n'
+ 'Ordinary JSON keeps the original entry results and exceptions; the new strict_json and the fresh parent payload wrapper only do exact new storage schema decode; the original parse_text/verify_graph/_phase/consumer_lineage/all math and the original bounds are verbatim unchanged.\n'
+ f'{len(results)} necessary pure roundtrip/reject/ordinary compatibility controls passed; bad columns/bad rows/bool sizes/missing rows/extra rows/bad header/content/truncated EOF were rejected.\n'
+ 'encode new shallow storage view does not change the original graph of the producer; decode keeps all other data and the new canonical pin dict is independent. The whole graph is not copied and no global cache is maintained.\n'
+ 'No project written, no business imported/phase/API/controller/compiler called; the diagnostic fixture is not a formal V12 graph or success credential. A new real V12 graph still requires a complete PREP within the original limits and independent 5-stage review.\n')
 print(json.dumps(dict(status=report['status'],source_sha256=sha(candidate.encode()),canonical_rows=count,original_bytes=before[str(G)]['size'],storage_bytes=actual_storage_bytes,savings=report['savings_bytes'],headroom=report['headroom_bytes'],controls=len(results),report_sha256=sha((D/'PURE_CODEC_REPORT.json').read_bytes()))))

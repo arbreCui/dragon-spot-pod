@@ -1,14 +1,14 @@
-SPOT B55与B2完整typed路径/原始字比较实测结果（2026-10-15）
+SPOT B55 vs B2 complete typed-path/raw-word comparison measured result (2026-10-15)
 
-当前B55快照MACROLIB与B2原生档案MICROLIB2/整数1/MACROLIB已完整比较并独立核验：19620条原始记录，2264152个32位原始字，双向typed路径集合相同；逐条路径类型、kind、声明计数、原字数相同。raw_word_mismatches=0，metadata_mismatches=0。所有记录及typed根均参与，仅规范化B2前两个路径段，未按19249个已构造字段缩减范围。原物理/API顺序保留，按typed路径逐原字比较，未重解码B2档案。
+The current B55 snapshot MACROLIB and the B2 native archive MICROLIB2/integer 1/MACROLIB have been fully compared and independently verified: 19620 original records, 2264152 32-bit raw words, identical typed path sets in both directions; per-path type, kind, declared count and raw word count identical. raw_word_mismatches=0, metadata_mismatches=0. All records and typed roots participated; only the first two path segments of B2 were normalized, and the scope was not reduced to the 19249 constructed fields. The original physical/API order is retained; comparison is raw word by raw word per typed path, without re-decoding the B2 archive.
 
-真实第二版Root499c10/session74305→63a898整数0，唯一子进程368.0014745秒/147.65625MiB/limitfailure=None，evidence-only退出2，其原FAILED/error保持。独立全7Source审阅dea2be整数0，独立实际post34acc2/session34114→3b8b3c整数0。9新完整产物共13198058字节，独立两次完整SHA/长度/身份核验；未重复比较或解析科学值。完整比较明细11646174字节永久保留。
+Actual second-version Root 499c10/session74305→63a898 integer 0; single child process 368.0014745 s/147.65625MiB/limitfailure=None, evidence-only exit 2, with its original FAILED/error kept. Independent review of all 7 Sources dea2be integer 0, independent actual post 34acc2/session34114→3b8b3c integer 0. 9 new complete products total 13198058 bytes, with two independent full SHA/length/identity checks; no repeated comparison or parsing of scientific values. The complete comparison details of 11646174 bytes are permanently retained.
 
-第一版598.724680秒超时、Root1/child-15及全部8份部分文件完整保留，其计数/相等结论仍为None。第二版使用独立目录，仅一份contract改变目录遍历实现和旧失败凭证衔接；其他6Source整字节相同。每次完整遍历/逐文件stat/拒符号链接/无缓存/检查频率不变。原SELF/child512MiB、stage600秒/whole1800秒、fresh2GiB/history96GiB等上限不变；阶段完整输出硬界24MiB、Source16MiB。全79根统计含旧失败现场及全部元数据。
+The first version's 598.724680 s timeout, Root1/child-15 and all 8 partial files are fully retained; its counts/equality conclusion remains None. The second version uses an independent directory; only one contract changed the directory traversal implementation and linkage to the old failure credentials; the other 6 Sources are byte-identical. Full traversal each time/per-file stat/symlink rejection/no caching/check frequency unchanged. Original SELF/child 512MiB, stage 600 s/whole 1800 s, fresh 2GiB/history 96GiB limits unchanged; phase complete-output hard limit 24MiB, Source 16MiB. The all-79-root accounting includes the old failure state and all metadata.
 
-验收边界：本次B55与所选B2完整宏观树的typed记录及全部原字等价门已闭合。未授予全部4790项历史来源重认证、历史内存位、在线消费、物理精度、AAA或ABA资格。下一步需新建真正包含B2的PROJECT/GLOBAL/ARCHIVE及当前consumer工程读取凭证；既有AAA偏差失败和未知项保留，总goal仍active。
+Acceptance boundary: the equivalence gate for typed records and all raw words between B55 and the selected complete B2 macroscopic tree is now closed. No eligibility is granted for recertification of all 4790 historical sources, historical memory bits, online consumption, physics accuracy, AAA or ABA. Next, build new PROJECT/GLOBAL/ARCHIVE that genuinely include B2 and current consumer engineering read credentials; the existing AAA deviation failure and unknowns are retained; overall goal still active.
 
-真实回执：
+Actual receipts:
 ${SPOT_ROOT}/validation/artifacts/axial-material-current-B55-nativeWarmB2-complete-typed-macro-compare-20261015-v2/Root_actual_current_B55_nativeWarm_B2_complete_comparison_summary.json
 SHA256 07db5590b571b397fe278ca33eed5f5c5a29291ace172aef2fbcf0f20a067a9a / 1108252 bytes
 ${SPOT_ROOT}/validation/axial_material/root64_epoch_recovery_20261011/current_full370_real_operator_control_source_v1_20261015/current_B55_vs_nativeWarmB2_full_macro_compare_source_v2_UNREADY/ROOT_ACTUAL24_TRUE_TOOL_RETURNS.json

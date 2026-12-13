@@ -334,12 +334,12 @@ def finalize():
         local_inverse_propagation_qualified=False,ABA_admitted=False)
     write_new(OUT/'result.json',result)
     with (OUT/'REPORT.txt').open('x') as handle:
-        handle.write('AAA 当前数据全轨迹有限高度响应（2026-10-05）\n\n')
-        handle.write('当前三个预选能群、全部 11,364 条原始轨迹，20 cm 高度/4 层；180 主批及180独立字节重放批。\n')
-        handle.write('全部源/面坐标、原始物理账目、完整覆盖、48 项独立整字段参考和几何白返回通过原门槛。\n')
-        handle.write(f"独立整字段最大误差 {result['independent_full_field_relative']:.3e}；白返回物理平衡最大缺陷 {result['maximum_white_physical_defect']:.3e}。\n")
-        handle.write('\n仅资格所声明三群 H20/Nz4 的完整离散固定源及几何白返回。\n')
-        handle.write('尚未资格局部轴向传播闭合、370 群/150 cm 散射裂变耦合或 AAA 完整物理精度；ABA 未准入。\n')
+        handle.write('AAA current-data full-trajectory finite height response (2026-10-05)\n\n')
+        handle.write('Current three preselected energy groups, all 11,364 original trajectories, 20 cm height/4 layers; 180 main batches and 180 independent byte-replay batches.\n')
+        handle.write('All source/face coordinates, original physical accounts, complete coverage, 48 independent full-field references and geometric white return pass the original gates.\n')
+        handle.write(f"Maximum independent full-field error {result['independent_full_field_relative']:.3e}; maximum white-return physical-balance defect {result['maximum_white_physical_defect']:.3e}.\n")
+        handle.write('\nQualifies only the complete discrete fixed source and geometric white return for the declared three groups H20/Nz4.\n')
+        handle.write('Not yet qualified: local axial propagation closure, 370-group/150 cm scattering-fission coupling, or full AAA physical accuracy; ABA not admitted.\n')
     print('AXMAT-CURRENT-FULL-FAMILY-VERIFIED')
 
 

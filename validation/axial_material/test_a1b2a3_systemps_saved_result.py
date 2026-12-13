@@ -43,7 +43,7 @@ class SavedResultTests(unittest.TestCase):
         self.addCleanup(self.bans.close)
 
     def test_strings_escapes_unicode_and_one_byte_boundaries(self):
-        value = {'text': 'a b\t\n quote" slash\\ 中文', 'values': [1, -2.5, True, None]}
+        value = {'text': 'a b\t\n quote" slash\\ \u4e2d\u6587', 'values': [1, -2.5, True, None]}
         raw = (' \r\n' + json.dumps(value, ensure_ascii=False, indent=3) + '\t ').encode()
         result = compact(raw)
         self.assertEqual(reader._decode_object(result), value)

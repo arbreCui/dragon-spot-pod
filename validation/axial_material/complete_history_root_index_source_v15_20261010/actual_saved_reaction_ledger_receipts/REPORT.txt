@@ -1,15 +1,15 @@
-2026-10-10 完整370群保存态源/反应诊断
+2026-10-10 complete 370-group saved-state source/reaction diagnostic
 
-实际独立读取完成，Root21844c/session17312→b763a2整数退出0并关闭。全部370群、24材料、32裂变分量、384细单元、392细电流面保持；77原始数值数组完整保存，没有删群、删格、截记录、裁负值、改归一化或改物理门槛。原384行细单元和392行面电流导出所有列独立重建，最大差0。
+The actual independent reading completed; Root21844c/session17312→b763a2 integer exit 0 and closed. All 370 groups, 24 materials, 32 fission components, 384 fine cells and 392 fine current faces kept; 77 original numeric arrays fully saved, with no groups or cells deleted, records truncated, negative values clipped, normalization changed or physics gates changed. All columns of the original 384-row fine-cell and 392-row face-current exports independently reconstructed, maximum difference 0.
 
-原genuine OwnRSS/正常资源来源下，全程2.29957秒、child139.03125MiB、完整SOURCE归档/host/payload在host结果前54659653字节；原whole/child60秒、512MiB、64MiB、单线程、单child、零重试保持。
+Under the original genuine OwnRSS/normal resource provenance: total 2.29957 seconds, child 139.03125MiB, complete SOURCE archive/host/payload 54659653 bytes before the host result; original whole/child 60 seconds, 512MiB, 64MiB, single thread, single child, zero retries kept.
 
-保存的SOUR32与最终通量重建标量源最大相对差1.3413243e-7；共同输运修正的绝对和6.4718671e-7。含横向闭合项的逐群逐单元残差绝对和0.000656485456，带符号总和-3.54440528e-7；不含该闭合项绝对和3.14223620。裂变源积分1.0000000025。这说明局部群项存在显著抵消，不能只看带符号总和便宣布完整物理平衡通过。
+Maximum relative difference between the saved SOUR32 and the scalar source reconstructed from the final flux 1.3413243e-7; absolute sum of the common transport correction 6.4718671e-7. The per-group per-cell residual including the transverse closure term has absolute sum 0.000656485456 and signed total -3.54440528e-7; without that closure term the absolute sum is 3.14223620. Fission source integral 1.0000000025. This shows significant cancellation among local group terms; the complete physical balance cannot be declared passed from the signed total alone.
 
-本次未补出最终轴向R64工作源及源相位凭证，也未证明NX/NNP/N2A等反应通道的中子多重性/加工合同；未合成吸收公式。结果只能用于诊断，不能替代独立耦合参考。没有新transport、AAA原生内存或物理精度资格，历史AAA7/8和端部nu_fission3.9525%>3%仍未通过，ABA未准入。
+This run did not supply the final axial R64 working source and source-phase receipts, nor prove the neutron multiplicity/processing contract of reaction channels such as NX/NNP/N2A; no absorption formula synthesized. The results are for diagnosis only and cannot replace the independent coupled reference. No new transport, AAA native memory or physical-accuracy qualification; historical AAA 7/8 and end-region nu_fission 3.9525%>3% still not passed; ABA not admitted.
 
-下一项物理证据：保留本次完整群/单元/面资料，核对同多群全阶输运与POD/边界响应，补足源相位和反应合同；不能凭本次差异小直接给端部偏差归因。工程线先完成无损完整图存储和临时副本释放的实际控制，再新namespace整套构建和受限AAA。
+Next physics evidence: keep the complete group/cell/face data of this run, check against same-multigroup full-order transport and POD/boundary response, and supplement the source phase and reaction contract; the end-region deviation cannot be attributed directly from the small differences of this run. The engineering line first completes the actual controls for lossless complete graph storage and temporary copy release, then the full build in a new namespace and the limited AAA.
 
-实际证据：
+Actual evidence:
 ${SPOT_ROOT}/validation/axial_material/complete_history_root_index_source_v15_20261010/actual_saved_reaction_ledger_receipts/Root_actual_saved_reaction_ledger_summary.json
 ${SPOT_ROOT}/validation/artifacts/axial-material-AAA-refined-all-group-source-reaction-diagnostic-20261010/payload_manifest.json

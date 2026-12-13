@@ -252,10 +252,10 @@ report={
     'transparent_readonly_exploration_error':{'chunk_id':'518b35','exit_code':1,'reason':'assumed actual_component_execution_receipts under ART SOURCE; actual receipt is under AM sender source; no business called'},
     'actual_readonly_tool_terminal_return':None}
 save('REPORT.json',report)
-(D/'REPORT.txt').write_text('V13 实际组件失败已核实。Root 原运行 b76b46 / 34813 → 176835，整数退出 1、已关闭。\n'
-    '86 阶段：61 正常 PASS、20 keycodec 预期退出 23、4 sender 预期退出 1；最后独立审核阶段实际 FAILED。\n'
-    '审核 child 剩余时限 33.394470333 秒，采样 RSS 76.125 MiB，退出 -15，own-group 清理真实完成。总 driver 1816.281732459 秒超过原 1800 秒，预算未变。\n'
-    '12 编译/链接实际返回 0、14 sender 模式均按原合同返回；70 原始二进制共 288241824 字节、全部 112 sender 文件的原存档 SHA 和 127 节点身份保持。这里只核保留字节，不补跑数值/LOC/bitwise 审核。\n'
-    '正式 audit result、seal、success terminal、四收尾字段均缺失。原 JSONL 自报 PASS 不能替代最终审核。组件、combined、native RSS、AAA/ABA 均未准入。\n'
-    '源码 15 件 SHA/原 PREP 身份未变。只读脚本未导入业务、不执行控制/编译/审核、未轮询 Root、未修改项目。初次目录浏览路径误猜的只读退出 1 已透明列明。\n')
+(D/'REPORT.txt').write_text('V13 actual component failure verified. Root original run b76b46 / 34813 -> 176835, integer exit 1, closed.\n'
+    '86 stages: 61 normal PASS, 20 keycodec expected exit 23, 4 sender expected exit 1; the final independent audit stage actually FAILED.\n'
+    'Audit child remaining time limit 33.394470333 s, sampled RSS 76.125 MiB, exit -15, own-group cleanup truly completed. Total driver 1816.281732459 s exceeded the original 1800 s; the budget was not changed.\n'
+    '12 compiles/links actually returned 0, and the 14 sender modes all returned per the original contract; the 70 raw binaries, 288241824 bytes in total, the original archive SHA of all 112 sender files and the 127 node identities are kept. Only retained bytes are checked here; numeric/LOC/bitwise audits are not run retroactively.\n'
+    'The formal audit result, seal, success terminal and four closing fields are all missing. The original JSONL self-reported PASS cannot replace the final audit. Component, combined, native RSS, AAA/ABA are all not admitted.\n'
+    'SHA of the 15 source files/original PREP identity unchanged. The read-only script did not import business, did not execute controls/compile/audit, did not poll Root, and did not modify the project. The read-only exit 1 from a wrongly guessed path during initial directory browsing is transparently listed.\n')
 print(json.dumps({'status':report['status'],'REPORT_path':str(D/'REPORT.json'),'REPORT_sha256':hashlib.sha256((D/'REPORT.json').read_bytes()).hexdigest(),'component_qualified':False,'stage_count':86,'sender_raw_count':70,'sender_raw_bytes':rawbytes,'all_read_files_before_after_identity_equal':True},ensure_ascii=False))

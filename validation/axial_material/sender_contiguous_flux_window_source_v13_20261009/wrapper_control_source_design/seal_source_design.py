@@ -143,11 +143,11 @@ report=save('REPORT.json',{'schema':'AXMAT_V13_SENDER_WINDOW_CONTROL_SOURCE_DESI
  'actual_compiler_or_control_exit':None,'actual_RSS':None,'business_run':False,'project_written':False,
  'numerical_science_credit':False,'native_AAA_ABA_credit':False,'safety_conditions':contract['scope_limits']})
 with (D/'REPORT.txt').open('x') as f:
- f.write('V13 sender窗口控制源码草稿已封存；未编译、未运行。\n')
- f.write('固定10正例+4真GANLIB不支持泄漏负例；44正例wrapper调用、4负例调用、34 observer调用。\n')
- f.write(f'计划70 raw文件、{rawtotal}字节；每个完整8-plane输入/输出及S2/群映射均逐位审。\n')
- f.write('observer用LOC核对真实输出地址：原reference非direct，新连续窗口direct，稀疏非direct；空群不调用。\n')
- f.write('真实GANLIB对象；仅SPOF64观察器替代，不读取初始FUN，不赋予真实数学/512MiB/RSS/native资格。\n')
- f.write('reference仅routine名字更改，完整逆向回原sender；candidate应直接链接Root真实fullsender对象。\n')
- f.write('未来真正SPOF失败可留下direct窗口部分输出，禁止复用失败状态；原68控制全部保留。\n')
+ f.write('V13 sender window control source draft sealed; not compiled, not run.\n')
+ f.write('Fixed 10 positive cases + 4 real GANLIB unsupported-leakage negative cases; 44 positive wrapper calls, 4 negative calls, 34 observer calls.\n')
+ f.write(f'Planned 70 raw files, {rawtotal} bytes; every complete 8-plane input/output and S2/group mapping is audited bitwise.\n')
+ f.write('The observer checks real output addresses with LOC: original reference non-direct, new contiguous window direct, sparse non-direct; empty groups are not called.\n')
+ f.write('Real GANLIB objects; only the SPOF64 observer is substituted; the initial FUN is not read, and no real math/512MiB/RSS/native qualification is granted.\n')
+ f.write('reference only changes the routine name and fully inverts back to the original sender; the candidate should link directly to the real Root fullsender object.\n')
+ f.write('A future real SPOF failure may leave partial direct-window output; reuse of the failed state is forbidden; all original 68 controls are kept.\n')
 print(json.dumps({'status':report['sha256'],'contract_sha256':contract_pin['sha256'],'driver_sha256':pin(DRIVER)['sha256'],'counts':counts},ensure_ascii=False))

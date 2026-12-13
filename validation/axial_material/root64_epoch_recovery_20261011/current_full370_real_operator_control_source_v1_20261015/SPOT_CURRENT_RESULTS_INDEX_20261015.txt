@@ -1,26 +1,26 @@
-SPOT 当前结果入口（2026-10-15）
+SPOT current result entry points (2026-10-15)
 
-本目录下优先阅读以下结果说明，原始回执、独立复核和失败记录均从各说明进入。
+Read the following result notes in this directory first; original receipts, independent rechecks and failure records are all reached from each note.
 
-1. A 完整字段核验：已完成并独立复核通过。
+1. A full field verification: completed and independently rechecked as passed.
    SPOT_CURRENT_A_FULL_AGGREGATE_OVERV_RESOLVED_VERIFIED_RESULT_20261015.txt
-   8组快照、55个构造事件、6个完整阶段；19,249字段/1,829,421已知元素，不匹配、未知来源和当前字段问题均0。旧OVER V问题1保留，新当前控制凭证单独闭合。
+   8 snapshot groups, 55 construction events, 6 complete phases; 19,249 fields/1,829,421 known elements; mismatches, unknown sources and current field issues all 0. The old OVERV issue 1 is retained; the new current control credential is closed separately.
 
-2. 旧临时文件回收：已完成并独立复核通过。
+2. Old temporary file retirement: completed and independently rechecked as passed.
    SPOT_CURRENT_A_EARLY14_TEMPORARY_SPOOL_RETIREMENT_VERIFIED_RESULT_20261015.txt
-   14个已完成提取的旧SQL/字节池，共149,659,264字节已释放。最终快照、原始数据及全部结果保留。
-   此前3个ASCII导出的346,861,973字节回收另见 SPOT_CURRENT_A_THREE_ASCII_RETIREMENT_VERIFIED_RESULT_20261015.txt，不重复计入本次新增释放。
+   14 old SQL/byte pools of completed extraction, 149,659,264 bytes in total, freed. Final snapshots, original data and all results retained.
+   The earlier retirement of 3 ASCII exports, 346,861,973 bytes, is in SPOT_CURRENT_A_THREE_ASCII_RETIREMENT_VERIFIED_RESULT_20261015.txt and is not counted again in this round's new freed space.
 
-3. 完整结果无损归档：已完成并独立复核通过，未压缩原文副本仍保留。
+3. Complete result lossless archive: completed and independently rechecked as passed; the uncompressed original copies are still retained.
    SPOT_CURRENT48_RESULTS_LOSSLESS_ARCHIVE_VERIFIED_RESULT_20261015.txt
-   48份/805,236,925字节原文保存为68,959,717字节gzip；逐流解压SHA与长度等于原完整凭证。下一步将单独核验并移除这48份未压缩副本，保留压缩结果和完整索引。
-   压缩结果：validation/artifacts/axial-material-current-result48-lossless-archive-20261015-v1/archives
-   原路径与完整校验索引：同目录上一级 RESULT43_LOSSLESS_ARCHIVE_INDEX.json
+   48 files/805,236,925 bytes of originals saved as 68,959,717 bytes of gzip; per-stream decompression SHA and length equal the original complete credentials. Next, separately verify and remove these 48 uncompressed copies, retaining the compressed results and complete index.
+   Compressed results: validation/artifacts/axial-material-current-result48-lossless-archive-20261015-v1/archives
+   Original paths and complete checksum index: RESULT43_LOSSLESS_ARCHIVE_INDEX.json one level up in the same directory
 
-4. B 当前进度：构建入口草稿、5阶段编译/链接命令、独立输出路径、配置/头文件凭证已准备。当前C编译器为新IO编译路线，未声称恢复历史编译器或旧归档ABI。
-   尚未实际构建当前B新二进制，尚未执行新的B完整观察器捕获与字段核验。下一步在副本清理后继承完整最新资源目录清单执行。
+4. B current progress: build entry draft, 5-phase compile/link commands, independent output paths and configuration/header credentials prepared. The current C compiler is the new-IO compile route; restoring the historical compiler or the old archive ABI is not claimed.
+   The current new B binary has not yet actually been built, and the new B complete observer capture and field verification have not yet been run. Next, after copy cleanup, execute inheriting the complete latest resource directory list.
 
-5. 总目标继续进行。
-   当前组件与字段证据不等于AAA精度或ABA验收通过。反应处理与多重性完整来源、温度插值、完整370群算子/独立耦合参考、AAA精度及ABA仍有未完成项。既定物理输入、原验收阈值和资源上限保持。
+5. The overall goal continues.
+   Current component and field evidence does not equal AAA accuracy or ABA acceptance passing. The complete sources of reaction processing and multiplicity, temperature interpolation, complete 370-group operator/independent coupled reference, AAA accuracy and ABA still have open items. Established physical inputs, original acceptance thresholds and resource limits kept.
 
-此文档是结果导航，不替代各项真实原返回、完整文件凭证和独立核验报告。后续动作完成后更新相应状态。
+This document is a result navigation aid and does not replace the actual original returns, complete file credentials and independent verification reports. The corresponding status will be updated after follow-up actions complete.

@@ -35,7 +35,7 @@ class LivenessTests(unittest.TestCase):
         self.assertEqual(self.equal(self.text),'value')
 
     def test_empty_unicode_crlf_and_cut_tail_match(self):
-        for text in ('','\n','Unicode 注释\n',self.text.replace('\n','\r\n'),self.text[:-13]):
+        for text in ('','\n','Unicode \u6ce8\u91ca\n',self.text.replace('\n','\r\n'),self.text[:-13]):
             with self.subTest(length=len(text)):self.equal(text)
 
     def test_bad_sequence_version_field_nonfinite(self):

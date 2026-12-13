@@ -1,4 +1,4 @@
-V11 实际键编码原始输出独审通过，仅限 primitive codec。
-27键+6统计、20实际拒绝、26原守护阶段及完整EOF/源码/对象绑定均核验。
-完整原输入、完整解码、基准与差异值逐word一致；原4096B每组描述符及512/600/1800门不放宽。
-不代表原45物理控制或native/AAA/ABA通过，也未证明实际生产RSS下降。
+V11 actual key-encoding raw output independent review passed, limited to the primitive codec.
+27 keys + 6 statistics, 20 actual rejections, 26 original guard stages and complete EOF/source/object bindings all verified.
+Complete original inputs, complete decode, baseline and delta values match word by word; the original 4096B per-group descriptor and the 512/600/1800 gates are not relaxed.
+This does not mean the original 45 physical controls or native/AAA/ABA passed, nor does it prove an actual production RSS reduction.

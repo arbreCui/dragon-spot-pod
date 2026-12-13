@@ -195,34 +195,34 @@ def run(expected):
             model_scope='Constant outer-Na white trace with uniform transverse azimuth; '
                         'numerical refinement and coupling do not qualify this approximation.',
             causation_established=False)
-        report = f'''48-cell / SN32 AAA 完整耦合与原门槛独立精度报告（2026-10-05）
+        report = f'''48-cell / SN32 AAA full coupling and independent accuracy report against the original gates (2026-10-05)
 
-完整耦合达到数值 MET：12 个 map，105 个步骤 PASS，15 个阶段目录封存核验通过。
-耦合计算 {numerical['elapsed_seconds']:.3f} 秒，原 43200 秒上限未改变。
-原三项收敛残差均低于 5e-7。这是数值收敛凭证。
-完整原生细网格先核验，再将每四个细单元保守合并到原 96 个观察单元，
-保持原 13 个电流截面、全局归一化和全部原验收阈值；无删格或局部拟合。
+Full coupling reached numerical MET: 12 maps, 105 steps PASS, 15 stage directories sealed and verified.
+Coupled calculation {numerical['elapsed_seconds']:.3f} s; the original 43200 s limit is unchanged.
+All three original convergence residuals are below 5e-7. This is the numerical convergence evidence.
+The full native fine mesh is verified first, then every four fine cells are conservatively merged into the original 96 observation cells,
+keeping the original 13 current cross sections, global normalization and all original acceptance thresholds; no cell removal or local fitting.
 
-实际独立分析 {analysis['elapsed_seconds']:.3f} 秒，三个步骤完成。全部 2000 个有效批次、
-21000 代原始历史保留。源收敛、块稳定性和统计分辨率通过。
-原八项门槛 7 PASS、nu_fission FAIL；AAA_REFERENCE_NOT_QUALIFIED。
-k 偏差 {stats['k']['reactivity_difference_pcm']:.3f} pcm，通过原允许值 {stats['k']['allowance_pcm']:.3f} pcm。
-通量 L2 点估计 {100*stats['point_discrepancies'][0]:.4f}%，95% 上界 {100*stats['conservative_upper_95'][0]:.4f}%，原标准 1%。
-燃料裂变率份额最大偏差 {100*stats['point_discrepancies'][1]:.4f}%，
-保守区间 [{100*stats['conservative_lower_05'][1]:.4f}%，{100*stats['conservative_upper_95'][1]:.4f}%]，原标准 3%。
-两个预定分块方案的 5% 下界均超过 3%，这是统计充分条件下的未通过项。
+Actual independent analysis {analysis['elapsed_seconds']:.3f} s, three steps completed. All 2000 active batches and
+21000 generations of raw history kept. Source convergence, block stability and statistical resolution pass.
+Original eight gates: 7 PASS, nu_fission FAIL; AAA_REFERENCE_NOT_QUALIFIED.
+k deviation {stats['k']['reactivity_difference_pcm']:.3f} pcm, passes the original allowance {stats['k']['allowance_pcm']:.3f} pcm.
+Flux L2 point estimate {100*stats['point_discrepancies'][0]:.4f}%, 95% upper bound {100*stats['conservative_upper_95'][0]:.4f}%, original criterion 1%.
+Maximum deviation of fuel fission-rate fraction {100*stats['point_discrepancies'][1]:.4f}%,
+conservative interval [{100*stats['conservative_lower_05'][1]:.4f}%, {100*stats['conservative_upper_95'][1]:.4f}%], original criterion 3%.
+The 5% lower bounds of both predefined blocking schemes exceed 3%; this is a failed item under statistically sufficient conditions.
 
-最大点估计位于径向区域 {worst['radial_region']}、轴向单元 {worst['axial_cell']}。
-燃料首尾单元偏差范围 [{100*result['fuel_end_signed_relative_range'][0]:.4f}%，{100*result['fuel_end_signed_relative_range'][1]:.4f}%]；
-内部单元最大绝对偏差 {100*result['fuel_interior_max_absolute_relative']:.4f}%。全部 96 个单元见 CSV。
-网格、角向细化及完整耦合仍未消除此偏差；空间分布不能单独证明原因。
-白边界模型仍采用外层钠常量迹与均匀横向方位近似。下一步排查模型、
-降阶与反应数据一致性；不能通过调门槛、拟合、删格或降分辨率准入。
-跨方法电流误差仅作诊断，没有完整吸收/源中子平衡凭证。
+The largest point estimate is at radial region {worst['radial_region']}, axial cell {worst['axial_cell']}.
+Fuel first/last cell deviation range [{100*result['fuel_end_signed_relative_range'][0]:.4f}%, {100*result['fuel_end_signed_relative_range'][1]:.4f}%];
+maximum absolute deviation of interior cells {100*result['fuel_interior_max_absolute_relative']:.4f}%. All 96 cells are in the CSV.
+Mesh refinement, angular refinement and full coupling have not removed this deviation; the spatial distribution alone cannot prove the cause.
+The white-boundary model still uses the outer-sodium constant trace and the uniform transverse azimuth approximation. Next: investigate consistency of the model,
+reduced order and reaction data; admission cannot be obtained by adjusting gates, fitting, removing cells or lowering resolution.
+Cross-method current errors are diagnostic only; there is no full absorption/source neutron balance evidence.
 
-实际原 ABA 准入检查拒绝本次未合格评估：{result['ABA_guard']['reason']}。
-没有 AAA 合格凭证，没有 ABA 目录或计算。总目标仍未完成。
-最初分析构造的路径错误保留在原目录；新目录仅纠正执行器路径，原科学分析不变。
+The actual original ABA admission check rejected this non-qualifying assessment: {result['ABA_guard']['reason']}.
+No AAA qualification evidence, no ABA directory or calculation. The overall goal is still not complete.
+The path error constructed by the first analysis is kept in the original directory; the new directory only corrects the executor path; the original scientific analysis is unchanged.
 '''
         with (OUT / 'REPORT.txt').open('x') as stream:
             stream.write(report)

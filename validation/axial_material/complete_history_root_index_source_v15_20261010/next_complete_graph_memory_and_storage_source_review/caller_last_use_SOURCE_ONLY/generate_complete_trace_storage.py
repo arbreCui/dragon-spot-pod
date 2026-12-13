@@ -256,9 +256,9 @@ doc('REPORT.json',dict(schema='AXMAT_COMPLETE_GRAPH_FRESH_WIRE_AND_FULL_TRACE_ST
     pure_source_compile_only=True,helper_imported_or_called=False,fixtures_or_business_executed=False,
     project_written=False,new_GRAPH_BUILD_INPUT_NATIVE_AAA_ABA_or_RSS_credit=False,
     budgets_unchanged=dict(json_read_bytes=67108864,rss_mib=512,children=1,retries=0)))
-write('REPORT.txt',('完整 trace 的透明表编码源码草稿；没有截记录或提取子集。\n'
-    '顶层 record 使用全部列名、顺序布局、严格字符串标签和全字符串表，保留缺失/null、所有类型、字段与行顺序、重复、attempts。嵌套 descriptor 与 subprocess 原值保留。\n'
-    '原 create_graph/encode_graph_wire/verify_graph/phase/math/resource/consumer 逐字保留；仅两严格 JSON wrapper 添加新 schema 解码路由。独立 fresh producer 使用完整原 phase 与 coverage/trace 门。\n'
-    '默认 pure encode/decode 不修改调用者；私有 consume 只用于 fresh parsed document，逐行释放后清空表；新图 wire 与旧 legacy digest 保留。\n'
-    '所有输出 UNREADY；只做 AST/compile-source，不执行 helper、fixture 或业务。实际体积、完整 roundtrip 与 RSS 尚未验证；Root 后续受限纯元数据控制为必需。原64MiB/512MiB门不改。\n').encode())
+write('REPORT.txt',('Source draft of a transparent table encoding of the complete trace; no records truncated or subsets extracted.\n'
+    'Top-level records use all column names, ordered layout, strict string tags and a full string table, keeping missing/null, all types, field and row order, duplicates and attempts. Nested descriptor and subprocess original values are kept.\n'
+    'The original create_graph/encode_graph_wire/verify_graph/phase/math/resource/consumer are kept verbatim; only the two strict JSON wrappers add the new schema decode route. The independent fresh producer uses the complete original phase and coverage/trace gates.\n'
+    'The default pure encode/decode does not modify the caller; the private consume is only used for a fresh parsed document, clearing the table after row-by-row release; the new graph wire and the old legacy digest are kept.\n'
+    'All outputs UNREADY; only AST/compile-source was done; no helper, fixture or business executed. Actual size, complete roundtrip and RSS are not yet verified; subsequent restricted pure-metadata controls by Root are required. The original 64MiB/512MiB gates are unchanged.\n').encode())
 print(json.dumps(dict(status='UNREADY_SOURCE_ONLY',helper=pin(OUT/path),proof=pin(OUT/'source_complete_inverse_proof.json'),report=pin(OUT/'REPORT.json')),separators=(',',':')))

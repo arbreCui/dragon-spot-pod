@@ -164,24 +164,24 @@ def child(expected):
         figure_mapping='Explicit sorted radial-region/axial-cell keys; each fuel profile sums to one global nu-fission fraction.',
         visual_inspection='PENDING_SEPARATE_IMAGE_INSPECTION',input_records={str(p):base.digest(p) for p in evidence})
     base.write_new(OUT / 'verification.json',verification)
-    lines=['2026-10-04：AAA 长源历史独立参考','','同温 A/B 快照及 AAA 数值固定点保留；完整材料对照 goal 尚未完成。',
-        '判定：'+assessment['classification'],'ABA：'+('已取得原准入门槛；尚未启动。' if assessment['ABA_admitted'] else '未准入，未启动。'),'',
-        '普通独立特征值采样，10000 粒子/代，10 代/批，100 批预热 + 250 批统计。全部 3500 代原始 k/熵历史保留。',
-        '物理输入及每个数值验收门槛不变；采样协议与历史聚合方式显式改变。没有按层、按群拟合或归一化。',
-        f'完整运行耗时 {native["elapsed_seconds"]:.3f} 秒；单线程，单次执行。','']
+    lines=['2026-10-04: AAA long-source-history independent reference','','Same-temperature A/B snapshots and the AAA numerical fixed point are kept; the full material-comparison goal is not yet complete.',
+        'Verdict: '+assessment['classification'],'ABA: '+('original admission gate reached; not yet started.' if assessment['ABA_admitted'] else 'not admitted, not started.'),'',
+        'Ordinary independent eigenvalue sampling, 10000 particles/generation, 10 generations/batch, 100 warm-up batches + 250 statistics batches. All 3500 generations of raw k/entropy history kept.',
+        'Physical inputs and every numerical acceptance gate unchanged; the sampling protocol and history aggregation were explicitly changed. No per-layer or per-group fitting or normalization.',
+        f'Full run time {native["elapsed_seconds"]:.3f} s; single thread, single execution.','']
     for label,stats,_ in references:
         s=summarize(stats);k=s['k']
-        lines += [label+': '+stats['classification'],f'  k={k["reference"]:.12f} +/- {k["sigma_k"]:.9f}；差异 {k["reactivity_difference_pcm"]:.3f} pcm；原额度 {k["allowance_pcm"]:.3f} pcm。',
-            f'  通量 L2 点估计/95%上限：{s["point_discrepancies"][0]*100:.4f}% / {s["conservative_upper_95"][0]*100:.4f}%；原目标 1%。',
-            f'  燃料 nu-fission 最大相对差异点估计/95%上限：{s["point_discrepancies"][1]*100:.4f}% / {s["conservative_upper_95"][1]*100:.4f}%；原目标 3%。',
-            '  未确认项：'+(', '.join(s['inconclusive_reasons']) or '无')]
-        for b in s['blocks']:lines.append(f'  {b["batches"]} 批区块：源代理未通过 {len(b["failed_channels"])} 项；最大相邻相关 {b["max_abs_lag1"]:.6f}；参考分辨率 '+('PASS' if b['resolution_passed'] else '未确认'))
-        for name,b in s['history_bridges'].items():lines.append(f'  预热/有效统计桥接 {name}: '+('PASS' if b['passed'] else '未通过')+f'；Welch z={b["welch_z"]:.6f}。')
-    lines += ['','本轮全部验收：',*[f'  {k}: {v}' for k,v in assessment['checks'].items()],'',
-        '源历史或分辨率未确认时，形状差异仍只能作诊断；即便统计项通过，物理精度失败也不能放行 ABA。',
-        '电流符号及端面账目不等同于完整吸收/源项中子平衡；没有独立吸收测量。',
-        '保持原目标：解决 AAA 尚未通过的项，取得独立准入后再执行 ABA。白反射角度模型诊断属于另一个已声明的近似模型，不由本报告准入。',
-        'comparison.png 使用实际保存的均值和已核对映射。图片的视觉核验单独记录；原失败记录保留。']
+        lines += [label+': '+stats['classification'],f'  k={k["reference"]:.12f} +/- {k["sigma_k"]:.9f}; difference {k["reactivity_difference_pcm"]:.3f} pcm; original allowance {k["allowance_pcm"]:.3f} pcm.',
+            f'  Flux L2 point estimate/95% upper bound: {s["point_discrepancies"][0]*100:.4f}% / {s["conservative_upper_95"][0]*100:.4f}%; original target 1%.',
+            f'  Fuel nu-fission maximum relative difference point estimate/95% upper bound: {s["point_discrepancies"][1]*100:.4f}% / {s["conservative_upper_95"][1]*100:.4f}%; original target 3%.',
+            '  Unconfirmed items: '+(', '.join(s['inconclusive_reasons']) or 'none')]
+        for b in s['blocks']:lines.append(f'  {b["batches"]}-batch blocks: {len(b["failed_channels"])} source proxies failed; maximum lag-1 correlation {b["max_abs_lag1"]:.6f}; reference resolution '+('PASS' if b['resolution_passed'] else 'unconfirmed'))
+        for name,b in s['history_bridges'].items():lines.append(f'  Warm-up/active statistics bridge {name}: '+('PASS' if b['passed'] else 'failed')+f'; Welch z={b["welch_z"]:.6f}.')
+    lines += ['','All acceptance checks of this round:',*[f'  {k}: {v}' for k,v in assessment['checks'].items()],'',
+        'While source history or resolution is unconfirmed, shape differences remain diagnostic only; even if the statistical items pass, a physical accuracy failure cannot release ABA.',
+        'Current signs and end-face accounts are not equivalent to full absorption/source neutron balance; there is no independent absorption measurement.',
+        'Original goal kept: resolve the AAA items not yet passed, obtain independent admission, then run ABA. The white-reflection angular model diagnostic belongs to another declared approximate model and is not admitted by this report.',
+        'comparison.png uses the actually saved means and the verified mapping. Visual verification of the image is recorded separately; the original failure records are kept.']
     with (OUT / 'REPORT.txt').open('x') as f:f.write('\n'.join(lines)+'\n')
     shutil.copy2(Path(__file__),OUT / 'source_record' / Path(__file__).name)
     shutil.copy2(CE / 'runtime/assess_qualified_AAA_reference_long_generations_v2.py',OUT / 'source_record/collector.py')

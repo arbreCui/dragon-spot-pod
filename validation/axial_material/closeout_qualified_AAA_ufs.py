@@ -145,39 +145,39 @@ def main():
         goal_complete=False,shared_solver_promoted=False,physical_inputs_changed=False,original_thresholds_changed=False,
         input_records={str(p):digest(p) for p in evidence})
     write_new(OUT/'verification.json',combined)
-    lines=['2026-10-04：AAA 带权源采样及轴向诊断','',
-        'A/B 快照及 AAA 四轮数值收敛结果保留。完整材料对照 goal 尚未完成。',
-        '本轮独立参考判定：'+assessment['classification'],
-        'ABA：'+('已准入，需查看实际执行记录。' if assessment['ABA_admitted'] else '未准入，未启动。'),'',
-        '带权采样只增加固定的 1x1x12 UFS 网格；正式样本、独立初始源、物理材料、温度、几何、边界、核数据及原门槛均不变。',
-        '小样本实际返回非单位正源权重，12 个轴向区都有源粒子。它只证明功能启用，不证明统计或物理精度。',
-        f'完整独立参考耗时 {native["elapsed_seconds"]:.3f} 秒，100 批预热 + 250 批统计，每批 50000 粒子，单线程，无重复尝试。','']
-    for label,stats in [('原参考',old),('带权参考',new)]:
+    lines=['2026-10-04: AAA weighted source sampling and axial diagnostics','',
+        'A/B snapshots and the AAA four-round numerical convergence results are kept. The full material-comparison goal is not yet complete.',
+        'Independent reference verdict of this round: '+assessment['classification'],
+        'ABA: '+('admitted; check the actual execution records.' if assessment['ABA_admitted'] else 'not admitted, not started.'),'',
+        'Weighted sampling only adds a fixed 1x1x12 UFS mesh; production samples, independent initial source, physical materials, temperature, geometry, boundaries, nuclear data and original gates are all unchanged.',
+        'The small sample actually returned non-unit positive source weights, and all 12 axial zones have source particles. This only proves the feature is enabled, not statistical or physical accuracy.',
+        f'Full independent reference time {native["elapsed_seconds"]:.3f} s, 100 warm-up batches + 250 statistics batches, 50000 particles per batch, single thread, no repeated attempts.','']
+    for label,stats in [('Original reference',old),('Weighted reference',new)]:
         s=summary(stats);k=s['k']
-        lines += [f'{label}：k={k["reference"]:.12f} +/- {k["sigma_k"]:.9f}；差异 {k["reactivity_difference_pcm"]:.3f} pcm，额度 {k["allowance_pcm"]:.3f} pcm。',
-            f'  通量 L2 点估计/95%上限：{stats["point_discrepancies"][0]*100:.4f}% / {stats["conservative_upper_95"][0]*100:.4f}%；原目标 1%。',
-            f'  燃料 nu-fission 最大差异点估计/95%上限：{stats["point_discrepancies"][1]*100:.4f}% / {stats["conservative_upper_95"][1]*100:.4f}%；原目标 3%。',
-            '  判定：'+stats['classification']+'；未确认项：'+(', '.join(stats['inconclusive_reasons']) or '无')]
-        for b in s['blocks']:lines.append(f'  区块 {b["length"]}：{len(b["failed_channels"])} 个源代理通道未通过；最大相邻相关 {b["max_abs_lag1"]:.6f}；参考分辨率 '+('PASS' if b['resolution_passed'] else '未确认'))
+        lines += [f'{label}: k={k["reference"]:.12f} +/- {k["sigma_k"]:.9f}; difference {k["reactivity_difference_pcm"]:.3f} pcm, allowance {k["allowance_pcm"]:.3f} pcm.',
+            f'  Flux L2 point estimate/95% upper bound: {stats["point_discrepancies"][0]*100:.4f}% / {stats["conservative_upper_95"][0]*100:.4f}%; original target 1%.',
+            f'  Fuel nu-fission maximum difference point estimate/95% upper bound: {stats["point_discrepancies"][1]*100:.4f}% / {stats["conservative_upper_95"][1]*100:.4f}%; original target 3%.',
+            '  Verdict: '+stats['classification']+'; unconfirmed items: '+(', '.join(stats['inconclusive_reasons']) or 'none')]
+        for b in s['blocks']:lines.append(f'  Block {b["length"]}: {len(b["failed_channels"])} source proxy channels failed; maximum lag-1 correlation {b["max_abs_lag1"]:.6f}; reference resolution '+('PASS' if b['resolution_passed'] else 'unconfirmed'))
         for name,b in s['history_bridges'].items():
-            lines.append(f'  预热/统计桥接 {name}：'+('PASS' if b['passed'] else '未通过')+f'；Welch z={b["welch_z"]:.6f}，原额度 3.29。')
-    lines += ['', '完整 AAA 检查：', *[f'  {key}: {value}' for key,value in assessment['checks'].items()], '',
-        '统计未确认时，差异只作诊断，不能宣称通过物理精度验收。没有按层/按群拟合或归一化。', '',
-        '固定径向状态的轴向对照：'+frozen['classification']]
-    if frozen['error']:lines.append('  未完成原因：'+frozen['error'])
-    lines += ['  原尝试完成冷启动基线，24 格在求解前被固定基底的旧轴向存储尺寸拦住。该记录保留。',
-        '  新版本只适配每份参考包 STATE-VECTOR(9)，其余整个文件字节完全一致；原生尺寸检查和每群基底/径向系数检查保留。',
-        '  不重复基线求解，原尝试耗时计入 1440 秒总上限。',
-        '  新版本判定：'+adapted['classification']]
-    if adapted['error']:lines.append('  新版本未完成原因：'+adapted['error'])
+            lines.append(f'  Warm-up/statistics bridge {name}: '+('PASS' if b['passed'] else 'failed')+f'; Welch z={b["welch_z"]:.6f}, original allowance 3.29.')
+    lines += ['', 'Full AAA checks:', *[f'  {key}: {value}' for key,value in assessment['checks'].items()], '',
+        'When statistics are unconfirmed, differences are diagnostic only and cannot claim passing physical accuracy acceptance. No per-layer/per-group fitting or normalization.', '',
+        'Axial comparison with fixed radial state: '+frozen['classification']]
+    if frozen['error']:lines.append('  Reason not completed: '+frozen['error'])
+    lines += ['  The original attempt completed the cold-start baseline; the 24-cell case was stopped before solving by the old axial storage size of the fixed basis. That record is kept.',
+        '  The new version only adapts STATE-VECTOR(9) of each reference package; all other bytes of the file are identical; the native size check and per-group basis/radial coefficient checks are kept.',
+        '  The baseline solve is not repeated; the original attempt time counts toward the 1440 s total limit.',
+        '  New version verdict: '+adapted['classification']]
+    if adapted['error']:lines.append('  New version reason not completed: '+adapted['error'])
     for label,values in adapted.get('comparisons',{}).items():lines.append('  '+label+': '+json.dumps(values,ensure_ascii=False))
-    lines += ['  这些是独立的固定径向敏感性，未运行新的径向输运或耦合迭代；不能逐项相减归因，也不能放行 ABA。', '',
-        '保存的双精度 P0 整体账目（相对于裂变源）：',
+    lines += ['  These are independent fixed-radial sensitivities; no new radial transport or coupled iteration was run; they cannot be subtracted item by item for attribution, nor release ABA.', '',
+        'Saved double-precision P0 overall accounts (relative to the fission source):',
         *[f'  {name}: {value:.12e}' for name,value in balance['normalized_by_fission_source'].items()],
-        '  这项使用原多群传递及输运修正系数，单独报告闭合项的净贡献；不是独立连续能吸收测量。','',
-        '下一步继续处理 AAA 源历史与未通过的物理精度，再完成独立准入，最后运行 ABA。',
-        '源码核对记录了白边界角度重分布与轴向标量径向项的结构差别。这只是后续对照线索，未确认它定量解释本轮差异。',
-        'verification.json 保存所有实际输入及结果摘要；comparison.png 使用已核对的径向/轴向映射。旧记录未覆盖。']
+        '  This uses the original multigroup transfer and transport correction coefficients and reports the net contribution of the closure term separately; it is not an independent continuous-energy absorption measurement.','',
+        'Next: continue with AAA source history and the failed physical accuracy, then complete independent admission, and finally run ABA.',
+        'Source review recorded the structural difference between white-boundary angular redistribution and the axial scalar radial term. This is only a lead for later comparison; it has not been confirmed to quantitatively explain this round\'s difference.',
+        'verification.json keeps all actual inputs and result summaries; comparison.png uses the verified radial/axial mapping. Old records are not overwritten.']
     with (OUT/'REPORT.txt').open('x') as stream:stream.write('\n'.join(lines)+'\n')
     with (OUT/'result.sha256').open('x') as stream:
         for p in sorted(OUT.rglob('*')):

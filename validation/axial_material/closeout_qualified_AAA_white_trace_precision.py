@@ -177,36 +177,36 @@ def run(expected):
             scope='Full original AAA accuracy assessment failed the fuel nu-fission gate. '
                   'End-cell localization is a diagnostic pattern; axial discretization '
                   'and angular-model errors require independent convergence studies.')
-        text = f'''AAA 完整精度参考阶段报告（2026-10-05）
+        text = f'''AAA full accuracy reference stage report (2026-10-05)
 
-全部 2000 个有效批次、21000 代历史已完成并绑定。原生计算正常结束，
-计时器用时 {native['elapsed_seconds']:.2f} 秒，原 64800 秒上限未改变。
-原分析用时 {analysis['elapsed_seconds']:.2f} 秒，全部 3 个分析步骤完成。
+All 2000 active batches and 21000 generations of history are complete and bound. The native calculation ended normally,
+timer elapsed {native['elapsed_seconds']:.2f} s; the original 64800 s limit is unchanged.
+Original analysis took {analysis['elapsed_seconds']:.2f} s; all 3 analysis steps completed.
 
-原验收结果：{assessment['classification']}。8 项中 7 项 PASS，nu_fission FAIL。
-参考源收敛、块稳定性、统计分辨率、k、标量通量、物理输入等价和
-有符号电流/望远镜记账/镜像对称性通过。没有完整吸收/源中子平衡凭证。
+Original acceptance result: {assessment['classification']}. 7 of 8 items PASS, nu_fission FAIL.
+Reference source convergence, block stability, statistical resolution, k, scalar flux, physical input equivalence and
+signed current/telescoping accounting/mirror symmetry pass. No full absorption/source neutron balance evidence.
 
-k：SPOT {stats['k']['production']:.12f}，CE {stats['k']['reference']:.12f}。
-反应性偏差 {stats['k']['reactivity_difference_pcm']:.3f} pcm，
-原允许值 {stats['k']['allowance_pcm']:.3f} pcm。
-归一化通量 L2：{100*stats['point_discrepancies'][0]:.4f}%，95% 上界
-{100*stats['conservative_upper_95'][0]:.4f}%，原标准 1%。
-燃料裂变份额最大相对偏差：{100*stats['point_discrepancies'][1]:.4f}%。
-原块自助法保守区间：[{100*stats['conservative_lower_05'][1]:.4f}%，
-{100*stats['conservative_upper_95'][1]:.4f}%]，原标准 3%。
+k: SPOT {stats['k']['production']:.12f}, CE {stats['k']['reference']:.12f}.
+Reactivity deviation {stats['k']['reactivity_difference_pcm']:.3f} pcm,
+original allowance {stats['k']['allowance_pcm']:.3f} pcm.
+Normalized flux L2: {100*stats['point_discrepancies'][0]:.4f}%, 95% upper bound
+{100*stats['conservative_upper_95'][0]:.4f}%, original criterion 1%.
+Maximum relative deviation of fuel fission fraction: {100*stats['point_discrepancies'][1]:.4f}%.
+Original block-bootstrap conservative interval: [{100*stats['conservative_lower_05'][1]:.4f}%,
+{100*stats['conservative_upper_95'][1]:.4f}%], original criterion 3%.
 
-最大点估计位于径向区域 {worst['radial_region']}、轴向单元 {worst['axial_cell']}。
-四个燃料径向区域的首尾单元均偏高；内部单元最大点估计偏差
-{100*result['fuel_interior_max_absolute_relative']:.4f}%。这说明偏差的空间位置，
-不能单独证明轴向离散或白边界角向近似是原因。逐区域数据见 CSV。
+The largest point estimate is at radial region {worst['radial_region']}, axial cell {worst['axial_cell']}.
+The first and last cells of all four fuel radial regions are high; the largest point-estimate deviation of interior cells is
+{100*result['fuel_interior_max_absolute_relative']:.4f}%. This shows where the deviation is located,
+but alone cannot prove that axial discretization or the white-boundary angular approximation is the cause. Per-region data are in the CSV.
 
-实际原 ABA 准入函数拒绝了这份不合格评估：{guard['reason']}。
-没有 AAA 合格凭证，也没有启动 ABA。此前静态准备文件不构成 ABA 结果。
+The actual original ABA admission function rejected this non-qualifying assessment: {guard['reason']}.
+No AAA qualification evidence, and ABA was not started. Earlier static preparation files do not constitute an ABA result.
 
-下一步：同一物理输入、原验收阈值下核验轴向/角向数值收敛；
-任何诊断通过都仍需要完整耦合固定点和独立精度核验。
-总目标仍未完成。本报告不改变冻结输入、历史结果或共享求解器。
+Next: verify axial/angular numerical convergence with the same physical input and the original acceptance thresholds;
+any diagnostic that passes still requires a full coupled fixed point and independent accuracy verification.
+The overall goal is still not complete. This report does not change frozen inputs, historical results or the shared solver.
 '''
         with (OUT / 'REPORT.txt').open('x') as stream:
             stream.write(text)

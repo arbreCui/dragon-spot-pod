@@ -1,15 +1,15 @@
-v12 最小父进程阶段内存观测 Source：已实际准备、冻结并停止写Source
+v12 minimal parent-process stage memory observation Source: actually prepared, frozen, and Source writing stopped
 
-真实Source-only工具d11297 EXIT0，未导入候选/编译/运行业务。319依赖，完整EOF328 files，Sourcepeak95764480B。
-目的仅 locate earlier parent memory growth；已测隔离与组合均未复现实际v11 SELF548306944B，未证最小repair，本Source不称repair。
-新host插入标量observer、stable/check/runner caller前后和原PhaseResources.check每5秒资源回调观测；没有新Thread、profiling、峰reset或GC，原准入后单次GC1保持。
-完整逆23个明确块恢复全部v11 host字节；原数学、Fortran、三helper、50steps/17positive/33exactnegative、所有物理inputs、guard MRO/Common/SerialExecutor/dump_json不改。CLI实际执行argv只改host namespace和新HF path/SHA/all7，六个实际外部input绑定完整值不变；CLI metadata说明观测scope且资格保持false。
-内存journal<=10000标量，单次write.close后retain；不写已入PF journal。已pin后<=64个小RAM tail，sameFD输出仅最后8条并硬拒绝>8192B。journal加最终summary总publication<=原8MiB，不扩预算。
-freeze/pin的新error单独observer.first_error，不覆盖既有failure/after_error。ParentObservationFailure与原guard异常区分；已有primary胜过新observer错误，真正late original guard仍bare raise。观测失败不吞成EXIT0。
-所有未来actualreport/成功/AAA/ABA/goal字段没有prefill；如果实际原50gates与资源等全部闭合0，也必须另按独立完整验收才授engineering prerequisite。
-Source-freeze已经交Root和material peer实际只读review；此处仅Source结果，不numerical。
+Real Source-only tool d11297 EXIT0; no candidate import/compile/business run. 319 dependencies, complete EOF 328 files, Source peak 95764480B.
+The purpose is only to locate earlier parent memory growth; neither the measured isolated nor combined runs reproduced the actual v11 SELF 548306944B; no minimal repair is proven, and this Source is not called a repair.
+The new host inserts a scalar observer, observations before/after the stable/check/runner callers and on the original PhaseResources.check 5-second resource callback; no new Thread, profiling, peak reset or GC; the original single post-admission GC1 is kept.
+The complete inverse of 23 explicit blocks restores all v11 host bytes; the original math, Fortran, three helpers, 50 steps/17 positive/33 exact negative, all physical inputs, guard MRO/Common/SerialExecutor/dump_json unchanged. The CLI actual execution argv only changes the host namespace and the new HF path/SHA/all7; the complete values of the six actual external input bindings are unchanged; the CLI metadata describes the observation scope and qualification stays false.
+In-memory journal <=10000 scalars, retained after a single write.close; nothing written into the already-entered PF journal. After pinning <=64 small RAM tails; same-FD output only the last 8, with hard rejection of >8192B. Journal plus final summary total publication <= the original 8MiB; budget not expanded.
+New freeze/pin errors go separately to observer.first_error, not overwriting the existing failure/after_error. ParentObservationFailure is distinguished from original guard exceptions; an existing primary wins over a new observer error, and a genuine late original guard still does a bare raise. Observation failures are not swallowed into EXIT0.
+No future actual report/success/AAA/ABA/goal fields are prefilled; even if the actual original 50 gates and resources all close at 0, engineering prerequisite can only be granted by a separate independent complete acceptance.
+The Source freeze has been handed to Root and the material peer for actual read-only review; this is only the Source result, not numerical.
 
-实际Frozen PF：
+Actual frozen PF:
 host_freeze_pin
 {"path": "${SPOT_ROOT}/validation/axial_material/root64_epoch_recovery_20261011/aaa_three_plane_streaming_pipeline_source_v12/COMPLETE_PIPELINE_HOST_SOURCE_FREEZE.json", "sha256": "78b39199eb37aeffd6b57ca548f82fbdc9b2f097b61ada08201315ab98cc3533", "size_bytes": 170446, "identity": [16777229, 50031483, 33188, 1, 170446, 1791882415542929115, 1791882415542929115]}
 
@@ -22,6 +22,6 @@ inverse_pin
 author_static_review_pin
 {"path": "${SPOT_ROOT}/validation/axial_material/root64_epoch_recovery_20261011/aaa_three_plane_streaming_pipeline_source_v12/AUTHOR_FINITE_PARENT_MEMORY_OBSERVATION_SOURCE_ONLY_REVIEW.json", "sha256": "5932c1af99e0124db29f620872046f3fb31f248d64cb3405c9ea3be9f070d034", "size_bytes": 3848, "identity": [16777229, 50031482, 33188, 1, 3848, 1791882415405626482, 1791882415405626482]}
 
-handoff：${SPOT_ROOT}/validation/axial_material/root64_epoch_recovery_20261011/FINAL_PIPELINE_V12_PARENT_MEMORY_OBSERVATION_SOURCE_HANDOFF_20261013.json
-true return：${SPOT_ROOT}/validation/axial_material/root64_epoch_recovery_20261011/aaa_pipeline_v12_parent_observation_author_source_review_20261013/TRUE_PREPARE_TOOL_RETURN.json
-finished=true：Source准备任务已真闭合，所有Source停止写；Root自行决定actual执行。
+handoff: ${SPOT_ROOT}/validation/axial_material/root64_epoch_recovery_20261011/FINAL_PIPELINE_V12_PARENT_MEMORY_OBSERVATION_SOURCE_HANDOFF_20261013.json
+true return: ${SPOT_ROOT}/validation/axial_material/root64_epoch_recovery_20261011/aaa_pipeline_v12_parent_observation_author_source_review_20261013/TRUE_PREPARE_TOOL_RETURN.json
+finished=true: the Source preparation task is truly closed and all Source writing has stopped; Root decides on actual execution itself.

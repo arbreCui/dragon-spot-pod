@@ -133,7 +133,7 @@ for role,cols,expect in [('regions',('radial_region','axial_cell'),{(a,b) for a 
 old=B/'validation/artifacts/axial-material-AAA-white-trace-refined-closeout-20261005/REPORT.txt'
 bad=B/'validation/artifacts/axial-material-qualified-AB-sender-window-root-index-graph-table-combined-terminal-v15-20261010/failed_terminal_return.json'
 oldpin=pin(old); badpin=pin(bad); check(badpin,'d0ceba77e4bf2395b3da686cd0297f941965932dd99be09ad98201574430895c'); badjson=load(bad)
-assert '原八项门槛 7 PASS、nu_fission FAIL；AAA_REFERENCE_NOT_QUALIFIED。' in old.read_text() and '3.9525%' in old.read_text()
+assert 'Original eight gates: 7 PASS, nu_fission FAIL; AAA_REFERENCE_NOT_QUALIFIED.' in old.read_text() and '3.9525%' in old.read_text()
 assert badjson['classification']=='FAILED_COMBINED_PREP_ORIGINAL_512_MIB_NO_RETRY' and badjson['returncode']==1 and badjson['successful_new_runtime_build_observed'] is False and badjson['full_input_graph_created'] is False
 check(ep['REPORT.txt'],'da8da235663c3c96b1de80e909168955fcedd8a2ead3d240e28b75f19d2da73b')
 assert set(p.name for p in O.iterdir() if p.is_file())==set(paths)

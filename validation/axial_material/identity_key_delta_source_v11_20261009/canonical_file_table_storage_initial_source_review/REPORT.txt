@@ -1,7 +1,7 @@
-canonical_files显式三列无损存储已在TMP pure codec验证，helper仍UNREADY。
-真实旧graph=67624825B；透明诊断storage=66558451B；节省1066374B，原64MiB门余550413B。
-实际36776个canonical pin全部3字段/值/型/行序保持；整个decoded JSON typed-order/IEEE浮点位及content_sha逐项全遍历摘要相同。
-普通JSON保持原入口结果及异常；新strict_json和fresh parent payload wrapper都仅exact新storage schema decode，原parse_text/verify_graph/_phase/consumer_lineage/所有数学和原bound逐字不改。
-41项必要pure roundtrip/reject/ordinary兼容控制通过，坏列/坏行/bool尺寸/缺行/多行/坏header/content/truncatedEOF被拒绝。
-encode新浅storage view不改producer的原graph；decode保留完整其他data且新canonical pin dict独立。不复制整graph，不维护globalcache。
-未写项目，未导入业务/调用phase/API/控制器/编译器；诊断fixture不作为正式V12图或成功凭据。新真实V12图仍须原限额内完整PREP与5stage独立审查。
+canonical_files explicit three-column lossless storage verified in the TMP pure codec; helper still UNREADY.
+Real old graph=67624825B; transparent diagnostic storage=66558451B; saved 1066374B, 550413B headroom below the original 64MiB gate.
+All 3 fields/values/types/row order of the actual 36776 canonical pins kept; the full-traversal digest of the whole decoded JSON typed-order/IEEE float bits and content_sha is identical item by item.
+Ordinary JSON keeps the original entry results and exceptions; the new strict_json and the fresh parent payload wrapper only do exact new storage schema decode; the original parse_text/verify_graph/_phase/consumer_lineage/all math and the original bounds are verbatim unchanged.
+41 necessary pure roundtrip/reject/ordinary compatibility controls passed; bad columns/bad rows/bool sizes/missing rows/extra rows/bad header/content/truncated EOF were rejected.
+encode new shallow storage view does not change the original graph of the producer; decode keeps all other data and the new canonical pin dict is independent. The whole graph is not copied and no global cache is maintained.
+No project written, no business imported/phase/API/controller/compiler called; the diagnostic fixture is not a formal V12 graph or success credential. A new real V12 graph still requires a complete PREP within the original limits and independent 5-stage review.

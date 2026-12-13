@@ -165,7 +165,7 @@ def load():
 
 def authorization(path):
     auth = json.loads(path.read_text())
-    require(auth.get('status') == 'EXPLICIT_USER_APPROVAL' and auth.get('user_approval_text') == '批准',
+    require(auth.get('status') == 'EXPLICIT_USER_APPROVAL' and auth.get('user_approval_text') == 'approved',
             'explicit new approval missing')
     expected = dict(scope=SCOPE, prepared_manifest_sha256=SEAL,
         runtime_manifest_sha256=sha(RUNTIME/'result.sha256'), driver_sha256=sha(__file__),

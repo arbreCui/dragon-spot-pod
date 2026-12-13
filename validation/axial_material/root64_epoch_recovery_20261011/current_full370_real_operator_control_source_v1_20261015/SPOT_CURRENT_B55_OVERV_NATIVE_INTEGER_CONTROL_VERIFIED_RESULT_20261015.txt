@@ -1,15 +1,15 @@
-SPOT 本次 B55 OVERV 原程序与精确整数控制结果（2026-10-15）
+SPOT this B55 OVERV original program and exact integer control result (2026-10-15)
 
-结果：本次B55最终快照的370组×8混合物=2960个OVERV字，与原程序及独立精确整数模型一致，差异0；3个常量的比较差异也为0。371个ENERGY原字与2960个OVERV原字共13324字节来自本次B55 SQL/字节池，未复用A运行结果。
+Result: the 370 groups × 8 mixtures = 2960 OVERV words of this B55 final snapshot agree with the original program and the independent exact integer model, difference 0; the comparison difference for the 3 constants is also 0. The 371 ENERGY raw words and 2960 OVERV raw words, 13324 bytes in total, come from this B55 SQL/byte pool; A run results were not reused.
 
-实际Root：9d4c99→02a5d8，原整数返回0；三个子阶段均真实返回0；独立后验f10181，原整数返回0。14个新输出共3858869字节已盲SHA双次核验。原Fortran、精确整数模型、读取方法和整段数学比较代码保持原字节。
+Actual Root: 9d4c99→02a5d8, original integer return 0; all three sub-phases actually returned 0; independent postverify f10181, original integer return 0. The 14 new outputs, 3858869 bytes in total, had blind SHA checked twice. The original Fortran, exact integer model, read method and whole-segment math comparison code keep their original bytes.
 
-完整72个累计目录、原进程监控和2GiB/512MiBRSS/600秒阶段/1800秒整体等限制保留。后验只核真实Host已记录的本次比较事实与新文件字节，不重算科学数组、也不重读SQL。
+The complete 72 cumulative directories, original process monitor and the 2GiB/512MiB RSS/600 s phase/1800 s overall limits kept. Postverify only checked the comparison facts recorded by the actual Host and the new file bytes; scientific arrays were not recomputed and SQL was not re-read.
 
-当前该结果闭合本次原算术控制凭证。旧SOURCE_CONTEXT_NOT_SAVED历史记录保持；尚未执行B六阶段聚合、不能在本步骤宣称来源问题已消除、恢复历史机器位或通过物理精度。六阶段聚合会消费此真实控制凭证并单独生成当前解析结果。
+This result now closes the current original arithmetic control credential. The old SOURCE_CONTEXT_NOT_SAVED historical record is kept; the B six-phase aggregate has not yet been run, and this step cannot claim the source issue is eliminated, historical machine bits are restored, or physics accuracy passed. The six-phase aggregate will consume this actual control credential and separately produce the current resolved result.
 
-实际报告：${SPOT_ROOT}/validation/artifacts/axial-material-current-B55-OVERV-original-native-integer-control-20261015-v1/Root_actual_current_B55_OVERV_control_summary.json
-独立核验：${SPOT_ROOT}/validation/axial_material/root64_epoch_recovery_20261011/current_full370_real_operator_control_source_v1_20261015/current_B55_OVERV_control_source_v1_UNREADY/actual_postverify_20261015/REVIEW.json
-真实工具返回：${SPOT_ROOT}/validation/axial_material/root64_epoch_recovery_20261011/current_full370_real_operator_control_source_v1_20261015/current_B55_OVERV_control_source_v1_UNREADY/ROOT_ACTUAL24_TRUE_TOOL_RETURNS.json
+Actual report: ${SPOT_ROOT}/validation/artifacts/axial-material-current-B55-OVERV-original-native-integer-control-20261015-v1/Root_actual_current_B55_OVERV_control_summary.json
+Independent verification: ${SPOT_ROOT}/validation/axial_material/root64_epoch_recovery_20261011/current_full370_real_operator_control_source_v1_20261015/current_B55_OVERV_control_source_v1_UNREADY/actual_postverify_20261015/REVIEW.json
+Actual tool return: ${SPOT_ROOT}/validation/axial_material/root64_epoch_recovery_20261011/current_full370_real_operator_control_source_v1_20261015/current_B55_OVERV_control_source_v1_UNREADY/ROOT_ACTUAL24_TRUE_TOOL_RETURNS.json
 
-下一步：四个完整产品做无损归档并逐流解压SHA/长度核验；随后单独核验精确退役原文副本，保留压缩结果、原快照、SQL/字节池与结果文档，为六阶段重建维持原累计空间限制。然后完成B六阶段与A/B在线读取、AAA、独立耦合参考及ABA。总目标仍进行中，原物理输入和验收阈值不变。
+Next: losslessly archive the four complete products with per-stream decompression SHA/length verification; then separately verify the exact retirement of the original copies, retaining compressed results, original snapshots, SQL/byte pools and result documents, maintaining the original cumulative space limit for the six-phase rebuild. Then complete the B six phases and A/B online reads, AAA, independent coupled reference and ABA. The overall goal is still in progress; original physical inputs and acceptance thresholds unchanged.

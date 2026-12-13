@@ -253,26 +253,26 @@ def child(expected):
     verify(d['files'])
     write_new(OUT / 'result.json',result)
     with (OUT / 'REPORT.txt').open('x') as stream:
-        stream.write(f'''最终 AAA 实际径向通量的降阶空间诊断（2026-10-05）
+        stream.write(f'''Reduced-space diagnostic of the final AAA actual radial flux (2026-10-05)
 
-读取最终 map012 RETURNED 径向计算的三平面、370 群、全部 1110 个 REAL64 权威场。
-这些场与 CLOSED 归档逐字节一致，REAL32 镜像和区域映射也一致。
-采用冻结公共基底和实际非单位 Gram 矩阵，未读取轴向 SPOT-X-PERP 作为径向误差。
-投影是 W=VOL2D/sum(VOL2D) 的最佳 rank1 表示，不做局部归一化。
+Reads all 1110 authoritative REAL64 fields of the final map012 RETURNED radial calculation: three planes, 370 groups.
+These fields are byte-identical to the CLOSED archive; the REAL32 mirror and region mapping also match.
+Uses the frozen common basis and the actual non-unit Gram matrix; the axial SPOT-X-PERP is not read as a radial error.
+The projection is the best rank1 representation with W=VOL2D/sum(VOL2D); no local normalization.
 
-当前全部群积分通量的区域面积/平面高度加权相对空间外范数：{100*result['overall_relative_offspace']:.6f}%。
-三平面分别为 {', '.join(f"{100*p['relative_offspace']:.6f}%" for p in planes)}。
-最大单群比例位于群 {maximum['group']}、平面 {maximum['plane']}：{100*maximum['relative_offspace']:.6f}%，
-该群占整体通量平方范数 {100*maximum['overall_norm_fraction']:.6f}%。
-全部群/平面数据保留在 radial_group_offspace.csv。
+Region-area/plane-height weighted relative off-space norm of all current group-integrated fluxes: {100*result['overall_relative_offspace']:.6f}%.
+The three planes are {', '.join(f"{100*p['relative_offspace']:.6f}%" for p in planes)}.
+The largest single-group ratio is at group {maximum['group']}, plane {maximum['plane']}: {100*maximum['relative_offspace']:.6f}%,
+this group accounts for {100*maximum['overall_norm_fraction']:.6f}% of the overall squared flux norm.
+All group/plane data are kept in radial_group_offspace.csv.
 
-原公共基底中 {370-len(unresolved)} 群的第二奇异方向超过原 REAL32 输入分辨率门槛；
-未分辨群为 {unresolved}。全部三奇异值保留在 common_basis_spectrum.csv。
-输入分辨率门槛是 8*epsilon(REAL32)*sigma1，未改动。没有选择新 rank 或重训。
+In the original common basis, the second singular direction of {370-len(unresolved)} groups exceeds the original REAL32 input resolution gate;
+unresolved groups: {unresolved}. All three singular values are kept in common_basis_spectrum.csv.
+The input resolution gate is 8*epsilon(REAL32)*sigma1, unchanged. No new rank was chosen and no retraining was done.
 
-这是当前径向场的表示误差，范数不是裂变率误差或 CE 误差上界。
-它不能单独解释端部偏差，也不能估计新 rank 的完整耦合结果。
-实际 AAA 独立裂变率门槛仍 FAIL；没有准入 ABA。所有冻结输入和源代码保持不变。
+This is the representation error of the current radial field; the norm is not a fission-rate error or an upper bound on the CE error.
+It alone cannot explain the end deviation, nor estimate the full coupled result of a new rank.
+The actual AAA independent fission-rate gate still FAILs; ABA not admitted. All frozen inputs and source code are unchanged.
 ''')
     print('AXMAT-REFINED-RADIAL-OFFSPACE-COMPLETE')
 

@@ -175,13 +175,13 @@ except BaseException as error:
     review.update(status='FAIL_FINITE_ACTUAL_EVIDENCE_REVIEW_STOPPED',error=repr(error),blocking_findings=[repr(error)],checks=checks,all1140_current_full_EOF_input_receipts=input_reads,complete_current_file_full_EOF_receipts=reads)
 review['readonly_audit_seconds']=time.monotonic()-START
 with (OUT/'REVIEW.json').open('x') as stream:json.dump(review,stream,indent=2,sort_keys=True,allow_nan=False);stream.write('\n')
-report=('完整保存源相位实际证据只读复核：'+review['status']+'\n'
- 'Root原c0567a/session54523实际integer0已关闭；复核不重轮询、不重跑诊断。\n'
- '完整12输出/11清单成员/5数组19,820,160B、D冻结56文件均全EOF SHA及7ID一致；1140原输入96,042,876B实际child前后、Root关闭后及本复核新鲜全EOF与literal/target/fd7ID/alias一致。\n'
- '实际child93514/host93507 PID绑定、one genuine serial PASS、whole2.801652s/child0.952601s/peak90.625MiB、原60s/512MiB/联合64MiB及history96GiB/free8GiB凭证一致。\n'
- '复用已封存15函数singleREADY及2+16+15 host逆变换源码证明，无业务导入/调用、数值解码、物理计算、重放、源修改或规范目录写入。\n'
- '只授软件保存工作源/源相位一致性证据；反应多重性、裂变散射分项、完整编译源身份、物理平衡、同能群参考、AAA、ABA及最终目标完成均false。\n')
-if review['blocking_findings']:report+='阻碍：'+repr(review['blocking_findings'])+'\n'
+report=('Complete saved source-phase actual evidence read-only review: '+review['status']+'\n'
+ 'Root original c0567a/session54523 actual integer0 closed; the review does not re-poll or rerun the diagnostic.\n'
+ 'Complete 12 outputs/11 manifest members/5 arrays 19,820,160B and the 56 frozen D files all consistent in full EOF SHA and 7ID; the 1140 original inputs 96,042,876B consistent in full EOF and literal/target/fd7ID/alias before and after the actual child, after Root close, and freshly in this review.\n'
+ 'Actual child 93514/host 93507 PID binding, one genuine serial PASS, whole2.801652s/child0.952601s/peak90.625MiB, original 60s/512MiB/combined 64MiB and history96GiB/free8GiB receipts consistent.\n'
+ 'Reuses the sealed 15-function single READY and the 2+16+15 host inverse-transform source proofs; no business import/call, numeric decoding, physics computation, replay, source modification or canonical directory writes.\n'
+ 'Grants only software evidence of saved working source/source-phase consistency; reaction multiplicity, fission/scattering components, complete compiled source identity, physical balance, same-energy-group reference, AAA, ABA and final goal completion are all false.\n')
+if review['blocking_findings']:report+='Blockers: '+repr(review['blocking_findings'])+'\n'
 with (OUT/'REPORT.txt').open('x') as stream:stream.write(report)
 raw=(OUT/'REVIEW.json').read_bytes();print(json.dumps({'status':review['status'],'directory':str(OUT),'review_sha256':hashlib.sha256(raw).hexdigest(),'review_bytes':len(raw),'checks':len(checks),'fresh_current_input_roles':len(input_reads),'fresh_joint_archive_bytes':review.get('fresh_joint_archive_bytes'),'readonly_audit_seconds':review['readonly_audit_seconds'],'business_API_called':False,'diagnostic_or_transport_launched':False,'numeric_payload_decoded_or_physics_computed':False},indent=2))
 if review['blocking_findings']:raise SystemExit(1)

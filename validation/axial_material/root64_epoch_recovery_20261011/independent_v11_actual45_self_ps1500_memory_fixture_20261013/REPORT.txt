@@ -1,13 +1,13 @@
-真实45record基线下1500次原self ps监测：一次有限只读诊断完成
+1500 original self ps monitorings on the real 45-record baseline: one finite read-only diagnostic completed
 
-真实 dfcfac/session84220 →04f173 EXIT0。原API subprocess.run(['/bin/ps','-o','rss=','-p',str(os.getpid())],capture_output=True,text=True,timeout=2)实际执行1500次，每次原退出0并等待完毕；1499个间隔各0.2s。无自动retry、循环显式GC、rupeak reset或profiling。
-完整peer准入/关闭metadata后保留真45records、2643fixed、163owned及catalog/hf/cache/proofs/cases/release/scratch，原资源类保持。Source/固定/owned在前后完整EOF/all7复核；历史releasedpins不作为当前数据。
-首轮RSS 291815424 →末轮 293076992字节；增长 1261568字节（约1.20MiB）。最大采样ru_maxrss 293076992字节，未触SELF512MiB。allocatedblocks 561449 →561741（+292，包括采样记录自身）。每100次和首轮共16样本，subprocess._active均0、fd均4；最终真实等待和null-signal读确认无残留ps子进程。
-首样本8.18172746s，末样本331.85485996s；两样本间323.6731325s，在原stage600/whole1800内，原history96GiB/fresh2GiB/cold20971764748+metadata64MiB/free8GiB前后check均保持。
-本隔离路径没有复现真实v11 SELF548MiB，不能据此声称原runner/业务控制通过，不能宣称v12已修复，不能排除其他组合生命周期。原Dragon/solver/新业务未运行，物理输入无复制或删除，所有原Source未改。
+Real dfcfac/session84220 ->04f173 EXIT0. The original API subprocess.run(['/bin/ps','-o','rss=','-p',str(os.getpid())],capture_output=True,text=True,timeout=2) was actually executed 1500 times, each with the original exit 0 and waited to completion; 1499 intervals of 0.2s each. No automatic retry, explicit GC in the loop, rupeak reset or profiling.
+After complete peer admission/close metadata, the real 45 records, 2643 fixed, 163 owned and catalog/hf/cache/proofs/cases/release/scratch were kept, and the original resource classes were maintained. Source/fixed/owned were re-verified with complete EOF/all7 before and after; historical released pins are not treated as current data.
+First-round RSS 291815424 -> last-round 293076992 bytes; growth 1261568 bytes (about 1.20MiB). Maximum sampled ru_maxrss 293076992 bytes, SELF512MiB not touched. allocatedblocks 561449 ->561741 (+292, including the sampling records themselves). 16 samples, every 100 calls plus the first round; subprocess._active was always 0 and fd always 4; a final real wait and null-signal read confirmed no leftover ps child processes.
+First sample 8.18172746s, last sample 331.85485996s; 323.6731325s between the two, within the original stage600/whole1800; the original history96GiB/fresh2GiB/cold20971764748+metadata64MiB/free8GiB checks held before and after.
+This isolated path did not reproduce the real v11 SELF548MiB; it cannot be used to claim the original runner/business controls pass, to claim v12 is fixed, or to exclude other combined lifecycles. The original Dragon/solver/new business were not run, physics inputs were not copied or deleted, and all original Source is unchanged.
 
-REVIEW完整PF：
+REVIEW complete PF:
 {"path": "${SPOT_ROOT}/validation/axial_material/root64_epoch_recovery_20261011/independent_v11_actual45_self_ps1500_memory_fixture_20261013/real45-ownps1500/REVIEW.json", "sha256": "56ee7bb057b3004951c7f965ea58dc7a87ee761702c2c2da3499cee12eff8850", "size_bytes": 1464514, "identity": [16777229, 50028199, 33188, 1, 1464514, 1791880091209402198, 1791880091209402198]}
 
-完整metrics/资源/输入PF在REVIEW，真实initial/progress/terminal在TRUE_TOOL_RETURNS。只创建此一个诊断namespace，输出总量保持<=8MiB。
-finished=true：本次实际1500调用已真实闭合，结果交Root继续定位；不新增其他fixture。
+Complete metrics/resources/input PF are in REVIEW; real initial/progress/terminal are in TRUE_TOOL_RETURNS. Only this one diagnostic namespace was created; total output kept <=8MiB.
+finished=true: these actual 1500 calls are truly closed; the result goes to Root to continue localization; no other fixture is added.

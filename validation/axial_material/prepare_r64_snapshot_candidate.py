@@ -92,7 +92,7 @@ def main():
     libraries = [ROOT/'lib/Darwin_arm64/libDragon.a', ROOT/'Trivac/lib/Darwin_arm64/libTrivac.a',ROOT/'Utilib/lib/Darwin_arm64/libUtilib.a',ROOT/'Ganlib/lib/Darwin_arm64/libGanlib.a']
     commands.append(['gfortran','-O2','-ffp-contract=off',str(ROOT/'src/DRAGON.o'),*map(str,objects),*map(str,libraries),'-o',str(work/'runtime/Dragon')])
     protected = json.loads((base/'protocol.json').read_text())['protected_base']
-    protocol = dict(schema='AXMAT_R64_SNAPSHOT_A_PROTOCOL_V1',declared_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),user_authorization='可以',
+    protocol = dict(schema='AXMAT_R64_SNAPSHOT_A_PROTOCOL_V1',declared_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),user_authorization='OK',
         scope='One fresh A-state snapshot from identical sealed material/geometry, using existing REAL64 radial and eigen iteration with REAL64 flux/source/k records. No automatic B, AAA or ABA execution.',wall_seconds=600,automatic_retries=0,threads=1,
         changes=['MCCG TYPE-K driver uses binary64 flux/source and same k-update equation; source coefficients remain their original binary32 data.',
                  'REBA OFF is explicitly required by the existing REAL64 outer driver; acceleration setting change, not a material/boundary change.',

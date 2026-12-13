@@ -1,74 +1,74 @@
-# 修复版 D4-A：12-cell 第二轮 Picard 完成（2026-09-26）
+# Repaired D4-A: 12-cell second Picard map completed (2026-09-26)
 
-结论：**CLOSED/2，结果独立复核通过，VALID_NOT_MET**。三个外迭代缺陷均下降，
-但尚未达到原门槛。未改变物理闭包、rank 2、alpha=1、网格、截面或任何容差。
+Conclusion: **CLOSED/2, result independently reviewed and passed, VALID_NOT_MET**. All three outer-iteration defects decreased,
+but have not yet reached the original gate. The physical closure, rank 2, alpha=1, mesh, cross sections and all tolerances are unchanged.
 
-## 本轮结果
+## Result of this map
 
-北京时间 2026-09-26 02:27:05.873440 启动，06:32:28.021478 完成，
-控制器记录用时 14722.078 秒（4 小时 5 分 22 秒）；托管会话 43864 返回 exit 0。
-原单次预算 32400/600/120 秒，总 33120 秒；无重试、无第三轮。
+Started 2026-09-26 02:27:05.873440 Beijing time, completed 06:32:28.021478;
+the controller recorded 14722.078 seconds (4 h 5 min 22 s); managed session 43864 returned exit 0.
+The original single-run budget was 32400/600/120 seconds, 33120 seconds in total; no retry, no third map.
 
-| 外迭代指标 | 首轮 | 第二轮 | 相对首轮下降 |
+| Outer-iteration metric | First map | Second map | Decrease relative to first map |
 | --- | ---: | ---: | ---: |
 | Rrho | 2.0433254444215398e-3 | 6.3976308164026552e-4 | 68.69% |
 | Rleak | 1.1369114295350319e-1 | 1.4951802968240908e-2 | 86.85% |
 | Ra | 7.1951290255665157e-3 | 1.7680784094064076e-3 | 75.43% |
 
-原 AND 门槛仍为三项均 <=5e-7，**本轮三项均未通过**。k64=1.2850014862263228。
-只有一次相邻轮次的残差比，不能据此保证收敛、拟合渐近收敛率或承诺剩余轮数。
-旧 3-cell 链及旧缺陷 maps 1–11 均未混入比较。
+The original AND gate is still all three <=5e-7; **none of the three passed in this map**. k64=1.2850014862263228.
+With only one ratio between adjacent maps, convergence cannot be guaranteed, an asymptotic rate cannot be fitted, and the number of remaining maps cannot be promised.
+Neither the old 3-cell chain nor the old defective maps 1–11 were mixed into the comparison.
 
-径向平面按 1→2→3 完成；每平面的线性子求解次数为 14/14/12，全部有成对
-BEGIN/END 和 GROUPS=0 终止。径向原准入通过，但日志没有打印每平面完整的
-EEXT/EUNK/EINR，未将子求解残差或状态码当作这些量的独立数值重算。
-轴向明确打印 EEXT=3.05293236e-7、EUNK=EINR=1.56423794e-6，满足原 2e-6
-内门槛；IEXTF=8、ITERF=1、EUNK-VALID=1、STATE=1。
+The radial planes completed in order 1→2→3; the numbers of linear sub-solves per plane are 14/14/12, all with paired
+BEGIN/END and GROUPS=0 termination. The original radial admission passed, but the log does not print the complete
+EEXT/EUNK/EINR of each plane, and sub-solve residuals or status codes were not treated as an independent numerical recomputation of these quantities.
+The axial log explicitly prints EEXT=3.05293236e-7, EUNK=EINR=1.56423794e-6, satisfying the original 2e-6
+inner gate; IEXTF=8, ITERF=1, EUNK-VALID=1, STATE=1.
 
-## 独立复核与证据边界
+## Independent review and evidence limits
 
-WORK：`validation/artifacts/d4a-scattering-mesh12-picard-map2-20260926`。
-结果清单 SHA-256：`f9df698dcedba06db69501e490e550053392d05f0a1b4bb6fee1f13142e5f5a4`。
+WORK: `validation/artifacts/d4a-scattering-mesh12-picard-map2-20260926`.
+Result manifest SHA-256: `f9df698dcedba06db69501e490e550053392d05f0a1b4bb6fee1f13142e5f5a4`.
 
-复核目录：`validation/artifacts/d4a-scattering-mesh12-picard-map2-review-20260926`。
-48 项结果（路径无重复且覆盖完整）、12 项 parent-input、8 项 input、6 项 output、
-两份 11 项 runtime、父态 map 1 的全部清单、bootstrap 的 29 项结果/15 项输入、
-CONTROL 的 8 项准备记录，均在重放前后验证通过。
-checker 使用 `--continued`；checker 和 gate 的新日志与原件逐字节一致。
-B2J CLOSED/1→PROJECTED/2、错纪元拒绝、径向准入、B2W CLOSED/2 记录一致。
-两轮整链来源/重放通过，最终验收因 NOT_MET 正确拒绝；CLOSED/2 的无输运
-续接预检通过且未生成计算目录。所有新日志独立保存，未覆盖控制器或原证据。
+Review directory: `validation/artifacts/d4a-scattering-mesh12-picard-map2-review-20260926`.
+The 48 result entries (no duplicate paths, complete coverage), 12 parent-input entries, 8 input entries, 6 output entries,
+two 11-entry runtime manifests, all manifests of the parent map 1, the 29 bootstrap results/15 inputs,
+and the 8 CONTROL preparation records were all verified before and after the replay.
+The checker used `--continued`; the new checker and gate logs are byte-identical to the originals.
+B2J CLOSED/1→PROJECTED/2, wrong-epoch rejection, radial admission and B2W CLOSED/2 records are consistent.
+The full-chain provenance/replay of both maps passed, and the final acceptance correctly refused due to NOT_MET; the no-transport
+continuation pre-check of CLOSED/2 passed without creating a calculation directory. All new logs were saved separately, without overwriting the controller or original evidence.
 
-进程审计存在明确限制：03:34 起沙箱拒绝 `ps`，因此未能重新独立核对最终
-进程树。托管会话 exit 0、正常终止日志和控制器完成状态均已实际取得，但不
-冒称完成了最终 OS 进程树清理检查。自动监控已因该权限问题暂停，仍为 PAUSED。
-没有向旧 PID 发信号或重启计算。
+The process audit has an explicit limitation: from 03:34 the sandbox refused `ps`, so the final
+process tree could not be re-checked independently. Managed-session exit 0, the normal termination log and the controller completion status were all actually obtained, but
+it is not claimed that a final OS process-tree cleanup check was completed. Automatic monitoring was paused because of this permission issue and remains PAUSED.
+No signal was sent to old PIDs and no calculation was restarted.
 
-未重编译、未重求解、未重跑 CE、未改经验参数或阈值。本次只完成结果复验；
-首轮保存态的负角通量/端面符号警告没有因此解除。NOT_MET 下的 k 或诊断
-不是最终精度结果；网格/角阶/POD 误差和冷暖重复性仍开放，更不是 IRENA 全堆验证。
+No recompilation, re-solve, CE rerun, or change of empirical parameters or thresholds. This step only re-verified the result;
+the negative angular-flux/end-face sign warning of the first map's saved state is not lifted by it. k or diagnostics under NOT_MET
+are not final accuracy results; mesh/angular-order/POD error and cold/warm reproducibility remain open, and this is still less an IRENA full-core validation.
 
-## 同态只读诊断（第三轮运行期间完成）
+## Read-only same-state diagnostics (completed during the third map)
 
-复用既有封存reader，不编译、不求解、不重跑CE，得到651个pin-zone的
-ν-fission描述性相对差：最大2.02936%、RMS0.901710%（首轮2.11097%/0.917338%）。
-九项精确有理数舍入界检查与651项独立差值重算通过；不是新增物理容差，
-也不是热功率或标量通量精度验收。分布差异略缩小，但无归一化CE协方差，
-不能将这些差直接解释为纯确定论误差。
+Reusing the existing sealed reader, with no compilation, no solve and no CE rerun, the descriptive
+ν-fission relative differences of the 651 pin-zones are: max 2.02936%, RMS 0.901710% (first map 2.11097%/0.917338%).
+The nine exact rational rounding-bound checks and the independent recomputation of the 651 differences passed; this is not a new physical tolerance,
+nor an acceptance of thermal power or scalar-flux accuracy. The distribution difference shrank slightly, but without a normalized CE covariance
+these differences cannot be interpreted directly as pure deterministic error.
 
-同态源归一泄漏kL/F=0.0772945570232，较既有CE高1.499289个百分点；
-首轮为1.482537个百分点。1110项泄漏逐位重建、740共面相同；端面负项仍
-有1642个，原符号全部保留。小的负值积分不构成新接受标准，符号警告未解除。
-k相对CE的反应性差为-1079.95038 pcm；这些均是NOT_MET诊断，未触发最终观测
-或精度验收，也未据此改变正在运行的第三轮。
+Same-state source-normalized leakage kL/F=0.0772945570232, 1.499289 percentage points higher than the existing CE;
+the first map was 1.482537 percentage points. All 1110 leakage entries are rebuilt bitwise and the 740 coplanar entries are identical; there are still
+1642 negative end-face terms, with all original signs retained. A small negative integral does not constitute a new acceptance criterion, and the sign warning is not lifted.
+The k reactivity difference relative to CE is -1079.95038 pcm; these are all NOT_MET diagnostics, did not trigger the final observation
+or accuracy acceptance, and did not change the running third map.
 
-证据为`d4a-mesh12-map2-pin-diagnostic-20260926`及
-`d4a-mesh12-map2-current-diagnostic-20260926`。全部输入/结果、CE、reader及
-活动第三轮的准备/runtime/parent-input清单前后核验未变。
+Evidence: `d4a-mesh12-map2-pin-diagnostic-20260926` and
+`d4a-mesh12-map2-current-diagnostic-20260926`. All inputs/results, CE, the reader, and the
+preparation/runtime/parent-input manifests of the active third map were verified unchanged before and after.
 
-## 最小下一步（提议后已单独获批启动第三轮）
+## Minimal next step (proposed, then separately approved; third map started)
 
-同一设置继续第三轮，以本 CLOSED/2 为父态，检查三缺陷能否继续下降；不先加
-加速器、经验松弛或新闭包。建议仍采用一次 32400/600/120 秒硬上限，不重试、
-不自动第四轮。报告首次出具时这只是预算建议；随后用户单独回复“可以”并
-“继续”，第三轮已于2026-09-26 20:01:50启动，见[交接记录](d4a_final_validation_handoff.md)。
+Continue a third map with the same settings, using this CLOSED/2 as the parent state, to check whether the three defects keep decreasing; do not first add
+an accelerator, empirical relaxation or a new closure. The recommendation is still a single 32400/600/120-second hard cap, no retry,
+no automatic fourth map. When the report was first issued this was only a budget recommendation; the user then separately replied "OK" and
+"continue", and the third map started at 2026-09-26 20:01:50; see the [handoff record](d4a_final_validation_handoff.md).

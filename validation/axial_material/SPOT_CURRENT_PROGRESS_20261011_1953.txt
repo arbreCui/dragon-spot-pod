@@ -1,44 +1,44 @@
-SPOT 当前进度
-记录时间：2026-10-11 19:53，Asia/Shanghai
+SPOT current progress
+Recorded: 2026-10-11 19:53, Asia/Shanghai
 
-整体判断
-项目仍在组件研发与验证阶段，同温轴向材料对照尚未完成，尚不能作为已验证的生产发布。工程链有新的实际进展，科学验收仍未达标。
-本期目标保持：A/B 双精度快照及生产到在线读取核验 → AAA 同质控制 → 独立耦合参考准入 → ABA 材料变化对照。材料、温度、几何、原门槛和资源上限均保持。现在没有换材料或降低 rank。
+Overall assessment
+The project is still in the component R&D and validation stage; the same-temperature axial material comparison is not complete and cannot yet serve as a validated production release. The engineering chain has new actual progress; scientific acceptance still does not meet its targets.
+Goal for this phase unchanged: A/B double-precision snapshots and production-to-online read verification -> AAA homogeneous control -> independent coupled reference admission -> ABA material-change comparison. Materials, temperatures, geometry, original gates and resource limits are all kept. No material change or rank reduction at this point.
 
-已完成和最新进展
-1. 旧 D4-A 十二单元案例完成九个完整耦合映射，原数学收敛和最终输出回放通过；独立连续能量参考的 k 精度仍失败。这是已收敛的组件案例，尚不是精度验收通过的发布。
-2. A/B 双精度离线保存态已生成，370 能群终态及材料、系统、轨迹核验通过。当前重入仍从旧 REAL32 镜像开始，真正连续双精度生产与在线 BOOT 读取尚未通过。
-3. 在线双精度候选链的小控制实际完成五个编译步骤和 17 个正反控制，全部通过；保存结果独立核验通过。
-4. 配套缓存模块与九个实际入口共十个编译步骤已实际通过，保存结果独立核验通过。尚未进行完整原生构建、实际链接和真实在线耦合；其中 KDRDRV 的原外部预处理合同已定位，后续构建须正确恢复该步骤。
-5. 减内存改动的 74 项专项控制通过。相同声明数据的独占对象占用减少约 2.74 MiB；这不是进程内存测量，也不是完整构建通过的证据。
-6. v31 新完整准备流程实际通过一次，原 host 约 304.79 秒，实际子进程约 303.47 秒，原监控样本峰值 469.046875 MiB，无监控超限；外层补充资源检查共 153 次。原结果写入器也实际通过，完整六域文件与工具返回已固定。保存结果独立复核已真实完成，42 项检查全部通过，覆盖完整 48 个文件及实际运行、写入器和资源记录。该结论只准入准备流程。
-7. 原 512 MiB、阶段 600 秒、整体 1800 秒、单线程、一个业务子进程、不重试，以及存储上限保持。v31 完整五阶段构建尚未执行。此前 v30 完整构建在 512.6875 MiB 时失败，仅 build/link 完成；该失败结果与全部证据保留。
+Completed work and latest progress
+1. The old D4-A twelve-cell case completed nine full coupled maps; original mathematical convergence and final-output replay passed; k accuracy against the independent continuous-energy reference still fails. This is a converged component case, not yet an accuracy-accepted release.
+2. A/B double-precision offline saved states have been generated; the 370-group final states and the material, system and tracking verification passed. Current re-entry still starts from the old REAL32 image; true continuous double-precision production and online BOOT reading have not passed.
+3. The small control of the online double-precision candidate chain actually completed five compilation steps and 17 positive/negative controls, all passing; independent verification of the saved results passed.
+4. The companion cache module and nine actual entries, ten compilation steps in total, actually passed; independent verification of the saved results passed. Full native build, actual linking and real online coupling have not been done yet; the original external preprocessing contract of KDRDRV has been located, and the later build must restore that step correctly.
+5. The 74 dedicated controls for the memory-reduction change passed. The exclusive object footprint of the same declaration data dropped by about 2.74 MiB; this is not a process memory measurement nor evidence that the full build passes.
+6. The new v31 full preparation workflow actually passed once: original host about 304.79 seconds, actual child process about 303.47 seconds, original monitor sample peak 469.046875 MiB, no monitor overrun; 153 supplementary outer resource checks. The original result writer also actually passed; the full six-domain files and tool returns are fixed. The independent review of the saved results has truly completed: all 42 checks passed, covering all 48 files plus the actual run, writer and resource records. This conclusion only admits the preparation workflow.
+7. The original 512 MiB, 600 seconds per stage, 1800 seconds overall, single thread, one business child process, no retry, and storage limit are kept. The v31 full five-stage build has not been executed yet. The earlier v30 full build failed at 512.6875 MiB with only build/link completed; that failure result and all evidence are kept.
 
-仍未通过的科学门槛
-共同 rank2 基底：353/370 能群通过，前 17 群失败。改为双精度读取后，新旧谱几乎相同；现有证据不支持“只是单精度读取或打印舍入导致失败”。真正连续双精度在线终态仍需验证，尚不能据此证明所有合法物理解都不可行。
-AAA 同质控制：原正式最大燃料端点误差约 3.95%，高于 3% 门槛；后续角度修正诊断约 3.80%，仍未通过。端部误差原因尚未确定。
-独立完整耦合参考尚未准入，ABA 尚未开始，目前没有通过验收的材料差异结论。
+Scientific gates still not passed
+Common rank2 basis: 353/370 groups pass, the first 17 groups fail. After switching to double-precision reading, the new and old spectra are almost identical; the existing evidence does not support "the failure is only caused by single-precision reading or print rounding". The truly continuous double-precision online final state still needs verification, and this cannot yet prove that all legitimate physical solutions are infeasible.
+AAA homogeneous control: the original formal maximum fuel endpoint error is about 3.95%, above the 3% gate; the later angular-correction diagnostic is about 3.80%, still not passing. The cause of the end error is not yet determined.
+The independent full coupled reference has not been admitted, ABA has not started; there is currently no accepted material difference conclusion.
 
-下一步安排
-新准备结果的保存复核已完成。下一步执行原完整五阶段构建，验证能否守住 512 MiB；当前正在绑定本次真实准备结果，构建尚未执行。
-随后完成原生构建、实际链接、真实双精度生产与投影到在线读取核验，保留原全部控制。完整原生构建包含原 1337 个 Fortran 单元和 13 次外部预处理；十步入口编译通过不能替代完整链接和在线调用。
-查清 17 能群的共同基底问题；在真实运行中保存各阶终态散射源、裂变源、角度场和泄漏平衡，定位 AAA 端部误差。满足原门槛后再做正式 AAA、独立参考准入和 ABA。
-清理按用户指示暂缓，本轮没有删除文件。目标仍为 active。
+Next steps
+The saved review of the new preparation result is complete. Next, run the original full five-stage build to verify whether it stays within 512 MiB; currently binding this real preparation result; the build has not been executed yet.
+Then complete the native build, actual linking, real double-precision production and projection-to-online read verification, keeping all original controls. The full native build includes the original 1337 Fortran units and 13 external preprocessing steps; passing the ten-step entry compilation cannot replace full linking and online calls.
+Find the cause of the common-basis problem of the 17 groups; save the per-stage final scattering source, fission source, angular field and leakage balance in a real run to locate the AAA end error. Once the original gates are met, proceed with formal AAA, independent reference admission and ABA.
+Cleanup is deferred per the user's instruction; no files were deleted this round. The goal is still active.
 
-主要结果位置
-新 v31 保存结果独立复核（实际退出 0，42 项通过）：
+Main result locations
+Independent review of the new v31 saved results (actual exit 0, 42 checks passed):
 /private/tmp/SPOT_V31_ACTUAL_SUCCESSFUL_PREP_INDEPENDENT_SAVED_META_V2_xww_baws/REVIEW.json
-新 v31 准备结果：
+New v31 preparation result:
 ${SPOT_ROOT}/validation/axial_material/complete_history_root_index_source_v15_20261010/actual_complete_combined_prepare_v31_installed6a_20261011_receipts/Root_actual_complete_combined_prepare_summary.json
-新 v31 完整保存记录：
+New v31 full saved record:
 ${SPOT_ROOT}/validation/axial_material/complete_history_root_index_source_v15_20261010/actual_complete_combined_prepare_v31_installed6a_20261011_receipts/Root_actual_successful_PREP_namespace_and_streams_freeze.json
-十步实际入口编译结果：
+Ten-step actual entry compilation result:
 ${SPOT_ROOT}/validation/artifacts/axial-material-ROOT64-real-entry-compile-only-original-guard-20261011-v2/Root_actual_real_entry_compile_only_summary.json
-A/B 原控制核验：
+A/B original control verification:
 ${SPOT_ROOT}/validation/artifacts/axial-material-original-controls-AB-stability-root-review-20261011/REPORT.txt
-共同 rank2 全 370 群核验：
+Common rank2 all-370-group verification:
 ${SPOT_ROOT}/validation/artifacts/axial-material-original-controls-new-AB-common-rank2-root-review-20261011-v1/REPORT.txt
-正式 AAA 结果：
+Formal AAA result:
 ${SPOT_ROOT}/validation/artifacts/axial-material-AAA-white-trace-refined-closeout-20261005/REPORT.txt
-此前 v30 完整构建失败结果：
+Earlier v30 full build failure result:
 ${SPOT_ROOT}/validation/axial_material/complete_history_root_index_source_v15_20261010/actual_complete_combined_build_v30_installed6a_20261011_receipts/Root_actual_failed_complete_combined_build_summary.json

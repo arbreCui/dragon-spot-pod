@@ -233,7 +233,7 @@ class SourceAndBoundaryTests(unittest.TestCase):
 
 
 class AuthorizationAndNativeTests(unittest.TestCase):
-    def authority(self):return p.authorization_template('继续',sources()[1])
+    def authority(self):return p.authorization_template('continue',sources()[1])
 
     def test_concrete_authority_is_build_readonly_only(self):
         value=self.authority();self.assertEqual(value['approved_caps'],r.CAPS)

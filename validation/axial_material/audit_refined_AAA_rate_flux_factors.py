@@ -121,21 +121,21 @@ def run(expected):
         writer=csv.DictWriter(stream,fieldnames=list(rows[0]));writer.writeheader();writer.writerows(rows)
     verify(d['files']);write_new(OUT / 'result.json',result)
     with (OUT / 'REPORT.txt').open('x') as stream:
-        stream.write(f'''AAA 端部裂变率与通量的保存均值诊断（2026-10-05）
+        stream.write(f'''Saved-mean diagnostic of AAA end fission rate and flux (2026-10-05)
 
-原 96 个观察单元全部保留，48 个燃料单元有有效裂变率。
-沿用原全局裂变率归一化；恒等式是 Np/Nr=(Fp/Fr)*[(Np/Fp)/(Nr/Fr)]。
-后一个因子是谱平均有效裂变加权系数，包含能谱与反应数据效应。
-全部 96 单元见 region_cell_factors.csv；这是保存均值的诊断，没有新增逐格置信区间。
+All original 96 observation cells are kept; 48 fuel cells have a valid fission rate.
+The original global fission-rate normalization is used; the identity is Np/Nr=(Fp/Fr)*[(Np/Fp)/(Nr/Fr)].
+The latter factor is the spectrum-averaged effective fission weighting coefficient, including spectrum and reaction-data effects.
+All 96 cells are in region_cell_factors.csv; this is a diagnostic of saved means, with no new per-cell confidence intervals.
 
-燃料首尾单元：裂变率偏差 {100*result['end_ranges']['nu_relative'][0]:.4f}%–{100*result['end_ranges']['nu_relative'][1]:.4f}%；
-积分通量偏差 {100*result['end_ranges']['integral_flux_relative'][0]:.4f}%–{100*result['end_ranges']['integral_flux_relative'][1]:.4f}%；
-有效裂变加权系数偏差 {100*result['end_ranges']['effective_nuXS_relative'][0]:.4f}%–{100*result['end_ranges']['effective_nuXS_relative'][1]:.4f}%。
-原始端部通量本身已显示偏高，应继续核查端部通量与白边界闭合。
-这不是将 CE 误差加法分配给某一模型，也不证明反应数据或降阶误差已经排除。
+First/last fuel cells: fission-rate deviation {100*result['end_ranges']['nu_relative'][0]:.4f}%-{100*result['end_ranges']['nu_relative'][1]:.4f}%;
+integral flux deviation {100*result['end_ranges']['integral_flux_relative'][0]:.4f}%-{100*result['end_ranges']['integral_flux_relative'][1]:.4f}%;
+effective fission weighting coefficient deviation {100*result['end_ranges']['effective_nuXS_relative'][0]:.4f}%-{100*result['end_ranges']['effective_nuXS_relative'][1]:.4f}%.
+The raw end flux itself already appears high; the end flux and white-boundary closure should be checked further.
+This does not additively assign the CE error to any one model, nor does it prove that reaction-data or reduced-order errors are ruled out.
 
-原 AAA 独立 nu_fission 门槛仍 FAIL，原阈值、统计规则和物理输入不变。
-未重新计算通量、增加历史、选 rank、拟合或准入 ABA。
+The original AAA independent nu_fission gate still FAILs; original thresholds, statistical rules and physical inputs unchanged.
+No recomputation of flux, added histories, rank selection, fitting or ABA admission.
 ''')
     write_new(OUT / 'seal.json',dict(schema='AXMAT_RATE_FLUX_DIAGNOSTIC_SEAL_V1',
         files={p.name:digest(p) for p in OUT.iterdir() if p.is_file()}))

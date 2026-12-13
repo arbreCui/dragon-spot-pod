@@ -1,7 +1,7 @@
-SPOT 恢复说明（历史，2026-10）
+SPOT restore notes (historical, 2026-10)
 
-原文是 2026 年 10 月重装前后的备份位置和恢复步骤，只适用于本地私有备份，公开仓库不再保留。
-当前的环境、复现步骤和结果见 MAIN_LINE.md。
+The original text listed backup locations and restore steps from around the October 2026 reinstall. It applied only to private local backups and is no longer kept in the public repository.
+For the current environment, reproduction steps and results, see MAIN_LINE.md.
 
 This file described where the October 2026 private backups are and how to restore them. It is kept only locally.
 To build and reproduce SPOT, see README.md and MAIN_LINE.md.

@@ -1,72 +1,72 @@
-# Fe56实际温度参照：完成，不等于生产准入
+# Fe56 actual-temperature reference: complete, not production admission
 
-2026-09-29执行用户批准的唯一一次600秒实验；无重试、编译、TONE、输运、
-Picard、CE或生产库替换。原求解器和物理闭包完全未动。
+On 2026-09-29 the single user-approved 600 s experiment was run; no retry, compilation, TONE, transport,
+Picard, CE or production-library replacement. The original solver and physics closure were left completely untouched.
 
-## 有效性
+## Validity
 
-北京时间20:27:03.760383启动，硬截止20:37:03.760383。
-加工及首次比较在313.425秒结束；独立复核20:32:46.281751完成，距启动
-342.521秒，在原预算内。三个原生步骤正常结束：PENDF 20.515秒、GROUPR
-23.541秒、DRAGR 262.456秒。监督、worker、NJOY及其watchdog均已退出。
+Started at 20:27:03.760383 Beijing time, hard deadline 20:37:03.760383.
+Processing and the first comparison ended at 313.425 s; the independent review finished at 20:32:46.281751,
+342.521 s after start, within the original budget. Three native steps ended normally: PENDF 20.515 s, GROUPR
+23.541 s, DRAGR 262.456 s. Supervisor, worker, NJOY and its watchdog have all exited.
 
-双独立解析器一致；293/550/900/1200/2000 K五点温度子树及全局不变量共
-**645条记录逐位一致，零差异**。包括原压缩结构、有限稀释数据和细群记录，
-不是只比较总截面。全部65项受保护文件身份通过复核。
-新增748.1500244140625/893.1500244140625 K记录的REAL32温度位型正确；
-原LIBLEX三次入口在新表上对两点均返回单一节点权重1，其余0。
+The two independent parsers agree; the five temperature subtrees at 293/550/900/1200/2000 K plus the global invariants, in total
+**645 records, are bit-identical with zero differences**. This includes the original compressed structure, finite-dilution data and fine-group records,
+not just the total cross section. All 65 protected file identities passed re-verification.
+The REAL32 temperature bit patterns of the new 748.1500244140625/893.1500244140625 K records are correct;
+the original LIBLEX cubic entry returns, on the new table, a single node weight of 1 for both points and 0 for the rest.
 
-## 实际温度比较
+## Actual-temperature comparison
 
-以下为无限稀释散射矩阵的入射群G282–370、全部370个出射群。
-相对L1定义为`sum(abs(interpolated-direct))/sum(abs(direct))`，不含通量权重，
-不是反应率、功率或k误差，也不是新增验收门槛。
+Below: infinite-dilution scattering matrix, incident groups G282-370, all 370 outgoing groups.
+Relative L1 is defined as `sum(abs(interpolated-direct))/sum(abs(direct))`, without flux weighting;
+it is not a reaction-rate, power or k error, and not a new acceptance gate.
 
-| 温度/K | 线性P0相对L1 | 三次P0相对L1 | 线性/三次/直接加工P0负项数 |
+| Temperature/K | Linear P0 relative L1 | Cubic P0 relative L1 | Linear/cubic/direct-processing P0 negative entries |
 | --- | ---: | ---: | ---: |
 | 748.1500244140625 | 0.816851% | 0.0840453% | 0 / 637 / 0 |
 | 893.1500244140625 | 0.0555968% | 0.00481986% | 0 / 206 / 0 |
 
-线性误差分别是三次的9.72倍和11.53倍。因此，“没有负项”不足以支持
-全局将NOTX从3改为1。三次总体更准，但仍产生不物理的负P0条目；本次直接
-加工在两点均无负P0，无裁剪或归一化。
+The linear errors are 9.72 and 11.53 times the cubic ones. Therefore "no negative entries" is not enough to support
+changing NOTX from 3 to 1 globally. Cubic is more accurate overall but still produces unphysical negative P0 entries; this direct
+processing has no negative P0 at either point, with no clipping or normalization.
 
-P1相对L1（线性/三次）分别为1.59280%/0.212073%和
-0.110072%/0.0139285%；P1的有符号值完整保留，不能当作P0负值判据。
-P0最大元素绝对误差（线性/三次）分别为0.0491996/0.00612354 barn和
-0.00334024/0.000346422 barn。完整370群、总/弹性/俘获截面、列和误差
-及九个有限稀释节点的观察值均在`comparison.json`。有限稀释重构是加权表
-观察，不是新的自洽材料解；两点的直接加权P0表也未出现负值。
+P1 relative L1 (linear/cubic) is 1.59280%/0.212073% and
+0.110072%/0.0139285%, respectively; signed P1 values are kept in full and cannot serve as a P0 negativity criterion.
+The maximum absolute P0 element errors (linear/cubic) are 0.0491996/0.00612354 barn and
+0.00334024/0.000346422 barn. The full 370 groups, total/elastic/capture cross sections, column-sum errors
+and the observations at the nine finite-dilution nodes are all in `comparison.json`. The finite-dilution reconstruction is a weighted-table
+observation, not a new self-consistent material solution; the direct weighted P0 tables at both points also show no negative values.
 
-## 最短下一步
+## Shortest next step
 
-下一次单独获批后，只将Fe56私有候选库替换为这次七温度库，使用原修复版
-Dragon和原NOTX=3；其他核素、材料密度、温度、TONE门槛和物理设置不变。
-做一次原材料态并保存完整MICROLIB，核验两个Fe56确实取实际温度节点、
-原材料收敛、P0符号和微宏观一致性。不要继续推广全局线性替换。
+After a separate approval next time, replace only the Fe56 private candidate library with this seven-temperature library, using the original repaired
+Dragon and the original NOTX=3; other nuclides, material densities, temperatures, TONE gates and physics settings unchanged.
+Run one original material state and save the full MICROLIB, verifying that both Fe56 entries really take the actual-temperature nodes,
+original material convergence, P0 signs and micro/macro consistency. Do not continue promoting a global linear replacement.
 
-建议单次总600秒（导入、材料态、检查合计），预留120秒后验，不重试。
-依据是上一同类材料实验总341.408秒，但不是本次耗时保证。
-**此下一项尚未启动，也未获本轮授权**；不自动进入Picard或CE。
+Suggested single run of 600 s total (import, material state and checks combined), with 120 s reserved for post-checks, no retry.
+This is based on the previous similar material experiment's total of 341.408 s, but it is not a guarantee of this run's time.
+**This next item has not been started and is not authorized in this round**; Picard or CE is not entered automatically.
 
-2026-09-30已完成最小静态准备：
-`validation/artifacts/d4a-fe56-actual-temperature-material-prepared-20260930/`。
-复用原材料过程和格式转换甲板，仅增加完整MICROLIB导出；原程序/整库及
-材料输入身份通过。查表确认第12/35材料项分别精确命中893.1500244140625/
-748.1500244140625 K节点。此检查未启动任何原生程序，不代替材料运行。
+On 2026-09-30 the minimal static preparation was completed:
+`validation/artifacts/d4a-fe56-actual-temperature-material-prepared-20260930/`.
+It reuses the original material procedure and format-conversion decks, adding only a full MICROLIB export; the identities of the original program/whole library and
+material input pass. A table lookup confirms that material entries 12/35 exactly hit the 893.1500244140625/
+748.1500244140625 K nodes, respectively. This check started no native program and does not replace a material run.
 
-这是限定于两个Fe56实际温度的核数据证据。尚无新k，不能解释或消除既有
-约−1095.56 pcm偏差；原CLOSED/9仍只证明迭代门槛通过。完整D4精度、
-网格/角阶/POD误差、冷暖重复性及IRENA全堆目标仍未完成。
+This is nuclear-data evidence limited to the two Fe56 actual temperatures. There is no new k yet, and it cannot explain or remove the existing
+deviation of about −1095.56 pcm; the original CLOSED/9 still proves only that the iteration gate passed. Full D4 accuracy,
+mesh/angular-order/POD errors, cold/warm repeatability and the IRENA full-core goal are still not done.
 
-## 冻结证据
+## Frozen evidence
 
-- 运行：`validation/artifacts/d4a-fe56-actual-temperature-run-20260929/`
-  `result.sha256`哈希：`49c886b4e8c1e8c7f1b4dc34b90d8945b04c67b13e0cc08284f295efe44b9327`
-- 独立复核：`validation/artifacts/d4a-fe56-actual-temperature-review-20260929/`
-  `result.sha256`哈希：`f36fd2066ffeec239686a984b1da964ad3ad3ccb6d7760e842be22f456e96f26`
-- 七温度ASCII库`dragr/tape30`哈希：
+- Run: `validation/artifacts/d4a-fe56-actual-temperature-run-20260929/`
+  `result.sha256` hash: `49c886b4e8c1e8c7f1b4dc34b90d8945b04c67b13e0cc08284f295efe44b9327`
+- Independent review: `validation/artifacts/d4a-fe56-actual-temperature-review-20260929/`
+  `result.sha256` hash: `f36fd2066ffeec239686a984b1da964ad3ad3ccb6d7760e842be22f456e96f26`
+- Seven-temperature ASCII library `dragr/tape30` hash:
   `75e1593937b74a01daed885efdf91a3b14ba2e68bf35952a7dd53b75f38a3e29`
 
-控制器原始状态保留`COMPLETE_PENDING_INDEPENDENT_REVIEW`；独立结论另存
-`REFERENCE_REVIEW_PASS_NOT_PRODUCTION_ACCEPTANCE`，不覆写原封存证据。
+The controller's original status `COMPLETE_PENDING_INDEPENDENT_REVIEW` is kept; the independent conclusion is stored separately as
+`REFERENCE_REVIEW_PASS_NOT_PRODUCTION_ACCEPTANCE`, without overwriting the original sealed evidence.

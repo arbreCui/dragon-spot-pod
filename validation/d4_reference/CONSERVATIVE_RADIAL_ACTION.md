@@ -47,7 +47,7 @@ Recommended value: **≈ −231 pcm** (96 layers / mesh limit), inside the origi
   applies one uniform factor instead. Unset: unchanged.
 - Factor generation: `python3 validation/d4_reference/d4a_wall_gradient_model.py` (about 2 min). This writes
   `validation/artifacts/d4a-wall-gradient-20261128/wall_factor.npy` (the raw 2-D first-order factor C).
-  The homogeneous-calibrated file is `C_eff = 1 + 0.445 (C - 1)` (see INPUTS_AND_RESULTS, 11 月 29 日).
+  The homogeneous-calibrated file is `C_eff = 1 + 0.445 (C - 1)` (see INPUTS_AND_RESULTS, 29 November).
 - Coupled maps: `SPOT_D4A_WALL_FACTOR=... python3 validation/d4_reference/d4a_conserve_maps.py --runtime DIR/Dragon --mode action --axial-eps 5.0E-9 --prefix wf_map --first 21 --last 26`
 
 | Case | k | vs CE (pcm) |

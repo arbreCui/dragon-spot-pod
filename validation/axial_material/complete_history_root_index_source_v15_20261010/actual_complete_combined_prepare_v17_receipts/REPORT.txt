@@ -1,4 +1,4 @@
-V17 整套准备实际通过。
-Root 外部进程已退出0并关闭；峰值502.171875 MiB低于原512 MiB，全程199.290404秒。完整新图和读取记录已生成，17原输入全字节摘要及七项文件身份未变，独立只读审查未见异常。
-本次只证明准备阶段；五阶段构建、whole INPUT、新原生运行、AAA物理精度与ABA仍未通过。内存余量9.828125 MiB。
-清理暂缓；没有删除旧成果。
+V17 full preparation actually passed.
+The Root outer process exited 0 and was closed; peak 502.171875 MiB, below the original 512 MiB, total 199.290404 seconds. The complete new graph and read records were generated; full-byte digests and seven-item file identities of the 17 original inputs were unchanged; the independent read-only review found no anomaly.
+This only proves the preparation stage; the five-stage build, whole INPUT, new native run, AAA physical accuracy and ABA have still not passed. Memory margin 9.828125 MiB.
+Cleanup deferred; no old results deleted.

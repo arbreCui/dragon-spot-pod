@@ -134,19 +134,19 @@ report=dict(schema='AXMAT_AFTER_V12_FLUSP64_OUTPUT_WINDOW_MEMORY_SOURCE_DESIGN_R
  fresh_pins=pins,seven_identity_before_after_equal=True,actual_readonly_tool_terminal=None)
 write('REPORT.json',report)
 write('SOURCE_EVIDENCE_MANIFEST.json',dict(schema='FLUSP64_OUTPUT_WINDOW_READONLY_SOURCE_EVIDENCE_V1',pins=pins))
-text='''V12 失败后的 FLUSP64 工作区最小内存设计（仅源码审查）
+text='''V12 post-failure FLUSP64 workspace minimal memory design (source review only)
 
-结论：可优先去掉连续活动群的 F2 整批输出副本，S2 源项副本暂保留。正式源码尚未修改，未编译、未运行控制或数值。
+Conclusion: the F2 whole-batch output copy for contiguous active groups can be removed first; the S2 source-term copy is kept for now. The formal source has not been modified, nor compiled, nor have controls or numerics been run.
 
-真实来源是已封存 rank1-build-admission/FLU2DR64.f 的 FLUSP64（1611–1666行），不是名为 FLUSP64F2 的独立函数。V12实际runtime8328的declaration/link与binary identity明确保留sender对象74b22；其debug绑定这份SOURCE路径。SOURCE11全部鲜SHA与原inventory精确相等，Fortran源由该继承编译来源提供。
+The real source is FLUSP64 (lines 1611–1666) in the sealed rank1-build-admission/FLU2DR64.f, not an independent function named FLUSP64F2. The declaration/link and binary identity of the V12 actual runtime8328 explicitly keep the sender object 74b22; its debug info binds this SOURCE path. All fresh SHAs of SOURCE11 exactly equal the original inventory; the Fortran source is supplied by that inherited compilation provenance.
 
-1635行 F2/S2 各allocate(NUN,NGEFF)，1642–1643复制SUN/FUN。1659调用SPOF64，1662再复制F2→FUN，1664释放。F2在全部群求解中始终驻留。FLU2DR64四调用944/948/1074/1078均使用FLUX的plane2旧场、plane8源、plane7输出，无重叠；批量NPSYS是连续IGDEB..NGRP，标量是单群。SPOF64仅把FUN三个区段交SPOT1P64的INTENT(OUT)，不读取incoming FUN，qext/SUN是INTENT(IN)且不保存pointer。原全群顺序和浮点操作可不变。
+Line 1635 allocates F2/S2 each as (NUN,NGEFF), 1642–1643 copy SUN/FUN. 1659 calls SPOF64, 1662 copies F2→FUN again, 1664 deallocates. F2 stays resident throughout the solve of all groups. The four FLU2DR64 calls 944/948/1074/1078 all use FLUX plane2 old field, plane8 source, plane7 output, with no overlap; batched NPSYS is contiguous IGDEB..NGRP, the scalar case is a single group. SPOF64 only passes three sections of FUN to SPOT1P64's INTENT(OUT), does not read the incoming FUN, qext/SUN are INTENT(IN) and no pointer is saved. The original all-group order and floating-point operations can stay unchanged.
 
-最小设计：私有检测first/last活动群，只有last-first+1==NGEFF时，将FUN(1,NGIND(1))按原explicit-shape序列关联传给SPOF64；不需要新增pointer/TARGET或修改公共ABI。仅不连续活动群仍allocate原F2并原gather/scatter。原S2全部copy与泄漏修正式逐字保留。不能用vector-subscript制造隐藏temporary；也不能把S2直接aliasSUN，因为当前B1 SIGS的S2减leak会改掉caller FLUX plane8。
+Minimal design: privately detect the first/last active group; only when last-first+1==NGEFF, pass FUN(1,NGIND(1)) to SPOF64 by the original explicit-shape sequence association; no new pointer/TARGET or public ABI change is needed. Only non-contiguous active groups still allocate the original F2 with the original gather/scatter. The original S2 full copy and the leakage correction formula are kept verbatim. vector-subscript must not be used to create a hidden temporary; nor can S2 be directly aliased to SUN, because the current B1 SIGS S2 minus leak would modify the caller's FLUX plane8.
 
-payload公式为8*NUN*NGEFF。原SPOT布局NUN=8*(3*48+49+32)=1800，完整370群窗口可少5,328,000字节=5.081176758 MiB，单群14,400字节。失效采样时的精确NGEFF没有单独动态记录；此为条件设计估算，不能当真实RSS削减或达标。
+The payload formula is 8*NUN*NGEFF. Original SPOT layout NUN=8*(3*48+49+32)=1800, so the full 370-group window could save 5,328,000 bytes=5.081176758 MiB, 14,400 bytes for a single group. The exact NGEFF at the failing sample was not separately recorded dynamically; this is a conditional design estimate and cannot be taken as a real RSS reduction or as meeting the limit.
 
-实际V12原watch记录PID62748，sample512.890625MiB>原512，return-15，own_wait4未观察且四字段None；0maps、无科学资格。cache记账峰302850600与processRSS是不同口径。新改动须新source/object/runtime来源和额外连续/稀疏/空群/泄漏/只读输入/逐位输出控制，保留全部68控制以及原物理、Float64、OwnPID512和预算，再按Root唯一新版本完整执行。旧失败不可重试或改写。本报告只证明源码最小候选与边界，不证明运行利益。
+Actual V12 original watch recorded PID62748, sample 512.890625MiB > original 512, return -15, own_wait4 not observed and the four fields None; 0 maps, no scientific qualification. The cache accounting peak 302850600 and process RSS are different measures. The new change requires new source/object/runtime provenance and additional contiguous/sparse/empty-group/leakage/read-only input/bitwise output controls, keeping all 68 controls and the original physics, Float64, OwnPID512 and budgets, then full execution as Root's single new version. The old failure cannot be retried or rewritten. This report only proves the minimal source candidate and its boundaries, not a runtime benefit.
 '''
 with(D/'REPORT.txt').open('x',encoding='utf-8')as f:f.write(text)
 print(json.dumps(dict(status=report['status'],report_sha256=digest((D/'REPORT.json').read_bytes()),source_files=len(files),source_bytes=sum(len(v)for v in data.values()),expected_full_window_saved_bytes=full_window,actual_RSS_pass=False,project_written=False),ensure_ascii=False))

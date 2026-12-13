@@ -1,21 +1,21 @@
-当前正式材料 Source 接入 actual70 exact cache：v4，只完成静态准备。
+Current formal material Source integration into the actual70 exact cache: v4, static preparation only.
 
-现存实际基础：current70三阶段已真实闭合（module/driver编译及70输入链接）；新方案保留全部70原顺序，在SPOT1P64.o之后、第一归档之前插入5份原数学观测对象，完整75输入，5编译+1链接。
+Existing actual basis: the current70 three stages have really closed (module/driver compile and 70-input link); the new plan keeps all 70 in the original order, inserting the 5 original math observation objects after SPOT1P64.o and before the first archive, 75 inputs in total, 5 compiles + 1 link.
 
-尚未运行：observer75编译/链接、A材料捕获、上下文完整提取、聚合、三producer逐字macro对比。A单次捕获仍不是三平面历史；B物理历史和coupled/reference/AAA/ABA资格没有新增。
+Not yet run: observer75 compile/link, material A capture, complete context extraction, aggregation, and word-for-word macro comparison of the three producers. A single capture of A is still not a three-plane history; B physical history and coupled/reference/AAA/ABA qualification have nothing new.
 
-必须执行顺序：Root先完成v9所有50真实阶段（17成功+33精确拒绝）及完整sealed pair BOOT位读回，取得真实closed0工具终端；然后完成savedfull370 v2 audit及真实工具终端；再为observer75 build CLI追加两个实际报告的path/SHA/全部7ID。静态CLI明示缺6个未来实际参数，不能现在执行，不预测未来SHA/7ID。producer75报告通过运行时必选实际完整pin供应，并须消费该包精确build host freeze/current70实际来源。
+Required execution order: Root first completes all 50 real stages of v9 (17 successes + 33 exact rejections) and the complete sealed-pair BOOT bit read-back, obtaining a real closed0 tool terminal; then completes the savedfull370 v2 audit and its real tool terminal; then appends the path/SHA/all 7ID of the two actual reports to the observer75 build CLI. The static CLI explicitly lacks 6 future actual parameters, cannot be executed now, and does not predict future SHA/7ID. The producer75 report supplies them through runtime-mandatory actual complete pins, and must consume this package's exact build host freeze/current70 actual source.
 
-Source不改数学：18份Fortran/原数学/数值helper及契约完整逐字复制；produce的原6捕获函数及原library lifecycle函数逐字相同；science Budget/extract/aggregate/compare_raw_macro/source_admission/admit_owning_stage原函数逐字相同。新增内容限current metadata绑定、实际70/75计数及来源准入、两项上游真实实际准入、最终报告字节纳入原资源守护后的如实失败发布。compiler独有exact immutable全PF nlink2角色例外，owned输出仍nlink1。
+Source does not change math: the 18 Fortran/original math/numeric helper files and contracts are copied verbatim in full; produce's original 6 capture functions and the original library lifecycle functions are verbatim identical; the original science Budget/extract/aggregate/compare_raw_macro/source_admission/admit_owning_stage functions are verbatim identical. New content is limited to current metadata binding, actual 70/75 counts and source admission, the two upstream real actual admissions, and truthful failure publication after the final report bytes are included in the original resource guard. The compiler alone has an exact immutable full-PF nlink2 role exception; owned outputs remain nlink1.
 
-资源全部原值：SELF及每个ownchild512MiB、stage600s/whole1800s、1线程/1串行child/零数值重试、history96GiB/fullfresh2GiB/free8GiB、cold20971764748B+metadata64MiB；不降低阈值。saved6个未观测横向/混合矩保持UNKNOWN；不零补、拟合、clip或局部归一。
+All resources at original values: SELF and each own child 512MiB, stage600s/whole1800s, 1 thread/1 serial child/zero numeric retries, history96GiB/fullfresh2GiB/free8GiB, cold20971764748B+metadata64MiB; thresholds not lowered. The 6 saved unobserved transverse/mixed moments stay UNKNOWN; no zero-filling, fitting, clipping or local normalization.
 
-作者有限审核真实7c739c闭合0：23496项检查，3129个独立当前fullEOF文件，3138825217B，SELF127090688B。报告为作者审核，Root独立复核仍必需。已读10个新py及9个旧py完整AST、全部冻结字段、完整70/75顺序、实际69→70逆关系、所有当前7ID及原SHA、caps常量。24ab4f精确上下文独立重建实际闭合0，所有新Source与v4全文字节一致，没有候选import或业务执行。
+Author finite review real 7c739c closed 0: 23496 checks, 3129 independent current full-EOF files, 3138825217B, SELF127090688B. The report is an author review; an independent Root recheck is still required. Read the complete AST of 10 new py and 9 old py files, all frozen fields, the complete 70/75 order, the actual 69->70 inverse relation, all current 7IDs and original SHAs, and caps constants. 24ab4f exact-context independent rebuild actually closed 0; all new Source files are byte-identical in full text with v4; no candidate import or business execution.
 
-历史v3草稿因全局字面数字替换将cold常量误改10B，被作者拒绝；从未执行业务。v3全包保留原样。v4恢复cold原值，并已用精确上下文替换重建Source全文验证；今后不使用全局数字字符串替换。
+The historical v3 draft wrongly changed the cold constant by 10B due to a global literal-number replacement, and was rejected by the author; no business was ever executed. The whole v3 package is kept as is. v4 restores the original cold value, and has been verified by rebuilding the full Source text with exact-context replacement; global numeric string replacement will no longer be used.
 
-入口：build_current_observation_runtime.py、produce_current_formal_material_observations.py、run_current_material_lineage_evidence.py。
-冻结：COMPLETE_CURRENT_OBSERVATION_BUILD_HOST_SOURCE_FREEZE.json、COMPLETE_CURRENT_MATERIAL_OBSERVATION_MATH_SOURCE_FREEZE.json、COMPLETE_CURRENT_MATERIAL_OBSERVATION_HOST_SOURCE_FREEZE.json、COMPLETE_CURRENT_MATERIAL_EVIDENCE_SOURCE_FREEZE.json、COMPLETE_CURRENT_MATERIAL_EVIDENCE_HOST_SOURCE_FREEZE.json。
-可评审CLI：ROOT_REVIEWABLE_CURRENT70_OBSERVER75_STATIC_ARGV_AND_REQUIRED_ACTUAL_GATES_SOURCE_ONLY.json（incomplete，缺实际上游参数）
-完整旧/新Source及函数逆关系：COMPLETE_CURRENT70_CURRENT_MATERIAL_SOURCE_INVERSE.json。
-作者审核与真实工具观察：兄弟目录material_exact_cache70_v4_author_finite_source_review_20261013。
+Entry points: build_current_observation_runtime.py, produce_current_formal_material_observations.py, run_current_material_lineage_evidence.py.
+Freezes: COMPLETE_CURRENT_OBSERVATION_BUILD_HOST_SOURCE_FREEZE.json, COMPLETE_CURRENT_MATERIAL_OBSERVATION_MATH_SOURCE_FREEZE.json, COMPLETE_CURRENT_MATERIAL_OBSERVATION_HOST_SOURCE_FREEZE.json, COMPLETE_CURRENT_MATERIAL_EVIDENCE_SOURCE_FREEZE.json, COMPLETE_CURRENT_MATERIAL_EVIDENCE_HOST_SOURCE_FREEZE.json.
+Reviewable CLI: ROOT_REVIEWABLE_CURRENT70_OBSERVER75_STATIC_ARGV_AND_REQUIRED_ACTUAL_GATES_SOURCE_ONLY.json (incomplete, missing actual upstream parameters)
+Complete old/new Source and function inverse relations: COMPLETE_CURRENT70_CURRENT_MATERIAL_SOURCE_INVERSE.json.
+Author review and real tool observations: sibling directory material_exact_cache70_v4_author_finite_source_review_20261013.

@@ -160,9 +160,9 @@ with (OUT/'REPORT.json').open('x') as f:
     json.dump(report,f,indent=2,allow_nan=False)
     f.write('\n')
 with (OUT/'REPORT.txt').open('x') as f:
-    f.write('V11 rank1 跨群身份键差异压缩：独立源码合同审查通过。\n'
-            '六处编辑完整逆向为 5e0d 母本；原完整临时键、浮点计算、边界求解及其余原过程逐字保留。\n'
-            '严格完整键比较、12*d<8*n 回退、零差异 allocated(0)、独立 phase owner、全生命周期清理及分配前记账未见源码阻断。\n'
-            'KEY_LOAD 仅写调用者输出；KEY_STATS 仅观察，其 owner 是 phase 基准 owner。\n'
-            '尚未编译或运行 codec/业务；4096B 每组 ABI 实占、实际差异数量与 RSS 收益仍待真实检查，不能授予 native/AAA/ABA 信用。\n')
+    f.write('V11 rank1 cross-group identity-key delta compression: independent source contract review passed.\n'
+            'The six edits fully invert to the 5e0d parent; the original complete temporary keys, floating-point computation, boundary solve and the remaining original procedures are kept verbatim.\n'
+            'Strict complete-key comparison, the 12*d<8*n fallback, zero-delta allocated(0), independent phase owner, full-lifecycle cleanup and pre-allocation accounting show no source blockers.\n'
+            'KEY_LOAD only writes the caller output; KEY_STATS only observes, and its owner is the phase baseline owner.\n'
+            'The codec/business has not been compiled or run yet; the actual footprint of the 4096B per-group ABI, the actual number of deltas and the RSS gain still await real checks; no native/AAA/ABA credit can be granted.\n')
 print(json.dumps(dict(status=report['status'], report_sha256=sha((OUT/'REPORT.json').read_bytes()), parent_procedures=len(old_procs), new_procedures=len(new_procs), source_files=len(pins)),allow_nan=False))

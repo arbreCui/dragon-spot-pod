@@ -284,7 +284,7 @@ closure=dict(schema='SPOT_ROOT_ACTUAL_NEW6A_Q_WRITER_AND_INDEPENDENT_SAVED_REVIE
 ck(closure['check_count']==len(closure['checks']) and closure['all_checks_typed_true'] is True,'frozen final closure checks count exact')
 with (out/'ROOT_CLOSED_BINDING.json').open('x') as f:json.dump(closure,f,ensure_ascii=False,indent=2,allow_nan=False);f.write('\n');f.flush();os.fsync(f.fileno())
 cpin=pin(out/'ROOT_CLOSED_BINDING.json')
-text='本记录只完成新6a数据读取合同Q的真实写入、独立审核与Root闭环。完整235输入、原完整控件与Source/失败记录均保留。\n尚未证明完整INPUT满足512MiB；尚未授予在线双精度、AAA精度、ABA或独立耦合参考资格。原物理输入、rank2、A/B/A顺序、阈值和有界执行保持。\n'
+text='This record only completes the real write, independent review and Root closure of the new 6a data-read contract Q. The full 235 inputs, the original full controls and Source/failure records are all kept.\nIt is not yet proven that the full INPUT fits within 512MiB; no online double-precision, AAA accuracy, ABA or independent coupled reference qualification is granted yet. Original physical inputs, rank2, A/B/A order, thresholds and bounded execution kept.\n'
 with (out/'REPORT.txt').open('x') as f:f.write(text);f.flush();os.fsync(f.fileno())
 after=complete_account(1024*1024);final=checkpoint();ck(sum(p.lstat().st_size for p in out.rglob('*') if p.is_file())<64*2**20,'Root complete publication archive64MiB')
 for row in tuple(INPUTS.values()):verify(row)

@@ -96,8 +96,8 @@ report={'schema':'AXMAT_V14_COMPLETE_STREAMING_HELPER_AND_ISOLATED_CONTROL_DRIVE
  'evidence_files':['complete_helper_source_inverse_and_driver_static_evidence.json','helper_only_controls.UNREADY.py'],
  'actual_readonly_tool_receipt':None}
 (D/'REPORT.json').write_text(json.dumps(report,indent=2,ensure_ascii=False)+'\n')
-(D/'REPORT.txt').write_text('V14 兼容 helper 839ea8 源码及独立控制驱动草稿只读核对通过。原619只有digest区域变化，全部其它原函数整段字节不变，完整单区域逆回原源。\n'
- '外部默认摘要恢复原fresh file_digest；ctx支持固定cwd相对path且保留symlink/..打开语义，nativealias初读失败延后到原guard/normalexit，全部链/目标/fd七身份、全EOF/长度、上下文清理与owner源约束保持。\n'
- '驱动仅正常加载未来正式canonical helper，SHA仍None且UNREADY。21组独立helper-only控制和可选old619→new完整环境计时动作只写源码，未创建fixture、未执行helper/控制/benchmark。\n'
- '必须Root先绑定最终SHA并用真实120秒/512MiB/64MiB收集器执行。可选计时含profile/openhook开销，不保证真实full86节时；不增加原数学控制计数，不授native/AAA/ABA资格。\n')
+(D/'REPORT.txt').write_text('V14 compatible helper 839ea8 source and independent control-driver draft passed read-only review. Of the original 619 only the digest region changed; all other original functions are byte-identical in full, and the full single-region inversion returns to the original source.\n'
+ 'The external default digest restores the original fresh file_digest; ctx supports fixed cwd-relative paths while keeping symlink/.. open semantics; nativealias initial read failure is deferred to the original guard/normal exit; all chain/target/fd seven-identity, full EOF/length, context cleanup and owner source constraints are kept.\n'
+ 'The driver only normally loads the future formal canonical helper, SHA still None and UNREADY. 21 independent helper-only controls and the optional old619→new full-environment timing action were only written as source; no fixture created, no helper/control/benchmark executed.\n'
+ 'Root must first bind the final SHA and run it with the real 120 s/512MiB/64MiB collector. Optional timing includes profile/openhook overhead and does not guarantee real full86 time savings; it does not increase the original math control count and grants no native/AAA/ABA qualification.\n')
 print(json.dumps({'status':report['status'],'REPORT_path':str(D/'REPORT.json'),'REPORT_sha256':hashlib.sha256((D/'REPORT.json').read_bytes()).hexdigest(),'driver_sha256':pins[str(driver)]['sha256'],'helper_sha256':pins[str(new)]['sha256'],'source_before_after_identity_equal':True,'fixture_group_count':21,'actual_helper_results':None},ensure_ascii=False))

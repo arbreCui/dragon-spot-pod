@@ -128,7 +128,7 @@ class ContractTests(NoExecution):
         self.assertFalse(any(kind == 'identifier' and value in contract.ALIASES for kind, value, *_ in quoted))
 
     def test_unsupported_comments_unclosed_quotes_and_nonascii_refused(self):
-        for text in ('* comment', '! comment', '# comment', '/* comment */', 'ECHO "unterminated', 'ECHO "中文" ;'):
+        for text in ('* comment', '! comment', '# comment', '/* comment */', 'ECHO "unterminated', 'ECHO "\u4e2d\u6587" ;'):
             with self.subTest(text=text), self.assertRaises(ValueError): contract.tokens(text)
 
     def test_derive_deck_checks_actual_pin_and_same_size_modification(self):

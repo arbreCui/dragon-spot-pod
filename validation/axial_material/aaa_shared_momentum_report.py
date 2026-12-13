@@ -16,10 +16,10 @@ from aaa_shared_momentum_compare import (
 from reference_statistics import digest
 
 PROJECT = Path(__file__).resolve().parents[2]
-HEADING = "### 同模型三维补测的逐层轴向动量收支"
-ANCHOR = "### 给定局部通量时"
-NAMES = dict(face_to_layer="面与邻层的电流比", moment_gradient="二阶角矩梯度",
-             material="材料碰撞", white_wall="白壁动量交换", balance_residual="收支余项")
+HEADING = "### Per-layer axial momentum balance of the same-model 3D supplementary run"
+ANCHOR = "### For a given local flux"
+NAMES = dict(face_to_layer="face-to-adjacent-layer current ratio", moment_gradient="second angular moment gradient",
+             material="material collisions", white_wall="white-wall momentum exchange", balance_residual="balance residual")
 ATOL, RTOL = 3e-12, 2e-13
 
 
@@ -171,60 +171,60 @@ def render(report, verified, folder):
     measured, spot = report["openmc"], report["spot"]
     dominant = verified["dominant_component"]
     lohi = lambda iv, i: f"[{iv[0][i]:+.2f}, {iv[1][i]:+.2f}]"
-    lead = ("两种分块下，12 层同时区间均覆盖收支零点。" if all(
-        verified["joint_balance_covers_zero"].values()) else "逐层收支尚未通过两种分块的联合零点检验。")
+    lead = ("Under both blockings, the 12-layer simultaneous intervals all cover the balance zero. " if all(
+        verified["joint_balance_covers_zero"].values()) else "The layer-wise balance has not yet passed the joint zero test under both blockings. ")
     if dominant:
-        lead += f"五对内部面的主要差异来自**{NAMES[dominant]}**。"
+        lead += f"The main difference at the five pairs of interior faces comes from **{NAMES[dominant]}**. "
         lead += {
-            "white_wall": "按同一层内净电流比较，SPOT 白壁带走的轴向动量较少。",
-            "material": "按同一层内净电流比较，SPOT 材料碰撞移除的轴向动量较少。",
-            "moment_gradient": "在相同标量通量梯度下，SPOT 的二阶角矩驱动力更大。",
-            "face_to_layer": "按相同层内轴向净电流比较，SPOT 的面净电流更大。",
+            "white_wall": "Compared at the same in-layer net current, the SPOT white wall removes less axial momentum. ",
+            "material": "Compared at the same in-layer net current, SPOT material collisions remove less axial momentum. ",
+            "moment_gradient": "At the same scalar flux gradient, the SPOT second angular moment driving term is larger. ",
+            "face_to_layer": "Compared at the same in-layer axial net current, the SPOT face net current is larger. ",
         }[dominant]
         if dominant == "white_wall":
             model = report["spot_factors"]["white_wall"][0]
             measured_wall = report["openmc_factors"]["white_wall"][0]
             low, high = (v[0] for v in blocks["10"]["factors"]["white_wall"])
-            lead += (f"以距端 12.5 cm 的第一对内面为例，将相邻层的壁面动量损失除以层内净电流，SPOT 为 "
-                     f"{model:.3f} cm⁻¹，三维值为 {measured_wall:.3f} cm⁻¹（10 批分块 90% 区间 ["
-                     f"{low:.3f}, {high:.3f}]），SPOT 低 "
-                     f"{100 * (1 - model / measured_wall):.1f}%。两侧采用相同的白壁反射规律。"
-                     "本次定位到 SPOT 的有效壁项，壁面入射角分布和径向投影各贡献多少仍待区分。")
+            lead += (f"Taking the first pair of interior faces 12.5 cm from the end as an example, dividing the wall momentum loss of the adjacent layer by the in-layer net current gives "
+                     f"{model:.3f} cm⁻¹ for SPOT and {measured_wall:.3f} cm⁻¹ for 3D (10-batch blocking 90% interval ["
+                     f"{low:.3f}, {high:.3f}]); SPOT is lower by "
+                     f"{100 * (1 - model / measured_wall):.1f}%. Both sides use the same white-wall reflection law. "
+                     "This run localizes the issue to the SPOT effective wall term; the separate contributions of the wall incident-angle distribution and the radial projection remain to be distinguished. ")
         primary = dominant
     else:
-        lead += "现有统计无法按预定条件认定同一项在五对内部面上都占主导。"
+        lead += "The available statistics cannot establish, under the predefined conditions, that the same term dominates at all five pairs of interior faces. "
         primary = max(COMPONENTS, key=lambda k: float(np.mean(np.abs(terms[k]))))
-    range_row = lambda xs: f"{min(xs):+.2f}% 至 {max(xs):+.2f}%"
-    lines = [HEADING, "", f"本次补测得到的净电流／通量梯度偏差为 **{range_row(terms['total'])}**。{lead}"
-             f"沿用 370 群同模型输入、种子 {verified['seed']}、{verified['inactive_batches']} 个非活跃批，单线程完成 "
-             f"{n} 个有效批，每批 {verified['generations_per_batch']} 代、每代 "
-             f"{verified['particles_per_generation']:,} 个源粒子。逐批面流、层通量和总 ν 裂变产生与原三维计算的同段历史一致，末态的逐代本征值、熵及四项原计分也通过核对。这 "
-             f"{n} 批与原计算共享历史。[回执和同历史核验]("
+    range_row = lambda xs: f"{min(xs):+.2f}% to {max(xs):+.2f}%"
+    lines = [HEADING, "", f"The net current / flux gradient deviation from this supplementary run is **{range_row(terms['total'])}**. {lead}"
+             f"Using the same 370-group model input, seed {verified['seed']}, {verified['inactive_batches']} inactive batches, single thread, it completed "
+             f"{n} active batches, {verified['generations_per_batch']} generations per batch, "
+             f"{verified['particles_per_generation']:,} source particles per generation. Per-batch face currents, layer fluxes and total ν-fission production match the same history segment of the original 3D calculation; the final per-generation eigenvalues, entropy and the four original tallies also pass the check. These "
+             f"{n} batches share history with the original calculation. [Receipts and same-history verification]("
              f"{link('verification.json')})", "",
-             "将每对面镜像合并，按相邻整层的标量通量差计算梯度。下表中间五列为对总偏差的有符号贡献，单位为百分点，每行五项之和等于总偏差。"
-             "正贡献扩大 SPOT 的净流／梯度比。最后两列是所列分量的 90% 区间。所有计分及归一化分母共同按连续 5 或 10 批重采样。",
+             "Each face pair is mirror-merged and the gradient is computed from the scalar flux difference of the adjacent full layers. The middle five columns of the table below are signed contributions to the total deviation, in percentage points; the five terms in each row sum to the total deviation. "
+             "A positive contribution increases the SPOT net current / gradient ratio. The last two columns are 90% intervals of the listed component. All tallies and normalization denominators are resampled jointly in consecutive 5 or 10 batches.",
              "",
-             "| 距端 cm | 总偏差 | 面／层电流 | 角矩梯度 | 材料碰撞 | 白壁 | 收支余项 | " +
-             NAMES[primary] + " 5 批区间 | 10 批区间 |",
+             "| cm from end | Total deviation | Face/layer current | Angular moment gradient | Material collisions | White wall | Balance residual | " +
+             NAMES[primary] + " 5-batch interval | 10-batch interval |",
              "|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for i, z in enumerate(pairs):
         parts = [f"{terms[k][i]:+.2f}" for k in COMPONENTS]
         lines.append(" | ".join([f"| {z:g}", f"{terms['total'][i]:+.2f}%", *parts,
                                  *(lohi(blocks[b]["terms_pp"][primary], i) for b in ("5", "10"))]) + " |")
     lines.extend(["",
-                  "逐层采用向上为正，驱动力 $D=-(K_{上}-K_{下})/12.5$，材料移除项为 $C$，白壁项 $W$ 用同次反射前、后的轴向动量之差。"
-                  "三维三项各自计分并保留统计相关性，SPOT 壁项来自其原投影方程余额。下表各项均乘 $10^3$，按层厚及全域 ν 裂变产生归一。"
-                  "每格按 SPOT／OpenMC 顺序列出。末列是 OpenMC 收支余项的 10 批分块、12 层同时 90% 区间。",
-                  "", "| 高度 cm | 驱动力 D | 材料 C | 白壁 W | OpenMC 余项 D−C−W（同时区间） |",
+                  "Per layer, upward is positive; driving term $D=-(K_{top}-K_{bottom})/12.5$, material removal term $C$, white-wall term $W$ is the difference in axial momentum before and after the same reflection. "
+                  "The three 3D terms are tallied separately with their statistical correlation preserved; the SPOT wall term comes from the balance of its original projected equation. All entries below are multiplied by $10^3$ and normalized by layer thickness and domain-wide ν-fission production. "
+                  "Each cell lists SPOT/OpenMC in that order. The last column is the 10-batch-blocking, 12-layer simultaneous 90% interval of the OpenMC balance residual.",
+                  "", "| Height cm | Driving D | Material C | White wall W | OpenMC residual D−C−W (simultaneous interval) |",
                   "|---:|---:|---:|---:|---:|"])
     band = blocks["10"]["residual_joint_band"]["intervals"]
     for i, z in enumerate(report["z_cm"][:-1]):
-        values = [f"{1000 * spot[k][i]:+.3f}／{1000 * measured[k][i]:+.3f}" for k in ("D", "C", "W")]
+        values = [f"{1000 * spot[k][i]:+.3f}/{1000 * measured[k][i]:+.3f}" for k in ("D", "C", "W")]
         lines.append(" | ".join([f"| {z:g}–{z + WIDTH:g}", *values,
                                  f"{1000 * measured['residual'][i]:+.3f} ["
                                  f"{1000 * band[0][i]:+.3f}, {1000 * band[1][i]:+.3f}]"]) + " |")
     lines.append("")
-    wall = ["下端", "上端"]
+    wall = ["Bottom end", "Top end"]
     wb = ["Wbefore", "Wafter"]
     pieces = []
     for i, name in zip((0, -1), wall):
@@ -232,13 +232,13 @@ def render(report, verified, folder):
         for k in wb:
             low, high = (1000 * x[i] for x in blocks["10"]["openmc"][k])
             vals.append(f"{1000 * measured[k][i]:+.3f} [{low:+.3f}, {high:+.3f}]")
-        pieces.append(f"{name}层为 " + "／".join(vals))
-    zero_text = "，".join(f"{b} 批{'覆盖' if passed else '未覆盖'}全部 12 层"
+        pieces.append(f"{name} layer: " + "/".join(vals))
+    zero_text = ", ".join(f"{b} batches {'cover' if passed else 'do not cover'} all 12 layers"
                          for b, passed in verified["joint_balance_covers_zero"].items())
-    lines.extend(["白壁反射前／后的带符号动量取同一单位，括号内为 10 批逐层区间。" + "。".join(pieces)
-                  + f"。收支零点的同时检验中，{zero_text}。13 面 $K$、12 层的反射前后量、材料项及全部 "
-                  + f"5／10 批区间见[逐层结果与分解]({link('comparison.json')})。该分解比较两套已求得的场。"
-                  + "原 3% 燃料裂变率份额门槛仍使用原精度检验结果。", ""])
+    lines.extend(["Signed momentum before/after white-wall reflection is in the same unit; values in parentheses are 10-batch per-layer intervals. " + ". ".join(pieces)
+                  + f". In the simultaneous test of the balance zero, {zero_text}. The 13-face $K$, the 12-layer before/after-reflection quantities, the material terms and all "
+                  + f"5/10-batch intervals are in [layer-wise results and decomposition]({link('comparison.json')}). This decomposition compares two already-solved fields. "
+                  + "The original 3% fuel fission-rate fraction gate still uses the original accuracy test result.", ""])
     return "\n".join(lines) + "\n"
 
 

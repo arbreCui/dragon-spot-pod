@@ -209,7 +209,7 @@ def permission_authorization():
     need(pin['sha256'] == AUTHORIZATION_SHA, 'EXACT_ADDITIONAL_ATTEMPT_AUTHORIZATION')
     value = read_metadata(pin)
     wanted = dict(schema='A1B2A3_AXIAL_UPSTREAM294_SYSTEMPS_ADDITIONAL_ATTEMPT_AUTHORIZATION_V1',
-        answer='授权再做一次短测，限制不变', additional_attempts=1, keep_failed_attempt=True,
+        answer='Authorize one more short test, limits unchanged', additional_attempts=1, keep_failed_attempt=True,
         keep_both_failed_attempts=True,new_control_bytes=CONTROL_BOUND,
         question_item_id=['request_user_input_async','call_ba547f83ac1747bcb8014d3cd10cda0a',0],
         fresh_plan_and_output=True, reuse_initialization=True, disk_bytes=FRESH_BUDGET_BYTES,

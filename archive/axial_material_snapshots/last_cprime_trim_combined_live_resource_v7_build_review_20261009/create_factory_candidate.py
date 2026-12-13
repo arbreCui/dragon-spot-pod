@@ -87,29 +87,29 @@ scope=dict(schema='AXMAT_TRIM_V7_SOURCE_ONLY_RESOURCE_SCOPE_PREDICTION_V1',statu
 receipt=v6term/'terminal_return.json';failure=json.loads(receipt.read_text());assert failure['returncode']==1 and failure['failed_python_audit_peak_rss_mib']==518.625 and failure['combined_runtime_native_RSS_proved']is False
 hand=dict(schema='AXMAT_TRIM_V7_OWNED_PHASE_LIFETIME_FACTORY_SOURCE_ONLY_STOPPED_HANDOFF_V1',status='STOPPED_REQUIRES_ROOT_SOURCE_REVIEW_HELPER_FORMAL_COPY_AND_NEW_FAMILY_EXECUTION',source=pin(CANDIDATE),parent=pin(PARENT),source_inverse=pin(BASE/'source_inverse.json'),full_diff=pin(BASE/'full.diff'),scope_prediction=pin(BASE/'resource_root_scope_prediction.json'),planned_formal_factory=str(ROOT/'validation/axial_material'/CANDIDATE.name),planned_formal_helper=str(NEW_HELPER),reviewed_TMP_helper=pin(TMP_HELPER),formal_helper_exists_at_author_observation=NEW_HELPER.exists(),future_declaration_sha256=None,future_PREP_sha256=None,future_RUN_sha256=None,future_build_seal_sha256=None,future_actual_complete_input_admission=None,failed_parent_context_not_success=pin(receipt),failed_parent_true_returncode=1,failed_parent_sampled_peak_rss_mib=518.625,actual_helpers_input_only_source_proof=True,actual_V7_graph_size=None,original64MiB_cap_not_waived=True,all_full_inputs_and_whole_seven_key_body_retained=True,actual_V7_root_count_not_observed=True,any_original_actual_success_pins_are_unchanged_old_component_INPUT_only=True,combined_runtime_native_RSS_proved=False,actual_full_FLU_entry_executed=False,AAA_accuracy_qualified=False,ABA_admitted=False,scientific_qualification=False,no_ART_or_formal_source_written=True,no_APIs_executed_or_globals_modified=True,no_generic_root_review_path_retargting=True)
 (BASE/'STOPPED_handoff.json').write_text(json.dumps(hand,indent=2,sort_keys=True)+'\n')
-(BASE/'AUTHOR_REPORT.txt').write_text('''V7 独占临时归属表生命周期组合工厂源码候选（2026-10-09）
+(BASE/'AUTHOR_REPORT.txt').write_text('''V7 exclusive temporary ownership-table lifetime combined factory source candidate (2026-10-09)
 
-从正式V6源6bcef完整9处逆向产生新V7，仅docstring与7个顶层赋值改变；
-全部65函数正文及其原执行门、schema负例、物理输入和限额逐字节不变。
-SOURCE/OUT/TERMINAL是3个新的scopes-v7-20261009根，FORMAL basename、
-PREFIX/FAMILY仅V7身份；INPUT_HELPERS.graph钉新helper 855519。
-V6失败518.625 MiB仅是诚实来源，不是继承成功或RSS通过凭据。
+The new V7 is produced from the formal V6 source 6bcef by full 9-site inversion; only the docstring and 7 top-level assignments change;
+all 65 function bodies and their original execution gates, schema negative cases, physical inputs and limits are byte-for-byte unchanged.
+SOURCE/OUT/TERMINAL are 3 new scopes-v7-20261009 roots, the FORMAL basename,
+PREFIX/FAMILY have V7 identity only; INPUT_HELPERS.graph pins the new helper 855519.
+The V6 failure at 518.625 MiB is only honest provenance, not an inherited success or RSS pass credential.
 
-原2cad9全部19,356,767B INPUT_SPECS实际sha核验保持，BODY_BINDING及
-actual_components整七键回传检查原源未改；旧组件真实成功pin都仅INPUT
-含义，绝不改作新V7成功。无futureDECL/PREP/RUN/seal值。
+The original 2cad9 full 19,356,767B INPUT_SPECS actual sha verification kept; BODY_BINDING and
+the actual_components whole seven-key return check of the original source unchanged; the old components' real success pins all carry only INPUT
+meaning, and are never repurposed as new V7 success. No futureDECL/PREP/RUN/seal values.
 
-资源根在函数正文里由原历史动态axial-material-*规则观察；这里不加
-独立新常量或改根函数。元数据只读的V6声明原221根全部保留，预测再
-增加V7三根及新V6诊断根，共225根。现存family名称未发现额外未计根；
-真实V7 PREP必须再次观察，预测不是实际新声明。源不存在全局替换导致
-老V6root被抹掉的情况，原221根在原live目录和预测表内全部保留。
+Resource roots are observed in the function body by the original historical dynamic axial-material-* rule; no
+independent new constant or root-function change is added here. The original 221 roots of the metadata-read-only V6 declaration are all kept, and the prediction
+adds the three V7 roots and the new V6 diagnostic root, 225 roots total. Existing family names show no extra uncounted roots;
+the real V7 PREP must observe again; the prediction is not an actual new declaration. The source has no global replacement that would cause
+old V6 roots to be wiped; the original 221 roots are all kept in the original live directory and the prediction table.
 
-原graph已经compact，V6实际67,097,740B距64MiB门仅11,124B。
-本作者未生成V7 graph，不承诺其尺寸，保留严格原64MiB门。
-正式新helper观察尚未存在时，TMP工厂不能执行，require_ready原函数
-会拒绝TMP __file__；只能Root先审源/复制正式helper再决定实际新family。
+The original graph is already compact; the actual V6 67,097,740B is only 11,124B from the 64MiB gate.
+This author did not generate the V7 graph, makes no promise about its size, and keeps the strict original 64MiB gate.
+While the formal new helper observation does not yet exist, the TMP factory cannot execute; the original require_ready function
+will reject TMP __file__; only Root can first review the source/copy the formal helper and then decide the actual new family.
 
-未执行项目导入、构造器、API、生产、原生或数学，不写ART或正式源。
+No project import, constructor, API, production, native or math executed; no writes to ART or formal source.
 ''')
 print(json.dumps(dict(source=pin(CANDIDATE),inverse=pin(BASE/'source_inverse.json'),scope_prediction=pin(BASE/'resource_root_scope_prediction.json'),handoff=pin(BASE/'STOPPED_handoff.json'),regions=len(regions),unchanged_functions=len(oldfunc),predicted_roots=len(expected))))

@@ -63,45 +63,45 @@ def publish(series, result):
     evidence = (series / f"map{epoch}").relative_to(ROOT)
     residuals = result["coupled_residuals"]
     gap = result["leakage_minus_3d_pp"]
-    verdict = "在" if result["inside_ce_allowance"] else "超出"
-    bound = "以内" if result["inside_ce_allowance"] else ""
-    verdict_text = f"{verdict}原 {result['original_allowance_pcm']:.2f} pcm 门槛{bound}"
+    verdict = "within" if result["inside_ce_allowance"] else "outside"
+    bound = "" if result["inside_ce_allowance"] else ""
+    verdict_text = f"{verdict} the original {result['original_allowance_pcm']:.2f} pcm gate{bound}"
     speed = ""
     optimized = [run for run in result["execution"] if run["radial_mode"] == "cached"]
     if optimized:
         first = optimized[0]
         prior = result["execution"][result["execution"].index(first) - 1]
         threads = max(run["radial_threads"] for run in optimized)
-        speed = (f"从第 {first['epoch']} 轮起，径向求解复用三个温区的固定轨迹响应。源和泄漏仍逐轮更新，"
-                 f"各群退出迭代前由原逐迹求解器复核残差。仅径向轨迹扫描可用最多 {threads} 线程，"
-                 f"轴向与矩阵运算保持单线程。第 {prior['epoch']}、{first['epoch']} 轮从准备到闭合分别用时 "
-                 f"{prior['elapsed_seconds']/60:.1f} 和 {first['elapsed_seconds']/60:.1f} 分钟。"
-                 f"[径向运行记录]({series.relative_to(ROOT)}/map{first['epoch']}/radial_bindings.json)\n\n")
+        speed = (f"From epoch {first['epoch']} on, the radial solve reuses the fixed track responses of the three temperature zones. Source and leakage are still updated every epoch, "
+                 f"and before each energy group exits its iteration the original track-by-track solver re-checks the residual. Only the radial track sweep may use up to {threads} threads; "
+                 f"axial and matrix operations stay single-threaded. Epochs {prior['epoch']} and {first['epoch']} took "
+                 f"{prior['elapsed_seconds']/60:.1f} and {first['elapsed_seconds']/60:.1f} minutes, respectively, from preparation to closure. "
+                 f"[Radial run record]({series.relative_to(ROOT)}/map{first['epoch']}/radial_bindings.json)\n\n")
         if threads > 1:
             parity_path = series / "radial_group_sweep" / f"signed_subset_1_vs_{threads}.json"
             parity = json.loads(parity_path.read_text())
-            speed += (f"同一份输入的短测中，原单线程与 {threads} 线程径向扫描的 "
-                      f"{parity['compared_binary64_values_per_run']:,} 个双精度输出逐值相同，"
-                      f"扫描耗时缩短至原来的 1/{parity['original_1_over_candidate_multi']:.2f}。"
-                      f"[同输入计时与输出对照]({parity_path.relative_to(ROOT)})\n\n")
+            speed += (f"In a short test on the same input, the original single-threaded and the {threads}-thread radial sweeps gave "
+                      f"{parity['compared_binary64_values_per_run']:,} identical double-precision outputs, value by value, "
+                      f"and the sweep time dropped to 1/{parity['original_1_over_candidate_multi']:.2f} of the original. "
+                      f"[Same-input timing and output comparison]({parity_path.relative_to(ROOT)})\n\n")
     section = f"""{anchor}
 
-### D4-A 白侧壁一阶角矩反馈的最终收敛结果
+### D4-A final converged result with white side-wall first angular moment feedback
 
-从第 10 轮保存场续算，第 **{epoch}** 轮按原标准收敛。沿用第 10 轮的白侧壁一阶角矩反馈、截面、基底、网格与源更新算法。反应性、泄漏和模态通量三项耦合残差分别为 {residuals['RRHO']:.5e}、{residuals['RLEAK']:.5e}、{residuals['RA']:.5e}，均达到 5×10⁻⁷。[收敛回执]({evidence}/gate.log)
+Continued from the saved fields of epoch 10; epoch **{epoch}** converged by the original criterion. The epoch-10 white side-wall first angular moment feedback, cross sections, basis, mesh and source-update algorithm are kept. The three coupled residuals for reactivity, leakage and modal flux are {residuals['RRHO']:.5e}, {residuals['RLEAK']:.5e} and {residuals['RA']:.5e}, all reaching 5×10⁻⁷. [Convergence receipt]({evidence}/gate.log)
 
-两端总泄漏由第 10 轮的 {result['map10_leakage_percent']:.4f}% 变为 **{result['leakage_percent']:.4f}%**。按起始源归一，与独立三维参考 **{result['reference_3d_leakage_percent']:.4f}%** 的有符号差为 **{gap:+.4f} 个百分点**。最终 k 为 {result['keff']:.8f}，相对连续能量 OpenMC 的反应性偏差由第 10 轮的 {result['map10_reactivity_minus_ce_pcm']:+.2f} pcm 变为 **{result['reactivity_minus_ce_pcm']:+.2f} pcm**，{verdict_text}。[收敛场计分]({evidence}/comparison.json)・[独立三维参考](#d4a-independent-3d)
+Total leakage through both ends went from {result['map10_leakage_percent']:.4f}% at epoch 10 to **{result['leakage_percent']:.4f}%**. Normalized to the starting source, the signed difference from the independent 3D reference **{result['reference_3d_leakage_percent']:.4f}%** is **{gap:+.4f} percentage points**. The final k is {result['keff']:.8f}; the reactivity deviation from continuous-energy OpenMC went from {result['map10_reactivity_minus_ce_pcm']:+.2f} pcm at epoch 10 to **{result['reactivity_minus_ce_pcm']:+.2f} pcm**, {verdict_text}. [Converged-field scores]({evidence}/comparison.json) · [Independent 3D reference](#d4a-independent-3d)
 
 {speed}"""
-    row = (f"| D4-A 组件 | 沿用第 10 轮的白侧壁一阶角矩反馈，第 {epoch} 轮按原标准收敛 | "
-           f"总泄漏 {result['leakage_percent']:.4f}%，相对独立三维 {gap:+.4f} 个百分点。"
-           f"反应性相对 CE {result['reactivity_minus_ce_pcm']:+.2f} pcm，{verdict_text}。"
-           f"[最终结果](#d4a-wall-p1-converged)・[三维参考](#d4a-independent-3d) |")
+    row = (f"| D4-A assembly | Epoch-10 white side-wall first angular moment feedback kept; epoch {epoch} converged by the original criterion | "
+           f"Total leakage {result['leakage_percent']:.4f}%, {gap:+.4f} percentage points from the independent 3D reference. "
+           f"Reactivity vs CE {result['reactivity_minus_ce_pcm']:+.2f} pcm, {verdict_text}. "
+           f"[Final result](#d4a-wall-p1-converged) · [3D reference](#d4a-independent-3d) |")
     if anchor in doc:
         if section in doc and row in doc.splitlines():
             return
         raise ValueError("The published results section has been edited")
-    old_row, = [line for line in doc.splitlines() if line.startswith("| D4-A 组件 |")]
+    old_row, = [line for line in doc.splitlines() if line.startswith("| D4-A assembly |")]
     if doc.count(parent) != 1:
         raise ValueError("Cannot locate the D4-A results section")
     write_atomically(path, doc.replace(old_row, row, 1).replace(parent, section + parent, 1))

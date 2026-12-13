@@ -1,51 +1,51 @@
-# 修复版 D4-A：第九轮 12-cell 纯 Picard（2026-09-29）
+# Repaired D4-A: ninth 12-cell pure Picard map (2026-09-29)
 
-**CLOSED/9 已独立复核，VALID_MET：首次满足原三项同时收敛门槛。**
-北京时间 2026-09-28 21:23:56 启动，09-29 01:33:41 完成；
-用时 14984.975 秒（4 小时 9 分 45 秒），托管会话 36881 正常退出 0。
-仅执行获批的一轮，未重试、未启动第十轮、未编译或重跑 CE。
-rank 2、alpha=1、三个物理区/12 数值单元、闭包和原阈值不变，无经验参数。
+**CLOSED/9 independently reviewed, VALID_MET: the original three-term simultaneous convergence gate is satisfied for the first time.**
+Started 2026-09-28 21:23:56 Beijing time, completed 09-29 01:33:41;
+elapsed 14984.975 seconds (4 h 9 min 45 s); managed session 36881 exited normally with 0.
+Only the single approved map was executed: no retry, no tenth map started, no compilation or CE rerun.
+Rank 2, alpha=1, the three physical zones/12 numerical cells, closure and the original thresholds are unchanged; no empirical parameters.
 
-| 缺陷 | 第八轮 | 第九轮 | 原门槛 |
+| Defect | Eighth map | Ninth map | Original gate |
 | --- | --- | --- | --- |
-| Rrho | 5.658711610401213e-9 | 2.911941199279511e-8 | <=5e-7，PASS |
-| Rleak | 1.073954315039271e-6 | 2.983181149657277e-7 | <=5e-7，PASS |
-| Ra | 9.049971157417880e-7 | 3.641792978141430e-7 | <=5e-7，PASS |
+| Rrho | 5.658711610401213e-9 | 2.911941199279511e-8 | <=5e-7, PASS |
+| Rleak | 1.073954315039271e-6 | 2.983181149657277e-7 | <=5e-7, PASS |
+| Ra | 9.049971157417880e-7 | 3.641792978141430e-7 | <=5e-7, PASS |
 
-Rrho 本步增加至 5.146 倍，但仍达标；Rleak、Ra 分别下降 72.22%、59.76%。
-不声称三项单调下降。k64=1.2847437576547476。
-Dleak=4.5877074600179923e-10、representation=7.9015247115357793e-8
-仍是非门控诊断，未替代原判据。
+Rrho increased 5.146-fold in this step but still meets the gate; Rleak and Ra decreased by 72.22% and 59.76% respectively.
+A monotonic decrease of all three is not claimed. k64=1.2847437576547476.
+Dleak=4.5877074600179923e-10 and representation=7.9015247115357793e-8
+are still non-gating diagnostics and do not replace the original criterion.
 
-## 独立复核
+## Independent review
 
-- 48 项结果文件/链接精确覆盖、无重复；九项身份钉和全部结果、输入、父态、
-  创世、控制准备与 runtime 清单在检查前后验证通过。
-- 原 checker（--continued）与 gate 仅在新 review 目录重放；与封存日志逐字节相同。
-  B2J CLOSED/8→PROJECTED/9、错纪元拒绝、B2W CLOSED/9 均核实。
-- 三平面实际线性终端 14/14/13 次，全部 GROUPS=0；径向生产准入通过。
-  完整径向 EEXT/EUNK/EINR 未打印，未冒称独立重算这些范数。
-- 轴向 IEXTF=2、ITERF=1，EEXT=1.16290046e-8，EUNK=EINR=1.27799791e-6，
-  满足原内部 2e-6。径向/轴向实际完成和正常结束记录均唯一。
-- 九轮来源链、独立回放及 FINAL-RESIDUALS 均 PASS；整体输出验收仍退出 1，
-  唯一拒绝项为 FINAL-K-POWER：尚缺本轮封存的最终 k/归一化裂变产生率输出。
-- 全进程普查 1121 个非空行，无截断，本轮 PID/PPID/PGID 已退出。
-  另一个进程组的 Dragon 4915 仍运行，未干预；不宣称机器上没有 Dragon。
-- 监控已暂停并回读确认。原控制器 PENDING 状态、运行证据和父态复核件均保留。
+- The 48 result files/links have exact coverage with no duplicates; the nine identity pins and all result, input, parent-state,
+  genesis, control preparation and runtime manifests were verified before and after the checks.
+- The original checker (--continued) and gate were replayed only in the new review directory; byte-identical to the sealed logs.
+  B2J CLOSED/8→PROJECTED/9, wrong-epoch rejection and B2W CLOSED/9 were all verified.
+- The actual linear terminals of the three planes are 14/14/13, all GROUPS=0; radial production admission passed.
+  The complete radial EEXT/EUNK/EINR were not printed, and it is not claimed that these norms were recomputed independently.
+- Axial IEXTF=2, ITERF=1, EEXT=1.16290046e-8, EUNK=EINR=1.27799791e-6,
+  satisfying the original inner 2e-6. The radial/axial actual completion and normal end records are each unique.
+- The provenance chain of all nine maps, the independent replay and FINAL-RESIDUALS all PASS; the overall output acceptance still exits 1,
+  with FINAL-K-POWER as the only refused item: the sealed final k/normalized fission production rate output of this map is still missing.
+- A full process census of 1121 non-empty lines, untruncated, shows that this map's PID/PPID/PGID have exited.
+  Dragon 4915 of another process group is still running and was not touched; it is not claimed that there is no Dragon on the machine.
+- Monitoring is paused and confirmed by readback. The original controller PENDING state, run evidence and parent-state review artifacts are all retained.
 
-WORK：`validation/artifacts/d4a-scattering-mesh12-picard-map9-20260928`。
-结果清单：`644a99cc7832fbcb9b1efa9b75b56b8cbf9fb430c1b07d245833c79c940ce16c`。
-REVIEW：`validation/artifacts/d4a-scattering-mesh12-picard-map9-review-20260929`。
-9 项复核清单：`f5c45c68c215f1ea6d3304de74a4569a0d8885d29b257ddf7f575df9af32d6f3`。
+WORK: `validation/artifacts/d4a-scattering-mesh12-picard-map9-20260928`.
+Result manifest: `644a99cc7832fbcb9b1efa9b75b56b8cbf9fb430c1b07d245833c79c940ce16c`.
+REVIEW: `validation/artifacts/d4a-scattering-mesh12-picard-map9-review-20260929`.
+9-entry review manifest: `f5c45c68c215f1ea6d3304de74a4569a0d8885d29b257ddf7f575df9af32d6f3`.
 
-## 意义和最短下一步
+## Significance and shortest next step
 
-当前离散模型的耦合迭代达到原收敛判据；这不是最终精度或 IRENA 全堆验证通过。
-保存 k 相对既有 CE 的反应性差约 **−1095.56180 pcm**，仍超出既定
-500+3σ 约 558.65 pcm 的范围。未重提本轮 pin/电流/泄漏；最新完整泄漏诊断
-仍仅属于第六轮（约 +1.496 个百分点）。网格/角阶/POD、冷暖重复性与负角通量/
-端面符号警告仍未闭合。
+The coupled iteration of the current discrete model has reached the original convergence criterion; this is not a pass of final accuracy or of IRENA full-core validation.
+The reactivity difference of the saved k relative to the existing CE is about **−1095.56180 pcm**, still beyond the established
+500+3σ range of about 558.65 pcm. The pin/current/leakage of this map were not re-extracted; the latest complete leakage diagnostic
+still belongs only to the sixth map (about +1.496 percentage points). Mesh/angular-order/POD, cold/warm reproducibility and the negative angular-flux/
+end-face sign warning are still not closed.
 
-下一步应使用既有无输运提取器，从 CLOSED/9 提取并封存最终输出，再对已有 CE
-做相同口径比较，随后针对精度差定位；不应仅为继续迭代而自动启动第十轮。
-本次监控授权已执行完毕，未启动上述提取或任何新求解。
+The next step should use the existing no-transport extractor to extract and seal the final output from CLOSED/9, then compare against the existing CE
+on the same basis, and then localize the accuracy difference; a tenth map should not be launched automatically just to keep iterating.
+The monitoring authorization for this run has been fully executed; neither the above extraction nor any new solve was started.

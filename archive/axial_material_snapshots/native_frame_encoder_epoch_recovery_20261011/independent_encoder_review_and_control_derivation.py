@@ -85,7 +85,7 @@ def compare(event,new_encode,initial=0):
     return dict(bytes=len(new),sha256=hashlib.sha256(new).hexdigest(),original_rounds=rounds)
 
 def event(padding='',extra=None):
-    account=dict(additional_record_bytes=0,actual_regular_joint_bytes=0,nested={'字':['🙂',-0.0,True,None]})
+    account=dict(additional_record_bytes=0,actual_regular_joint_bytes=0,nested={'€':['🙂',-0.0,True,None]})
     return dict(event='fresh_frame_invalid_not_resource_PASS',padding=padding,extra=extra,
         actual_diagnostic_write_byte_account_before=account,resource_PASS=False)
 
@@ -136,10 +136,10 @@ def main():
             actual_count+=1;actual_bytes+=len(raw);maxrounds=max(maxrounds,result['original_rounds']);events[e['event']]=events.get(e['event'],0)+1
     require(actual_count==86 and actual_bytes==38723036 and events==dict(fresh_frame_complete_candidate=65,fresh_frame_invalid_not_resource_PASS=21),'complete actual d19 sample scope')
     cases=[]
-    for extra in('中文🙂\n\r\t\"\\é𝄞',[-0.0,0.0,5e-324,sys.float_info.max],{'2':2,2:3,2.5:4,None:5,False:6},[],{}):
+    for extra in('€₹🙂\n\r\t\"\\é𝄞',[-0.0,0.0,5e-324,sys.float_info.max],{'2':2,2:3,2.5:4,None:5,False:6},[],{}):
         cases.append(compare(event(extra=extra),encode))
     for key in(2,2.5,True,None):
-        e=event();e[key]=['字',-0.0];cases.append(compare(e,encode))
+        e=event();e[key]=['€',-0.0];cases.append(compare(e,encode))
     base=compare(event(),encode)['bytes']
     for power in(3,4,5):
         for delta in range(-4,5):

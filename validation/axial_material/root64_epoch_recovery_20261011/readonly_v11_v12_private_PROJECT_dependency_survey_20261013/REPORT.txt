@@ -1,8 +1,8 @@
-只读 v11 / v12 私有 PROJECT 释放候选调查
+Read-only v11 / v12 private PROJECT release candidate survey
 
-每个候选 749355952 字节，合计 1498711904 字节。仅候选，未删除。
-当前 v13 354 直接依赖、实际 fixed、saved full370 当前/科学集合、material v7 三个 Host、GENDF v4、独立参考计划均无候选直接必需行。
-旧 v10 清理历史曾显式保留两文件，v12 整目录属于曲线证据；本报告没有静默改减该保护。finite 记录中的候选属于已完成观察/旧原始回放证据；释放会丢失旧 PROJECT/GLOBAL 全树与旧 finite fixture 的精确路径回放，保留真实结果和曲线。
-同一不跟随符号链接遍历：全部 ART 148359488854 字节 / 200779 常规文件；原轴向家族 81054276063 字节。
-当前扣除原 cold、64MiB metadata、完整 2GiB 新输出预留后剩余 -1161418219 字节；若未来严格释放两文件，预测剩余 337293685 字节。预测不是已释放或业务准入。
-仍须最终 v14 冻结依赖独立审查、Root 真实无写者/无打开句柄、精确候选身份与保留集合重查及真实删除回执。没有请求进程权限，没有证明无打开句柄。v13 的 Q/MAC 和全部 299 输出保留；所有物理/AAA/ABA 准入仍未通过。
+Each candidate is 749355952 bytes, 1498711904 bytes in total. Candidates only, not deleted.
+The current v13 354 direct dependencies, actual fixed, saved full370 current/science sets, the three material v7 Hosts, GENDF v4 and the independent reference plan have no directly required row for the candidates.
+The old v10 cleanup history explicitly kept the two files, and the whole v12 directory is curve evidence; this report does not silently reduce that protection. The candidates in the finite records are completed-observation/old raw replay evidence; release would lose exact-path replay of the old PROJECT/GLOBAL full tree and the old finite fixture, while real results and curves are kept.
+Same no-follow-symlink traversal: all ART 148359488854 bytes / 200779 regular files; original axial family 81054276063 bytes.
+After deducting the original cold, 64MiB metadata and complete 2GiB new-output reserve, -1161418219 bytes remain; if the two files are strictly released in the future, 337293685 bytes are predicted to remain. The prediction is not an actual release or business admission.
+Still required: final v14 frozen-dependency independent review, Root real no-writer/no-open-handle check, exact candidate identity and retained-set recheck, and a real deletion receipt. No process permission was requested, and absence of open handles was not proved. The v13 Q/MAC and all 299 outputs are kept; all physics/AAA/ABA admissions are still not passed.

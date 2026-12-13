@@ -135,7 +135,7 @@ def permission_authorization():
     need(pin['sha256'] == AUTHORIZATION_SHA, 'EXACT_ADDITIONAL_ATTEMPT_AUTHORIZATION')
     value = read_metadata(pin)
     wanted = dict(schema='A1B2A3_AXIAL_UPSTREAM294_ADDITIONAL_ATTEMPT_AUTHORIZATION_V1',
-        answer='授权额外一次短测，限制不变', additional_attempts=1, keep_failed_attempt=True,
+        answer='Authorize one additional short test, limits unchanged', additional_attempts=1, keep_failed_attempt=True,
         fresh_plan_and_output=True, reuse_initialization=True, disk_bytes=FRESH_BUDGET_BYTES,
         axial_wall_cpu_seconds=20, rss_mib=512, host_seconds=300, threads=1, no_retry=True,
         output_bytes=128*2**20, total_log_bytes=32*2**20, source_control_bytes=8*2**20,

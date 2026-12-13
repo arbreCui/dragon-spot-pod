@@ -2,7 +2,7 @@
 
 Updated 2026-12-10. This page gives the method, the current results and how they are computed.
 The step-by-step guide, with every command and run time, is
-[SPOT_doc/MAIN_LINE_ZH.md](SPOT_doc/MAIN_LINE_ZH.md) (text in Chinese).
+[SPOT_doc/MAIN_LINE_DETAILS.md](SPOT_doc/MAIN_LINE_DETAILS.md).
 
 ## Method
 
@@ -74,4 +74,4 @@ are not in the public repository, so the results cannot be rerun from a fresh cl
 - Lower fissile zone: [validation/irena_fi_deficit/RESULTS.md](validation/irena_fi_deficit/RESULTS.md)
 - Conservative radial term: [validation/d4_reference/CONSERVATIVE_RADIAL_ACTION.md](validation/d4_reference/CONSERVATIVE_RADIAL_ACTION.md)
   (written for the earlier rank-2 version)
-- Full dated log of results, in Chinese: [INPUTS_AND_RESULTS.md](INPUTS_AND_RESULTS.md)
+- Full dated log of results: [INPUTS_AND_RESULTS.md](INPUTS_AND_RESULTS.md)

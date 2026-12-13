@@ -45,7 +45,7 @@ def audit():
 
 def authorization():
     return dict(schema=r.AUTHORIZATION_SCHEMA,status='APPROVED_PREPARATION_ONLY',
-                **copy.deepcopy(r.common_fields()),user_statement='本轮 4.25 GiB / 96 MiB，继续受限构建及只读检查。')
+                **copy.deepcopy(r.common_fields()),user_statement='This round 4.25 GiB / 96 MiB, continue restricted build and read-only checks.')
 
 
 def ep(name):

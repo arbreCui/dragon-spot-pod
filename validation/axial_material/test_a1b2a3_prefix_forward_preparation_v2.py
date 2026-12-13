@@ -181,7 +181,7 @@ class IdentityTests(unittest.TestCase):
         with patch.dict(m.execution.sys.modules,{'temporary_unknown':module}):
             with self.assertRaises(Exception):m.execution.validate_dynamic_sources({})
     def test_authorization_exact_shape_no_transport(self):
-        auth=dict(schema=m.AUTHORIZATION_SCHEMA,status='APPROVED_PREPARATION_ONLY',user_statement='本轮5.875 GiB/248 MiB',
+        auth=dict(schema=m.AUTHORIZATION_SCHEMA,status='APPROVED_PREPARATION_ONLY',user_statement='This round 5.875 GiB/248 MiB',
                   allowed_operations=list(m.ALLOWED_OPERATIONS),**m.common_fields())
         m.validate_authorization(auth)
         for mutation in ('cap','scope','transport','blank','extra','host'):

@@ -1,22 +1,22 @@
-Cr52/Fe56有限稀释P0核验完成
-日期：2026-10-15
+Cr52/Fe56 finite-dilution P0 verification completed
+Date: 2026-10-15
 
-实际Root20fed6退出0；独立后验c40925退出0，状态PASS_ACTUAL_REMAINING_CR52_FE56_FINITE9_RECORDED_COMPARISON_METADATA_ONLY，failure=null。
-两个原始档案，14个温度档、126个有限稀释节点，378个SCAT00/NJJS00/IJJS00记录，471,655个原始字，差异0。
-Cr52：189记录、103,770字；Fe56：189记录、367,885字。两核各7温度、63节点。
-整体21.694686334秒，两子阶段均PASS，监控峰值127.453125/126MiB，原限额保持。
-独立后验核对534个Source/元数据/新输出凭证两次，包括11个新输出；旧科学输入和11份旧科学提取文档只检查身份。它验证报告记载的比较字段，未另读旧SCI/GENDF并重新执行原字比较。
-累计59个路径，原2GiB上限及历史/冷存储/空闲预留保持。新执行采用允许原监控器工作的权限，没有删改原监控器。第一次默认沙箱权限中断的Root1/child-15、Source/轻量/后验错误与全部真实返回保持。
+Actual Root 20fed6 exited 0; independent post-verification c40925 exited 0, status PASS_ACTUAL_REMAINING_CR52_FE56_FINITE9_RECORDED_COMPARISON_METADATA_ONLY, failure=null.
+Two raw archives, 14 temperature entries, 126 finite-dilution nodes, 378 SCAT00/NJJS00/IJJS00 records, 471,655 raw words, difference 0.
+Cr52: 189 records, 103,770 words; Fe56: 189 records, 367,885 words. Each nuclide 7 temperatures, 63 nodes.
+Total 21.694686334 s, both child stages PASS, monitor peak 127.453125/126MiB, original limits kept.
+The independent post-verification checked 534 Source/metadata/new-output credentials twice, including 11 new outputs; old scientific inputs and the 11 old scientific extraction documents only had identity checks. It verified the comparison fields recorded in the report; it did not separately read the old SCI/GENDF and re-execute the original word comparison.
+59 cumulative paths; the original 2GiB limit and the history/cold-storage/free reservations are kept. The new execution used permissions that allow the original monitor to work, without deleting or modifying the original monitor. The Root1/child-15 interrupted by the first default sandbox permissions, the Source/lightweight/post-verification errors and all real returns are kept.
 
-当前P0 producer里程碑：
-全34核无限稀释P0核验：234温度、702记录、10,741,939字零差异（保留便捷索引列表限制）。
-八燃料有限18点P0核验：64温度、1152节点、3456记录、4,368,102字零差异。
-本次Cr52/Fe56有限9点P0核验：14温度、126节点、378记录、471,655字零差异。
+Current P0 producer milestones:
+All-34-nuclide infinite-dilution P0 verification: 234 temperatures, 702 records, 10,741,939 words with zero difference (the convenience index list limitation is kept).
+Eight-fuel finite 18-point P0 verification: 64 temperatures, 1152 nodes, 3456 records, 4,368,102 words with zero difference.
+This Cr52/Fe56 finite 9-point P0 verification: 14 temperatures, 126 nodes, 378 records, 471,655 words with zero difference.
 
-这关闭了剩余两核的有限P0生成链核验。仍不构成P1、插值、反应生产完整性、当前SPH/MASK应用、物理精度、独立耦合参考或AAA/ABA通过。
-完整射线控制仍在白边界准备阶段超过512MiB，最近峰值517.59375MiB；相关有界诊断草稿已经冻结但未执行。AAAν裂变分布仍超过原3%门槛。
-下一顺序：P1与额外反应/裂变生产语义，温度/稀释插值与SPH/MASK实际映射，完整射线控制资源瓶颈，独立参考/AAA/ABA原阈值验收。整体goal仍active。
+This closes the finite P0 generation-chain verification of the remaining two nuclides. It still does not constitute passing of P1, interpolation, reaction production completeness, current SPH/MASK application, physical accuracy, the independent coupled reference or AAA/ABA.
+The complete ray control still exceeds 512MiB in the white-boundary preparation stage, latest peak 517.59375MiB; the related bounded diagnostic draft is frozen but not executed. The AAA nu-fission distribution still exceeds the original 3% gate.
+Next order: P1 and extra reaction/fission production semantics, temperature/dilution interpolation and actual SPH/MASK mapping, the complete ray control resource bottleneck, independent reference/AAA/ABA acceptance at the original thresholds. The overall goal remains active.
 
-实际返回：remaining_Cr52_Fe56_source_v2/ROOT_ACTUAL24_TRUE_TOOL_RETURNS.json
-独立后验：remaining_Cr52_Fe56_source_v2/actual_postverify_20261015/REVIEW.json
-后验返回：remaining_Cr52_Fe56_source_v2/actual_postverify_20261015/TRUE_TOOL_RETURNS.json
+Actual return: remaining_Cr52_Fe56_source_v2/ROOT_ACTUAL24_TRUE_TOOL_RETURNS.json
+Independent post-verification: remaining_Cr52_Fe56_source_v2/actual_postverify_20261015/REVIEW.json
+Post-verification return: remaining_Cr52_Fe56_source_v2/actual_postverify_20261015/TRUE_TOOL_RETURNS.json

@@ -217,7 +217,7 @@ class SnapshotTests(unittest.TestCase):
 
 class AuthorizationTests(unittest.TestCase):
     def test_exact_authorization_template_is_build_only(self):
-        auth=m.authorization_template('本轮6.625 GiB／336 MiB，完整构建与只读准入，不启动输运')
+        auth=m.authorization_template('This round 6.625 GiB/336 MiB, complete build and read-only admission, no transport started')
         self.assertEqual(auth['resource_caps'],m.CAPS)
         self.assertEqual(auth['resource_paths'],m.RESOURCE_PATHS)
         self.assertEqual(auth['paths'],m.PATHS)

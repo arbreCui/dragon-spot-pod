@@ -1,9 +1,9 @@
-SPOT 组合V7私有owner临时映射生命周期源码复核（2026-10-09）
+SPOT combined V7 private owner temporary-map lifetime source review (2026-10-09)
 
-V6完整输入诊断真实停在_phase区间未返回；V7引用已独审的855519
-helper，按原顺序形成独立logical边后释放私有规范化expected maps。
-Source/tiny证明不等于实际RSS通过。新factory9处源逆向恢复V6，
-全部65函数正文原字节，旧七键/物理输入/原限额保持。
-独审报告保存；准备和运行尚未执行，新DECL/PREP/RUN/seal不存在。
-新graph尺寸须实测，原64MiB门不放宽；旧222resource roots完整保留，
-225是准备后预测而非实际事实。下一步Root执行本family自己的PREP。
+The V6 full input diagnosis really stopped inside the _phase interval without returning; V7 references the independently reviewed 855519
+helper, which releases the private normalized expected maps after forming independent logical edges in the original order.
+A source/tiny proof does not equal an actual RSS pass. The new factory's 9-site source inversion restores V6,
+all 65 function bodies original bytes; the old seven keys/physical inputs/original limits kept.
+Independent review report saved; preparation and run not yet executed; new DECL/PREP/RUN/seal do not exist.
+The new graph size must be measured; the original 64MiB gate is not relaxed; the old 222 resource roots fully kept,
+225 is a post-preparation prediction, not an actual fact. Next step: Root executes this family's own PREP.

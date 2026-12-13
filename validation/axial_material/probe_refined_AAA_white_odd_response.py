@@ -316,15 +316,15 @@ def analyze():
         scope=read(OUT/'declaration.json')['decision'])
     write_new(OUT/'result.json',result)
     with (OUT/'REPORT.txt').open('x') as f:
-        f.write('AAA 同数据白边界角向响应诊断（2026-10-05）\n\n')
-        f.write('实际本轮 AAA 截面、轨迹、固定 rank1 基底；原生有符号角向核未改变。\n')
-        f.write('零轴向梯度、碰撞响应，使用原生四极点及独立轴向正负号。\n')
-        f.write('全部 39 次声明的原生飞行完成；正源、线性装配、源对称、白返回闭合与原始平衡通过。\n')
+        f.write('AAA same-data white-boundary angular response diagnostic (2026-10-05)\n\n')
+        f.write('Actual AAA cross sections, tracks and fixed rank1 basis of this round; the native signed angular kernel is unchanged.\n')
+        f.write('Zero axial gradient, collision response, using the native four polar points and independent axial signs.\n')
+        f.write('All 39 declared native sweeps completed; positive source, linear assembly, source symmetry, white-return closure and raw balance passed.\n')
         for row in rows:
-            f.write(f"群 {row['group']}：当前条件白迹模型的投影奇响应，相对同网格原生白返回值差 {100*row['same_grid_signed_relative_difference']:.4f}%；\n")
-            f.write(f"同一条件模型 SN32 与原生匹配网格之差 {100*row['conditional_SN32_vs_native_grid_relative']:.4f}%。\n")
-        f.write('\n没有散射/裂变迭代或轴向传播；此诊断不能解释全部 CE 误差或替代完整耦合验收。\n')
-        f.write('未拟合或修改白迹系数，未建立新求解器或准入 ABA。原 AAA 裂变率门槛仍 FAIL。\n')
+            f.write(f"Group {row['group']}: projected odd response of the current conditional white-trace model, relative difference from the same-grid native white-return value {100*row['same_grid_signed_relative_difference']:.4f}%;\n")
+            f.write(f"difference between SN32 of the same conditional model and the native matched grid {100*row['conditional_SN32_vs_native_grid_relative']:.4f}%.\n")
+        f.write('\nNo scattering/fission iteration or axial propagation; this diagnostic cannot explain the full CE error or replace complete coupled acceptance.\n')
+        f.write('White-trace coefficients were not fitted or modified; no new solver was built and ABA was not admitted. The original AAA fission-rate gate still FAILS.\n')
     print('AXMAT-NATIVE-ODD-RESPONSE-ANALYZED')
 
 

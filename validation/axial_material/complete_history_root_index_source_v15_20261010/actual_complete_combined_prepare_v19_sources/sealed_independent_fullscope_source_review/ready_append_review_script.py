@@ -131,11 +131,11 @@ path = OUT / 'READY_APPEND_REVIEW.json'
 with path.open('x') as f:
     json.dump(result, f, ensure_ascii=False, indent=2, sort_keys=True, allow_nan=False)
     f.write('\n')
-report = '完整 V19 SOURCE 独立复核附加 READY 绑定：' + result['status'] + '\n'
-report += '585e 完整调用方 last-use 的163项独立源码检查已完成；READY34ef /180593B仅改 docstring 与 DRAFT_STATUS，两处逆变换逐字回585e，再逐字回V18实际5c4b。全部70定义、其他模块全局和AST保持；现有完整输入相位修正、全部原两阶段fullEOF/closure/trace/alias/条件及原512/600等上限、bcd/d490和6futureNone保持。\n'
-report += '仅 SOURCE_PASS，无安装、project/helper/API/业务/数值执行、numeric payload或ART读取/写入、资源检查。独立PREP host retarget仍由另一审查负责；未证明V19 RSS通过，未观测V18失败的具体源码行原因。AAA/ABA/native/物理平衡及目标完成资格均false。\n'
+report = 'Complete V19 SOURCE independent review, appended READY binding: ' + result['status'] + '\n'
+report += 'The 163 independent source checks of the complete caller last-use for 585e are complete; READY34ef /180593B changes only the docstring and DRAFT_STATUS; the two inverse transforms return verbatim to 585e, then verbatim to the actual V18 5c4b. All 70 definitions, other module globals and AST kept; the existing complete input phase fix, all original two-stage fullEOF/closure/trace/alias/conditions and original 512/600 etc. limits, bcd/d490 and 6futureNone kept.\n'
+report += 'SOURCE_PASS only: no install, project/helper/API/business/numeric execution, numeric payload or ART read/write, or resource checks. The independent PREP host retarget remains the responsibility of another review; V19 RSS pass not proven, and the specific source-line cause of the V18 failure not observed. AAA/ABA/native/physical balance and goal-completion qualifications are all false.\n'
 if result['blocking_findings']:
-    report += '明确阻碍：' + repr(result['blocking_findings']) + '\n'
+    report += 'Explicit blockers: ' + repr(result['blocking_findings']) + '\n'
 with (OUT / 'READY_APPEND_REPORT.txt').open('x') as f:
     f.write(report)
 raw = path.read_bytes()

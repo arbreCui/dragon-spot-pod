@@ -168,15 +168,15 @@ value=dict(schema='READONLY_OLD_V10_PRIVATE_PROJECT_ACTUAL_CURRENT_GATE_UNION_AN
  checks=CHECKS,unique_full_EOF_files=len(CACHE),unique_full_EOF_bytes=sum(x['size_bytes']for x in CACHE.values()),wall_seconds=time.monotonic()-START,SELF_peak_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,qualified=False,goal_complete=False)
 p=HERE/'FULL_CURRENT_GATE_UNION_AND_EXACT_OLD_V10_CANDIDATE_READONLY_REVIEW.json'
 with p.open('x')as f:json.dump(value,f,indent=2,allow_nan=False);f.write('\n');f.flush();os.fsync(f.fileno())
-report=f'''旧v10 private PROJECT单候选只读调查（2026-10-13）
-当前选定v12HF/actualfixed2654、v11fixed2643/currentowned163、catalog3040/Common2012、savedv2 3315/1129、materialv7/GENDFv4/parserv2/refv2实际selected gate fullpins及完整Source枚举：候选path/inode无物理依赖；不是文本grep结论。全选定Source JSON typed fullPF也无该target出现。
-候选 {TARGET}\nSHA {target['sha256']}\n全部7ID {target['identity']}\n唯一749355952B、当前UID-owned nlink1独立inode，仅作候选；未删除、未写释放执行Source。
-旧v10真Root closedEXIT1、46watch/log均真实闭合；保留全部其他{len(files)}普通文件/{len(dirs)}目录/{len(links)}symlink完整清单与PF，failed aggregate不变为PASS。当前v11及v12 PROJECT保留，v12全部最新曲线文件也列mandatory保护。
-原ART真实logical {budget['artifact_bytes']}B，{budget['regular_files']}files，free {budget['disk_free_bytes']}B；扣原cold20971764748+meta64MiB+完整fresh2GiB后reserve={reserve}B。
-若后续仅释放此候选，预测ART {prediction['after_only_candidate_artifact_bytes']}B/{prediction['after_only_candidate_regular_files']}files、reserve={prediction['after_original_initial_reserve_bytes']}B；不猜APFS实际free回收。完整当前gate union及原资源roots在JSON保留，不重复大量资源日志。
-候选代价：以后旧v10完整PROJECT/GLOBAL-subtree原路径不能raw回放，其它生产/math/control/结果文件保留；原v11和v12的大PROJECT继续live。
-未来v13 SourceHF尚未知，不能预填保护或把这次调查当最终释放准入；必须在真正新DAG冻结后重证明，再由Root决定单次清理。原业务10批79文件12605160148B不增加。
-真实读取{len(CACHE)}文件、{sum(x['size_bytes']for x in CACHE.values())}B，checks={CHECKS}；无physics/编译/删除，qualification=false/goal_complete=false。
+report=f'''Old v10 private PROJECT single-candidate read-only survey (2026-10-13)
+Currently selected v12HF/actualfixed2654, v11fixed2643/currentowned163, catalog3040/Common2012, savedv2 3315/1129, materialv7/GENDFv4/parserv2/refv2 actual selected gate fullpins and complete Source enumeration: the candidate path/inode has no physical dependency; this is not a text-grep conclusion. The target also does not appear in any typed fullPF of all selected Source JSON.
+Candidate {TARGET}\nSHA {target['sha256']}\nAll 7ID {target['identity']}\nUnique 749355952B, currently UID-owned nlink1 independent inode, candidate only; not deleted, no release execution Source written.
+Old v10 real Root closedEXIT1, all 46 watch/log truly closed; the complete list and PF of all other {len(files)} regular files/{len(dirs)} directories/{len(links)} symlinks are kept; the failed aggregate does not become PASS. Current v11 and v12 PROJECT are kept, and all latest v12 curve files are also listed as mandatory protection.
+Original ART real logical {budget['artifact_bytes']}B, {budget['regular_files']}files, free {budget['disk_free_bytes']}B; after deducting the original cold20971764748+meta64MiB+complete fresh2GiB, reserve={reserve}B.
+If later only this candidate is released, predicted ART {prediction['after_only_candidate_artifact_bytes']}B/{prediction['after_only_candidate_regular_files']}files, reserve={prediction['after_original_initial_reserve_bytes']}B; actual APFS free reclamation is not guessed. The complete current gate union and original resource roots are kept in the JSON; large resource logs are not repeated.
+Candidate cost: afterwards the original path of the old v10 complete PROJECT/GLOBAL-subtree cannot be raw-replayed; other production/math/control/result files are kept; the large PROJECTs of the original v11 and v12 stay live.
+Future v13 SourceHF is still unknown; protection cannot be pre-filled and this survey cannot be taken as final release admission; it must be re-proved after the real new DAG is frozen, and then Root decides on a single cleanup. The original business 10 batches/79 files/12605160148B is not incremented.
+Actually read {len(CACHE)} files, {sum(x['size_bytes']for x in CACHE.values())}B, checks={CHECKS}; no physics/compile/deletion, qualification=false/goal_complete=false.
 '''
 with(HERE/'REPORT.txt').open('x')as f:f.write(report);f.flush();os.fsync(f.fileno())
 print(json.dumps(dict(status=value['status'],review_pin=pin(p),report_pin=pin(HERE/'REPORT.txt'),candidate_pin=target,

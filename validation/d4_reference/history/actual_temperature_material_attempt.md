@@ -1,57 +1,57 @@
-# Fe56实际温度材料尝试：运行检查错误，材料尚未启动
+# Fe56 actual-temperature material attempt: run-check error, material not yet started
 
-## 本次授权与终止
+## Authorization and termination of this run
 
-用户明确批准一次总600秒材料验证，含检查、不重试、不进入Picard/CE。
-北京时间2026-09-30 03:17:42.774559启动，03:17:43.512326停止，
-总0.737762秒；状态`FAILED_NO_RETRY`。没有把剩余预算用于重启。
+The user explicitly approved one material validation of 600 s total, including checks, no retry, no entry into Picard/CE.
+Started at 2026-09-30 03:17:42.774559 Beijing time, stopped at 03:17:43.512326,
+total 0.737762 s; status `FAILED_NO_RETRY`. The remaining budget was not used for a restart.
 
-唯一实际执行的是库格式导入：Dragon正常结束，日志只有EQU/UTL模块，
-生成11846248字节私有二进制库。下一步往返导出尚未执行；没有材料目录，
-TONE、ASM、FLU、Picard和CE均未启动。本轮没有材料物理结论。
+The only step actually executed was the library-format import: Dragon ended normally, the log contains only the EQU/UTL modules,
+and an 11846248-byte private binary library was produced. The next step, the round-trip export, was not executed; there is no material directory,
+and TONE, ASM, FLU, Picard and CE were not started. This run gives no material physics conclusion.
 
-## 原因属于运行检查，不属于物理
+## The cause is a run check, not physics
 
-本次新增的`staged`校验错误地把导入工作副本`EXPORT`视为永久存在的输入。
-复用的甲板声明为`SEQ_ASCII EXPORT ;`，该对象默认是临时对象：导入成功后
-CLE-2000正常清理该文件。下一步执行前重新校验全部副本时出现
-`FileNotFoundError: .../import/EXPORT`，导致控制器停止。
+The `staged` check added in this run wrongly treated the import working copy `EXPORT` as a permanently existing input.
+The reused deck declares `SEQ_ASCII EXPORT ;`, which is a temporary object by default: after a successful import
+CLE-2000 cleans up that file normally. When all copies were re-checked before the next step,
+`FileNotFoundError: .../import/EXPORT` occurred and the controller stopped.
 
-源码依据：`Ganlib/src/cle2000_c.c`的默认`access=-1`和`kdrcln`清理分支；
-`Ganlib/src/kdrprm.c`的`kdrdsa`在显式FILE指向已存在文件时将`access`设为2。
-这是我新增检查与文件生命周期不匹配的实现错误，不是截面或收敛失败。
+Source basis: the default `access=-1` and the `kdrcln` cleanup branch in `Ganlib/src/cle2000_c.c`;
+`kdrdsa` in `Ganlib/src/kdrprm.c` sets `access` to 2 when an explicit FILE points to an existing file.
+This is an implementation error in my new check not matching the file lifecycle, not a cross-section or convergence failure.
 
-## 最小修正，仅准备、没有重试
+## Minimal fix, prepared only, no retry
 
-新准备目录：
-`validation/artifacts/d4a-fe56-actual-temperature-material-retained-input-prepared-20260930/`。
-相比原输入，只有导入甲板的一行声明改变：
+New prepared directory:
+`validation/artifacts/d4a-fe56-actual-temperature-material-retained-input-prepared-20260930/`.
+Compared with the original input, only one declaration line of the import deck changes:
 
 ```text
 SEQ_ASCII EXPORT :: FILE './EXPORT' ;
 ```
 
-这样显式保留输入副本，原文件哈希检查无需放宽。材料过程、主材料甲板、
-导出甲板和所有物理数据/算法设置均未变化。没有重新编译或改生产程序。
-3项短测试通过：唯一声明差异、保留输入可通过原校验、篡改/缺失仍被拒绝。
-静态预检及七项准备文件清单通过。测试未调用原生解析器，不能冒充修正版
-端到端验证；端到端仍须下一次单独授权。
+This explicitly retains the input copy, so the original file-hash check need not be relaxed. The material procedure, main material deck,
+export deck and all physical data/algorithm settings are unchanged. Nothing was recompiled and no production program was changed.
+3 short tests pass: the single declaration difference, the retained input passes the original check, and tampered/missing inputs are still rejected.
+The static pre-check and the seven-item prepared file manifest pass. The tests did not call the native parser and cannot pass for an end-to-end
+validation of the fix; end-to-end still requires a separate next authorization.
 
-若再次明确批准，下一次须使用新运行目录，将原一次性驱动的PREP与准备
-清单哈希切换到新准备目录；复用原受控600秒/120秒后验逻辑，不续写失败目录。
-不增加物理模型、经验参数或验收容差，不自动进入Picard/CE。
+If approved explicitly again, the next run must use a new run directory and switch the PREP and prepared-manifest
+hashes of the original one-shot driver to the new prepared directory; reuse the original controlled 600 s/120 s post-check logic, and do not append to the failed directory.
+No physics model, empirical parameter or acceptance tolerance is added, and Picard/CE is not entered automatically.
 
-## 保留证据
+## Retained evidence
 
-失败目录：`validation/artifacts/d4a-fe56-actual-temperature-material-run-20260930/`。
-`result.sha256`哈希：
-`e1997f613b236195c4896ea7c7f9e16a5cfacaf20037db24cee68d79caf8bec0`。
-全部13项封存文件及原输入/运行时哈希复核通过；监督与worker均已退出。
-导入所得二进制哈希：
-`7657a137abf67a108157843a97114d1bd4193d045ce767f53b3e1fcb198dfbcb`。
-它尚未完成独立重新打开/往返核验，不准用于物理验收。
+Failed directory: `validation/artifacts/d4a-fe56-actual-temperature-material-run-20260930/`.
+`result.sha256` hash:
+`e1997f613b236195c4896ea7c7f9e16a5cfacaf20037db24cee68d79caf8bec0`.
+All 13 sealed files and the original input/runtime hashes re-verified; supervisor and worker have both exited.
+Hash of the imported binary:
+`7657a137abf67a108157843a97114d1bd4193d045ce767f53b3e1fcb198dfbcb`.
+It has not yet passed independent reopening/round-trip verification and must not be used for physics acceptance.
 
-修正版`prepared.sha256`哈希：
-`5fe9df89fe51c4c1e1cea308be08343160d9deb2f0639ca6afa0dda36d535a02`。
+Hash of the fixed `prepared.sha256`:
+`5fe9df89fe51c4c1e1cea308be08343160d9deb2f0639ca6afa0dda36d535a02`.
 
-七温度核数据参照的先前有效结论不变；当前没有新材料态、新k或新的精度结论。
+The earlier valid conclusion of the seven-temperature nuclear-data reference is unchanged; there is currently no new material state, new k or new accuracy conclusion.

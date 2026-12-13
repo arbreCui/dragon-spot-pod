@@ -1,21 +1,21 @@
-SPOT 最新结果入口（2026-10-15，B完整捕获已核验）
+SPOT latest result entry points (2026-10-15, B complete capture verified)
 
-1. A完整字段核验已通过：8组快照、55事件、6阶段；19249字段/1829421已知元素，当前不匹配、未知来源和字段问题均0。
+1. A full field verification passed: 8 snapshot groups, 55 events, 6 phases; 19249 fields/1829421 known elements; current mismatches, unknown sources and field issues all 0.
    SPOT_CURRENT_A_FULL_AGGREGATE_OVERV_RESOLVED_VERIFIED_RESULT_20261015.txt
 
-2. 已完成旧文件回收并保留结果。14个旧临时SQL/字节池149659264字节，以及已无损归档的48份原文805236925字节，合计移除954896189字节旧副本。48份完整结果保存在68959717字节gzip中；包含归档索引/回执的整个归档目录70860690字节。上述合计为旧副本释放量，非扣除新归档和元数据后的净值。
+2. Old file retirement completed with results retained. 14 old temporary SQL/byte pools, 149659264 bytes, plus 48 losslessly archived originals, 805236925 bytes, removing 954896189 bytes of old copies in total. The 48 complete results are saved in 68959717 bytes of gzip; the whole archive directory including archive index/receipts is 70860690 bytes. The total above is the amount of old copies freed, not a net value after deducting new archives and metadata.
    SPOT_CURRENT_A_EARLY14_TEMPORARY_SPOOL_RETIREMENT_VERIFIED_RESULT_20261015.txt
    SPOT_CURRENT48_RESULTS_LOSSLESS_ARCHIVE_VERIFIED_RESULT_20261015.txt
    SPOT_CURRENT48_PLAINTEXT_RETIREMENT_VERIFIED_RESULT_20261015.txt
-   此前3个ASCII回收346861973字节另见 SPOT_CURRENT_A_THREE_ASCII_RETIREMENT_VERIFIED_RESULT_20261015.txt，不重复计入本轮。
+   The earlier retirement of 3 ASCII exports, 346861973 bytes, is in SPOT_CURRENT_A_THREE_ASCII_RETIREMENT_VERIFIED_RESULT_20261015.txt and is not counted again in this round.
 
-3. B新观察器构建及独立核验通过：四次编译、一次链接真实返回0；系统SDK路径问题已修正。
+3. B new observer build and independent verification passed: four compilations and one link actually returned 0; the system SDK path issue has been fixed.
    SPOT_B_IO_BUILD_SDK_FIXED_VERIFIED_RESULT_20261015.txt
 
-4. B完整捕获及独立核验通过：4个导出、55个上下文、8棵原生快照，80个新输出；约572.1MB，原输入目录保持完整。
+4. B complete capture and independent verification passed: 4 exports, 55 contexts, 8 native snapshots, 80 new outputs; about 572.1MB; the original input directory remains intact.
    SPOT_CURRENT_B_FULL_CAPTURE_VERIFIED_RESULT_20261015.txt
 
-5. 当前下一步：完整B字段提取、本次B55 OVERV控制、六阶段聚合。完整范围保留，执行和空间按各完整阶段分别实测准入。
-   这之后仍需A/B在线读取凭证、AAA精度、反应处理与多重性完整来源、温度插值、完整370群算子/独立耦合参考及ABA。AAA现有ν裂变偏差3.9525%大于3%阈值，仍未通过；阈值保持。
+5. Current next step: complete B field extraction, this B55 OVERV control, six-phase aggregate. Complete scope retained; execution and space are measured and admitted separately for each complete phase.
+   After this, A/B online read credentials, AAA accuracy, complete sources for reaction processing and multiplicity, temperature interpolation, complete 370-group operator/independent coupled reference and ABA are still needed. The current AAA ν-fission deviation of 3.9525% is above the 3% threshold and still not passed; threshold kept.
 
-本文仅为结果导航；具体结论以各说明链接的真实工具返回、完整文件清单及独立核验报告为准。原阶段说明和失败记录均保留。
+This document is only a result navigation aid; specific conclusions are governed by the actual tool returns, complete file manifests and independent verification reports linked from each note. The original phase notes and failure records are all retained.

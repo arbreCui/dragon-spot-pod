@@ -343,7 +343,7 @@ class PermanentObservationTests(unittest.TestCase):
             with self.subTest(kind=kind),self.assertRaises(RuntimeError): w.validate_permanent_report(bad)
 
     def test_compact_permanent_bytes_are_sorted_stable_and_decode_to_all_original_values(self):
-        report = dict(z_note='原始记录保留',commands=[self.command()],a_status='PASS_SOURCE_BUILD_NO_TRANSPORT')
+        report = dict(z_note='original record kept',commands=[self.command()],a_status='PASS_SOURCE_BUILD_NO_TRANSPORT')
         before = copy.deepcopy(report); expected = w.permanent_report(report)
         raw = w.permanent_report_bytes(report)
         self.assertIsInstance(raw,bytes)

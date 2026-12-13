@@ -71,7 +71,7 @@ def main():
     commands = [[part.replace(str(BASE), str(work)) for part in command] for command in commands]
     protected = json.loads((BASE / 'protocol.json').read_text())['protected_base']
     protocol = dict(schema='AXMAT_MOC_ARITHMETIC_CONTRAST_V1', declared_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        user_authorization='可以 继续', variant=args.variant, wall_seconds=60, automatic_retries=0, threads=1,
+        user_authorization='OK, continue', variant=args.variant, wall_seconds=60, automatic_retries=0, threads=1,
         scope='First native group solve and two identical fresh applications, then deliberate STOP. Same material, map used for the residual, controls, and tolerances as the original probe. No snapshot or physics acceptance.',
         changes={'rhs64':'Retain F(0) in binary64 before affine subtraction; everything else unchanged.',
                  'homogeneous':'Apply the native map with zero source to each Krylov direction; avoid affine subtraction. Original source retained for residual and solution.',

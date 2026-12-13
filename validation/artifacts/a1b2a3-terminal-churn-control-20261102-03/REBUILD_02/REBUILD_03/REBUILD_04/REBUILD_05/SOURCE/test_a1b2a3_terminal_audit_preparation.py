@@ -330,7 +330,7 @@ class SourceAndBoundaryTests(unittest.TestCase):
 
 
 class AuthorizationAndNativeTests(unittest.TestCase):
-    def authority(self):return p.authorization_template('继续',sources()[1])
+    def authority(self):return p.authorization_template('continue',sources()[1])
 
     def test_import_time_counts_against_independent_worker_deadline(self):
         self.assertEqual(p.audit_alarm_seconds(100.,110.,115.,'before'),15.)

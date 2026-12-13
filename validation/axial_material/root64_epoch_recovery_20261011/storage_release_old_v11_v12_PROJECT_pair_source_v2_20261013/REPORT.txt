@@ -1,4 +1,4 @@
-v2 Source-only 修正：仅展开 v14 明确选中的五份实际静态准入 manifest。保留旧 HF 文件本体作为谱系，不任意递归其历史 dependencies 成为当前业务 DAG。
-唯一旧 v5 helper增加实际完整 EOF 的保留谱系行；来自旧 HF.dependencies[0]，SHA/大小/其余六身份相同，仅34→29，不加入通用当前mapping，也不修改v14。
-保留 v1 真失败，准备/验证两 helper整文件字节相同；完整 common逆恢复、明确变更与原512/600/1800/96GiB/2GiB/8GiB/冷储备/64MiB预算均保存。
-其余5184、所有当前科学/Source、v13 299以及旧树其余结果/日志/曲线/finite报告继续保护。未来PF仍None。此作业只读取允许的Source/元数据，没有重读两候选、导入业务、PS、准备MF、编译、数字或删除。
+v2 Source-only correction: only expand the five actual static admission manifests explicitly selected by v14. The old HF file body is kept as lineage, without arbitrarily recursing its historical dependencies into the current business DAG.
+The unique old v5 helper gains a retained-lineage row with actual complete EOF; it comes from old HF.dependencies[0], with SHA/size/other six identity fields identical, only 34->29; it is not added to the general current mapping, and v14 is not modified.
+The v1 real failure is kept; the two prepare/verify helpers are byte-identical whole files; the complete common inverse restoration, explicit changes and the original 512/600/1800/96GiB/2GiB/8GiB/cold reserve/64MiB budget are all saved.
+The remaining 5184, all current science/Source, v13 299 and the remaining results/logs/curves/finite reports of the old trees stay protected. Future PF still None. This job only read allowed Source/metadata; it did not re-read the two candidates, import business, PS, prepare MF, compile, run numerics or delete.

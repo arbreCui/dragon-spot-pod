@@ -97,7 +97,7 @@ def errors(fn,path,data):
 def edge_cases(old,new,out):
     a=out/'canonical_edge.json';b=out/'derived_edge.json';results=[]
     values=[dict(floats=[0.0,-0.0,1.25,1e-100,1e100,float('nan'),float('inf'),-float('inf')],
-                 unicode=['中文','é','\U0001f310','a\nb'],nested={'z':None,'a':[True,False,1]}),
+                 unicode=['\u4e2d\u6587','é','\U0001f310','a\nb'],nested={'z':None,'a':[True,False,1]}),
             {'integer_keys':{2:'two',1:'one'},'tuple':(1,2),'empty':[]},{}]
     for i,value in enumerate(values):
         old(a,value);new(b,value);compare_files(a,b)

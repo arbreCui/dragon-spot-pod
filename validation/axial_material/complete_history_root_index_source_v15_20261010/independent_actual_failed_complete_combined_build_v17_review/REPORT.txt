@@ -1,5 +1,5 @@
-V17 完整五阶段构建失败，证据有限审查通过，不能记作 build PASS。
-Outer canonical Python controller 原512 MiB上限触发：峰值515.078125 MiB，child -15，耗时166.13799912505783秒，cleanup true；Root已报告 fa8f3b / session72256 → d03f21 整数EXIT1 CLOSED。
-仅 build/link 与 metadata/objects 两个inner stage真实PASS；第三stage未启动，无driver_result、seal、audit、raw closeout。
-H/SOURCE/OUT/TERM/buildSource 全部普通文件完整SHA/7项身份、目录与链接前后冻结；17个原prepare source输入及原完整图/声明/trace保持。完整归档147323851字节<原2GiB。
-该失败不授予完整build、whole INPUT、native、AAA或ABA资格，也不继承PREP或组件RSS信用。下一步只修必要last-use lifetimes、保留全部原fresh验证与阈值，再用新namespace执行；本轮不运行、不profiling、不读numeric。
+V17 complete five-stage build failed; the finite evidence review passed; it must not be recorded as build PASS.
+The outer canonical Python controller's original 512 MiB limit was triggered: peak 515.078125 MiB, child -15, elapsed 166.13799912505783 s, cleanup true; Root has reported fa8f3b / session72256 -> d03f21 integer EXIT1 CLOSED.
+Only the build/link and metadata/objects inner stages really PASSED; the third stage did not start; no driver_result, seal, audit, raw closeout.
+Full SHA/7-item identity of all regular files in H/SOURCE/OUT/TERM/buildSource, directories and links frozen before and after; the 17 original prepare source inputs and the original complete graph/declaration/trace are kept. Complete archive 147323851 bytes < original 2GiB.
+This failure does not grant complete build, whole INPUT, native, AAA or ABA qualification, nor does it inherit PREP or component RSS credit. Next, only fix the necessary last-use lifetimes, keep all original fresh verification and thresholds, then execute in a new namespace; this round does no run, no profiling, no numeric reads.

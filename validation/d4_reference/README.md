@@ -1,6 +1,6 @@
 # D4-A independent-reference route
 
-> 历史文档（2026-10-22，CLOSED/9 时期）。当前主线见根目录 [MAIN_LINE.md](../../MAIN_LINE.md)；本目录里不在主线依赖的脚本和材料审计文档已移到 [history/](history/README.md)。
+> Historical document (2026-10-22, CLOSED/9 period). For the current main line, see the root [MAIN_LINE.md](../../MAIN_LINE.md); scripts in this directory that the main line does not depend on, and the material audit documents, have been moved to [history/](history/README.md).
 
 ## Current decision
 

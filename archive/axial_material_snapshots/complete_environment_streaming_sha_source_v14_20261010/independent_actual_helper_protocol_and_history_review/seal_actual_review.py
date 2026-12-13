@@ -22,7 +22,7 @@ receipt={'schema':'AXMAT_V14_ACTUAL_HELPER_CONTROLS_AND_HISTORY_INDEPENDENT_READ
  'admission_scope':'Helper IO protocol only. No full86 component, native512, AAA or ABA credit.'}
 (D/'actual_readonly_tool_return.json').write_text(json.dumps(receipt,indent=2)+'\n')
 txt=D/'REPORT.txt'
-txt.write_text(txt.read_text()+'完整历史环境已真实执行并封存：旧25213次/28,562,424,798B，新13588次/27,794,515,455B，均完整EOF；本独审未重读这些历史大字节。旧15.705013834秒、新15.688161875秒（含不同观测开销），没有实质提速证据；history watch135.28125MiB仅表示此次辅助读取进程。\n独立纯只读c0c38a/session9117→d200ce，EXIT0 CLOSED。\n')
+txt.write_text(txt.read_text()+'The full historical environment was really executed and sealed: old 25213 times/28,562,424,798B, new 13588 times/27,794,515,455B, all full EOF; this independent review did not re-read these large historical bytes. Old 15.705013834 s, new 15.688161875 s (including different observation overheads), no evidence of substantive speedup; history watch 135.28125MiB only represents this auxiliary read process.\nIndependent pure read-only c0c38a/session9117→d200ce, EXIT0 CLOSED.\n')
 manifest={'schema':'AXMAT_V14_ACTUAL_HELPER_PROTOCOL_REVIEW_SMALL_EVIDENCE_MANIFEST_V1',
  'files':[{'path':str(p),'size_bytes':p.stat().st_size,'sha256':sha(p)} for p in sorted(D.iterdir()) if p.is_file() and p.name!='EVIDENCE_MANIFEST.json'],
  'project_evidence_is_bound_not_copied':True,'science_credit':False}
