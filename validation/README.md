@@ -13,3 +13,9 @@ Results of the current main line (D4-A rank 3, IRENA single assembly with real a
 
 The original 1577-line validation entry table (the October A1—B2—A3 Host/upstream checks) is kept verbatim in
 [README_A1B2A3_20261026.md](README_A1B2A3_20261026.md); an earlier snapshot is in [README_HISTORY.md](README_HISTORY.md).
+
+On 2026-12-13 the October process records were removed from the public tree: the dated sealed-review
+directories and `.txt` progress logs under `axial_material/`, the `archive/axial_material_snapshots/`
+snapshots and the `artifacts/` folders that no script uses. Nothing in the main line or the tests depends on
+them. They remain in the git history; the last tree that contains them is the tag
+[`legacy-20261213`](https://github.com/arbreCui/dragon-spot-pod/tree/legacy-20261213).

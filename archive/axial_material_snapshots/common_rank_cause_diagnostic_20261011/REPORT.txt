@@ -1,8 +1,0 @@
-Saved-data diagnosis of the current same-control new A/B common rank2
-
-370 8×3 volume-weighted, column-normalized matrices checked; the full 14-element type4 fields and type2 mirrors are bitwise identical to the production copies; the repeated A is fully identical. Original weights, mapping and training gate are unchanged.
-Original result is still 353 passed and groups 1–17 failed; these groups cover energies 2.2313–19.6403 MeV. Maximum absolute difference between the stable two-vector analytic formula and the actually saved SVD is 1.55431e-15.
-For the first 17 groups, second direction/original gate floor is 0.0692862–0.780602; they are 3.71978e+07–4.19082e+08 times above the double numerical rank tolerance, yet still do not satisfy the original conservative admission.
-The shadow analytic comparison removing the repeated A raises the ratio by about 1.06066–1.06066 times; the original 17 groups all still fail, and training was not actually changed.
-g15 ratio=7.4443980063645757e-07, remaining gap=2.0923451576979243e-07, which is 720492 times the observed ratio change from same-control re-entry.
-Continuous double wiring cannot by saved precision alone add independent shape information to the existing training columns. Damage from current layout/mapping/original weights/copying can be ruled out, but production solver error cannot yet be ruled out, and no physics qualification is granted. Next step: obtain an independent error bound on the A/B normalized shape difference for the same frozen operator, then use same-source reaction weights to judge the importance of the fast groups.

@@ -1,8 +1,0 @@
-Read-only v11 / v12 private PROJECT release candidate survey
-
-Each candidate is 749355952 bytes, 1498711904 bytes in total. Candidates only, not deleted.
-The current v13 354 direct dependencies, actual fixed, saved full370 current/science sets, the three material v7 Hosts, GENDF v4 and the independent reference plan have no directly required row for the candidates.
-The old v10 cleanup history explicitly kept the two files, and the whole v12 directory is curve evidence; this report does not silently reduce that protection. The candidates in the finite records are completed-observation/old raw replay evidence; release would lose exact-path replay of the old PROJECT/GLOBAL full tree and the old finite fixture, while real results and curves are kept.
-Same no-follow-symlink traversal: all ART 148359488854 bytes / 200779 regular files; original axial family 81054276063 bytes.
-After deducting the original cold, 64MiB metadata and complete 2GiB new-output reserve, -1161418219 bytes remain; if the two files are strictly released in the future, 337293685 bytes are predicted to remain. The prediction is not an actual release or business admission.
-Still required: final v14 frozen-dependency independent review, Root real no-writer/no-open-handle check, exact candidate identity and retained-set recheck, and a real deletion receipt. No process permission was requested, and absence of open handles was not proved. The v13 Q/MAC and all 299 outputs are kept; all physics/AAA/ABA admissions are still not passed.

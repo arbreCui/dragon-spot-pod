@@ -1,5 +1,0 @@
-V11 component independent key-codec pure-metadata audit module draft.
-Standard library normal imports only; no file reads at import time, no business or subprocesses.
-Fully reuses the independently reviewed 27 keys/6 stats/20 mutations model, 21 fixed directories; full raw exactly 98722B.
-All in-call fresh reads and 7-item identity are independent; the original watch exit 23/512/600 and message/EOF are verified.
-Not yet actually called in the new component; no 68-stage/Root/seal/native/AAA qualification is granted.

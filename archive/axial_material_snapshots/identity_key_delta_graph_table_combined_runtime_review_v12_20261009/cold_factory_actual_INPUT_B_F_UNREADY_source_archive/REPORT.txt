@@ -1,9 +1,0 @@
-V12 cold-entry actual INPUT source binding: PASS_SOURCE_ONLY, F stays UNREADY
-
-Based on the Root formal whole INPUT admission c47dfa, the real durable10/1 full namespace/3 directories, graph4ba5/ee2cab, the original 3 helpers, final C6688 and the full 30 control counts are bound into B. descriptor36804, alias186, payload9 all come from the actual full return; the old 45-stage counts are not used. B has no own binding_descriptor or selfSHA.
-
-In F only 16 top-level None assignments became real facts; full inversion back to 194137; all 55 defs, AST, four generated templates, MRO, physical inputs and budgets are verbatim unchanged. COMBINED1f0/396/8328, V11 six actual pins, PREPf431 correct, C/B new SHA exact. DRAFT_STATUS UNREADY; FORMAL_FACTORY_SHA and BINDING_CONTROLS_ACTUAL and 7 futurecold fields still None; the external AXMAT_COLD_FACTORY_SHA256 mechanism untouched.
-
-Pure source binder real 5d4e71 EXIT0 CLOSED; full namespace double observation and C/F facts compatibility supplementary review real 16f308 EXIT0 CLOSED. No business, fixture, science or cold run. The new source awaits Root independent source review and the single READY conversion install; this report grants no native/AAA/ABA credit.
-
-REPORT.json, source_inverse_proof.json, actual_binder_tool_terminal_return.json, namespace_and_fact_compatibility_supplement.json, actual_supplement_tool_terminal_return.json and evidence_file_manifest.json are all the small-evidence entry points.

@@ -1,7 +1,0 @@
-V13 sender window control source draft sealed; not compiled, not run.
-Fixed 10 positive cases + 4 real GANLIB unsupported-leakage negative cases; 44 positive wrapper calls, 4 negative calls, 34 observer calls.
-Planned 70 raw files, 288241824 bytes; every complete 8-plane input/output and S2/group mapping is audited bitwise.
-The observer checks real output addresses with LOC: original reference non-direct, new contiguous window direct, sparse non-direct; empty groups are not called.
-Real GANLIB objects; only the SPOF64 observer is substituted; the initial FUN is not read, and no real math/512MiB/RSS/native qualification is granted.
-reference only changes the routine name and fully inverts back to the original sender; the candidate should link directly to the real Root fullsender object.
-A future real SPOF failure may leave partial direct-window output; reuse of the failed state is forbidden; all original 68 controls are kept.

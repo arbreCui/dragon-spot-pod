@@ -1,8 +1,0 @@
-V20 normal PREP host SOURCE generation plan prepared; no business host generated yet.
-Directly reuses the sealed V19 generator 2ac/normal PREP host f5c; the finite 15 generator modifications fully inverse back to 2ac; the 9 planned future host retargets keep the original host code and all genuine supervision/resource/API/checks.
-The real V20 READY absolute source path and the complete SHA of the independent review are two required argv; the full-byte actual source SHA must match exactly; empty/zero/unknown values are rejected. Both fields are currently null; no future SHA fabricated.
-READY20 status and the 6 future success pins None are still mandatory. The known 585e serves only as the V19 ancestor SOURCE anchor and cannot impersonate the not-yet-received V20 independent qualification.
-Future generation must inverse byte-for-byte back to f5c, with HOST20/SOURCE20/OUT20/TERMINAL20/SOURCE_ARCHIVE20 all explicitly retargeted; full before/after PINs of fresh outputs/inputs kept.
-Original WHOLE1800/STAGE600/RSS512MiB/archive2GiB/history96/free8GiB/1thread/1child/0retry and genuine 619/705/production/resource kept; full-file SOURCE_ARCHIVE PINs and the two combined H+SOURCE+OUT+SOURCE_ARCHIVE counts kept.
-Standard-library SOURCE text/AST/compile syntax/complete inverse/full SHA7ID only; no import or running of generator/project/API/guard/resource/business/numerics, no rescan of ART history, no change to canonical/ART.
-Actual binding may proceed only after Root provides the real READY candidate and the independent review result; no PREP/build/fullINPUT/native/AAA/ABA success credit, and no explanation of the RSS cause or prediction of PASS.

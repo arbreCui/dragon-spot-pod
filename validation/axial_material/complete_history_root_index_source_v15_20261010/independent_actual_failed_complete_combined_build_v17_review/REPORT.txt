@@ -1,5 +1,0 @@
-V17 complete five-stage build failed; the finite evidence review passed; it must not be recorded as build PASS.
-The outer canonical Python controller's original 512 MiB limit was triggered: peak 515.078125 MiB, child -15, elapsed 166.13799912505783 s, cleanup true; Root has reported fa8f3b / session72256 -> d03f21 integer EXIT1 CLOSED.
-Only the build/link and metadata/objects inner stages really PASSED; the third stage did not start; no driver_result, seal, audit, raw closeout.
-Full SHA/7-item identity of all regular files in H/SOURCE/OUT/TERM/buildSource, directories and links frozen before and after; the 17 original prepare source inputs and the original complete graph/declaration/trace are kept. Complete archive 147323851 bytes < original 2GiB.
-This failure does not grant complete build, whole INPUT, native, AAA or ABA qualification, nor does it inherit PREP or component RSS credit. Next, only fix the necessary last-use lifetimes, keep all original fresh verification and thresholds, then execute in a new namespace; this round does no run, no profiling, no numeric reads.

@@ -1,3 +1,0 @@
-Formal auxiliary protocol credential independent read-only verification passed: 117 full byte pins, two full namespaces, 21 controls and the real Root/independent-review exit loop all kept; the two hardlinks hashed independently by literal, the deliberate broken link kept.
-e1cb only projects path+sha of the real stdout/stderr and checks size; full inversion back to c505 and V13; math/86 original controls unchanged; three new pins still None, factory still UNREADY with gates not executed.
-Helper protocol qualification only, no clear timing gain; RSS 0.0 is not a measured process peak; no 86/native/AAA/ABA granted.

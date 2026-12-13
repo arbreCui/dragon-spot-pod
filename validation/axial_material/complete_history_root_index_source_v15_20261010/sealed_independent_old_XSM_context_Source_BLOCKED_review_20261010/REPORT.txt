@@ -1,9 +1,0 @@
-Independent finite complete Source review: BLOCKED, candidate not executed.
-
-Original 194 members + MANIFEST, 195 files in total; Root keeps 196 files and 10 directories, with full EOF/SHA/7ID and complete retained provenance unchanged before and after. The 11 finite inversions and the complete extractor 9d849 ancestor chain pass. The original caps, genuine guard, all 129 and new context inputs, old macro inheritance, complete reaction fields and UNKNOWN boundaries are kept.
-
-5 strict bool require conditions actually produce list/dict: binder 227; extractor 770; engine 926, 1031, 1040. engine 1756-1765 final report repeats the keyword genuine_supervisor_watch_verified_here, causing a TypeError. Source not modified; the current binder is not runnable, and this BLOCKED report must not be consumed as PASS.
-
-38 scope-wide checks passed, 2 entry/report checks failed, 6 specific blockers in total. Character conversion, DOUBLE sqrt/libm, uninitialized tails, Source-to-binary and new controls are still not admitted. New observations will not become historical unsaved context; SPH1 and oldmacro0 are not assumed by default. AAA 7/8, ABA not started; this review grants no new numeric, scientific, whole build or INPUT qualification.
-
-This independent review only did stdlib Source reading, AST and full byte inversion, and small META checks. The copied directory is an explicitly finite Source and proof copy; the complete 196/195 scope is fully listed in the before/after inventory, and the 23 copied Source files are not falsely claimed to be the complete original package.

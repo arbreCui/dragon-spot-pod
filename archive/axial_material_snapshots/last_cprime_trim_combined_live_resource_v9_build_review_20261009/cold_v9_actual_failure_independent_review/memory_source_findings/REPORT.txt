@@ -1,9 +1,0 @@
-V9 memory source clues (source facts, not a measured fix)
-
-Located the SPOT1P64.f90 inherited by the real combined build. The last Cprime and the temporary identity key are already freed early; the current path has no other local dense Cprime, so these optimizations cannot be claimed again.
-
-More valuable candidate: after the full Factor64 completes, the original Solve64 no longer reads the factor diagonal; only the strict lower/upper triangles and the separate pivot_value are live. The dead diagonals of 32 directions×49 blocks×370 groups are nominally 4,641,280 bytes (4.426 MiB). One could consider a new storage representation and restore the full matrix before calling the original arithmetic loop, but the original shapes/control coverage must be kept and re-validated; this is not a pass.
-
-Small candidate: free lower/diagonal/upper early after the cached build completes, 1.148MiB in total; since it already overlaps earlier with the cache allocation, it cannot be assumed to lower the peak. Reusing diagonal as factor is only 0.383MiB and still needs a full lifetime proof.
-
-The current 513.890625MiB failure has not been located to an actual allocation statement. No RSS drop is promised here, and 512MiB, any physical input, floating-point loop, reference gate or math is not changed. The original V9 failure is not retried. Further analysis paused; switching to storage review.

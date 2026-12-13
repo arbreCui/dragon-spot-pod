@@ -1,9 +1,0 @@
-New ordinary rank1 factor diagonal storage compression: source candidate progress (2026-10-09)
-
-The candidate source has been implemented. The original Factor64/Solve64 and the computation order of the first complete solve are kept; after the build finishes only the diagonal storage no longer read by back-substitution is removed, and on cache hit the existing workspace is reused.
-The inverse-restoration check of the complete original source chain passed. The independent source review passed, and the real compile syntax check passed (returned 0). Both reports are saved in this directory.
-The resident cache for 370 groups is expected to shrink by 4.42626953125 MiB; the packed per-group temporary array is about 0.37085 MiB. These are derived from storage formulas and are not yet measured RSS results.
-
-The complete build, control tests or new homogeneous comparison of this version have not been executed yet. No memory verification, AAA accuracy or ABA qualification is granted.
-The previous V9 real homogeneous comparison: the first 6 stages passed; axial start-up peak RSS 513.890625 MiB exceeded the original 512 MiB limit, terminated with coupled iteration 0 completed; this failure record is kept.
-Next: complete all original controls and memory accounting for this version, re-verify AAA in a new run directory, then perform the original independent accuracy acceptance; only after passing may the ABA material comparison begin. Physical inputs and acceptance thresholds are kept.

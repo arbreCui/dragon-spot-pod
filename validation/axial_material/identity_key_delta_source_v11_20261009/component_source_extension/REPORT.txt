@@ -1,5 +1,0 @@
-V11 source extension draft required by the formal component: UNREADY
-
-The complete helper first delegates to the real V10 d849 patch chain, then appends 6 integer key-storage deltas; the whole candidate is invertible back to the c0 original text. The old lower/factor/last-Cprime proof is kept as a whole; only a new identity contract is appended.
-The original 45-stage calls and numeric routines are all original bytes; the control source has only 3 observation increments. The original dense/packed binary fields are unchanged; a new file records the c017 complete keys and the candidate's actual values/indices/base/KEY_LOAD decode/KEY_STATS.
-The subsequent independent audit must compare c017 and decoded byte by byte per group in full, and check all real storage forms and complete cap accounting; this draft did not import the helper, did not compile or execute any business; actual memory and scientific qualification are both unknown.

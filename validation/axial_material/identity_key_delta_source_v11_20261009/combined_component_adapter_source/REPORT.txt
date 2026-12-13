@@ -1,7 +1,0 @@
-V11 combined component interface TMP draft wired; still UNREADY.
-The real f136 new schema and the compatible old labels are verified separately; the cross_group flag, which does not exist in the return body, is not required.
-Independently verify the new 68 = original 45 + 2 driver + 21 codec, all source proofs and sealed control/audit/result; no new qualification is granted by labels.
-The three layers top0800, original 5e complete proof and 343e old subproof are kept; the new 6 regions invert back to 5e, and the old full c0 proof is unchanged value by value.
-Of the 65 top-level/70 total functions, only trim_component_contract and trim_component_input changed; the remaining 63 top-level functions are kept verbatim.
-The original genuine 3-arg call/whole 7 INPUT/math/owner graph/namespace/alias/absence/complete dynamic roots/caps all kept; no module/class overlay.
-The six actual build credentials are still None; future combined/INPUT/cold qualifications are not obtained; no live job products read, no business imported or executed.

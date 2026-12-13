@@ -1,4 +1,0 @@
-V11 actual key-encoding raw output independent review passed, limited to the primitive codec.
-27 keys + 6 statistics, 20 actual rejections, 26 original guard stages and complete EOF/source/object bindings all verified.
-Complete original inputs, complete decode, baseline and delta values match word by word; the original 4096B per-group descriptor and the 512/600/1800 gates are not relaxed.
-This does not mean the original 45 physical controls or native/AAA/ABA passed, nor does it prove an actual production RSS reduction.

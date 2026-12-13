@@ -1,5 +1,0 @@
-Generated the complete V21 UNREADY SOURCE; the complete inverse returns byte-for-byte to V20 566939.
-Only 13 finite modifications: the two reviewed strict decode lifetimes, fresh V21 family/path/schema, doc/status/Ready version, the new helper design path, and None for the two unknown qualification SHAs.
-All 70 original definitions kept: 68 byte-for-byte unchanged, require_ready only the version string, strict_json_bytes equal to the reviewed prototype. All original physics/component pins, five stages/whole INPUT/complete trace/two complete fresh EOF/original guard and caps kept.
-The current generator only accepts --generate-unready-source-only and has no READY binding branch. The new Q fields and the two real successes/independent reviews are not yet provided, so the unknown schema/Q SHA/7ID are all empty; the new Q is not read.
-SOURCE-only standard-library static work; no project/helper/guard/API execution, no ART/numeric/history reads, no canonical/results modification, no actual RSS/build/native/AAA/ABA success credit.

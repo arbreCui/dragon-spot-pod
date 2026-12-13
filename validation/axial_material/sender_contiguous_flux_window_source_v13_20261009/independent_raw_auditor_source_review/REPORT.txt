@@ -1,7 +1,0 @@
-V13 wrapper raw-byte auditor source independent review passed, SOURCE_CONTRACT only.
-The final 64262e source fully corresponds to the 053747 driver/74ec contract; 18 fields, all input bits/title/maps, 8 planes, complete S2/output/EOF checked item by item.
-The original B1 order and duplicate KEY, negative zero, sparse fallback/contiguous LOC, 2-step and 4-step carry, and 4 real XABORT negative cases all have explicit gates.
-Planned 70 raw/288241824B; all 1800x370 per record 47970208B. The original 34 observers do not add to the 2710 real SPOT math calls.
-Newly added full-tree 7 identities before/after/unique nlink1 and pin hash closed window resolve changes between verification and hash; the release label has been changed to the actual data transition.
-Thread 1/single child/0 retry come from the original factory/SerialExecutor source gates; no fields are fabricated in the old watch.
-The audit module was not imported, controls/fixture/compile/business were not run, and the project was not written. All actual outputs and RSS/native qualifications are still None/false.

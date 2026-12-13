@@ -1,6 +1,0 @@
-The V19 full build actually failed, exited 1 and closed; the original directory is not rerun.
-Child process 123.553010 s, sampling peak 512.1875 MiB exceeded the original 512 MiB; the original supervisor only killed its own child process.
-Only build/link passed; the other four were not completed; no seal/driver_result/full final input admission/new native run.
-The 20 build sources, 51 original preparation fixed inputs and the full preparation result were verified unchanged by Root after closing via full-file SHA7ID. The end-of-run input re-check of the original build host was never reached, and it is not declared as reached.
-The specific source line that exceeded the limit was not observed; subsequent work only does limited source analysis of the real last use and private-copy retention.
-AAA original accuracy still 7/8; ABA not started; cleanup deferred.

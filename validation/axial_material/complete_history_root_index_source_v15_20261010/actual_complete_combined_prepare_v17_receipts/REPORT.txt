@@ -1,4 +1,0 @@
-V17 full preparation actually passed.
-The Root outer process exited 0 and was closed; peak 502.171875 MiB, below the original 512 MiB, total 199.290404 seconds. The complete new graph and read records were generated; full-byte digests and seven-item file identities of the 17 original inputs were unchanged; the independent read-only review found no anomaly.
-This only proves the preparation stage; the five-stage build, whole INPUT, new native run, AAA physical accuracy and ABA have still not passed. Memory margin 9.828125 MiB.
-Cleanup deferred; no old results deleted.

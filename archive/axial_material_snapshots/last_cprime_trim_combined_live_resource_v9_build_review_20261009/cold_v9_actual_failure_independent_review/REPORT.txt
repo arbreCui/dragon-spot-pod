@@ -1,5 +1,0 @@
-V9 actual failure result and independent re-check records are preserved. The original cold-start tool cefa98/53935 → afac4e exited 1 and closed; the initial 6 stages completed, the 7th stage own process 35128 stopped because actual RSS 513.890625 MiB hit the original 512 MiB limit; 0 coupling iterations completed.
-
-The independent review of graph, resources, all new artifacts and stage records really exited 0; the independent review of source, original prepared inputs, controls and four-directory scope really exited 0. The 4 wait4 fields not obtained at failure time remain empty; no success receipt was faked and the original failed business was not retried. All physics and accuracy qualifications remain not passed.
-
-The read-only source conclusions on memory lifetime and on the independent reference are also kept; the memory fix has not been implemented, and there are no new build, run or accuracy conclusions yet. The reviewers' own failure records are also kept and do not change the fact of the original computation failure. Per-file content verification in Root_preserved_failure_review.json.

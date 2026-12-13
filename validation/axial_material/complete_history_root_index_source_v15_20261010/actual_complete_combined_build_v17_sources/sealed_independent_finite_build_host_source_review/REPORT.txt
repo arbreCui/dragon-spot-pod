@@ -1,5 +1,0 @@
-cf2c3f… new host limited SOURCE review passed, no shape / API blockers.
-13 limited changes forward-generate the current host; the inverse fully restores, byte for byte, the original 37d PREP host; genuine guard, class/MRO and real resource binding kept.
-The original SOURCE static 5 commands, family/labels, driver_result/audit/raw receipt/stages/seal and all watchdog fields match; the full 5 items and 4 tails are all checked.
-Outer whole 1800, inner original per-stage 600, RSS 512, full HOST+SOURCE+OUT+TERM+hostSource 2GiB, history 96/free 8, single thread, single numeric child / 0 retry kept.
-Read-only source/declaration/receipts; host, helper, API, numeric not run or imported; actual 5 stages / whole INPUT / native / AAA / ABA not yet granted success qualification.

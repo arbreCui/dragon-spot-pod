@@ -1,9 +1,0 @@
-SPOT correction of current material nuclide coverage count - 2026-10-14
-
-ISOTOPERNAME in the final actual material snapshot contains 34 unique nuclide references, and all 62 material slots have positive density; the 7 Mo slots are also in the actual material. The earlier "28" came from the number of entries in the candidate library's preparation.sources (including the unused C12) and cannot be used to describe the number of unique nuclides in the final actual material.
-
-Current reaction coverage should be arranged over 27 candidate-library references (excluding C12) plus 7 Mo references, 34 actual unique references in total. Do not conflate the 11 non-zero NX nuclides, the 28 candidate-library preparation entries, the 34 actual nuclide references and the 62 material slots as the same quantity.
-
-The completed 11-nuclide NX all-79-temperature original-format control fully explains the 1,282 direct-replay bit differences, and covers only this reaction subset. Full SCAT and the current reaction multiplicity authority must cover all actual references; this cannot be used to claim that all reactions of the 34 nuclides have passed.
-
-The original material composition, temperatures, densities and geometry were not modified. This correction concerns the result description and the coverage requirement of subsequent verification. The independent all-group reference and ABA are not complete; the goal remains active.

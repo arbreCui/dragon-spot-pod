@@ -1,9 +1,0 @@
-SPOT combined V7 private owner temporary-map lifetime source review (2026-10-09)
-
-The V6 full input diagnosis really stopped inside the _phase interval without returning; V7 references the independently reviewed 855519
-helper, which releases the private normalized expected maps after forming independent logical edges in the original order.
-A source/tiny proof does not equal an actual RSS pass. The new factory's 9-site source inversion restores V6,
-all 65 function bodies original bytes; the old seven keys/physical inputs/original limits kept.
-Independent review report saved; preparation and run not yet executed; new DECL/PREP/RUN/seal do not exist.
-The new graph size must be measured; the original 64MiB gate is not relaxed; the old 222 resource roots fully kept,
-225 is a post-preparation prediction, not an actual fact. Next step: Root executes this family's own PREP.

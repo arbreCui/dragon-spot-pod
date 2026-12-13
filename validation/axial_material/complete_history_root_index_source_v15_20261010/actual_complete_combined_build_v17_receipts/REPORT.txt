@@ -1,3 +1,0 @@
-V17 full five-stage build did not pass.
-Actual external exit 1 and closed; the supervisor measured the supervised main build process at 515.078125 MiB, exceeding the original 512 MiB; killed and cleaned up at 166.138 s. build/link and metadata/objects passed; the remaining three were not completed. No driver_result or seal generated; no whole-build, INPUT, native or scientific accuracy qualification can be granted.
-The earlier V17 preparation pass conclusion still belongs only to the preparation stage. The full failure directory and full outputs/fingerprints are saved; the original limits not relaxed, the old directory not retried, old results not cleaned up.

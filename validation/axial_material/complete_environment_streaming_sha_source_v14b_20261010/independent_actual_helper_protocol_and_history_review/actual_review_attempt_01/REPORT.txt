@@ -1,6 +1,0 @@
-H14b helper protocol and independent full-history read: PASS_HELPER_PROTOCOL_ONLY.
-Real fixtures 9ec527/session72012→63413c0; history 943dc9/session67347→9f1b390; independent reader 0a71f5/session66554→126a340, all CLOSED.
-21 groups kept; aliases add the legal three-link chain, repeated dotdot after completion, and self/mutual/growing cycles as 5 sub-cases; 6 valid full reads, 3 cycles with no file stream. Source code, all raw file SHA/namespaces/7ID, original MRO and 120 s/512MiB/single child process/zero retries/64MiB archive and 96GiB/free8 all checked.
-History full 5 environment inputs and 8 namespaces, old 25213 calls/28,562,424,798 B, new 13588 calls/27,794,515,455 B, all EOF and literal ranges exact. This independent review only read events and SHA proofs; it did not reread 28 GB or rerun the helper.
-Recorded old 15.866103999957 s, new 14.871782834001 s, difference 0.994321165956 s (6.266952%); the fixed old→new order and differing observation overhead were not removed, so this cannot be regarded as a reliable unbiased speedup or as solving the full 1800 s problem.
-The fixtures' original sampling of 0 with no positive sample does not mean a true RSS peak of 0; the history sampling of 137.750000 MiB represents only that auxiliary reader process. No full86, native512, AAA or ABA qualification granted.

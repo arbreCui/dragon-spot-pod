@@ -1,5 +1,0 @@
-V11 rank1 cross-group identity-key delta compression: independent source contract review passed.
-The six edits fully invert to the 5e0d parent; the original complete temporary keys, floating-point computation, boundary solve and the remaining original procedures are kept verbatim.
-Strict complete-key comparison, the 12*d<8*n fallback, zero-delta allocated(0), independent phase owner, full-lifecycle cleanup and pre-allocation accounting show no source blockers.
-KEY_LOAD only writes the caller output; KEY_STATS only observes, and its owner is the phase baseline owner.
-The codec/business has not been compiled or run yet; the actual footprint of the 4096B per-group ABI, the actual number of deltas and the RSS gain still await real checks; no native/AAA/ABA credit can be granted.

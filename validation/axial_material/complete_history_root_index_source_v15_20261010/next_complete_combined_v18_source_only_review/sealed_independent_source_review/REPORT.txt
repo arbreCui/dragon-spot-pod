@@ -1,6 +1,0 @@
-V18 ecfdff… finite independent SOURCE review passed, no source blockers.
-10 + 4 + 13 changes reverse-restore byte-for-byte ecfdff→feeb→82→0ea; 70 function/class names unchanged; only require_ready and complete_input_phase changed; the other 68 definitions fully unchanged.
-Original If/Assert/Raise AST and order, the two current predicates/owned-path checks, complete verify + second strict graph, the two failed-input/length/negative checks, original complete graph/trace/alias/namespace, the whole seven items and resources/guard/caps all kept. Original gc 3 times, none added.
-Added one fresh read/parse of the complete specs with the same SHA, occurring after audit/before current-after; length_specs keeps the complete object of the only field used by the original checker. Output fields/order and count sources kept; caller not modified.
-The actual I/O side effect is one more complete read/parse, which may reject mid-run changes earlier; live fact timestamps are still measured in real time. The source cannot prove release of all deep objects, the cause of the 515 peak, the expected V18 RSS, or PASS.
-The candidate is still UNREADY; the 6 future business pins are all None. This round read only SOURCE/TMP, did not import/call the API, no business/numeric, did not modify canonical.

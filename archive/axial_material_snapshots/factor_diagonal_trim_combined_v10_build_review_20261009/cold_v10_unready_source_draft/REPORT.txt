@@ -1,7 +1,0 @@
-V10 factor-diagonal cold minimal three-piece draft: source adaptation complete, still UNREADY.
-F59 53 top-level + 2 nested, C2fa 25 definitions fully kept; F only modifies the full component return compatibility guard and two consumer copy names, C only modifies the same full component return guard.
-The source bytes of the other F52/C24 definitions are kept; full source inversion back to each original SHA; ADMISSION_HOST only changes the metadata schema identity; math/logging/original environment/budget functions kept.
-The current new component pins are read independently from the frozen c55 source; the new combined success seal/terminal/runtime, and the new bounded INPUT ten-item payload, graph SHA/content, aliascount are all None, replacing neither V9 success nor failure.
-B keeps the original full ten-item payload and namespace structure, the three helpers and the full graph scope; no self-hash loop. The new factory/consumer/binding all use new names and new roots, not overwriting the old failed WORK.
-Before real integration, Root must actually qualify newcombined and the standard 3arg INPUT, then freshly bind and do a full-source independent review, then go through the original declare/prepare/binding/controls/finalize/nativeAAA in order; the original producer P14/analysis P12 separation, 96GiB/free8/21GiB/OwnRSS512/single child/0retry kept.
-Only standard-library source/small metadata reading; no business import or project writes, no controller generated or numerical run; cannot count as a cold/native/RSS/AAA/ABA pass.

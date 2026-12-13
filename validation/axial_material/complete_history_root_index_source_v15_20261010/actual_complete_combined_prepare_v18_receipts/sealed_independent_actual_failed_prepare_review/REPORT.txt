@@ -1,9 +1,0 @@
-One-pass finite read-only review of the sealed V18 preparation failure passed.
-Real Root 026dfe/session 47917 → d1800c, strict integer exit code 1, closed, no retry or post-close polling.
-Actual watchdog: child process -15, 160.698918 seconds, peak 514.421875 MiB exceeding the original 512 MiB, own-child and process-group cleanup true. Only the RSS limit trigger can be confirmed; the specific business source line was not observed.
-All 53 regular files, 13 subdirectories and 0 links of H/S/O/T/D, together with E and canonical, kept full SHA/7ID before and after; the 35 frozen SOURCE and canonical/host match the original prelaunch.
-Original 1800/600 seconds, 512 MiB, 2 GiB, history 96/free 8 GiB, 1 thread/1 child/0 retry still kept.
-The five sealed namespaces total 42,851,094 B; combined 43,215,212 B before the Root summary was written; the current H/S/O/T/D/E+canonical including the new summary/REPORT total 43,219,485 B, all below 2 GiB.
-No successful declaration/input_graph/seal/driver_result; T has only failed_prepare_terminal_return, which cannot be used as a success receipt.
-The original host final input review was not reached. Only the 35 frozen source + canonical/host and this seal are reviewed here; a final pass of all physical inputs cannot be claimed.
-No new PREP, whole INPUT, complete build, native, AAA or ABA success credit. This review does not run API/business/numerics, does not import the driver, does not modify the project/ART; standard-library source/metadata and full-byte hashes only.

@@ -1,6 +1,0 @@
-The real V11 combined failure occurred at the 64MiB stat gate before reading the full graph; there is no execution_claim/driver_result/stages/seal yet.
-Original graph 67,624,825B, exceeding the original 67,108,864B gate by 515,961B. The real writer is in combined create_complete_input_graph, not in the graph helper; it is already compact JSON without indent.
-Full-graph stdlib strict JSON read and re-encode: only the EOF newline 1B; no unicode escapes/non-ASCII characters. ensure_ascii True/False both give 67,624,824B, still 515,960B over the gate.
-The full-text SHA of both compact byte forms is identical to the original graph minus the 1B newline; all values, order, types, floats, literal strings, all owner/rows/ns/alias unchanged; the recomputed canonical content SHA exactly equals the original graph.
-Therefore no whitespace-only fix satisfying the original gate can be delivered; no new helper/new graph/READY was fabricated. The original graph and the 1d7 helper are unchanged; the read limit is unchanged.
-If the complete representation is to be compressed later, Root must choose a separate lossless wire codec/schema review; this round did not implement that codec, let alone any business or scientific qualification.

@@ -1,6 +1,0 @@
-Current ten real controls: intended behavior independently verified as passing.
-10 Root control entries really exited 0, 4 positive controls business PASS, 6 negative controls business still FAILED.
-Full journal line-by-line verification: 84 lines, 22096878 bytes; 8 real before/after full account proofs all match the original full UTF8 records and completed within the same fixed 2-second window.
-D/E full file contents and 7 identities, directory identities kept. The original 9 limits and 10-item order kept.
-Must be kept: the deadline's original fixed 2-second rejection has a full fatal record; cleanup then hit PermissionError(1), and the watchdog really exited 1. It was not rewritten as a successful cleanup. The business close proof for ECHILD/no-observation cache is still unknown.
-This review only proves the intended behavior of the controls and truthful rejection; it adds no full Native, double-precision production to online BOOT, AAA/ABA or scientific accuracy pass.

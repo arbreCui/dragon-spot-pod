@@ -1,5 +1,0 @@
-Source location completed; the formal V15 PREP actually failed; no graph/declaration was formed.
-The minimal caller change only releases returns and duplicate mappings that are no longer used after the complete byte/codec/predicate checks have finished; all graph data, the original trace and subsequent predicates are still kept.
-The independent fresh complete wire SOURCE draft uses the original compact requirements and the original complete coverage/trace checks, streams the old semantic digest, then computes the wire digest, avoiding a whole-graph clone and the full set of int rows. The old public and consumer functions are verbatim unchanged.
-Two UNREADY-only SOURCE files; no project function/fixture/numeric/resource scan was run. No actual RSS gain, graph success or INPUT/native/AAA/ABA credit.
-Complete pure-metadata equivalence/exception/ownership controls and actual storedbytes verification are still required; the original 64MiB gate is kept. The new graph does not exist yet; the memory plan is not equated with solving the JSON cap.

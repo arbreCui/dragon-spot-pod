@@ -1,7 +1,0 @@
-The new minimal owned-consume revision passed only TMP SOURCE and the pure codec; still UNREADY.
-The public default decode and encoder do not change the caller input; the two strict wrappers, after the original strict JSON parse, only consume the row table they newly parsed themselves.
-Each row is fully converted scalar-by-scalar into a fresh dict and then set to None, with clear after all are done; the primitive evidence shows the old rows are empty before the content SHA; this cannot be used to claim business RSS 512MiB passed.
-Complete 8-region inversion 1d7, 3-region inversion frozen abb5; the original 67 functions are verbatim, and all schema/values/limits/math/verify/phase/lineage unchanged.
-Real old graph 67624825B -> diagnostic transparent table 66558451B, 550413B headroom below the original 64MiB; 36776 canonical rows and the typed/order/IEEE float bits/content digest of all decoded objects kept.
-41 original controls + 18 new controls, 59 in total, passed; the two actual pure reviewer failures are both kept as they were; only the test namespace and the original parser sort boundary were fixed; no business retry.
-No project or formal graph written, no business imported, no API/phase/controller/native/compiler called. After Root separately builds the unique V12 formal graph, complete original gate admission is still required.

@@ -1,9 +1,0 @@
-V21 original complete 60-second control generator and real binding candidate: finite SOURCE review found no blocker.
-
-Design package 07eee generator/d717 manifest unchanged; full EOF SHA/7ID of the 6 members kept before and after. The driver only re-sources three helper constants; all functions/classes byte-for-byte identical; the host eight finite retargets fully invert back to de72, then back to 82a/95fd. The original V16 public schema, all complete controls, all checkpoints, and the real subtype/caller/type/order/floatbits comparisons kept.
-
-The real binding driver fee784/host 86dce7 is byte-for-byte identical to the design. In the Root install receipt f8e83 metadata, closed True, exit_code strict integer 0, no session_id; the original output string of actual tool 464ada parsed with Python JSON gives the complete ns integer 7ID, matching bit by bit the fresh SOURCE of the currently installed helper dc01. The copied old manifest read is used only as lineage; all 10 regular files in the binding directory have independent SHA/7ID. New helper Q, complete graph fresh verify and future business/native pins are all None.
-
-Original genuine guard/MRO/resource, fixed no-profile argv, whole/stage 60s, 512MiB, JSON/output/complete HOST+OUT+SOURCE 64MiB, history96GiB/free8GiB, 1 thread/1 child/0retry, before/after input PINs and complete tails kept.
-
-The review did not execute the generator binding branch or helper/driver/host/guard/API/resource/business/numerics; no ART payload read, no canonical or sealed input package modified. Still requires a real run of the original complete 60-second protocol and a separate actual fresh verifier of the current complete graph with stage600/whole1800/RSS512; the SOURCE pass grants no memory, complete build/INPUT, native/AAA/ABA qualification.

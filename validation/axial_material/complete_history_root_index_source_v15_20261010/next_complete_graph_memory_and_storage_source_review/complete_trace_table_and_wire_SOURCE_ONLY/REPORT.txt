@@ -1,5 +1,0 @@
-Source draft of a transparent table encoding of the complete trace; no records truncated or subsets extracted.
-Top-level records use all column names, ordered layout, strict string tags and a full string table, keeping missing/null, all types, field and row order, duplicates and attempts. Nested descriptor and subprocess original values are kept.
-The original create_graph/encode_graph_wire/verify_graph/phase/math/resource/consumer are kept verbatim; only the two strict JSON wrappers add the new schema decode route. The independent fresh producer uses the complete original phase and coverage/trace gates.
-The default pure encode/decode does not modify the caller; the private consume is only used for a fresh parsed document, clearing the table after row-by-row release; the new graph wire and the old legacy digest are kept.
-All outputs UNREADY; only AST/compile-source was done; no helper, fixture or business executed. Actual size, complete roundtrip and RSS are not yet verified; subsequent restricted pure-metadata controls by Root are required. The original 64MiB/512MiB gates are unchanged.

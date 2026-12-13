@@ -1,8 +1,0 @@
-PASS: review of the V9 three controls' full source/environment/MRO/lazy code compilation, raw logs/watch/stages/result, seal and independent Root exit credentials.
-Original actual controls 085698/session92301→5c78de real 0 CLOSED; this independent review e8ba44 real 0 CLOSED, no business re-run.
-positive PID29480: kernel 36.609375MiB, PASS; oversize PID29487: ps 596.546875MiB/-15, original 512MiB protection expected FAILED, all kernel fields still None; short PID29490: live 0 samples but kernel 36.75MiB, PASS.
-Full stdout 136307B/stderr0; 10 control files/3 directories + independent CT 3 files, closeout 91.976394458s, full archive 61047970B, original caps unchanged.
-All 31 SOURCE, 1860 environment files, 391 module source owners, 43 prepared files, 18 original source functions, 11 actual callable code digests and 4 cleanup helper digests fully compared; the full 37395 owner union and graph/resources are completed by a complementary independent review, and this document alone does not grant whole scope.
-The original raw watch keeps the source field order; result is compared with full types/numeric floatbits after the original write_once sort_keys=True boundary; the original FAILED stage has no PASS-specific log_sha256, and the original log is still bound by the observation and the seal full SHA.
-All three TMP reader failures fully kept: syntax 1, cross raw/post-sort JSON boundary 1, FAILED original record shape 1; only the reviewer was changed, no business bytes changed and no controls retried.
-35GB values not re-read, no business import/execution, no project modification. No Dragon/native/transport/AAA/ABA/accuracy credit; the original legacy250 and the independent 2000active/8gate future policy remain distinguished per the original contract.

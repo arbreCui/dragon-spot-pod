@@ -1,3 +1,0 @@
-The finite source review found no new obstacles. The three interface/namespace issues of the first draft have been fixed; the original 45 controls are kept, with 2 compile and 21 keycodec controls added, 68 in total. Complete dense keys for 378 groups are used for independent delta values/indices/costs and live/peak expectations; all original physical inputs/floating-point order/resource limits unchanged. This report is a read-only static review only; the source is UNREADY, and actual component, native/AAA/ABA qualifications have not been obtained.
-Source SHA 0a38ab3b5010059885ddda9e89467b50a6ee8f3772d2e7b9f0b892e88521db2c
-Reviewer SHA 8ecf321ed137de883160dade3b33f95765d5e5e71c54747ef2e49de8bd150903

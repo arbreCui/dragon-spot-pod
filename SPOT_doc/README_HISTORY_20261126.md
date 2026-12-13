@@ -456,7 +456,7 @@ The 2026-10-20 [binding manifest](../validation/artifacts/a1b2a3-local-preflight
 and [three-stage short-test result](../validation/artifacts/a1b2a3-local-host-admission-20261020/SMOKE_RESULT.json)
 are retained **predecessor records**. Their runtime, sources, seals and historical
 failed run remain unchanged. The route-completion marker correction remains in
-the [source package](../validation/axial_material/small_axial_engineering_context_marker_fix/SOURCE_ONLY_PATCH.json),
+the [source package](https://github.com/arbreCui/dragon-spot-pod/blob/legacy-20261213/validation/axial_material/small_axial_engineering_context_marker_fix/SOURCE_ONLY_PATCH.json),
 with exact executed-marker matching. Neither predecessor nor successor admission
 grants physics, AAA/ABA or online BOOT qualification. Host regressions remain
 part of `spot-fast`.

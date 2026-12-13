@@ -1,9 +1,0 @@
-V10 standalone intake minimal draft, TMP only, no business execution.
-Parent from the formal old B intake_proof_files, host180053/recorder5bd181 full text kept; the new host11, recorder14 pure identity replacements fully invert back to the original bytes exactly.
-The actual new combined factory c55/DECL32370/PREPdefbc/SEAL3d109/RUNaec936/runtime39a372 have been read-only full-SHA'd. The standard API parameter names are seal_sha/terminal_evidence/terminal_evidence_sha256.
-The original exact API command is still 9 tokens: P12, new formal factory, admit, --sha256, actual seal, --terminal-evidence, actual TERM/terminal_return.json, --terminal-evidence-sha256, actual RUN SHA.
-The original host source launch command is still P12+host.py; all 5 thread environments 1, optimization/external PYTHONPATH disabled, no pyc written. 1800 s total limit, 600 s stage, 512MiB, single child, zero retries and genuine supervisor MRO/source guards fully kept.
-Factual basis: the original build environment of standalone combined intake is Python3.12; the later cold producer P14 belongs to a separate stage and cannot be transplanted here.
-host and recorder are both UNREADY. New BASE/ART/stdout/stderr not created; actualhost tool tuple, exit, API whole SHA, PID/peak/elapsed and Root10receipt all None. recorder HOST_SHA/API_RETURN_SHA also None.
-Root must first do an independent source review and only switch the host state to READY before the single real execution; only a real host 0 + full post-check allows binding the recorder and recording 9 payloads + the independent Root10. This draft cannot claim actual INPUT/cold-start/accuracy success.
-Real generation 23ff5a EXIT0; parameter label metadata correction d5ff67 EXIT0, the original label-version report kept separately. Neither candidate source changed due to the label correction. No producer/API/constructor import, host or recorder execution, and no project writes.

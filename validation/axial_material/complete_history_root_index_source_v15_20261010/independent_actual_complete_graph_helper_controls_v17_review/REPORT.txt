@@ -1,7 +1,0 @@
-V17 actual pure-metadata control evidence review passed, no blockers.
-
-Root actual d1734f / session 59994 -> e2794c integer EXIT0, session closed, zero retries. 5 complete checkpoints, all outputs of the two string subtypes and caller integrity, 63379 new trace records, old graph 62332 trace records / 237767 requirements / 36776 canonical files; the default complete inverse transform and both strict entry points have actual assertions and evidence of consistent results.
-Old graph actual compressed storage 45300566 bytes, new trace 8488204 bytes, both saved; the old graph trace was not replaced by the new trace.
-Actual whole 16.507847333 s, subprocess 15.391886166995391 s, peak 392.140625 MiB; complete HOST+SOURCE+OUT 59130306 bytes, below the original 64 MiB. 60 s, 512 MiB, history 96 GiB / headroom 8 GiB, single thread, single subprocess, zero retries kept.
-The independent review completely re-read and verified the SHA and 7-item identity of all regular files in the namespace, directories, symlinks and before/after invariance; all host input pins, the original 2 fixed metadata files and actual output pins match. The 9 + 14 finite host deltas exactly restore the original host; the helper / driver finite source restoration matches the original guard class / control files.
-This only admits pure helper control evidence; no new production graph, complete INPUT, native RSS, AAA accuracy or ABA is generated or admitted. The reviewer did not import or run helper / business.

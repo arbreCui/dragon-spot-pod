@@ -1,9 +1,0 @@
-V11 complete identity-key lossless base+delta storage source draft
-
-Status: SOURCE_ONLY_DRAFT / UNREADY; not compiled, not control-executed, no scientific business run.
-Parent: 5e0d4afc9a4ebfb6f26b2e3c4ab98c53f501afa861c33a098e6ab55031c5e809. Candidate: 0800cb54194a7736cb0309703dc2d1fe658171ce1496d6c22ac19fb0ebfcfff5.
-The 6 source replacements can be fully inverted back to the parent; the original full key generation, Factor64/Solve64, Lower/Factor PACK/LOAD and boundary_solve are all byte-for-byte unchanged.
-The first complete key of each phase is stored only once; subsequent keys of the same length store int32 positions + original int64 values only when 12*number of deltas < 8*key length, otherwise fall back to the complete key. Zero deltas are legal. Each complete logical key is still compared verbatim; the original phase2 raw gate and ready-hit counts are kept.
-The new KEY_LOAD outputs complete keys for real controls; KEY_STATS only observes metadata and cannot serve as admission. CLEAR releases the whole PLAN and zeroes both base owners. The original 512MiB cap and 4096/group descriptor reservation are unchanged.
-The actual number of deltas and the RSS gain are both unknown. A new family can only be established after independent source review, actual compilation, full original 45-stage controls, and new encoding boundary/corruption/complete negative controls. The V10 failure facts are unchanged.
-There is also an independently implementable plan to release 4 work arrays early on cache miss, theoretically reducing temporary overlap by 1212672B; the current candidate does not include this change. Cprime must not be assumed to have deletable zero columns.

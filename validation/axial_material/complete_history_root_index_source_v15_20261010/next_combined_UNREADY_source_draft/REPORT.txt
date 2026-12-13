@@ -1,6 +1,0 @@
-V15 combined complete SOURCE-only draft generated, kept UNREADY.
-The seven real component success pins + six future combined/native pins are all None. The complete 86 + original 68 math counts + 14 sender unit observation domain split unchanged.
-The full-sequence inversion of the three production objects and the original 92 links is kept; the whole7/e8 two strict entry points, the original 5 stages and the original 1800/600/512/2GiB/96/free8 budgets are kept.
-The complete helper/resource source admission function copies the current V15 verbatim; all source files are merged into the full graph under two independent owner roles. The current resource class normally loads ebbb; the old fe811 keeps the ancestor description; no class/module overlay.
-The deliberately invalid helper test symlink is still rechecked by its original complete namespace gate and is not disguised as valid numeric native aliases.
-Only TMP source and byte-inverse evidence were generated; no business import/call/fixture/compile/project write/Root polling, and no 86/combined/native/AAA/ABA qualification obtained.

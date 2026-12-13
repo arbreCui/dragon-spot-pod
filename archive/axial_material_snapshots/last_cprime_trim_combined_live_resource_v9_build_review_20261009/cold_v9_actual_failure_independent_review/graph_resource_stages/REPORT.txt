@@ -1,6 +1,0 @@
-V9 native single run real failure post-check: evidence scope PASS, not run success.
-Root cefa98/53935→afac4e exited 1 and closed. 6 initial stages PASS, the 7th bootstrap_axial failed the original 512MiB gate: PID35128, 513.890625MiB, -15, 580 live samples, process group cleaned; wait4 not obtained, the four kernel fields stay None.
-All 7 raw watches and logs, the original seals of completed archives/training and all newly generated/failed partial bytes passed fresh SHA; bootstrap not sealed, maps0, no numerical qualification granted.
-Current 35647 canonical, 37339 metadata and the 37395 full expected read set all keep 7 identities, 235528 rows fully decoded, 86namespace/186alias/445absence unchanged; the old 35GB not re-read. 236 dynamic resource roots and the original 96GiB/free8GiB gate kept, computed on current files.
-stdout0/stderr3643 fully kept, failure Root receipt bound; success seal/terminal/four tails absent, no retries, no AAA accuracy or ABA admission. The next attempt requires a new-source independent review and a fresh attempt; this failed bootstrap cannot be reused.
-This verification is read-only TMP; no business calls or project modification. SOURCE31/full prepared types and order are the responsibility of the complementary review; joint not falsely filled in this report.

@@ -1,5 +1,0 @@
-V11 combined TMP draft only fills in the 6 real new component credentials; still UNREADY.
-Declaration/seal/Root actual exit-0 receipts freshly checked against the specified full SHA; object, runtime and source_admission read in full from the real V11 paths, each consistent with the seal and the declaration.
-The six-line change fully inverts back to 45e; the earlier 17 regions continue to invert back to the 711 identity draft, 23 regions in total.
-65 top-level/70 total functions, whole INPUT, physics, budget, real class/MRO completely unchanged.
-The formal component admit completion status is still None; new combined/INPUT/cold success all None; this draft must not be executed.

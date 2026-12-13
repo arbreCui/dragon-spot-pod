@@ -1,7 +1,0 @@
-canonical_files explicit three-column lossless storage verified in the TMP pure codec; helper still UNREADY.
-Real old graph=67624825B; transparent diagnostic storage=66558451B; saved 1066374B, 550413B headroom below the original 64MiB gate.
-All 3 fields/values/types/row order of the actual 36776 canonical pins kept; the full-traversal digest of the whole decoded JSON typed-order/IEEE float bits and content_sha is identical item by item.
-Ordinary JSON keeps the original entry results and exceptions; the new strict_json and the fresh parent payload wrapper only do exact new storage schema decode; the original parse_text/verify_graph/_phase/consumer_lineage/all math and the original bounds are verbatim unchanged.
-41 necessary pure roundtrip/reject/ordinary compatibility controls passed; bad columns/bad rows/bool sizes/missing rows/extra rows/bad header/content/truncated EOF were rejected.
-encode new shallow storage view does not change the original graph of the producer; decode keeps all other data and the new canonical pin dict is independent. The whole graph is not copied and no global cache is maintained.
-No project written, no business imported/phase/API/controller/compiler called; the diagnostic fixture is not a formal V12 graph or success credential. A new real V12 graph still requires a complete PREP within the original limits and independent 5-stage review.

@@ -1,5 +1,0 @@
-Independent source review passed, approving only the four-case independent parser diagnostic contract of these fixed sources.
-No worker/watch started, no business module loaded, no business input parsed, no memory measured.
-Four-case full input, single child process serial, 120 s/512MiB, thread 1, zero retries, real failure exit and own-group cleanup all kept.
-The two data files, parent source, candidate, tools and sealed evidence had full SHA and seven-field identities re-checked consistent before and after.
-Local sharing may increase the peak; measured results still unknown. Any later result can only be recorded as an independent metadata parser diagnosis and gives no combined/native/AAA/ABA or V8 failing-line location credit.
