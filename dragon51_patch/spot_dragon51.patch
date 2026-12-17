@@ -1,0 +1,4409 @@
+diff --git a/Dragon/Makefile b/Dragon/Makefile
+index 8c33fed..e29d24a 100644
+--- a/Dragon/Makefile
++++ b/Dragon/Makefile
+@@ -38,6 +38,7 @@ tests :
+ 	./rdragon -c $(fcompilerSuite) -p $(nomp) -q s2m.x2m
+ 	./rdragon -c $(fcompilerSuite) -p $(nomp) -q tmacro.x2m
+ 	./rdragon -c $(fcompilerSuite) -p $(nomp) -q tgn.x2m
++	./rdragon -c $(fcompilerSuite) -p $(nomp) -q spot.x2m
+ 	./rdragon -c $(fcompilerSuite) -p $(nomp) -q VanDerGucht.x2m
+ 	./rdragon -c $(fcompilerSuite) -p $(nomp) -q VanDerGucht-295.x2m
+ 	./rdragon -c $(fcompilerSuite) -p $(nomp) -q uo2_295_kec1_openMP.x2m 
+diff --git a/Dragon/data/spot.access b/Dragon/data/spot.access
+new file mode 100755
+index 0000000..fa1ecf0
+--- /dev/null
++++ b/Dragon/data/spot.access
+@@ -0,0 +1,9 @@
++#!/bin/sh
++if [ $# = 0 ]
++   then
++   echo "usage: spot.access directory" 1>&2
++   exit 1
++fi
++ln -s $1/data/spot_proc/spot_closure.txt .
++ls -l
++echo "spot access script terminated"
+diff --git a/Dragon/data/spot.x2m b/Dragon/data/spot.x2m
+new file mode 100644
+index 0000000..8c94150
+--- /dev/null
++++ b/Dragon/data/spot.x2m
+@@ -0,0 +1,126 @@
++*----
++*  TEST CASE SPOT
++*  2D/1D synthesis proper orthogonal decomposition (SPOT) method
++*  Reflected 15 cm x 15 cm lattice with a channel, height 60 cm:
++*  channel filled with core medium (0-20 cm), with reflector medium
++*  (20-40 cm) and empty (40-60 cm), vacuum at the top. Two groups.
++*  All the cross sections are copied from tmacro_proc/TCM63.c2m (first
++*  Takeda benchmark: core, reflector, empty-void case 1).
++*  The geometry is defined for this test.
++*  Author: B. Cui
++*
++*  Reference: 3D SN solution with the same mesh, computed in this file
++*----
++*  Define STRUCTURES and MODULES used
++*----
++LINKED_LIST GEOM MACRO TRACK SYSTEM FLUX SNAP MICROLIB2 CLO ;
++SEQ_ASCII CLO_FILE :: FILE './spot_closure.txt' ;
++MODULE GEO: MAC: SNT: SPOT: SPOLIB: ASM: FLU: BACKUP: GREP: DELETE: END: ;
++PROCEDURE assertS assertV SpotSnap ;
++INTEGER itype := 1 ;
++REAL kref kspot dk ;
++*----
++*  3D SN reference
++*----
++GEOM := GEO: :: CAR3D 3 3 3
++  X- REFL X+ REFL Y- REFL Y+ REFL Z- REFL Z+ VOID
++  MIX  1 1 1  1 1 1  1 1 2
++       2 1 1  1 1 1  1 1 2
++       3 1 1  1 1 1  1 1 2
++  MESHX 0.0 5.0 10.0 15.0
++  MESHY 0.0 5.0 10.0 15.0
++  MESHZ 0.0 20.0 40.0 60.0
++  SPLITX 2 2 2
++  SPLITY 2 2 2
++  SPLITZ 8 8 8 ;
++MACRO := MAC: ::
++ EDIT 0 NGRO 2 NMIX 3 NIFI 1 ANIS 1
++ READ INPUT
++ MIX     1 (* CORE *)
++   NUSIGF 9.09319E-03  2.90183E-01
++      CHI 1.00000E+00  0.00000E+00
++    TOTAL 2.23775E-01  1.03864E+00
++     SCAT 1 1                      (*1->1*) 1.92423E-01
++          2 2 (*2->2*) 8.80439E-01 (*1->2*) 2.28253E-02
++ MIX     2 (* REFLECTOR *)
++    TOTAL 2.50367E-01  1.64482E+00
++     SCAT 1 1                      (*1->1*) 1.93446E-01
++          2 2 (*2->2*) 1.62452E-00 (*1->2*) 5.65042E-02
++ MIX     3 (* EMPTY-VOID CASE 1 *)
++    TOTAL 1.28407E-02  1.20676E-02
++     SCAT 1 1                      (*1->1*) 1.27700E-02
++          2 2 (*2->2*) 1.07387E-02 (*1->2*) 2.40997E-05
++ ;
++TRACK := SNT: GEOM ::
++  TITLE 'SPOT TEST CASE - 3D REFERENCE'
++  EDIT 0 MAXR 1000 SCHM 1 DIAM 0 SN 8 SCAT 1 EPSI 1.0E-6 MAXI 200 QUAD 10 ;
++SYSTEM := ASM: MACRO TRACK :: EDIT 0 ARM ;
++FLUX := FLU: MACRO TRACK SYSTEM ::
++  EDIT 1 TYPE K EXTE 500 1.0E-6 THER 1.0E-6 UNKT 1.0E-6 ;
++GREP: FLUX :: GETVAL 'K-EFFECTIVE' 1 >>kref<< ;
++assertS FLUX :: 'K-EFFECTIVE' 1 1.488706 ;
++GEOM MACRO TRACK SYSTEM FLUX := DELETE: GEOM MACRO TRACK SYSTEM FLUX ;
++*----
++*  2D snapshots, one per axial zone
++*----
++REPEAT
++  MICROLIB2 SYSTEM FLUX TRACK := SpotSnap :: <<itype>> ;
++  IF itype 1 = THEN
++    SNAP := BACKUP: TRACK MICROLIB2 SYSTEM FLUX :: LIST 3 ITEM <<itype>> ;
++  ELSE
++    SNAP := BACKUP: SNAP TRACK MICROLIB2 SYSTEM FLUX :: ITEM <<itype>> ;
++  ENDIF ;
++  MICROLIB2 SYSTEM FLUX TRACK := DELETE: MICROLIB2 SYSTEM FLUX TRACK ;
++  EVALUATE itype := itype 1 + ;
++UNTIL itype 3 > ;
++*----
++*  Axial geometry: the mixture index is the snapshot number
++*----
++GEOM := GEO: :: CAR1D 3
++  X- REFL X+ VOID
++  MIX 1 2 3
++  MESHX 0.0 20.0 40.0 60.0
++  SPLITX 8 8 8 ;
++TRACK := SPOT: GEOM SNAP ::
++  TITL 'SPOT TEST CASE'
++  EDIT 1 MAXR 100 ALLG DIAM 0 SN 8 SCAT 1 ;
++MACRO := SPOLIB: SNAP ;
++*----
++*  Rank 1, local radial leakage coefficients of the snapshots.
++*  These coefficients do not couple the radial regions, so that higher
++*  ranks are not meaningful in this lattice.
++*----
++SYSTEM := ASM: MACRO TRACK SNAP :: EDIT 1 SPOD 1 ;
++FLUX := FLU: MACRO TRACK SYSTEM ::
++  EDIT 1 TYPE K EXTE 500 1.0E-6 REBA OFF THER 1.0E-6 UNKT 1.0E-6 ;
++GREP: FLUX :: GETVAL 'K-EFFECTIVE' 1 >>kspot<< ;
++EVALUATE dk := 1.0 kref / 1.0 kspot / - 1.0E5 * ;
++ECHO "SPOT rank 1, snapshot leakage: k=" kspot "SPOT-3D (pcm)=" dk ;
++assertS FLUX :: 'K-EFFECTIVE' 1 1.532185 ;
++assertV FLUX :: 'FLUX' 2 1 1.036046E-03 ;
++SYSTEM FLUX := DELETE: SYSTEM FLUX ;
++*----
++*  Rank 3, directional radial action read from a L_SPOTCLO object
++*----
++CLO := CLO_FILE ;
++SYSTEM := ASM: MACRO TRACK SNAP CLO :: EDIT 1 SPOD 3 ;
++FLUX := FLU: MACRO TRACK SYSTEM ::
++  EDIT 1 TYPE K EXTE 500 1.0E-6 REBA OFF THER 1.0E-6 UNKT 1.0E-6 ;
++GREP: FLUX :: GETVAL 'K-EFFECTIVE' 1 >>kspot<< ;
++EVALUATE dk := 1.0 kref / 1.0 kspot / - 1.0E5 * ;
++ECHO "SPOT rank 3, radial action:    k=" kspot "SPOT-3D (pcm)=" dk ;
++assertS FLUX :: 'K-EFFECTIVE' 1 1.489239 ;
++assertV FLUX :: 'FLUX' 2 1 5.492839E-04 ;
++SYSTEM FLUX := DELETE: SYSTEM FLUX ;
++*----
++*  To rebuild spot_closure.txt, export the rank 3 POD basis with
++*    SEQ_ASCII SYS_OUT :: FILE './system.txt' ;
++*    SYSTEM := ASM: MACRO TRACK SNAP :: SPOD 3 ;
++*    SYS_OUT := SYSTEM ;
++*  then run, in spot_proc:
++*    spot_action.py system.txt tmp
++*    spot_closure.py spot_closure.txt --basis tmp.basis --action tmp.action
++*----
++ECHO "test spot completed" ;
++END: ;
++QUIT "LIST" .
+diff --git a/Dragon/data/spot_proc/SpotSnap.c2m b/Dragon/data/spot_proc/SpotSnap.c2m
+new file mode 100644
+index 0000000..a9bb783
+--- /dev/null
++++ b/Dragon/data/spot_proc/SpotSnap.c2m
+@@ -0,0 +1,69 @@
++*----
++*  Procedure SpotSnap
++*  Compute one 2D snapshot of the SPOT test case: SN eigenvalue solution
++*  of the reflected lattice, for a given medium in the channel (MIX 3)
++*  Cross sections: copied from tmacro_proc/TCM63.c2m
++*  Author: B. Cui
++*
++*  ITYPE = 1: core medium; 2: reflector medium; 3: empty channel
++*----
++PARAMETER MICROLIB2 SYSTEM FLUX TRACK ::
++  ::: LINKED_LIST MICROLIB2 SYSTEM FLUX TRACK ; ;
++INTEGER ITYPE ;
++:: >>ITYPE<< ;
++LINKED_LIST GEOM MACROLIB ;
++MODULE GEO: MAC: SNT: ASM: FLU: BACKUP: UTL: END: ;
++*
++REAL F1 F2 C1 T1 T2 S11 S22 S12 := 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 ;
++IF ITYPE 1 = THEN
++  EVALUATE F1 F2 C1 := 9.09319E-03 2.90183E-01 1.00000E+00 ;
++  EVALUATE T1 T2 S11 S22 S12 :=
++    2.23775E-01 1.03864E+00 1.92423E-01 8.80439E-01 2.28253E-02 ;
++ELSEIF ITYPE 2 = THEN
++  EVALUATE T1 T2 S11 S22 S12 :=
++    2.50367E-01 1.64482E+00 1.93446E-01 1.62452E+00 5.65042E-02 ;
++ELSE
++  EVALUATE T1 T2 S11 S22 S12 :=
++    1.28407E-02 1.20676E-02 1.27700E-02 1.07387E-02 2.40997E-05 ;
++ENDIF ;
++GEOM := GEO: :: CAR2D 3 3
++  X- REFL X+ REFL Y- REFL Y+ REFL
++  MIX 3 1 1
++      1 1 1
++      1 1 2
++  MESHX 0.0 5.0 10.0 15.0
++  MESHY 0.0 5.0 10.0 15.0
++  SPLITX 2 2 2
++  SPLITY 2 2 2 ;
++MACROLIB := MAC: ::
++ EDIT 0 NGRO 2 NMIX 3 NIFI 1 ANIS 1
++ READ INPUT
++ MIX     1 (* CORE *)
++   NUSIGF 9.09319E-03  2.90183E-01
++      CHI 1.00000E+00  0.00000E+00
++    TOTAL 2.23775E-01  1.03864E+00
++     SCAT 1 1                      (*1->1*) 1.92423E-01
++          2 2 (*2->2*) 8.80439E-01 (*1->2*) 2.28253E-02
++ MIX     2 (* REFLECTOR *)
++    TOTAL 2.50367E-01  1.64482E+00
++     SCAT 1 1                      (*1->1*) 1.93446E-01
++          2 2 (*2->2*) 1.62452E-00 (*1->2*) 5.65042E-02
++ MIX     3 (* CHANNEL *)
++   NUSIGF <<F1>> <<F2>>
++      CHI <<C1>> 0.0
++    TOTAL <<T1>> <<T2>>
++     SCAT 1 1              (*1->1*) <<S11>>
++          2 2 (*2->2*) <<S22>> (*1->2*) <<S12>>
++ ;
++TRACK := SNT: GEOM ::
++  TITLE 'SPOT 2D SNAPSHOT'
++  EDIT 0 MAXR 100 SCHM 1 DIAM 0 SN 8 SCAT 1 EPSI 1.0E-6 MAXI 200 QUAD 10 ;
++SYSTEM := ASM: MACROLIB TRACK :: EDIT 0 ARM ;
++FLUX := FLU: MACROLIB TRACK SYSTEM ::
++  EDIT 1 TYPE K EXTE 500 1.0E-6 THER 1.0E-6 UNKT 1.0E-6 ;
++*----
++*  The snapshot archive expects the macrolib embedded in a microlib
++*----
++MICROLIB2 := BACKUP: MACROLIB ;
++MICROLIB2 := UTL: MICROLIB2 :: CREA SIGNATURE 3 = 'L_LI' 'BRAR' 'Y   ' ;
++END: ;
+diff --git a/Dragon/data/spot_proc/spot_action.py b/Dragon/data/spot_proc/spot_action.py
+new file mode 100755
+index 0000000..d682961
+--- /dev/null
++++ b/Dragon/data/spot_proc/spot_action.py
+@@ -0,0 +1,145 @@
++#!/usr/bin/env python3
++"""Projected radial action of the spot.x2m test case (record SPOT-RACT).
++
++The lattice is a small square mesh with reflected sides. For each axial
++cosine mu, the 2D transport equation with an azimuthally isotropic source q
++is solved on that mesh with diamond differencing:
++
++    psi = R(mu) q     (psi: azimuthal average of the angular flux)
++
++The net radial outflow per unit volume is then D(mu) psi = q - total*psi,
++with D(mu) = inverse(R(mu)) - total. It conserves the neutrons. D(mu) is
++projected on the radial basis of each group with the volume weights.
++
++Usage: spot_action.py SYSTEM.txt PREFIX [--rank n]
++SYSTEM.txt is the ASCII export of the L_PIJ object given by
++"ASM: MACRO TRACK SNAP :: SPOD 3" (see the end of spot.x2m). The basis is the
++constant followed by the first POD modes, orthonormalized. Writes PREFIX.basis
++and PREFIX.action, the input files of spot_closure.py. Requires numpy.
++
++Author: B. Cui
++"""
++import argparse
++import numpy as np
++
++N, H = 6, 2.5                        # cells per side, cell width (cm)
++NPQ, NAZI = 8, 4                     # axial SN order, azimuths per quadrant
++# mixture of each 5 cm cell; mixture 3 (the channel) depends on the zone
++MIX = np.kron(np.array([[3, 1, 1], [1, 1, 1], [1, 1, 2]]), np.ones((2, 2), int)).ravel()
++
++
++def records(path):
++    """Yield (level, name, type, values) of an ASCII LCM export."""
++    with open(path) as f:
++        lines = f.read().split("\n")
++    i = 0
++    while i < len(lines):
++        if not lines[i].startswith("->"):
++            i += 1
++            continue
++        level, _, itype, n = (int(lines[i][2 + 8 * k:10 + 8 * k]) for k in range(4))
++        j = i + 1
++        while j < len(lines) and not lines[j].startswith("->"):
++            j += 1
++        name = lines[i + 1].strip() if j > i + 1 else ""
++        vals = " ".join(lines[i + 2:j]).split() if itype in (1, 2, 4) else []
++        yield level, name, itype, vals[:n]
++        i = j
++
++
++def sweep(sig, ex, ey, q, left, bottom):
++    """Diamond sweep for a direction with positive cosines."""
++    psi = np.empty((N, N))
++    x, y = left.copy(), bottom.copy()      # x[j]: edge in x of row j; y[i]
++    for j in range(N):
++        for i in range(N):
++            a, b = 2 * ex / H, 2 * ey / H
++            c = (q[j, i] + a * x[j] + b * y[i]) / (sig[j, i] + a + b)
++            psi[j, i] = c
++            x[j], y[i] = 2 * c - x[j], 2 * c - y[i]
++    return psi, x, y
++
++
++def response(sig, mu):
++    """R(mu): azimuthally averaged flux per unit isotropic source."""
++    nc = N * N
++    sig = sig.reshape(N, N)
++    s = np.sqrt(1 - mu * mu)
++    quad = [(1, 1), (-1, 1), (1, -1), (-1, -1)]
++    R = np.zeros((nc, nc))
++    for k in range(NAZI):
++        om = (k + 0.5) * np.pi / (2 * NAZI)
++        ex, ey = s * np.cos(om), s * np.sin(om)
++        # unknowns: incoming edges (2N) of the four mirrored directions
++        ne = 2 * N
++        A, B = np.zeros((4 * ne, 4 * ne)), np.zeros((4 * ne, nc))
++        C, D = np.zeros((nc, 4 * ne)), np.zeros((nc, nc))
++        for d, (sx, sy) in enumerate(quad):
++            flip = lambda m: m[::sy, ::sx]
++            for u in range(ne + nc):
++                e, q = np.zeros(ne), np.zeros(nc)
++                (e if u < ne else q)[u if u < ne else u - ne] = 1.0
++                psi, xo, yo = sweep(flip(sig), ex, ey, flip(q.reshape(N, N)), e[:N][::sy], e[N:][::sx])
++                psi, xo, yo = flip(psi).ravel(), xo[::sy], yo[::sx]
++                dx, dy = quad.index((-sx, sy)), quad.index((sx, -sy))
++                if u < ne:
++                    A[dx * ne:dx * ne + N, d * ne + u] += xo
++                    A[dy * ne + N:(dy + 1) * ne, d * ne + u] += yo
++                    C[:, d * ne + u] += psi / 4
++                else:
++                    B[dx * ne:dx * ne + N, u - ne] += xo
++                    B[dy * ne + N:(dy + 1) * ne, u - ne] += yo
++                    D[:, u - ne] += psi / 4
++        R += (D + C @ np.linalg.solve(np.eye(4 * ne) - A, B)) / NAZI
++    return R
++
++
++def main():
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("system")
++    ap.add_argument("prefix")
++    ap.add_argument("--rank", type=int, default=3)
++    a = ap.parse_args()
++    basis, total, vol = [], [], None
++    for _, name, _, v in records(a.system):
++        if name == "VOL2D":
++            vol = np.array(v, float)
++        elif name == "POD-BASIS":
++            basis.append(np.array(v, float).reshape(-1, N * N).T)
++        elif name == "DRAGON-TXSC":
++            total.append(np.array(v, float)[1:])
++    w = vol / vol.sum()
++    for g in range(len(basis)):
++        B = np.column_stack([np.ones(N * N), basis[g]])
++        Q = []
++        for c in B.T:                      # volume-weighted Gram-Schmidt
++            for _ in range(2):
++                for o in Q:
++                    c = c - o * (w @ (o * c))
++            n = np.sqrt(w @ (c * c))
++            if n > 1e-6:
++                Q.append(c / n)
++        basis[g] = np.column_stack(Q[:a.rank])
++    mu = np.polynomial.legendre.leggauss(NPQ)[0]
++    nz = total[0].size // 3
++    ng, nm = len(basis), basis[0].shape[1]
++    act = np.zeros((ng, nz, nm, NPQ, nm, NPQ))     # group, zone, b, m, a, n
++    cons = 0.0
++    for g in range(ng):
++        for z in range(nz):
++            sig = total[g][3 * z + MIX - 1]
++            for n in range(NPQ):
++                D = np.linalg.inv(response(sig, mu[n])) - np.diag(sig)
++                cons = max(cons, np.abs(w @ D).max() / np.abs(D).max())
++                act[g, z, :, n, :, n] = (basis[g].T @ (w[:, None] * D) @ basis[g]).T
++    print("rank %d, largest column sum of the radial action (relative): %.1e" % (nm, cons))
++    with open(a.prefix + ".basis", "w") as f:
++        f.write("%d %d %d\n" % (ng, N * N, nm))
++        for g in range(ng):
++            f.write("\n".join("%.9E" % x for x in basis[g].T.ravel()) + "\n")
++    with open(a.prefix + ".action", "w") as f:
++        f.write("\n".join("%.10E" % x if x else "0.0" for x in act.ravel()) + "\n")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/Dragon/data/spot_proc/spot_closure.py b/Dragon/data/spot_proc/spot_closure.py
+new file mode 100644
+index 0000000..0be3eb5
+--- /dev/null
++++ b/Dragon/data/spot_proc/spot_closure.py
+@@ -0,0 +1,103 @@
++#!/usr/bin/env python3
++"""Write the optional radial closure of the SPOT method as a DRAGON LCM object
++in ASCII export format (signature L_SPOTCLO), ready to be imported in CLE-2000:
++
++    SEQ_ASCII CLO_FILE :: FILE './closure.txt' ;
++    LINKED_LIST CLO ;
++    CLO := CLO_FILE ;
++    SYS := ASM: MAC TRK SNAP CLO :: EDIT 1 SPOD 3 ;
++
++The input values are copied token by token (no re-formatting), so that the
++numbers seen by DRAGON are exactly those of the input text files.
++
++Records of the L_SPOTCLO object (all optional except SIGNATURE and STATE-VECTOR):
++  STATE-VECTOR  NGRP, NREG2D, NMODE, NZONE, NPQ, IBASIS, IRACT, IWALL, IWFAC (+ zeros)
++  POD-BASIS     real,   NREG2D*NMODE*NGRP              basis(i,a,g), i fastest
++  SPOT-RACT     double, NPQ*NMODE*NPQ*NMODE*NZONE*NGRP  A(n,a,m,b,zone,g), n fastest
++  SPOT-WPER     double, 1                               perimeter of wall region IWALL
++  SPOT-WFAC     double, (NPQ/2)*NZONE*NGRP              f(mu,zone,g), |mu| ascending
++
++Usage:
++  spot_closure.py OUT.txt --basis basis.txt [--action action.txt] [--wall wall_p1.dat]
++                  [--wall-factor wall_factor.txt] [--npq 8]
++basis.txt starts with "NGRP NREG2D NMODE"; wall_p1.dat holds "IWALL PERIMETER".
++"""
++import argparse
++
++
++def tokens(path):
++    with open(path) as f:
++        return f.read().split()
++
++
++def record(name, itype, values, per_line):
++    head = "->%8d%8d%8d%8d%s<-   \n" % (1, 12, itype, len(values), " " * 33)
++    lines = [head, name.ljust(80) + "\n"]
++    for i in range(0, len(values), per_line):
++        lines.append(" ".join(values[i:i + per_line]) + "\n")
++    return "".join(lines)
++
++
++def char_record(name, text):
++    nword = (len(text) + 3) // 4
++    text = text.ljust(4 * nword)
++    head = "->%8d%8d%8d%8d%s<-   \n" % (1, 12, 3, nword, " " * 33)
++    return head + name.ljust(80) + "\n" + "".join("%10d" % 4 for _ in range(nword)) + "\n" + text + "\n"
++
++
++def main():
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("out")
++    ap.add_argument("--basis", required=True)
++    ap.add_argument("--action")
++    ap.add_argument("--wall")
++    ap.add_argument("--wall-factor")
++    ap.add_argument("--npq", type=int, default=8)
++    a = ap.parse_args()
++    t = tokens(a.basis)
++    ngrp, nreg2d, nmode = (int(x) for x in t[:3])
++    basis = t[3:]
++    if len(basis) != ngrp * nreg2d * nmode:
++        raise SystemExit("basis: %d values, %d expected" % (len(basis), ngrp * nreg2d * nmode))
++    npq = a.npq
++    nzone = 0
++    ract = wfac = None
++    iwall, wper = 0, None
++    if a.action:
++        ract = tokens(a.action)
++        blk = npq * nmode * npq * nmode * ngrp
++        if len(ract) % blk:
++            raise SystemExit("action: %d values is not a multiple of %d" % (len(ract), blk))
++        nzone = len(ract) // blk
++    if a.wall:
++        w = tokens(a.wall)
++        iwall, wper = int(w[0]), w[1]
++        if not 1 <= iwall <= nreg2d:
++            raise SystemExit("wall region %d outside 1..%d" % (iwall, nreg2d))
++    if a.wall_factor:
++        if not a.wall:
++            raise SystemExit("--wall-factor needs --wall")
++        wfac = tokens(a.wall_factor)
++        blk = (npq // 2) * ngrp
++        if len(wfac) % blk or (nzone and len(wfac) // blk != nzone):
++            raise SystemExit("wall factor: %d values inconsistent with NPQ/NGRP/zones" % len(wfac))
++        nzone = len(wfac) // blk
++    state = [ngrp, nreg2d, nmode, nzone, npq, 1, int(ract is not None), iwall, int(wfac is not None)] + [0] * 31
++    out = [char_record("SIGNATURE", "L_SPOTCLO"),
++           record("STATE-VECTOR", 1, ["%d" % v for v in state], 8),
++           record("POD-BASIS", 2, basis, 5)]
++    if ract is not None:
++        out.append(record("SPOT-RACT", 4, ract, 4))
++    if iwall:
++        out.append(record("SPOT-WPER", 4, [wper], 4))
++    if wfac is not None:
++        out.append(record("SPOT-WFAC", 4, wfac, 4))
++    out.append("->%8d%8d%8d%8d%s<-\n" % (-1, 0, 0, 0, " " * 33))
++    with open(a.out, "w") as f:
++        f.write("".join(out))
++    print("L_SPOTCLO: NGRP=%d NREG2D=%d NMODE=%d NZONE=%d NPQ=%d RACT=%s IWALL=%d WFAC=%s"
++          % (ngrp, nreg2d, nmode, nzone, npq, ract is not None, iwall, wfac is not None))
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/Dragon/data/spot_proc/spot_closure.txt b/Dragon/data/spot_proc/spot_closure.txt
+new file mode 100644
+index 0000000..ad52469
+--- /dev/null
++++ b/Dragon/data/spot_proc/spot_closure.txt
+@@ -0,0 +1,924 @@
++->       1      12       3       3                                 <-   
++SIGNATURE                                                                       
++         4         4         4
++L_SPOTCLO   
++->       1      12       1      40                                 <-   
++STATE-VECTOR                                                                    
++2 36 3 3 8 1 1 0
++0 0 0 0 0 0 0 0
++0 0 0 0 0 0 0 0
++0 0 0 0 0 0 0 0
++0 0 0 0 0 0 0 0
++->       1      12       2     216                                 <-   
++POD-BASIS                                                                       
++1.000000000E+00 1.000000000E+00 1.000000000E+00 1.000000000E+00 1.000000000E+00
++1.000000000E+00 1.000000000E+00 1.000000000E+00 1.000000000E+00 1.000000000E+00
++1.000000000E+00 1.000000000E+00 1.000000000E+00 1.000000000E+00 1.000000000E+00
++1.000000000E+00 1.000000000E+00 1.000000000E+00 1.000000000E+00 1.000000000E+00
++1.000000000E+00 1.000000000E+00 1.000000000E+00 1.000000000E+00 1.000000000E+00
++1.000000000E+00 1.000000000E+00 1.000000000E+00 1.000000000E+00 1.000000000E+00
++1.000000000E+00 1.000000000E+00 1.000000000E+00 1.000000000E+00 1.000000000E+00
++1.000000000E+00 8.275778067E-01 3.525396874E-01 -3.781968766E-01 -6.314419312E-01
++-6.193054335E-01 -6.267418933E-01 3.525391154E-01 6.680806286E-02 -4.310166082E-01
++-5.698834942E-01 -5.351320980E-01 -5.219195629E-01 -3.781980206E-01 -4.310177521E-01
++-5.076796064E-01 -4.970613625E-01 -5.174342940E-01 -4.937669987E-01 -6.314407873E-01
++-5.698823503E-01 -4.970602186E-01 -2.762722594E-01 4.718007381E-02 2.637856333E-01
++-6.193031457E-01 -5.351298102E-01 -5.174320062E-01 4.718120819E-02 1.598278867E+00
++2.453356689E+00 -6.267384616E-01 -5.219161311E-01 -4.937659502E-01 2.637861957E-01
++2.453357823E+00 3.701345891E+00 3.692378577E+00 2.546482133E+00 4.569833339E-01
++-2.524853042E-01 -2.775466005E-01 -3.860657886E-01 2.546482942E+00 1.736066997E+00
++2.462356494E-01 -3.126326019E-01 -3.352337366E-01 -4.302889169E-01 4.569805770E-01
++2.462336744E-01 -6.255589299E-02 -3.200427730E-01 -3.961510953E-01 -4.697293898E-01
++-2.524833291E-01 -3.126319814E-01 -3.200446819E-01 -4.259624322E-01 -5.049259068E-01
++-5.512886669E-01 -2.775444272E-01 -3.352308400E-01 -3.961491614E-01 -5.049239011E-01
++-6.643068830E-01 -7.452777015E-01 -3.860601341E-01 -4.302836846E-01 -4.697265880E-01
++-5.512860669E-01 -7.452776827E-01 -8.117077150E-01 1.000000000E+00 1.000000000E+00
++1.000000000E+00 1.000000000E+00 1.000000000E+00 1.000000000E+00 1.000000000E+00
++1.000000000E+00 1.000000000E+00 1.000000000E+00 1.000000000E+00 1.000000000E+00
++1.000000000E+00 1.000000000E+00 1.000000000E+00 1.000000000E+00 1.000000000E+00
++1.000000000E+00 1.000000000E+00 1.000000000E+00 1.000000000E+00 1.000000000E+00
++1.000000000E+00 1.000000000E+00 1.000000000E+00 1.000000000E+00 1.000000000E+00
++1.000000000E+00 1.000000000E+00 1.000000000E+00 1.000000000E+00 1.000000000E+00
++1.000000000E+00 1.000000000E+00 1.000000000E+00 1.000000000E+00 -6.164087296E-01
++-2.196845501E-01 3.396013752E-01 5.219398819E-01 5.278906740E-01 5.309838622E-01
++-2.196855151E-01 2.394448748E-02 3.996148191E-01 5.235257567E-01 5.219063452E-01
++5.250581157E-01 3.396011825E-01 3.996147220E-01 4.686035750E-01 4.994267345E-01
++5.152596587E-01 5.150682767E-01 5.219402203E-01 5.235259009E-01 4.994270244E-01
++3.427307539E-01 3.036818547E-02 -2.042656111E-01 5.278909153E-01 5.219065865E-01
++5.152599955E-01 3.036837815E-02 -1.451578361E+00 -2.417752457E+00 5.309839593E-01
++5.250583570E-01 5.150686621E-01 -2.042652257E-01 -2.417753996E+00 -3.985173960E+00
++-4.003457031E+00 -2.486832180E+00 -3.372865233E-01 3.630763088E-01 3.723354978E-01
++3.778952088E-01 -2.486836448E+00 -1.549831367E+00 -1.094060228E-01 3.627703926E-01
++3.705469530E-01 3.763438348E-01 -3.372878868E-01 -1.094068864E-01 1.982151987E-01
++3.545187734E-01 3.744555820E-01 3.728084156E-01 3.630761010E-01 3.627704295E-01
++3.545181643E-01 3.758752415E-01 4.117213212E-01 4.302602478E-01 3.723354587E-01
++3.705469596E-01 3.744553434E-01 4.117214111E-01 5.324199463E-01 6.150107792E-01
++3.778953903E-01 3.763437947E-01 3.728090801E-01 4.302603972E-01 6.150117620E-01
++7.503463528E-01
++->       1      12       4    3456                                 <-   
++SPOT-RACT                                                                       
++3.2798809784E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++-3.3610267347E-18 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++1.4833240972E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 4.7223780875E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 -3.2092384306E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 -3.0899761916E-18 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 -7.2282403587E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 8.3266726847E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 -1.7564075194E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 -1.3379054808E-16
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 2.6020852140E-17
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 2.4936649967E-17
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++-1.3379054808E-16 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++2.6020852140E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++2.4936649967E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 -7.2282403587E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 8.3266726847E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 -1.7564075194E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 4.7223780875E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 -3.2092384306E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 -3.0899761916E-18 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 3.2798809784E-17
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 -3.3610267347E-18
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 1.4833240972E-17
++-6.4199728417E-18 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++2.1302745827E-02 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++4.4655239355E-03 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 -1.0268681616E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 8.3241907057E-02 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 1.7092393120E-02 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 7.4642239875E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 1.4559198427E-01 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 2.9366016831E-02 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 3.2183767278E-17
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 1.8273266477E-01
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 3.6539709242E-02
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++3.2183767278E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++1.8273266477E-01 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++3.6539709242E-02 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 7.4642239875E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 1.4559198427E-01 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 2.9366016831E-02 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 -1.0268681616E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 8.3241907057E-02 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 1.7092393120E-02 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 -6.4199728417E-18
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 2.1302745827E-02
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 4.4655239355E-03
++2.7317577689E-18 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++4.4655239355E-03 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++1.8693788727E-02 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 1.8058834614E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 1.7092393120E-02 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 7.2283576313E-02 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 2.7069681261E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 2.9366016831E-02 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 1.2588914496E-01 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 -2.8587989750E-17
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 3.6539709242E-02
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 1.5775749974E-01
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++-2.8587989750E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++3.6539709242E-02 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++1.5775749974E-01 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 2.7069681261E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 2.9366016831E-02 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 1.2588914496E-01 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 1.8058834614E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 1.7092393120E-02 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 7.2283576313E-02 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 2.7317577689E-18
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 4.4655239355E-03
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 1.8693788727E-02
++1.7324894266E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++-1.4853569763E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++6.0850846931E-18 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 3.5056999621E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 1.1275702594E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 -3.6591823321E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 -6.4293188828E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 6.5919492087E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 1.0039712117E-16 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 -1.5714155237E-16
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 3.6429192996E-17
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 6.2450045135E-17
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++-1.5714155237E-16 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++3.6429192996E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++6.2450045135E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 -6.4293188828E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 6.5919492087E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 1.0039712117E-16 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 3.5056999621E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 1.1275702594E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 -3.6591823321E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 1.7324894266E-17
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 -1.4853569763E-17
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 6.0850846931E-18
++-2.6504774343E-18 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++2.1163950510E-02 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++4.0876582938E-03 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 6.8525277138E-18 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 8.2800211191E-02 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 1.5876574593E-02 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 7.6998227289E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 1.4493431887E-01 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 2.7538533165E-02 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 2.1984648161E-17
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 1.8196593616E-01
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 3.4414438876E-02
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++2.1984648161E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++1.8196593616E-01 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++3.4414438876E-02 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 7.6998227289E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 1.4493431887E-01 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 2.7538533165E-02 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 6.8525277138E-18 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 8.2800211191E-02 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 1.5876574593E-02 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 -2.6504774343E-18
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 2.1163950510E-02
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 4.0876582938E-03
++5.9902751122E-18 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++4.0876582938E-03 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++1.7661384603E-02 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 -1.7371480834E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 1.5876574593E-02 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 6.8952210821E-02 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 7.5099113277E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 2.7538533165E-02 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 1.2080814129E-01 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 4.7599893826E-17
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 3.4414438876E-02
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 1.5179075650E-01
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++4.7599893826E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++3.4414438876E-02 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++1.5179075650E-01 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 7.5099113277E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 2.7538533165E-02 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 1.2080814129E-01 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 -1.7371480834E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 1.5876574593E-02 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 6.8952210821E-02 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 5.9902751122E-18
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 4.0876582938E-03
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 1.7661384603E-02
++1.4218295053E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++-1.6913553891E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++4.1809546276E-18 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 8.8633527601E-18 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 -6.0715321659E-18 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 7.9146758591E-18 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 -1.2886759260E-16 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 1.1622647289E-16 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 -3.1550283219E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 -1.3004666246E-16
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 -1.7347234760E-18
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 5.4426949059E-17
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++-1.3004666246E-16 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++-1.7347234760E-18 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++5.4426949059E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 -1.2886759260E-16 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 1.1622647289E-16 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 -3.1550283219E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 8.8633527601E-18 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 -6.0715321659E-18 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 7.9146758591E-18 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 1.4218295053E-17
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 -1.6913553891E-17
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 4.1809546276E-18
++-9.2825375526E-18 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++2.5021667453E-02 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++1.4623704188E-02 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 2.5720935355E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 9.0426676694E-02 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 3.7318952276E-02 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 9.3147839468E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 1.5455479833E-01 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 5.4930265765E-02 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 1.6225849053E-18
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 1.9260071475E-01
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 6.4515248365E-02
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++1.6225849053E-18 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++1.9260071475E-01 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++6.4515248365E-02 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 9.3147839468E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 1.5455479833E-01 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 5.4930265765E-02 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 2.5720935355E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 9.0426676694E-02 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 3.7318952276E-02 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 -9.2825375526E-18
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 2.5021667453E-02
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 1.4623704188E-02
++-5.3302480207E-18 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++1.4623704188E-02 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++4.6424111575E-02 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 1.3417131575E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 3.7318952276E-02 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 1.2908704447E-01 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 -1.6155599286E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 5.4930265765E-02 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 1.9987294548E-01 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 8.8955493738E-17
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 6.4515248365E-02
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 2.4003125996E-01
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++8.8955493738E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++6.4515248365E-02 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++2.4003125996E-01 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 -1.6155599286E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 5.4930265765E-02 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 1.9987294548E-01 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 1.3417131575E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 3.7318952276E-02 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 1.2908704447E-01 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 -5.3302480207E-18
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 1.4623704188E-02
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 4.6424111575E-02
++1.0594347968E-16 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++4.4452289072E-18 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++-2.8387462194E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 1.0668819369E-16 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 -7.2641545557E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 9.7442670252E-18 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 -1.1267830481E-16 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 4.1850203858E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 -1.1329912702E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 4.4561847490E-17
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 2.9490299092E-17
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 5.9902170030E-18
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++4.4561847490E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++2.9490299092E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++5.9902170030E-18 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 -1.1267830481E-16 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 4.1850203858E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 -1.1329912702E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 1.0668819369E-16 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 -7.2641545557E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 9.7442670252E-18 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 1.0594347968E-16
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 4.4452289072E-18
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 -2.8387462194E-17
++5.8415381414E-18 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++4.0752120565E-03 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++9.4437207228E-04 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 -6.9655515235E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 1.8666289271E-02 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 4.2581350929E-03 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 6.6271272578E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 3.6196774681E-02 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 8.1724092685E-03 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 2.0520804097E-17
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 4.7749589759E-02
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 1.0724181991E-02
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++2.0520804097E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++4.7749589759E-02 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++1.0724181991E-02 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 6.6271272578E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 3.6196774681E-02 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 8.1724092685E-03 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 -6.9655515235E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 1.8666289271E-02 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 4.2581350929E-03 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 5.8415381414E-18
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 4.0752120565E-03
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 9.4437207228E-04
++-3.3689361660E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++9.4437207228E-04 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++4.8634554592E-03 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 1.9941274129E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 4.2581350929E-03 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 2.2023021264E-02 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 2.0798539843E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 8.1724092685E-03 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 4.2394464751E-02 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 2.0350473483E-17
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 1.0724181991E-02
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 5.5721032729E-02
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++2.0350473483E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++1.0724181991E-02 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++5.5721032729E-02 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 2.0798539843E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 8.1724092685E-03 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 4.2394464751E-02 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 1.9941274129E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 4.2581350929E-03 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 2.2023021264E-02 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 -3.3689361660E-17
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 9.4437207228E-04
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 4.8634554592E-03
++4.9804531447E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++6.2070574375E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++7.1332032620E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 3.4871975862E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 -2.3852447795E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 6.7762635780E-20 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 -5.2191827634E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 -4.5536491244E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 -5.8465602151E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 3.3529932393E-17
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 1.1882855810E-16
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 8.4242508802E-17
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++3.3529932393E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++1.1882855810E-16 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++8.4242508802E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 -5.2191827634E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 -4.5536491244E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 -5.8465602151E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 3.4871975862E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 -2.3852447795E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 6.7762635780E-20 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 4.9804531447E-17
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 6.2070574375E-17
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 7.1332032620E-17
++5.1132218125E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++3.9870076650E-03 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++6.0567004263E-04 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 -2.0654377420E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 1.8280219938E-02 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 2.7761845611E-03 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 -3.0838855537E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 3.5470356407E-02 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 5.3845098233E-03 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 1.0249160470E-16
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 4.6805983369E-02
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 7.1030909665E-03
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++1.0249160470E-16 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++4.6805983369E-02 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++7.1030909665E-03 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 -3.0838855537E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 3.5470356407E-02 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 5.3845098233E-03 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 -2.0654377420E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 1.8280219938E-02 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 2.7761845611E-03 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 5.1132218125E-17
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 3.9870076650E-03
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 6.0567004263E-04
++5.5644500341E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++6.0567004263E-04 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++3.5628185595E-03 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 -1.2030683320E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 2.7761845611E-03 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 1.6334270508E-02 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 -3.2535459274E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 5.3845098233E-03 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 3.1693357920E-02 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 8.5475829980E-17
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 7.1030909665E-03
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 4.1821557339E-02
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++8.5475829980E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++7.1030909665E-03 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++4.1821557339E-02 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 -3.2535459274E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 5.3845098233E-03 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 3.1693357920E-02 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 -1.2030683320E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 2.7761845611E-03 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 1.6334270508E-02 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 5.5644500341E-17
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 6.0567004263E-04
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 3.5628185595E-03
++6.9542675519E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++9.0883247109E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++1.7804632551E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 6.1937590202E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 1.3010426070E-18 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 3.9261671171E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 -1.1088804774E-16 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 -1.3400738852E-16 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 2.3012191111E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 1.0640639642E-16
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 1.6319411100E-15
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 -1.8599488269E-16
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++1.0640639642E-16 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++1.6319411100E-15 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++-1.8599488269E-16 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 -1.1088804774E-16 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 -1.3400738852E-16 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 2.3012191111E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 6.1937590202E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 1.3010426070E-18 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 3.9261671171E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 6.9542675519E-17
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 9.0883247109E-17
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 1.7804632551E-17
++8.1640799783E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++6.4500427534E-03 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++1.0055472575E-02 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 1.3403449148E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 2.4621779628E-02 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 2.7123459891E-02 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 -1.3501792493E-16 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 4.4737962603E-02 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 4.0982013258E-02 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 7.8991840685E-16
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 5.7610532092E-02
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 4.8615037250E-02
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++7.8991840685E-16 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++5.7610532092E-02 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++4.8615037250E-02 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 -1.3501792493E-16 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 4.4737962603E-02 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 4.0982013258E-02 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 1.3403449148E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 2.4621779628E-02 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 2.7123459891E-02 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 8.1640799783E-17
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 6.4500427534E-03
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 1.0055472575E-02
++1.7031949852E-17 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++1.0055472575E-02 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++3.9818648098E-02 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 4.1005575974E-17 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 2.7123459891E-02 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 1.0981275516E-01 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 -3.0801818094E-18 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 4.0982013258E-02 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 1.6843626941E-01 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 8.9583276652E-18
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 4.8615037250E-02
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 2.0133671301E-01
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++8.9583276652E-18 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++4.8615037250E-02 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++2.0133671301E-01 0.0 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 -3.0801818094E-18 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 4.0982013258E-02 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 1.6843626941E-01 0.0 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 4.1005575974E-17 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 2.7123459891E-02 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 1.0981275516E-01 0.0
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 1.7031949852E-17
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 1.0055472575E-02
++0.0 0.0 0.0 0.0
++0.0 0.0 0.0 3.9818648098E-02
++->      -1       0       0       0                                 <-
+diff --git a/Dragon/src/ASM.f b/Dragon/src/ASM.f
+index 4881239..243cfde 100644
+--- a/Dragon/src/ASM.f
++++ b/Dragon/src/ASM.f
+@@ -84,6 +84,13 @@
+       CALL LCMPTC(IPSYS,'LINK.TRACK',12,TEXT12)
+       CALL LCMPTC(IPSYS,'TRACK-TYPE',12,CDOOR)
+ *----
++*  SPOT DOOR: ASSEMBLY OF THE RADIAL POD TRIAL SPACE
++*----
++      IF(CDOOR.EQ.'SPOT') THEN
++         CALL SPOASM(NENTRY,HENTRY,IENTRY,JENTRY,KENTRY)
++         RETURN
++      ENDIF
++*----
+ *  RECOVER TABULATED FUNCTIONS
+ *----
+       CALL XDRTA2
+diff --git a/Dragon/src/FLU.f b/Dragon/src/FLU.f
+index 45657d2..33f2c45 100644
+--- a/Dragon/src/FLU.f
++++ b/Dragon/src/FLU.f
+@@ -253,6 +253,10 @@
+       ELSE IF(CXDOOR.EQ.'GN') THEN
+          NLF=ISTATE(15)+1
+          NANI=MAX(1,ISTATE(16))
++      ELSE IF(CXDOOR.EQ.'SPOT') THEN
++         NLF=ISTATE(15)
++         NANI=MAX(1,ISTATE(16))
++         NANIS=MIN(NANIS,NANI-1)
+       ELSE
+          NLF=1
+          NANI=1
+@@ -376,6 +380,10 @@
+          NDIM=ISTATE(9)
+          NLIN=NLIN**NDIM
+          NLIN=NLIN*ISTATE(35)
++      ELSE IF(CXDOOR.EQ.'SPOT') THEN
++         CALL LCMGET(IPTRK,'STATE-VECTOR',ISTATE)
++         NFUNL=ISTATE(16)
++         NLIN=ISTATE(9)
+       ELSE
+          NFUNL=1
+          NLIN=1
+@@ -387,8 +395,8 @@
+      1   CALL XABORT( 'FLU: INCOMPATIBLE NUMBER OF REGIONS.')
+       CALL LCMGET(IPTRK,'MATCOD',MATCOD)
+       CALL LCMGET(IPTRK,'VOLUME',VOL)
+-      IF((CXDOOR.EQ.'MCCG').OR.(CXDOOR.EQ.'SN').OR.(CXDOOR.EQ.'GN'))
+-     1   THEN
++      IF((CXDOOR.EQ.'MCCG').OR.(CXDOOR.EQ.'SN').OR.(CXDOOR.EQ.'GN')
++     1   .OR.(CXDOOR.EQ.'SPOT')) THEN
+          CALL LCMGET(IPTRK,'KEYFLX$ANIS',KEYFLX)
+       ELSE
+          CALL LCMGET(IPTRK,'KEYFLX',KEYFLX)
+diff --git a/Dragon/src/FLUDRV.f b/Dragon/src/FLUDRV.f
+index 02baf89..f13b657 100644
+--- a/Dragon/src/FLUDRV.f
++++ b/Dragon/src/FLUDRV.f
+@@ -287,11 +287,20 @@
+       ELSE
+          LREBAL=(IREBAL.EQ.1).AND.(.NOT.LEAKSW)
+       ENDIF
+-      CALL FLU2DR(IPRT,IPMACR,IPFLUX,IPSYS,IPTRK,IPFLUP,IPSOU,IGPT,
+-     1 IFTRAK,CXDOOR,TITLE,NUN,NREG,NANIS,NLF,NLIN,NFUNL,NGRP,NMAT,
+-     2 NIFIS,LFORW,LEAKSW,MAXINR,EPSINR,MAXOUT,EPSUNK,EPSOUT,IFRITR,
+-     3 IACITR,ITYPEC,IPHASE,ITPIJ,ILEAK,OPTION,REFKEF,MATCOD,KEYFLX,
+-     4 VOL,XSTRC,XSDIA,XSNUF,XSCHI,LREBAL,INITFL,NMERG,IMERG)
++      IF(CXDOOR.EQ.'SPOT') THEN
++*        SPOT 2D/1D AXIAL SOLUTION (DOUBLE PRECISION ITERATIONS)
++         CALL SPOFLU(IPRT,IPMACR,IPFLUX,IPSYS,IPTRK,IPFLUP,IPSOU,IGPT,
++     1   IFTRAK,CXDOOR,TITLE,NUN,NREG,NANIS,NLF,NLIN,NFUNL,NGRP,NMAT,
++     2   NIFIS,LFORW,LEAKSW,MAXINR,EPSINR,MAXOUT,EPSUNK,EPSOUT,IFRITR,
++     3   IACITR,ITYPEC,IPHASE,ITPIJ,ILEAK,OPTION,REFKEF,MATCOD,KEYFLX,
++     4   VOL,XSTRC,XSDIA,XSNUF,XSCHI,LREBAL,INITFL,NMERG,IMERG)
++      ELSE
++         CALL FLU2DR(IPRT,IPMACR,IPFLUX,IPSYS,IPTRK,IPFLUP,IPSOU,IGPT,
++     1   IFTRAK,CXDOOR,TITLE,NUN,NREG,NANIS,NLF,NLIN,NFUNL,NGRP,NMAT,
++     2   NIFIS,LFORW,LEAKSW,MAXINR,EPSINR,MAXOUT,EPSUNK,EPSOUT,IFRITR,
++     3   IACITR,ITYPEC,IPHASE,ITPIJ,ILEAK,OPTION,REFKEF,MATCOD,KEYFLX,
++     4   VOL,XSTRC,XSDIA,XSNUF,XSCHI,LREBAL,INITFL,NMERG,IMERG)
++      ENDIF
+ *
+  1001 CALL LCMLEN(IPFLUX,'FLUX',ILON1,ITYLCM)
+       CALL LCMLEN(IPFLUX,'AFLUX',ILON2,ITYLCM)
+diff --git a/Dragon/src/KDRDRV.F b/Dragon/src/KDRDRV.F
+index 33aa808..8e60a6a 100644
+--- a/Dragon/src/KDRDRV.F
++++ b/Dragon/src/KDRDRV.F
+@@ -97,6 +97,10 @@
+          CALL SNT(NENTRY,HENTRY,IENTRY,JENTRY,KENTRY)
+       ELSE IF(HMODUL.EQ.'GNT:') THEN
+          CALL GNT(NENTRY,HENTRY,IENTRY,JENTRY,KENTRY)
++      ELSE IF(HMODUL.EQ.'SPOT:') THEN
++         CALL SPOT(NENTRY,HENTRY,IENTRY,JENTRY,KENTRY)
++      ELSE IF(HMODUL.EQ.'SPOLIB:') THEN
++         CALL SPOLIB(NENTRY,HENTRY,IENTRY,JENTRY,KENTRY)
+       ELSE IF(HMODUL.EQ.'M2T:') THEN
+          CALL M2T(NENTRY,HENTRY,IENTRY,JENTRY,KENTRY)
+       ELSE IF(HMODUL.EQ.'FMAC:') THEN
+diff --git a/Dragon/src/SPOASM.f b/Dragon/src/SPOASM.f
+new file mode 100644
+index 0000000..507104d
+--- /dev/null
++++ b/Dragon/src/SPOASM.f
+@@ -0,0 +1,569 @@
++*DECK SPOASM
++      SUBROUTINE SPOASM(NENTRY,HENTRY,IENTRY,JENTRY,KENTRY)
++*
++*-----------------------------------------------------------------------
++*
++*Purpose:
++* Assembly of the radial POD trial space and of the radial operators
++* used by the axial SPOT flux solution (ASM: module, SPOT door).
++*
++*Copyright:
++* Copyright (C) 2026 Ecole Polytechnique de Montreal
++* This library is free software; you can redistribute it and/or
++* modify it under the terms of the GNU Lesser General Public
++* License as published by the Free Software Foundation; either
++* version 2.1 of the License, or (at your option) any later version
++*
++*Author(s): B. Cui
++*
++*Parameters: input/output
++* NENTRY  number of LCM objects or files used by the operator.
++* HENTRY  name of each LCM object or file:
++*         HENTRY(1): create or modification type(L_PIJ);
++*         HENTRY(2): read-only type(L_MACROLIB) axial macrolib;
++*         HENTRY(3): read-only type(L_TRACK) SPOT tracking;
++*         HENTRY(4): read-only type(L_ARCHIVE) snapshot archive;
++*         HENTRY(5): optional read-only type(L_SPOTCLO) radial closure.
++* IENTRY  type of each LCM object or file:
++*         =1 LCM memory object; =2 XSM file; =3 sequential binary file;
++*         =4 sequential ascii file.
++* JENTRY  access of each LCM object or file:
++*         =0 the LCM object or file is created;
++*         =1 the LCM object or file is open for modifications;
++*         =2 the LCM object or file is open in read-only mode.
++* KENTRY  LCM object address or file unit number.
++*
++*Comments:
++* The snapshot archive holds, for each snapshot ISNAP, the 2D tracking
++* (TRACK list), the assembly (SYSTEM list), the 2D flux (FLUX list) and
++* the microlib with its embedded macrolib (MICROLIB2 list).
++* Input data:
++*   [ EDIT iprint ] [ SPOD rank ] ;
++* rank is the number of radial POD modes per group (=0: full numerical
++* rank of the snapshots). With a closure object, rank is the number of
++* modes of its basis.
++*
++*-----------------------------------------------------------------------
++*
++      USE GANLIB
++      USE SPOT_LEAKAGE, ONLY: SPOLE2,SPOF00,SPOQ00
++      USE IEEE_ARITHMETIC, ONLY: IEEE_IS_FINITE
++*----
++*  SUBROUTINE ARGUMENTS
++*----
++      INTEGER      NENTRY,IENTRY(NENTRY),JENTRY(NENTRY)
++      TYPE(C_PTR)  KENTRY(NENTRY)
++      CHARACTER    HENTRY(NENTRY)*12
++*----
++*  LOCAL VARIABLES
++*----
++      PARAMETER(NSTATE=40,IOUT=6)
++      TYPE(C_PTR) IPSYS,IPMACR,IPTRK,IPSNAP,IPCLO,JPSNAP1,JPSNAP2,
++     1 JPSNAP3,JPSNAP4,KPSNAP,LPSNAP,MPSNAP,IPFLUX,IPLIB,IPMACR2,
++     2 JPMACR2,KPMACR2,JPMACAX,KPMACAX,JPSYS,KPSYS
++      INTEGER IPAR(NSTATE),ISTATE(NSTATE),ICLO(NSTATE),RANK_POD
++      CHARACTER HSMG*131,HSIGN*12,TEXT4*4,TEXT12*12,HCLO*12,CM*2
++      DOUBLE PRECISION DFLOTT,REC_ERR,ORTHO_ERR,BOVR_V,BOVR_IN,WPER
++      REAL KEFF_S,FLOTT
++      LOGICAL LBOVR,LRACT,LWFAC
++*----
++*  ALLOCATABLE ARRAYS
++*----
++      INTEGER, ALLOCATABLE, DIMENSION(:) :: IDL2D,MAT2D,POD_RANK,NJJS,
++     1 IJJS,IPOS
++      REAL, ALLOCATABLE, DIMENSION(:) :: VOL2D,VOLREG,TXSC2D,SCAT,QREG
++      REAL, ALLOCATABLE, DIMENSION(:,:) :: SXSC2D,TXSC,BASIS,COEFF,
++     1 REGFLUX,CHI,COEFP
++      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: SXSC,FLUX2D,PHIRK,DB2,
++     1 NUSIGF,BOVR
++      DOUBLE PRECISION, ALLOCATABLE, DIMENSION(:) :: SIGMA,BOVR_W,
++     1 BOVR_S
++      DOUBLE PRECISION, ALLOCATABLE, DIMENSION(:,:) :: POD_SIG,FISPROD,
++     1 WFAC
++      DOUBLE PRECISION, ALLOCATABLE, DIMENSION(:,:,:) :: RACT
++*----
++*  PARAMETER VALIDATION
++*----
++      IF(NENTRY.LT.4) CALL XABORT('SPOASM: SNAPSHOT ARCHIVE EXPECTED A'
++     1 //'S FOURTH PARAMETER.')
++      IPSYS=KENTRY(1)
++      IPMACR=KENTRY(2)
++      IPTRK=KENTRY(3)
++      IPSNAP=C_NULL_PTR
++      IPCLO=C_NULL_PTR
++      DO IEN=4,NENTRY
++        TEXT12=HENTRY(IEN)
++        IF((IENTRY(IEN).GT.2).OR.(JENTRY(IEN).NE.2)) CALL XABORT('SPOA'
++     1  //'SM: READ-ONLY LCM OBJECT EXPECTED ('//TEXT12//').')
++        CALL LCMGTC(KENTRY(IEN),'SIGNATURE',12,HSIGN)
++        IF((HSIGN.EQ.'L_ARCHIVE').AND.(.NOT.C_ASSOCIATED(IPSNAP))) THEN
++          IPSNAP=KENTRY(IEN)
++        ELSE IF((HSIGN.EQ.'L_SPOTCLO').AND.(.NOT.C_ASSOCIATED(IPCLO)))
++     1  THEN
++          IPCLO=KENTRY(IEN)
++          HCLO=HENTRY(IEN)
++        ELSE
++          CALL XABORT('SPOASM: SIGNATURE OF '//TEXT12//' IS '//HSIGN//
++     1    '. L_ARCHIVE OR L_SPOTCLO EXPECTED.')
++        ENDIF
++      ENDDO
++      IF(.NOT.C_ASSOCIATED(IPSNAP)) CALL XABORT('SPOASM: MISSING SNAPS'
++     1 //'HOT ARCHIVE.')
++*----
++*  READ INPUT DATA
++*----
++      IMPX=1
++      RANK_POD=0
++      ISPOD=0
++   10 CALL REDGET(INDIC,NITMA,FLOTT,TEXT4,DFLOTT)
++      IF(INDIC.EQ.10) GO TO 20
++      IF(INDIC.NE.3) CALL XABORT('SPOASM: CHARACTER DATA EXPECTED.')
++      IF(TEXT4.EQ.'EDIT') THEN
++        CALL REDGET(INDIC,IMPX,FLOTT,TEXT4,DFLOTT)
++        IF(INDIC.NE.1) CALL XABORT('SPOASM: INTEGER DATA EXPECTED(1).')
++      ELSE IF(TEXT4.EQ.'SPOD') THEN
++        CALL REDGET(INDIC,IRANK,FLOTT,TEXT4,DFLOTT)
++        IF(INDIC.NE.1) CALL XABORT('SPOASM: INTEGER DATA EXPECTED(2).')
++        IF(IRANK.LT.0) CALL XABORT('SPOASM: SPOD RANK MUST BE >= 0.')
++        ISPOD=1
++        RANK_POD=IRANK
++      ELSE IF(TEXT4.EQ.';') THEN
++        GO TO 20
++      ELSE
++        CALL XABORT('SPOASM: '//TEXT4//' IS AN INVALID KEYWORD.')
++      ENDIF
++      GO TO 10
++   20 IF(ISPOD.EQ.0) CALL XABORT('SPOASM: KEYWORD SPOD EXPECTED.')
++*----
++*  RECOVER TRACKING AND SNAPSHOT DIMENSIONS.
++*----
++      CALL LCMGET(IPTRK,'STATE-VECTOR',IPAR)
++      NUNKN=IPAR(2)
++      NMIX=IPAR(4)
++      NREG2D=IPAR(6)
++      NLF=IPAR(15)
++      ISCAT=IPAR(16)
++      ALLOCATE(IDL2D(NREG2D),MAT2D(NREG2D),VOL2D(NREG2D),
++     1 VOLREG(NREG2D))
++      CALL LCMGET(IPSNAP,'LISTDIM',NSNAP)
++      IF(NSNAP.LE.0) CALL XABORT('SPOASM: EMPTY SNAPSHOT ARCHIVE.')
++      IF(IPAR(8).NE.NSNAP) CALL XABORT('SPOASM: THE TRACKING WAS NOT B'
++     1 //'UILT WITH THIS SNAPSHOT ARCHIVE.')
++      JPSNAP1=LCMGID(IPSNAP,'TRACK')
++      NUNK2D=0
++      NMIX2D=0
++      DO ISNAP=1,NSNAP
++        KPSNAP=LCMGIL(JPSNAP1,ISNAP)
++        CALL LCMGET(KPSNAP,'STATE-VECTOR',IPAR)
++        NMIX2D=MAX(NMIX2D,IPAR(4))
++        IF(NREG2D.NE.IPAR(1)) CALL XABORT(
++     1    'SPOASM: INCONSISTENT SNAPSHOT REGION COUNT.')
++        IF(ISNAP.EQ.1) THEN
++          NUNK2D=IPAR(2)
++        ELSE IF(NUNK2D.NE.IPAR(2)) THEN
++          CALL XABORT('SPOASM: INCONSISTENT SNAPSHOT TRACKING.')
++        ENDIF
++      ENDDO
++      IF(NMIX2D*NSNAP.NE.NMIX) CALL XABORT(
++     1  'SPOASM: INCONSISTENT SNAPSHOT MIXTURES.')
++*----
++*  RECOVER MACROLIB DIMENSIONS.
++*----
++      CALL LCMGET(IPMACR,'STATE-VECTOR',IPAR)
++      NGRP=IPAR(1)
++      MAXMIX=IPAR(2)
++      IF((ISCAT.LE.0).OR.(IPAR(3).LE.0)) CALL XABORT(
++     1  'SPOASM: INVALID SCATTERING ORDER.')
++      NANIS=MIN(ISCAT,IPAR(3))
++*     P0_TOTAL REQUIRES MOMENT-DEPENDENT TOTALS, NOT NTOT0 ALONE.
++      IF((ISCAT.GT.1).AND.(IPAR(10).NE.0)) CALL XABORT(
++     1  'SPOASM: ANISOTROPIC P0_TOTAL NOT SUPPORTED.')
++      IF(NMIX.GT.MAXMIX) THEN
++        WRITE(HSMG,'(45HSPOASM: THE NUMBER OF MIXTURES IN THE TRACKIN,
++     1  3HG (,I5,49H) IS GREATER THAN THE NUMBER OF MIXTURES IN THE M,
++     2  9HACROLIB (,I5,2H).)') NMIX,MAXMIX
++        CALL XABORT(HSMG)
++      ENDIF
++*----
++*  RECOVER THE OPTIONAL RADIAL CLOSURE OBJECT.
++*----
++      LBOVR=.FALSE.
++      LRACT=.FALSE.
++      LWFAC=.FALSE.
++      IWALL=0
++      WPER=0.0D0
++      IF(C_ASSOCIATED(IPCLO)) THEN
++        CALL LCMGET(IPCLO,'STATE-VECTOR',ICLO)
++        IF(ICLO(1).NE.NGRP) CALL XABORT('SPOASM: CLOSURE GROUP COUNT.')
++        IF(ICLO(2).NE.NREG2D) CALL XABORT('SPOASM: CLOSURE REGION COUN'
++     1  //'T.')
++        NMODEC=ICLO(3)
++        IF((NMODEC.LE.0).OR.(NMODEC.GT.NSNAP)) CALL XABORT('SPOASM: CL'
++     1  //'OSURE RANK MUST BE BETWEEN 1 AND THE SNAPSHOT COUNT.')
++        IF((RANK_POD.NE.0).AND.(RANK_POD.NE.NMODEC)) CALL XABORT('SPOA'
++     1  //'SM: SPOD RANK DIFFERS FROM THE CLOSURE RANK.')
++        RANK_POD=NMODEC
++        LBOVR=(ICLO(6).EQ.1)
++        LRACT=(ICLO(7).EQ.1)
++        IWALL=ICLO(8)
++        LWFAC=(ICLO(9).EQ.1)
++        IF((LRACT.OR.LWFAC).AND.(ICLO(4).NE.NSNAP)) CALL XABORT('SPOAS'
++     1  //'M: CLOSURE ZONE COUNT DIFFERS FROM THE SNAPSHOT COUNT.')
++        IF((LRACT.OR.LWFAC).AND.(ICLO(5).NE.NLF)) CALL XABORT('SPOASM:'
++     1  //' CLOSURE SN ORDER DIFFERS FROM THE TRACKING SN ORDER.')
++        IF((IWALL.LT.0).OR.(IWALL.GT.NREG2D)) CALL XABORT('SPOASM: INV'
++     1  //'ALID CLOSURE WALL REGION.')
++        IF(LWFAC.AND.(IWALL.EQ.0)) CALL XABORT('SPOASM: CLOSURE WALL F'
++     1  //'ACTORS WITHOUT WALL REGION.')
++        IF(LBOVR) THEN
++          CALL LCMLEN(IPCLO,'POD-BASIS',ILONG,ITYLCM)
++          IF((ILONG.NE.NREG2D*NMODEC*NGRP).OR.(ITYLCM.NE.2)) CALL
++     1    XABORT('SPOASM: INVALID CLOSURE POD-BASIS RECORD.')
++          ALLOCATE(BOVR(NREG2D,NMODEC,NGRP))
++          CALL LCMGET(IPCLO,'POD-BASIS',BOVR)
++          IF(ANY(.NOT.IEEE_IS_FINITE(BOVR))) CALL XABORT('SPOASM: NON'
++     1    //'-FINITE CLOSURE BASIS.')
++        ENDIF
++        IF(LRACT) THEN
++          CALL LCMLEN(IPCLO,'SPOT-RACT',ILONG,ITYLCM)
++          IF((ILONG.NE.NLF*NMODEC*NLF*NMODEC*NSNAP*NGRP).OR.
++     1    (ITYLCM.NE.4)) CALL XABORT('SPOASM: INVALID CLOSURE SPOT-RAC'
++     2    //'T RECORD.')
++          ALLOCATE(RACT(NLF*NMODEC,NLF*NMODEC,NSNAP*NGRP))
++          CALL LCMGET(IPCLO,'SPOT-RACT',RACT)
++        ENDIF
++        IF(IWALL.GT.0) THEN
++          CALL LCMLEN(IPCLO,'SPOT-WPER',ILONG,ITYLCM)
++          IF((ILONG.NE.1).OR.(ITYLCM.NE.4)) CALL XABORT('SPOASM: INVAL'
++     1    //'ID CLOSURE SPOT-WPER RECORD.')
++          CALL LCMGET(IPCLO,'SPOT-WPER',WPER)
++        ENDIF
++        IF(LWFAC) THEN
++          CALL LCMLEN(IPCLO,'SPOT-WFAC',ILONG,ITYLCM)
++          IF((ILONG.NE.(NLF/2)*NSNAP*NGRP).OR.(ITYLCM.NE.4)) CALL
++     1    XABORT('SPOASM: INVALID CLOSURE SPOT-WFAC RECORD.')
++          ALLOCATE(WFAC((NLF/2)*NSNAP,NGRP))
++          CALL LCMGET(IPCLO,'SPOT-WFAC',WFAC)
++        ENDIF
++      ENDIF
++*----
++*  RECOVER SCALAR-FLUX SNAPSHOTS.
++*----
++      JPSNAP3=LCMGID(IPSNAP,'FLUX')
++      MAXK2D=0
++      DO ISNAP=1,NSNAP
++        KPSNAP=LCMGIL(JPSNAP3,ISNAP)
++        IPFLUX=LCMGID(KPSNAP,'FLUX')
++        CALL LCMLEL(IPFLUX,1,ILONG,ITYLCM)
++        MAXK2D=MAX(MAXK2D,ILONG)
++      ENDDO
++      ALLOCATE(FLUX2D(MAXK2D,NSNAP,NGRP))
++      FLUX2D(:,:,:)=0.0
++      DO ISNAP=1,NSNAP
++        KPSNAP=LCMGIL(JPSNAP3,ISNAP)
++        IPFLUX=LCMGID(KPSNAP,'FLUX')
++        DO IGR=1,NGRP
++          CALL LCMGDL(IPFLUX,IGR,FLUX2D(1,ISNAP,IGR))
++        ENDDO
++      ENDDO
++*----
++*  AXIAL CROSS SECTIONS. EXPLICIT AXIAL ANGULAR MOMENTS USE PHYSICAL
++*  MACROLIB XS, AS NORMAL ASM DISABLES TRANSPORT CORRECTION FOR NANI>1.
++*  RADIAL APOL XS ARE STILL USED BELOW TO FORM THE RADIAL OPERATOR;
++*  THE COMMON TRANSPORT CORRECTION CANCELS IN ITS P0 REMOVAL.
++*----
++      ALLOCATE(TXSC(0:MAXMIX,NGRP),SXSC(0:MAXMIX,NANIS,NGRP))
++      ALLOCATE(PHIRK(NREG2D,NSNAP,NGRP),DB2(NREG2D,NSNAP,NGRP))
++      TXSC(:,:)=0.0
++      SXSC(:,:,:)=0.0
++      IF(ISCAT.GT.1) THEN
++        JPMACAX=LCMGID(IPMACR,'GROUP')
++        DO IGR=1,NGRP
++          KPMACAX=LCMGIL(JPMACAX,IGR)
++          CALL LCMLEN(KPMACAX,'NTOT0',ILONG,ITYLCM)
++          IF((ILONG.NE.MAXMIX).OR.(ITYLCM.NE.2)) CALL XABORT(
++     1      'SPOASM: INVALID AXIAL NTOT0 RECORD.')
++          CALL LCMGET(KPMACAX,'NTOT0',TXSC(1,IGR))
++          DO IL=1,NANIS
++            WRITE(CM,'(I2.2)') IL-1
++            CALL LCMLEN(KPMACAX,'SIGW'//CM,ILONG,ITYLCM)
++            IF((ILONG.EQ.MAXMIX).AND.(ITYLCM.EQ.2)) THEN
++              CALL LCMGET(KPMACAX,'SIGW'//CM,SXSC(1,IL,IGR))
++            ELSE IF((ILONG.NE.0).OR.(IL.EQ.1)) THEN
++              CALL XABORT('SPOASM: INVALID AXIAL SIGW RECORD.')
++            ENDIF
++          ENDDO
++        ENDDO
++        IF(ANY(.NOT.IEEE_IS_FINITE(TXSC)).OR.
++     1     ANY(.NOT.IEEE_IS_FINITE(SXSC))) CALL XABORT(
++     2    'SPOASM: NON-FINITE AXIAL CROSS SECTION.')
++      ENDIF
++*----
++*  LOCAL RADIAL LEAKAGE COEFFICIENTS OF EACH SNAPSHOT, OBTAINED FROM ITS
++*  CONVERGED 2D SCALAR BALANCE.
++*----
++      PHIRK(:,:,:)=0.0
++      DB2(:,:,:)=0.0
++      VOLREG(:)=0.0
++      JPSNAP2=LCMGID(IPSNAP,'SYSTEM')
++      JPSNAP4=LCMGID(IPSNAP,'MICROLIB2')
++      DO ISNAP=1,NSNAP
++        KPSNAP=LCMGIL(JPSNAP1,ISNAP)
++        CALL LCMGET(KPSNAP,'KEYFLX',IDL2D)
++        CALL LCMGET(KPSNAP,'MATCOD',MAT2D)
++        CALL LCMGET(KPSNAP,'VOLUME',VOL2D)
++        DO I=1,NREG2D
++          IF((.NOT.IEEE_IS_FINITE(VOL2D(I))).OR.
++     1       (VOL2D(I).LE.0.0)) THEN
++            CALL XABORT('SPOASM: INVALID SNAPSHOT VOLUME.')
++          ENDIF
++          IF(ISNAP.EQ.1) THEN
++            VOLREG(I)=VOL2D(I)
++          ELSE IF(TRANSFER(VOL2D(I),0).NE.
++     1            TRANSFER(VOLREG(I),0)) THEN
++            CALL XABORT('SPOASM: SNAPSHOT VOLUME MISMATCH.')
++          ENDIF
++        ENDDO
++        ALLOCATE(REGFLUX(NREG2D,NGRP),QREG(NREG2D))
++        REGFLUX(:,:)=0.0
++        DO I=1,NREG2D
++          IBM=MAT2D(I)
++          IF((IBM.LT.0).OR.(IBM.GT.NMIX2D)) CALL XABORT(
++     1      'SPOASM: SNAPSHOT MATERIAL INDEX OVERFLOW.')
++          IUNK=IDL2D(I)
++          IF(IUNK.EQ.0) CYCLE
++          IF((IUNK.LT.1).OR.(IUNK.GT.MAXK2D)) CALL XABORT(
++     1      'SPOASM: SNAPSHOT SCALAR KEY OVERFLOW.')
++          DO IGR=1,NGRP
++            REGFLUX(I,IGR)=FLUX2D(IUNK,ISNAP,IGR)
++            PHIRK(I,ISNAP,IGR)=REGFLUX(I,IGR)
++            IF((.NOT.IEEE_IS_FINITE(REGFLUX(I,IGR))).OR.
++     1         (REGFLUX(I,IGR).LE.0.0)) CALL XABORT(
++     2        'SPOASM: ACTIVE FLUX MUST BE FINITE AND POSITIVE.')
++          ENDDO
++        ENDDO
++*       THE LOCAL RADIAL LEAKAGE COEFFICIENTS ARE OBTAINED FROM THE
++*       FINAL-STATE PHYSICAL SOURCE OF EIGENVALUE SNAPSHOTS. THEY ARE NOT
++*       USED WITH A PROJECTED RADIAL ACTION AND ARE THEN SET TO ZERO FOR
++*       SNAPSHOTS WITHOUT EIGENVALUE.
++        KPSNAP=LCMGIL(JPSNAP3,ISNAP)
++        CALL LCMLEN(KPSNAP,'K-EFFECTIVE',ILONG,ITYLCM)
++        IF((ILONG.EQ.0).AND.LRACT) THEN
++          DEALLOCATE(QREG,REGFLUX)
++          CYCLE
++        ENDIF
++        IF((ILONG.NE.1).OR.(ITYLCM.NE.2)) CALL XABORT(
++     1    'SPOASM: EIGENVALUE SNAPSHOT EXPECTED.')
++        CALL LCMGET(KPSNAP,'K-EFFECTIVE',KEFF_S)
++        IF((.NOT.IEEE_IS_FINITE(KEFF_S)).OR.(KEFF_S.LE.0.0))
++     1    CALL XABORT('SPOASM: INVALID SNAPSHOT EIGENVALUE.')
++        IPLIB=LCMGIL(JPSNAP4,ISNAP)
++        IPMACR2=LCMGID(IPLIB,'MACROLIB')
++        CALL LCMGET(IPMACR2,'STATE-VECTOR',IPAR)
++        NIFIS=IPAR(4)
++        IF((IPAR(1).NE.NGRP).OR.(IPAR(2).NE.NMIX2D).OR.
++     1     (NIFIS.LE.0)) CALL XABORT(
++     2    'SPOASM: INCONSISTENT SNAPSHOT MACROLIB.')
++        JPMACR2=LCMGID(IPMACR2,'GROUP')
++        ALLOCATE(NUSIGF(NMIX2D,NIFIS,NGRP),CHI(NMIX2D,NIFIS))
++        ALLOCATE(FISPROD(NREG2D,NIFIS))
++        ALLOCATE(NJJS(NMIX2D),IJJS(NMIX2D),IPOS(NMIX2D))
++        DO IGR=1,NGRP
++          KPMACR2=LCMGIL(JPMACR2,IGR)
++          CALL LCMLEN(KPMACR2,'NUSIGF',ILONG,ITYLCM)
++          IF((ILONG.NE.NMIX2D*NIFIS).OR.(ITYLCM.NE.2))
++     1      CALL XABORT('SPOASM: INVALID NUSIGF RECORD.')
++          CALL LCMGET(KPMACR2,'NUSIGF',NUSIGF(1,1,IGR))
++        ENDDO
++        CALL SPOF00(NREG2D,NGRP,NMIX2D,NIFIS,MAT2D,REGFLUX,NUSIGF,
++     1    FISPROD)
++        KPSNAP=LCMGIL(JPSNAP2,ISNAP)
++        CALL LCMGET(KPSNAP,'STATE-VECTOR',IPAR)
++        IF((NGRP.NE.IPAR(8)).OR.(NUNK2D.NE.IPAR(9))) CALL XABORT(
++     1    'SPOASM: INCONSISTENT SNAPSHOT SYSTEM.')
++        LPSNAP=LCMGID(KPSNAP,'GROUP')
++        DO IGR=1,NGRP
++          KPMACR2=LCMGIL(JPMACR2,IGR)
++          CALL LCMLEN(KPMACR2,'CHI',ILONG,ITYLCM)
++          IF((ILONG.NE.NMIX2D*NIFIS).OR.(ITYLCM.NE.2))
++     1      CALL XABORT('SPOASM: INVALID CHI RECORD.')
++          CALL LCMGET(KPMACR2,'CHI',CHI)
++          CALL LCMLEN(KPMACR2,'NJJS00',ILONG,ITYLCM)
++          IF((ILONG.NE.NMIX2D).OR.(ITYLCM.NE.1))
++     1      CALL XABORT('SPOASM: INVALID NJJS00 RECORD.')
++          CALL LCMGET(KPMACR2,'NJJS00',NJJS)
++          CALL LCMLEN(KPMACR2,'IJJS00',ILONG,ITYLCM)
++          IF((ILONG.NE.NMIX2D).OR.(ITYLCM.NE.1))
++     1      CALL XABORT('SPOASM: INVALID IJJS00 RECORD.')
++          CALL LCMGET(KPMACR2,'IJJS00',IJJS)
++          CALL LCMLEN(KPMACR2,'IPOS00',ILONG,ITYLCM)
++          IF((ILONG.NE.NMIX2D).OR.(ITYLCM.NE.1))
++     1      CALL XABORT('SPOASM: INVALID IPOS00 RECORD.')
++          CALL LCMGET(KPMACR2,'IPOS00',IPOS)
++          CALL LCMLEN(KPMACR2,'SCAT00',NSCAT,ITYLCM)
++          IF((NSCAT.LE.0).OR.(ITYLCM.NE.2))
++     1      CALL XABORT('SPOASM: INVALID SCAT00 RECORD.')
++          ALLOCATE(SCAT(NSCAT))
++          CALL LCMGET(KPMACR2,'SCAT00',SCAT)
++          CALL SPOQ00(NREG2D,NGRP,NMIX2D,NIFIS,IGR,MAT2D,REGFLUX,
++     1      KEFF_S,NJJS,IJJS,IPOS,SCAT,CHI,NUSIGF,QREG,FISPROD)
++          MPSNAP=LCMGIL(LPSNAP,IGR)
++          CALL LCMLEN(MPSNAP,'DRAGON-TXSC',ILONG,ITYLCM)
++          IF((ILONG.NE.NMIX2D+1).OR.(ITYLCM.NE.2)) CALL XABORT(
++     1      'SPOASM: INVALID RADIAL TXSC RECORD.')
++          CALL LCMLEN(MPSNAP,'DRAGON-S0XSC',ILONG,ITYLCM)
++          IF((ILONG.LE.0).OR.(ITYLCM.NE.2)) CALL XABORT(
++     1      'SPOASM: INVALID RADIAL S0XSC RECORD.')
++          IF(MOD(ILONG,NMIX2D+1).NE.0) CALL XABORT(
++     1      'SPOASM: INVALID RADIAL S0XSC LENGTH.')
++          NANIR=ILONG/(NMIX2D+1)
++          ALLOCATE(TXSC2D(0:NMIX2D),SXSC2D(0:NMIX2D,NANIR))
++          CALL LCMGET(MPSNAP,'DRAGON-TXSC',TXSC2D)
++          CALL LCMGET(MPSNAP,'DRAGON-S0XSC',SXSC2D)
++          IF(ISCAT.EQ.1) THEN
++            IF(ISNAP.EQ.1) THEN
++              TXSC(0,IGR)=TXSC2D(0)
++              SXSC(0,1,IGR)=SXSC2D(0,1)
++            ENDIF
++            DO IBM=1,NMIX2D
++              IMAT=(ISNAP-1)*NMIX2D+IBM
++              TXSC(IMAT,IGR)=TXSC2D(IBM)
++              SXSC(IMAT,1,IGR)=SXSC2D(IBM,1)
++            ENDDO
++          ENDIF
++          DO I=1,NREG2D
++            IF(IDL2D(I).EQ.0) CYCLE
++            IBM=MAT2D(I)
++            DB2(I,ISNAP,IGR)=SPOLE2(TXSC2D(IBM),SXSC2D(IBM,1),
++     1        QREG(I),PHIRK(I,ISNAP,IGR),0.0)
++            IF(.NOT.IEEE_IS_FINITE(DB2(I,ISNAP,IGR))) CALL XABORT(
++     1        'SPOASM: NON-FINITE RADIAL OPERATOR.')
++          ENDDO
++          DEALLOCATE(SXSC2D,TXSC2D,SCAT)
++        ENDDO
++        DEALLOCATE(IPOS,IJJS,NJJS,FISPROD,CHI,NUSIGF)
++        DEALLOCATE(QREG,REGFLUX)
++      ENDDO
++      DEALLOCATE(FLUX2D)
++*----
++*  BUILD AND STORE ONE POD TRIAL SPACE PER ENERGY GROUP.
++*----
++      ISTATE(:NSTATE)=0
++      ISTATE(1)=1
++      ISTATE(2)=1
++      ISTATE(3)=1
++      ISTATE(5)=1
++      ISTATE(6)=1
++      ISTATE(8)=NGRP
++      ISTATE(9)=NUNKN
++      ISTATE(10)=MAXMIX
++      ISTATE(11)=ISCAT
++      ISTATE(15)=1
++      CALL LCMPUT(IPSYS,'STATE-VECTOR',NSTATE,1,ISTATE)
++      JPSYS=LCMLID(IPSYS,'GROUP',NGRP)
++      ALLOCATE(SIGMA(NSNAP),POD_RANK(NGRP),POD_SIG(NSNAP,NGRP))
++      ALLOCATE(BASIS(NREG2D,NSNAP),COEFF(NSNAP,NSNAP))
++      IF(LBOVR) ALLOCATE(BOVR_W(NREG2D),BOVR_S(NREG2D))
++      POD_SIG(:,:)=0.0D0
++      DO IGR=1,NGRP
++        KPSYS=LCMDIL(JPSYS,IGR)
++        CALL SPOPOD(NREG2D,NSNAP,PHIRK(1,1,IGR),VOLREG,RANK_POD,
++     1    NMODE,BASIS,COEFF,SIGMA,REC_ERR,ORTHO_ERR,IMPX,IGR)
++        IF(LBOVR) THEN
++*         REPLACE THE TRIAL SPACE BY THE CLOSURE BASIS; RECOMPUTE THE
++*         SNAPSHOT COEFFICIENTS (VOLUME-WEIGHTED PROJECTION OF THE
++*         NORMALIZED SNAPSHOTS) AND THE RECONSTRUCTION AND
++*         ORTHONORMALITY DIAGNOSTICS.
++          IF(NMODE.NE.NMODEC) CALL XABORT('SPOASM: CLOSURE RANK DIFFER'
++     1    //'S FROM THE SNAPSHOT RANK.')
++          BOVR_W(:)=DBLE(VOLREG(:))/SUM(DBLE(VOLREG))
++          BASIS(:,:NMODE)=BOVR(:,:,IGR)
++          REC_ERR=0.0D0
++          BOVR_V=0.0D0
++          DO ISNAP=1,NSNAP
++            BOVR_S(:)=DBLE(PHIRK(:,ISNAP,IGR))/
++     1        SUM(BOVR_W*DBLE(PHIRK(:,ISNAP,IGR)))
++            BOVR_V=BOVR_V+SUM(BOVR_W*BOVR_S*BOVR_S)
++            DO IBA=1,NMODE
++              COEFF(IBA,ISNAP)=REAL(SUM(BOVR_W*DBLE(BASIS(:,IBA))*
++     1          BOVR_S))
++              BOVR_S(:)=BOVR_S(:)-DBLE(BASIS(:,IBA))*
++     1          DBLE(COEFF(IBA,ISNAP))
++            ENDDO
++            REC_ERR=REC_ERR+SUM(BOVR_W*BOVR_S*BOVR_S)
++          ENDDO
++          REC_ERR=SQRT(REC_ERR/BOVR_V)
++          ORTHO_ERR=0.0D0
++          DO IBA=1,NMODE
++            DO IBB=1,NMODE
++              BOVR_IN=SUM(BOVR_W*DBLE(BASIS(:,IBA))*DBLE(BASIS(:,IBB)))
++              IF(IBA.EQ.IBB) BOVR_IN=BOVR_IN-1.0D0
++              ORTHO_ERR=MAX(ORTHO_ERR,ABS(BOVR_IN))
++            ENDDO
++          ENDDO
++          IF(ORTHO_ERR.GT.1.0D-5) CALL XABORT('SPOASM: CLOSURE BASIS I'
++     1    //'S NOT VOLUME-ORTHONORMAL.')
++        ENDIF
++        IF((NMODE.LE.0).OR.(NMODE.GT.NREG2D)) CALL XABORT(
++     1    'SPOASM: POD MODE COUNT EXCEEDS RADIAL DIMENSION.')
++        ALLOCATE(COEFP(NMODE,NSNAP))
++        DO ISNAP=1,NSNAP
++          COEFP(:,ISNAP)=COEFF(:NMODE,ISNAP)
++        ENDDO
++        POD_RANK(IGR)=NMODE
++        POD_SIG(:,IGR)=SIGMA(:)
++        CALL LCMPUT(KPSYS,'DRAGON-TXSC',MAXMIX+1,2,TXSC(0,IGR))
++        CALL LCMPUT(KPSYS,'DRAGON-S0XSC',(MAXMIX+1)*NANIS,2,
++     1    SXSC(0,1,IGR))
++        CALL LCMPUT(KPSYS,'NREG2D',1,1,NREG2D)
++        CALL LCMPUT(KPSYS,'NSNAP',1,1,NSNAP)
++        CALL LCMPUT(KPSYS,'POD-NMODE',1,1,NMODE)
++        CALL LCMPUT(KPSYS,'VOL2D',NREG2D,2,VOLREG)
++        CALL LCMPUT(KPSYS,'POD-BASIS',NREG2D*NMODE,2,BASIS)
++        CALL LCMPUT(KPSYS,'POD-COEFF',NMODE*NSNAP,2,COEFP)
++        CALL LCMPUT(KPSYS,'RADIAL-OP',NREG2D*NSNAP,2,DB2(1,1,IGR))
++        CALL LCMPUT(KPSYS,'POD-SIGMA',NSNAP,4,SIGMA)
++        CALL LCMPUT(KPSYS,'POD-REC-ERR',1,4,REC_ERR)
++        CALL LCMPUT(KPSYS,'POD-ORTHO',1,4,ORTHO_ERR)
++        IF(LRACT) THEN
++          ILONG=NLF*NMODE*NLF*NMODE
++          CALL LCMPUT(KPSYS,'SPOT-RACT',ILONG*NSNAP,4,
++     1    RACT(1,1,(IGR-1)*NSNAP+1))
++        ENDIF
++        IF(IWALL.GT.0) THEN
++          CALL LCMPUT(KPSYS,'SPOT-IWALL',1,1,IWALL)
++          CALL LCMPUT(KPSYS,'SPOT-WPER',1,4,WPER)
++        ENDIF
++        IF(LWFAC) CALL LCMPUT(KPSYS,'SPOT-WFAC',(NLF/2)*NSNAP,4,
++     1  WFAC(1,IGR))
++        DEALLOCATE(COEFP)
++      ENDDO
++      CALL LCMPUT(IPSYS,'POD-RANK-G',NGRP,1,POD_RANK)
++      CALL LCMPUT(IPSYS,'POD-SIGMA-G',NSNAP*NGRP,4,POD_SIG)
++      IF(IMPX.GE.1) THEN
++        WRITE(IOUT,100) NGRP,MINVAL(POD_RANK),MAXVAL(POD_RANK),NSNAP,
++     1  NREG2D
++        IF(LBOVR) WRITE(IOUT,110) HCLO
++        IF(LRACT) WRITE(IOUT,120)
++        IF(IWALL.GT.0) WRITE(IOUT,130) IWALL,WPER,LWFAC
++      ENDIF
++*----
++*  SCRATCH STORAGE DEALLOCATION
++*----
++      IF(ALLOCATED(BOVR_W)) DEALLOCATE(BOVR_S,BOVR_W)
++      IF(ALLOCATED(BOVR)) DEALLOCATE(BOVR)
++      IF(ALLOCATED(RACT)) DEALLOCATE(RACT)
++      IF(ALLOCATED(WFAC)) DEALLOCATE(WFAC)
++      DEALLOCATE(COEFF,BASIS,POD_SIG,POD_RANK,SIGMA)
++      DEALLOCATE(DB2,PHIRK,SXSC,TXSC)
++      DEALLOCATE(VOLREG,VOL2D,MAT2D,IDL2D)
++      RETURN
++*
++  100 FORMAT(' SPOASM: modal ranks across',I4,' groups: min=',I3,
++     1 ', max=',I3,' (snapshot count=',I3,', radial limit=',I6,')')
++  110 FORMAT(' SPOASM: radial basis taken from closure object ',A12)
++  120 FORMAT(' SPOASM: projected radial action used in place of the l',
++     1 'ocal radial leakage coefficients')
++  130 FORMAT(' SPOASM: white-wall P1 closure on radial region',I6,
++     1 ' (perimeter=',1P,E20.12,') wall factors=',L2)
++      END
+diff --git a/Dragon/src/SPOF.f b/Dragon/src/SPOF.f
+new file mode 100644
+index 0000000..e2e6297
+--- /dev/null
++++ b/Dragon/src/SPOF.f
+@@ -0,0 +1,197 @@
++*DECK SPOF
++      SUBROUTINE SPOF(KPSYS,IPTRK,IMPX,NGEFF,NGIND,NREG,NMAT,NUN,MAT,
++     1 KEYFLX,FUNKNO,SUNKNO,TITR)
++*
++*-----------------------------------------------------------------------
++*
++*Purpose:
++* Solve the coupled axial POD equations and reconstruct the regional
++* flux for the 2D/1D Synthesis Proper Orthogonal Decomposition (SPOT)
++* method.
++*
++*Copyright:
++* Copyright (C) 2026 Ecole Polytechnique de Montreal
++* This library is free software; you can redistribute it and/or
++* modify it under the terms of the GNU Lesser General Public
++* License as published by the Free Software Foundation; either
++* version 2.1 of the License, or (at your option) any later version
++*
++*Author(s): A. Hebert and B. Cui
++*
++*Parameters: input
++* KPSYS   pointer to the assembly LCM object (L_PIJ signature). KPSYS is
++*         an array of directories.
++* IPTRK   pointer to the tracking (L_TRACK signature).
++* IMPX    print flag (equal to zero for no print).
++* NGEFF   number of energy groups processed in parallel.
++* NGIND   energy group indices assign to the NGEFF set.
++* NREG    total number of regions for which specific values of the
++*         neutron flux and reactions rates are required.
++* NMAT    number of mixtures in the internal library.
++* NUN     total number of unknowns in vectors SUNKNO and FUNKNO.
++* MAT     index-number of the mixture type assigned to each volume.
++* KEYFLX  position of averaged flux elements in FUNKNO vector.
++* SUNKNO  input source vector.
++* TITR    title.
++*
++*Parameters: input/output
++* FUNKNO  unknown vector.
++*
++*-----------------------------------------------------------------------
++*
++      USE GANLIB
++*----
++*  SUBROUTINE ARGUMENTS
++*----
++      CHARACTER   TITR*72
++      TYPE(C_PTR) KPSYS(NGEFF),IPTRK
++      INTEGER     NGEFF,NGIND(NGEFF),IMPX,NREG,NMAT,NUN,MAT(NREG),
++     >            KEYFLX(NREG)
++      DOUBLE PRECISION FUNKNO(NUN,NGEFF),SUNKNO(NUN,NGEFF)
++*----
++*  LOCAL VARIABLES
++*----
++      PARAMETER  (IUNOUT=6,NSTATE=40)
++      INTEGER     IPAR(NSTATE),NCODE(2)
++      REAL        ZCODE(2)
++      LOGICAL     LFIXUP,LRACT,LWFAC
++      DOUBLE PRECISION WPER
++*----
++*  ALLOCATABLE ARRAYS
++*----
++      INTEGER, ALLOCATABLE, DIMENSION(:) :: MAT1D
++      REAL, ALLOCATABLE, DIMENSION(:) :: VOL1D,VOL2D,GAR,DU,W
++      REAL, ALLOCATABLE, DIMENSION(:,:) :: SGAR,BASIS,RADIAL2D,PL
++      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: SGAS
++      DOUBLE PRECISION, ALLOCATABLE, DIMENSION(:,:) :: RADIAL2D64,WFAC
++      DOUBLE PRECISION, ALLOCATABLE, DIMENSION(:) :: RACT
++*----
++*  PRINT INPUT SOURCES
++*----
++      IF(IMPX.GT.2) THEN
++        WRITE(IUNOUT,'(//7H SPOF: ,A72)') TITR
++        CALL KDRCPU(TK1)
++      ENDIF
++      IF(IMPX.GT.3) THEN
++        ALLOCATE(GAR(NREG))
++        DO II=1,NGEFF
++          GAR(:NREG)=0.0
++          DO I=1,NREG
++            IF(KEYFLX(I).NE.0) GAR(I)=REAL(SUNKNO(KEYFLX(I),II))
++          ENDDO
++          WRITE(IUNOUT,'(/33H N E U T R O N    S O U R C E S (,I5,
++     1    3H ):)') NGIND(II)
++          WRITE(IUNOUT,'(1P,6(5X,E15.7))') (GAR(I),I=1,NREG)
++        ENDDO
++        DEALLOCATE(GAR)
++      ENDIF
++*----
++*  RECOVER SPOT TRACKING PARAMETERS.
++*----
++      CALL LCMGET(IPTRK,'STATE-VECTOR',IPAR)
++      NFLOOR=IPAR(7)
++      IELEM=IPAR(9)
++      ISCHM=IPAR(10)
++      LL4=IPAR(11)
++      LL5=IPAR(12)
++      NLF=IPAR(15)
++      ISCAT=IPAR(16)
++      LFIXUP=(IPAR(18).EQ.1)
++      IF(IPAR(4).GT.NMAT) CALL XABORT('SPOF: INVALID NMAT.')
++      ALLOCATE(MAT1D(NFLOOR),VOL1D(NFLOOR))
++      CALL LCMGET(IPTRK,'MAT1D',MAT1D)
++      CALL LCMGET(IPTRK,'VOL1D',VOL1D)
++      ALLOCATE(DU(NLF),W(NLF),PL(ISCAT,NLF))
++      CALL LCMGET(IPTRK,'U',DU)
++      CALL LCMGET(IPTRK,'W',W)
++      CALL LCMGET(IPTRK,'PL',PL)
++      CALL LCMGET(IPTRK,'NCODE',NCODE)
++      CALL LCMGET(IPTRK,'ZCODE',ZCODE)
++*----
++*  RECOVER TOTAL AND WITHIN-GROUP SCATTERING MULTIGROUP CROSS SECTIONS.
++*----
++      ALLOCATE(SGAR(0:NMAT,NGEFF),SGAS(0:NMAT,ISCAT,NGEFF))
++      SGAS(0:NMAT,:ISCAT,:NGEFF)=0.0
++      DO 10 II=1,NGEFF
++      CALL LCMLEN(KPSYS(II),'DRAGON-TXSC',ILONG,ITYLCM)
++      IF(ILONG.NE.NMAT+1) CALL XABORT('SPOF: INVALID TXSC LENGTH.')
++      CALL LCMLEN(KPSYS(II),'DRAGON-S0XSC',ILONG,ITYLCM)
++      IF(ILONG/(NMAT+1).GT.ISCAT) CALL XABORT('SPOF: INVALID S0XSC LE'
++     1 //'NGTH.')
++      CALL LCMGET(KPSYS(II),'DRAGON-TXSC',SGAR(0,II))
++      CALL LCMGET(KPSYS(II),'DRAGON-S0XSC',SGAS(0,1,II))
++      IF(IMPX.GT.3) THEN
++        WRITE(IUNOUT,6001) NGIND(II)
++        WRITE(IUNOUT,'(1P,6(5X,E15.7))') (SUNKNO(KEYFLX(I),II),I=1,NREG)
++      ENDIF
++   10 CONTINUE
++*----
++*  MAIN LOOP OVER ENERGY GROUPS.
++*----
++      DO 130 II=1,NGEFF
++      IGR=NGIND(II)
++      IF(IMPX.GT.-3) WRITE(IUNOUT,'(/23H SPOF: PROCESSING GROUP,I5,
++     1 6H WITH ,A,1H.)') IGR,'SPOT'
++      CALL LCMGET(KPSYS(II),'NREG2D',NREG2D)
++      CALL LCMGET(KPSYS(II),'NSNAP',NSNAP)
++      CALL LCMGET(KPSYS(II),'POD-NMODE',NMODE)
++      IF(NMODE.LE.0) CALL XABORT('SPOF: INVALID POD MODE COUNT.')
++      ALLOCATE(BASIS(NREG2D,NMODE),VOL2D(NREG2D))
++      ALLOCATE(RADIAL2D(NREG2D,NSNAP),RADIAL2D64(NREG2D,NSNAP))
++      CALL LCMGET(KPSYS(II),'POD-BASIS',BASIS)
++      CALL LCMGET(KPSYS(II),'VOL2D',VOL2D)
++      CALL LCMGET(KPSYS(II),'RADIAL-OP',RADIAL2D)
++      RADIAL2D64(:,:)=DBLE(RADIAL2D(:,:))
++*----
++*  RECOVER THE OPTIONAL RADIAL CLOSURE (PROJECTED RADIAL ACTION AND
++*  WHITE-WALL P1 CLOSURE) SET BY ASM:.
++*----
++      ALLOCATE(RACT(NLF*NMODE*NLF*NMODE*NSNAP),WFAC(NLF/2,NSNAP))
++      RACT(:)=0.0D0
++      WFAC(:,:)=1.0D0
++      CALL LCMLEN(KPSYS(II),'SPOT-RACT',ILONG,ITYLCM)
++      LRACT=(ILONG.NE.0)
++      IF(LRACT) THEN
++        IF((ILONG.NE.NLF*NMODE*NLF*NMODE*NSNAP).OR.(ITYLCM.NE.4))
++     1  CALL XABORT('SPOF: INVALID SPOT-RACT RECORD.')
++        CALL LCMGET(KPSYS(II),'SPOT-RACT',RACT)
++      ENDIF
++      IWALL=0
++      WPER=0.0D0
++      CALL LCMLEN(KPSYS(II),'SPOT-IWALL',ILONG,ITYLCM)
++      IF(ILONG.EQ.1) THEN
++        CALL LCMGET(KPSYS(II),'SPOT-IWALL',IWALL)
++        CALL LCMGET(KPSYS(II),'SPOT-WPER',WPER)
++      ENDIF
++      CALL LCMLEN(KPSYS(II),'SPOT-WFAC',ILONG,ITYLCM)
++      LWFAC=(ILONG.NE.0)
++      IF(LWFAC) THEN
++        IF((ILONG.NE.(NLF/2)*NSNAP).OR.(ITYLCM.NE.4)) CALL XABORT(
++     1  'SPOF: INVALID SPOT-WFAC RECORD.')
++        CALL LCMGET(KPSYS(II),'SPOT-WFAC',WFAC)
++      ENDIF
++*----
++*  SOLVE FOR THE FLUXES.
++*----
++      CALL SPOT1P(NREG2D,NFLOOR,IELEM,NMAT,NSNAP,NMODE,ISCHM,NLF,ISCAT,
++     1 LFIXUP,MAT1D,VOL1D,MAT,SGAR(0,II),SGAS(0,1,II),BASIS,VOL2D,
++     2 RADIAL2D64,NCODE,ZCODE,SUNKNO(1,II),DU,W,PL,LRACT,RACT,IWALL,
++     3 WPER,LWFAC,WFAC,FUNKNO(1,II),FUNKNO(LL4+1,II),
++     4 FUNKNO(LL4+LL5+1,II))
++      DEALLOCATE(WFAC,RACT,RADIAL2D64,RADIAL2D,VOL2D,BASIS)
++  130 CONTINUE
++*----
++*  PRINT CPU TIME
++*----
++      IF(IMPX.GT.2) THEN
++        CALL KDRCPU(TK2)
++        WRITE(IUNOUT,'(16H SPOF: CPU TIME=,1P,E11.3,8H SECOND./)')
++     1  TK2-TK1
++      ENDIF
++*----
++*  SCRATCH STORAGE DEALLOCATION
++*----
++      DEALLOCATE(SGAS,SGAR,PL,W,DU,VOL1D,MAT1D)
++      RETURN
++ 6001 FORMAT(//39H SPOF: N E U T R O N    S O U R C E S (,I5,3H ):)
++      END
+diff --git a/Dragon/src/SPOFLU.f b/Dragon/src/SPOFLU.f
+new file mode 100644
+index 0000000..764fd05
+--- /dev/null
++++ b/Dragon/src/SPOFLU.f
+@@ -0,0 +1,595 @@
++*DECK SPOFLU
++      SUBROUTINE SPOFLU(IPRT,IPMACR,IPFLUX,IPSYS,IPTRK,IPFLUP,IPSOU,
++     1 IGPT,IFTRAK,CXDOOR,TITLE,NUNKNO,NREG,NANIS,NLF,NLIN,NFUNL,NGRP,
++     2 NMAT,NIFIS,LFORW,LEAKSW,MAXINR,EPSINR,MAXOUT,EPSUNK,EPSOUT,NCPTL,
++     3 NCPTA,ITYPEC,IPHASE,ITPIJ,ILEAK,OPTION,REFKEF,MATCOD,KEYFLX,VOL,
++     4 XSTRC,XSDIA,XSNUF,XSCHI,LREBAL,INITFL,NMERG,IMERG)
++*
++*-----------------------------------------------------------------------
++*
++*Purpose:
++* Inverse power method for K-effective with thermal iterations for the
++* SPOT (2D/1D Synthesis Proper Orthogonal Decomposition) door. This is
++* a reduced copy of FLU2DR restricted to the cases supported by SPOT.
++* The iteration fluxes are kept in double precision.
++*
++*Copyright:
++* Copyright (C) 2026 Ecole Polytechnique de Montreal
++* This library is free software; you can redistribute it and/or
++* modify it under the terms of the GNU Lesser General Public
++* License as published by the Free Software Foundation; either
++* version 2.1 of the License, or (at your option) any later version
++*
++*Author(s): R. Roy (FLU2DR), B. Cui
++*
++*Parameters: input
++* IPRT    print flag.
++* IPMACR  pointer to the macrolib LCM object.
++* IPFLUX  pointer to the flux LCM object.
++* IPSYS   pointer to the system LCM object.
++* IPTRK   pointer to the tracking LCM object.
++* IPFLUP  pointer to the unperturbed flux LCM object (not used).
++* IPSOU   pointer to the fixed source LCM object (must be null).
++* IGPT    index of the fixed source eigenvalue problem (not used).
++* IFTRAK  tracking file unit number (not used).
++* CXDOOR  character name of the flux solution door (='SPOT').
++* TITLE   title.
++* NUNKNO  number of unknowns per energy group.
++* NREG    number of regions.
++* NANIS   maximum cross section Legendre order in object IPMACR.
++* NLF     number of Legendre orders for the flux.
++* NLIN    number of polynomial components in flux spatial expansion.
++* NFUNL   number of spherical harmonics components.
++* NGRP    number of energy groups.
++* NMAT    number of mixtures in the macrolib.
++* NIFIS   number of fissile isotopes.
++* LFORW   flag set to .false. to solve an adjoint problem.
++* LEAKSW  leakage flag.
++* MAXINR  maximum number of thermal iterations.
++* EPSINR  thermal iterations epsilon.
++* MAXOUT  maximum number of outer iterations.
++* EPSUNK  outer iterations eigenvector epsilon.
++* EPSOUT  outer iterations eigenvalue epsilon.
++* NCPTL   number of free iterations in an acceleration cycle.
++* NCPTA   number of accelerated iterations in an acceleration cycle.
++* ITYPEC  type of flux evaluation (=2 only: k-effective convergence).
++* IPHASE  type of flux solution door (not used).
++* ITPIJ   type of cp available (not used).
++* ILEAK   method used to include DB2 effect (=0 only).
++* OPTION  type of leakage coefficients (not used).
++* REFKEF  target effective multiplication factor (not used).
++* MATCOD  mixture indices.
++* KEYFLX  index of L-th order flux components in unknown vector.
++* VOL     volumes.
++* XSTRC   transport-corrected macroscopic total cross sections.
++* XSDIA   transport-corrected macroscopic within-group scattering cross
++*         sections.
++* XSNUF   nu*macroscopic fission cross sections.
++* XSCHI   fission spectrum.
++* LREBAL  thermal iteration rebalancing flag (must be .false.).
++* INITFL  flux initialization flag (not used).
++* NMERG   number of leakage zones.
++* IMERG   leakage zone index in each material mixture zone.
++*
++*Comments:
++* The SPOT door accepts a converged outer iteration only after a
++* converged thermal iteration and after at least two outer iterations.
++* The double precision eigenvalue is saved in record 'SPOT-KEFF64'
++* in addition to the usual 'K-EFFECTIVE' record.
++*
++*-----------------------------------------------------------------------
++*
++      USE GANLIB
++*----
++*  SUBROUTINE ARGUMENTS
++*----
++      TYPE(C_PTR) IPMACR,IPFLUX,IPSYS,IPTRK,IPFLUP,IPSOU
++      INTEGER IPRT,IGPT,IFTRAK,NUNKNO,NREG,NANIS,NLF,NLIN,NFUNL,
++     1 NGRP,NMAT,NIFIS,MAXINR,MAXOUT,NCPTL,NCPTA,ITYPEC,IPHASE,ITPIJ,
++     2 ILEAK,MATCOD(NREG),KEYFLX(NREG,NLIN,NFUNL),INITFL,NMERG,
++     3 IMERG(NMAT)
++      REAL EPSINR,EPSUNK,EPSOUT,VOL(NREG),XSTRC(0:NMAT,NGRP),
++     1 XSDIA(0:NMAT,0:NANIS,NGRP),XSNUF(0:NMAT,NIFIS,NGRP),
++     2 XSCHI(0:NMAT,NIFIS,NGRP)
++      CHARACTER CXDOOR*12,TITLE*72,OPTION*4
++      LOGICAL LFORW,LEAKSW,LREBAL
++      DOUBLE PRECISION REFKEF
++*----
++*  LOCAL VARIABLES
++*----
++      PARAMETER(NSTATE=40)
++      TYPE(C_PTR) JPFLUX,JPSOUR,JPMACR,KPMACR,JPSYS
++      INTEGER ISTATE(NSTATE),IINR_STATE,IUNK_EVAL,IGDEB_LAST,ITERF_LAST
++      CHARACTER CAN(0:19)*2,MESSIN*8,MESSOU*5
++      DOUBLE PRECISION AKEEP(8),FISOUR,OLDBIL,AKEFF,AKEFFO,AFLNOR,ZMU64
++      DOUBLE PRECISION EINN,GINN,FINN,EEXT,ERRDEB1,EINR_LAST,EUNK_LAST,
++     1 SUNK
++      REAL B2(4)
++*----
++*  ALLOCATABLE ARRAYS
++*----
++      INTEGER, ALLOCATABLE, DIMENSION(:) :: IJJ,NJJ,IPOS,NGIND
++      REAL, ALLOCATABLE, DIMENSION(:) :: XSCAT,GAR32
++      REAL, ALLOCATABLE, DIMENSION(:,:) :: DIFHET,FLX32
++      DOUBLE PRECISION, ALLOCATABLE, DIMENSION(:,:,:) :: FLUX
++      TYPE(C_PTR), ALLOCATABLE, DIMENSION(:) :: KPSYS
++*----
++*  DATA STATEMENTS
++*----
++      SAVE CAN
++      DATA CAN /'00','01','02','03','04','05','06','07','08','09',
++     >          '10','11','12','13','14','15','16','17','18','19'/
++*----
++*  CHECK THE OPTIONS
++*----
++      IF(CXDOOR.NE.'SPOT') CALL XABORT('SPOFLU: SPOT DOOR EXPECTED.')
++      IF(ITYPEC.NE.2) CALL XABORT('SPOFLU: TYPE K WITHOUT LEAKAGE IS T'
++     1 //'HE ONLY OPTION AVAILABLE WITH THE SPOT DOOR.')
++      IF(ILEAK.NE.0) CALL XABORT('SPOFLU: NO DB2 LEAKAGE MODEL IS AVAIL'
++     1 //'ABLE WITH THE SPOT DOOR.')
++      IF(.NOT.LFORW) CALL XABORT('SPOFLU: ADJOINT SOLUTION NOT AVAILAB'
++     1 //'LE WITH THE SPOT DOOR.')
++      IF(C_ASSOCIATED(IPSOU)) CALL XABORT('SPOFLU: FIXED SOURCES NOT AV'
++     1 //'AILABLE WITH THE SPOT DOOR.')
++      IF(LREBAL) CALL XABORT('SPOFLU: REBALANCING NOT AVAILABLE WITH TH'
++     1 //'E SPOT DOOR (USE REBA OFF).')
++      IF((NCPTL.LT.0).OR.(NCPTA.LT.0).OR.(NCPTL+NCPTA.LE.0).OR.
++     1 ((NCPTA.GT.0).AND.(NCPTL.LT.1))) CALL XABORT('SPOFLU: INVALID '
++     2 //'ACCELERATION CYCLE.')
++      IF(.NOT.C_ASSOCIATED(IPSYS)) CALL XABORT('SPOFLU: MISSING SYSTEM '
++     1 //'OBJECT.')
++      CALL LCMGET(IPSYS,'STATE-VECTOR',ISTATE)
++      IF(ISTATE(15).NE.1) CALL XABORT('SPOFLU: MISSING SPOD INFORMATIO'
++     1 //'N IN THE SYSTEM OBJECT (USE OPTION SPOD IN ASM:).')
++*----
++*  SCRATCH STORAGE ALLOCATION
++*   FLUX    iteration flux:
++*           FLUX(:,:,1) <=old     outer;
++*           FLUX(:,:,2) <=present outer;
++*           FLUX(:,:,3) <=new     outer;
++*           FLUX(:,:,4) <=source  outer;
++*           FLUX(:,:,5) <=old     inner;
++*           FLUX(:,:,6) <=present inner;
++*           FLUX(:,:,7) <=new     inner;
++*           FLUX(:,:,8) <=source  inner.
++*----
++      ALLOCATE(IJJ(0:NMAT),NJJ(0:NMAT),IPOS(0:NMAT))
++      ALLOCATE(FLUX(NUNKNO,NGRP,8),XSCAT(0:NMAT*NGRP),
++     1 DIFHET(NMERG,NGRP),GAR32(NUNKNO))
++      AKEEP(:8)=0.0D0
++      ICHAR=0
++      ICTOT=0
++      CALL KDRCPU(CPU0)
++      AKEEP(5)=1.0D0
++      AKEEP(6)=1.0D0
++      AKEEP(7)=1.0D0
++      DIFHET(:NMERG,:NGRP)=0.0
++      B2(:4)=0.0
++*----
++*  FLUX(:,:,2) INITIALISATION
++*----
++      JPFLUX=LCMGID(IPFLUX,'FLUX')
++      JPSOUR=LCMLID(IPFLUX,'SOUR',NGRP)
++      DO 10 IG=1,NGRP
++      FLUX(:NUNKNO,IG,4)=0.0
++      CALL LCMGDL(JPFLUX,IG,GAR32)
++      FLUX(:NUNKNO,IG,2)=DBLE(GAR32(:NUNKNO))
++   10 CONTINUE
++*----
++*  COMPUTE FIRST K-EFFECTIVE
++*----
++      OLDBIL=0.0D0
++      ALLOCATE(FLX32(NUNKNO,NGRP))
++      FLX32(:NUNKNO,:NGRP)=REAL(FLUX(:NUNKNO,:NGRP,2))
++      CALL FLUKEF(IPRT,IPMACR,NGRP,NREG,NUNKNO,NMAT,NIFIS,NANIS,
++     1 MATCOD(1),VOL,KEYFLX(1,1,1),XSTRC,XSDIA,XSNUF,XSCHI,NMERG,
++     2 IMERG,DIFHET,FLX32,B2,ILEAK,LEAKSW,OLDBIL,AKEFF,AFLNOR)
++      DEALLOCATE(FLX32)
++      AKEFFO=AKEFF
++      AKEEP(2)=AKEFF
++*
++      NCTOT=NCPTA+NCPTL
++      IF(NCPTA.EQ.0) THEN
++         NCPTM=NCTOT+1
++      ELSE
++         NCPTM=NCPTL
++      ENDIF
++      MESSOU='     '
++      IF(IPRT.GT.0) WRITE(6,1090) 0,1.0,EPSOUT,AKEFFO,B2(4)
++*----
++*  ALL THE ENERGY GROUPS ARE SOLVED TOGETHER IN THE AXIAL POD SYSTEM
++*----
++      JPSYS=LCMGID(IPSYS,'GROUP')
++      ALLOCATE(KPSYS(NGRP),NGIND(NGRP))
++      DO 20 IG=1,NGRP
++      NGIND(IG)=IG
++      KPSYS(IG)=LCMGIL(JPSYS,IG)
++   20 CONTINUE
++*
++****  OUTER LOOP  ******************************************
++      EINR_LAST=0.0
++      EUNK_LAST=0.0
++      IGDEB_LAST=0
++      ITERF_LAST=0
++      IINR_STATE=0
++      IUNK_EVAL=0
++      DO 400 IT=1,MAXOUT
++      CALL KDRCPU(CPU1)
++      MESSIN='     '
++      IINR_STATE=0
++      IUNK_EVAL=0
++*----
++*  FISSION SOURCE CALCULATION IN FLUX(:,:,4)
++*----
++      FLUX(:NUNKNO,:NGRP,4)=0.0
++      IF(NIFIS.GT.0) THEN
++        DO 30 IR=1,NREG
++        IBM=MATCOD(IR)
++        IF(IBM.GT.0) THEN
++          DO IE=1,NLIN
++            IND=KEYFLX(IR,IE,1)
++            DO IS=1,NIFIS
++              FISOUR=0.0D0
++              DO IG=1,NGRP
++                FISOUR=FISOUR+XSNUF(IBM,IS,IG)*FLUX(IND,IG,2)
++              ENDDO
++              FISOUR=FISOUR*AFLNOR
++              DO  IG=1,NGRP
++                FLUX(IND,IG,4)=FLUX(IND,IG,4)+XSCHI(IBM,IS,IG)*
++     >          FISOUR
++              ENDDO
++            ENDDO
++          ENDDO
++        ENDIF
++   30   CONTINUE
++      ENDIF
++*----
++*  DOWNLOAD FROM EXTERNAL FLUX(:,:,2) TO PRESENT INTERNAL FLUX(:,:,6)
++*----
++      IGDEB=1
++      FLUX(:NUNKNO,:NGRP,6)=FLUX(:NUNKNO,:NGRP,2)
++*
++****  INNER LOOP  ******************************************
++      DO 270 JT=1,MAXINR
++      FLUX(:NUNKNO,IGDEB:NGRP,7)=FLUX(:NUNKNO,IGDEB:NGRP,6)
++      FLUX(:NUNKNO,IGDEB:NGRP,8)=FLUX(:NUNKNO,IGDEB:NGRP,4)
++      JPMACR=LCMGID(IPMACR,'GROUP')
++*----
++*  OUT-OF-GROUP SCATTERING SOURCES. SPOT STORES RAW LEGENDRE MOMENTS
++*  AND ITS ANGULAR KERNEL APPLIES (2*IAL+1)/2 WHEN RECONSTRUCTING Q.
++*----
++      DO 140 IG=IGDEB,NGRP
++      KPMACR=LCMGIL(JPMACR,IG)
++      DO 105 IAL=0,MIN(NLF-1,NANIS)
++      CALL LCMGET(KPMACR,'NJJS'//CAN(IAL),NJJ(1))
++      CALL LCMGET(KPMACR,'IJJS'//CAN(IAL),IJJ(1))
++      CALL LCMGET(KPMACR,'IPOS'//CAN(IAL),IPOS(1))
++      CALL LCMGET(KPMACR,'SCAT'//CAN(IAL),XSCAT(1))
++      DO 100 IR=1,NREG
++      IBM=MATCOD(IR)
++      IF(IBM.LE.0) GO TO 100
++      DO 90 IE=1,NLIN
++      IND=KEYFLX(IR,IE,1+IAL)
++      IF(IND.EQ.0) GO TO 90
++      IF(IND.GT.NUNKNO) CALL XABORT('SPOFLU: INVALID UNKNOWN INDEX.')
++      JG=IJJ(IBM)
++      IPO=IPOS(IBM)-1
++      SUNK=FLUX(IND,IG,8)
++      DO 80 JND=1,NJJ(IBM)
++      IF(JG.NE.IG) SUNK=SUNK+XSCAT(IPO+JND)*FLUX(IND,JG,7)
++      JG=JG-1
++   80 CONTINUE
++      FLUX(IND,IG,8)=SUNK
++   90 CONTINUE
++  100 CONTINUE
++  105 CONTINUE
++  140 CONTINUE
++*----
++*  FLUX COMPUTATION
++*----
++      NGEFF=NGRP-IGDEB+1
++      CALL SPOF(KPSYS(IGDEB),IPTRK,IPRT,NGEFF,NGIND(IGDEB),NREG,NMAT,
++     1 NUNKNO,MATCOD,KEYFLX,FLUX(1,IGDEB,7),FLUX(1,IGDEB,8),TITLE)
++*----
++*  ACCELERATING INNER ITERATIONS CYCLICALLY DEPENDING ON PARAM.
++*----
++      IF(MOD(JT-1,NCTOT).GE.NCPTM) THEN
++         CALL SPOACC(NGRP,NUNKNO,IGDEB,FLUX(1,1,5),AKEEP(5),ZMU64)
++         ZMU=REAL(ZMU64)
++      ELSE
++         ZMU=1.0
++      ENDIF
++*----
++*  CALCULATING ERROR AND PREC BETWEEN PRESENT AND NEW FLUX FOR
++*  EACH GROUP. RETAIN LARGEST ERROR BETWEEN ANY GROUP.
++*----
++      EINN=0.0
++      ICHAR=ICHAR+1
++      ICTOT=ICTOT+NGRP-IGDEB+1
++      IGDEBO=IGDEB
++      DO 260 IG=IGDEBO,NGRP
++      GINN=0.0
++      FINN=0.0
++      DO 240 IR=1,NREG
++      IND=KEYFLX(IR,1,1)
++      IF(IND.EQ.0) GO TO 240
++      GINN=MAX(GINN,ABS(FLUX(IND,IG,6)-FLUX(IND,IG,7)))
++      FINN=MAX(FINN,ABS(FLUX(IND,IG,7)))
++  240 CONTINUE
++      FLUX(:NUNKNO,IG,5)=FLUX(:NUNKNO,IG,6)
++      FLUX(:NUNKNO,IG,6)=FLUX(:NUNKNO,IG,7)
++      GINN=GINN/FINN
++      IF((GINN.LT.EPSINR).AND.(IGDEB.EQ.IG)) THEN
++         IGDEB=IGDEB+1
++      ELSEIF((IGDEB.EQ.IG).AND.(IG.LT.NGRP)) THEN
++         ERRDEB1=GINN
++      ENDIF
++      EINN=MAX(EINN,GINN)
++  260 CONTINUE
++      ITERF=JT
++      EINR_LAST=EINN
++      IGDEB_LAST=IGDEB
++      ITERF_LAST=ITERF
++      IF(IPRT.GT.0) WRITE(6,1080) JT,EINN,EPSINR,IGDEB,ZMU
++      IF((IPRT.GT.0).AND.(IGDEB.GT.1).AND.(IGDEB.LE.NGRP)) THEN
++         WRITE(6,1082) ERRDEB1
++      ENDIF
++      IF(EINN.LT.EPSINR) THEN
++*        thermal convergence is reached
++         IINR_STATE=1
++         GO TO 280
++      ENDIF
++*     The outer convergence test requires a converged thermal iteration,
++*     so the thermal iterations are pursued up to EPSINR.
++  270 CONTINUE
++      IINR_STATE=3
++      MESSIN='*NOT*'
++****  END OF INNER LOOP  ******************************************
++*
++  280 CALL KDRCPU(CPU2)
++      IF(IPRT.GT.0) WRITE(6,1040) CPU2-CPU1,'INTERNAL',MESSIN,ITERF
++*----
++*  PROMOTE FROM NEW INTERNAL FLUX(,,,7) TO NEW EXTERNAL FLUX(,,,3)
++*----
++      FLUX(:NUNKNO,:NGRP,3)=FLUX(:NUNKNO,:NGRP,7)
++      FLUX(:NUNKNO,:NGRP,4)=FLUX(:NUNKNO,:NGRP,8)
++*----
++*  NEW K-EFFECTIVE (NO B-N LEAKAGE CALCULATION)
++*----
++      ALLOCATE(FLX32(NUNKNO,NGRP))
++      FLX32(:NUNKNO,:NGRP)=REAL(FLUX(:NUNKNO,:NGRP,3))
++      CALL FLUKEF(IPRT,IPMACR,NGRP,NREG,NUNKNO,NMAT,NIFIS,NANIS,
++     1 MATCOD(1),VOL,KEYFLX(1,1,1),XSTRC,XSDIA,XSNUF,XSCHI,NMERG,
++     2 IMERG,DIFHET,FLX32,B2,ILEAK,LEAKSW,OLDBIL,AKEFF,AFLNOR)
++      DEALLOCATE(FLX32)
++      IEXTF=IT
++      IF(AKEFF.NE.0.0) AFLNOR=1.0D0/AKEFF
++*     AKEEP(2) is the actual input k, including a variational update.
++      EEXT=ABS(AKEFF-AKEEP(2))/AKEFF
++      AKEEP(3)=AKEFF
++      ZMU=1.0
++      EINN=0.0
++      EUNK_LAST=0.0
++      IF(IPRT.GT.0) WRITE(6,1090) IT,EEXT,EPSOUT,AKEFF,B2(4)
++      IF(EEXT.LT.EPSOUT) THEN
++*        Evaluate the input/output flux defect before acceleration.
++         DO 370 IG=1,NGRP
++         GINN=0.0
++         FINN=0.0
++         DO 360 IR=1,NREG
++         IND=KEYFLX(IR,1,1)
++         IF(IND.EQ.0) GO TO 360
++         GINN=MAX(GINN,ABS(FLUX(IND,IG,2)-FLUX(IND,IG,3)))
++         FINN=MAX(FINN,ABS(FLUX(IND,IG,3)))
++  360    CONTINUE
++         GINN=GINN/FINN
++         EINN=MAX(EINN,GINN)
++  370    CONTINUE
++         EUNK_LAST=EINN
++         IUNK_EVAL=1
++      ENDIF
++*----
++*  CONVERGENCE TEST: EIGENVALUE, EIGENVECTOR AND THERMAL ITERATIONS
++*----
++      IF((EEXT.LT.EPSOUT).AND.(EINN.LT.EPSUNK).AND.
++     1   (EINR_LAST.LT.EPSINR).AND.(IINR_STATE.EQ.1).AND.
++     2   (IT.GE.2)) THEN
++         IF(IPRT.GT.0) WRITE(6,1100) IT,EINN,EPSUNK,AFLNOR,ZMU
++         IF(IPRT.GT.0) THEN
++            WRITE(6,1180) IEXTF,MAXOUT,AKEFF,EEXT,EPSOUT,EUNK_LAST,
++     1      EPSUNK,IUNK_EVAL
++            WRITE(6,1190) ITERF_LAST,MAXINR,EINR_LAST,EPSINR,
++     1      IGDEB_LAST,IINR_STATE,NGRP
++         ENDIF
++         GO TO 410
++      ENDIF
++*----
++*  ACCELERATING OUTER ITERATIONS CYCLICALLY DEPENDING ON PARAM.
++*----
++      IF(MOD(IT-1,NCTOT).GE.NCPTM) THEN
++         CALL SPOACC(NGRP,NUNKNO,1,FLUX(1,1,1),AKEEP(1),ZMU64)
++         ZMU=REAL(ZMU64)
++      ENDIF
++      IF(EEXT.LT.EPSOUT) THEN
++         IF(IPRT.GT.0) WRITE(6,1100) IT,EINN,EPSUNK,AFLNOR,ZMU
++      ELSE
++         IF(IPRT.GT.0) WRITE(6,1110) IT,AFLNOR,ZMU
++      ENDIF
++      FLUX(:NUNKNO,:NGRP,1)=FLUX(:NUNKNO,:NGRP,2)
++      FLUX(:NUNKNO,:NGRP,2)=FLUX(:NUNKNO,:NGRP,3)
++      IF(AKEFF.NE.0.0) AFLNOR=(AKEFF/AKEEP(3))*AFLNOR
++      AKEEP(1)=AKEEP(2)
++      AKEEP(2)=AKEEP(3)
++      AKEFFO=AKEFF
++  400 CONTINUE
++      WRITE(6,1180) IEXTF,MAXOUT,AKEFF,EEXT,EPSOUT,EUNK_LAST,EPSUNK,
++     1 IUNK_EVAL
++      WRITE(6,1190) ITERF_LAST,MAXINR,EINR_LAST,EPSINR,IGDEB_LAST,
++     1 IINR_STATE,NGRP
++      CALL XABORT('SPOFLU: CONVERGENCE NOT REACHED (INCREASE EXTE OR T'
++     1 //'HER).')
++*
++****  CONVERGENCE REACHED  ******************************************
++  410 RKEFF=REAL(AKEFF)
++*----
++*  K-INFINITY AND FLUX NORMALIZATION TO KEFF
++*----
++      FISOUR=0.0D0
++      OLDBIL=0.0D0
++      DO 490 IG=1,NGRP
++      DO 460 IR=1,NREG
++      IND=KEYFLX(IR,1,1)
++      IF(IND.EQ.0) GO TO 460
++      DO 450 IS=1,NIFIS
++      FISOUR=FISOUR+XSNUF(MATCOD(IR),IS,IG)*FLUX(IND,IG,3)*VOL(IR)
++  450 CONTINUE
++      OLDBIL=OLDBIL+XSTRC(MATCOD(IR),IG)*FLUX(IND,IG,3)*VOL(IR)
++  460 CONTINUE
++      KPMACR=LCMGIL(JPMACR,IG)
++      CALL LCMGET(KPMACR,'NJJS00',NJJ(1))
++      CALL LCMGET(KPMACR,'IJJS00',IJJ(1))
++      CALL LCMGET(KPMACR,'IPOS00',IPOS(1))
++      CALL LCMGET(KPMACR,'SCAT00',XSCAT(1))
++      DO 480 IR=1,NREG
++      IBM=MATCOD(IR)
++      IF(IBM.GT.0) THEN
++        IND=KEYFLX(IR,1,1)
++        JG=IJJ(IBM)
++        DO 470 JND=1,NJJ(IBM)
++        IF(JG.EQ.IG) THEN
++          OLDBIL=OLDBIL-XSDIA(IBM,0,IG)*FLUX(IND,JG,3)*VOL(IR)
++        ELSE
++          OLDBIL=OLDBIL-XSCAT(IPOS(IBM)+JND-1)*FLUX(IND,JG,3)*VOL(IR)
++        ENDIF
++        JG=JG-1
++  470   CONTINUE
++      ENDIF
++  480 CONTINUE
++  490 CONTINUE
++      CUREIN=0.0
++      IF(FISOUR.NE.0.0) CUREIN=REAL(FISOUR/OLDBIL)
++      FLUX(:NUNKNO,:NGRP,3)=FLUX(:NUNKNO,:NGRP,3)*(AKEFF/FISOUR)
++      FLUX(:NUNKNO,:NGRP,4)=FLUX(:NUNKNO,:NGRP,4)*(AKEFF/FISOUR)
++*----
++*  PRINT TIME TAKEN
++*----
++      CALL KDRCPU(CPU1)
++      IF(IPRT.GE.1) THEN
++         WRITE(6,1040) CPU1-CPU0,'EXTERNAL',MESSOU,IEXTF
++         WRITE(6,1060) ICHAR,CUREIN,AKEFF,B2(4),EEXT
++         WRITE(6,1120) ICTOT
++      ENDIF
++*----
++*  SAVE THE SOLUTION
++*----
++      DO 510 IG=1,NGRP
++      GAR32(:NUNKNO)=REAL(FLUX(:NUNKNO,IG,3))
++      CALL LCMPDL(JPFLUX,IG,NUNKNO,2,GAR32)
++      GAR32(:NUNKNO)=REAL(FLUX(:NUNKNO,IG,4))
++      CALL LCMPDL(JPSOUR,IG,NUNKNO,2,GAR32)
++  510 CONTINUE
++      CALL LCMPUT(IPFLUX,'K-EFFECTIVE',1,2,RKEFF)
++      CALL LCMPUT(IPFLUX,'SPOT-KEFF64',1,4,AKEFF)
++      CALL LCMPUT(IPFLUX,'K-INFINITY',1,2,CUREIN)
++*----
++*  SCRATCH STORAGE DEALLOCATION
++*----
++      DEALLOCATE(NGIND,KPSYS)
++      DEALLOCATE(GAR32,DIFHET,XSCAT,FLUX,IPOS,NJJ,IJJ)
++      RETURN
++*
++ 1040 FORMAT (18H SPOFLU: CPU TIME=, F10.0,1X,A8,13H CONVERGENCE ,
++     1        A8,14H REACHED AFTER ,I6,12H ITERATIONS.  )
++ 1060 FORMAT (/20H ++ TRACKING CALLED=,I4,6H TIMES ,
++     1         12H FINAL KINF=,1P,E13.6,
++     2         12H FINAL KEFF=,E13.6,4H B2=,E12.5,
++     3         11H PRECISION=,E9.2)
++ 1080 FORMAT (10X,3HIN(,I3,6H) FLX:,5H PRC=,1P,E9.2,5H TAR=,E9.2,
++     1 7H IGDEB=, I13,6H ACCE=,0P,F12.5)
++ 1082 FORMAT (18X,28HFIRST UNCONVERGED GROUP PRC=,1P,E9.2)
++ 1090 FORMAT (5H OUT(,I3,6H) EIG:,5H PRC=,1P,E9.2,5H TAR=,E9.2,
++     1 6H KEFF=,E13.6,6H BUCK=,E12.5)
++ 1100 FORMAT (5H OUT(,I3,6H) FLX:,5H PRC=,1P,E9.2,5H TAR=,E9.2,
++     1 6H FNOR=,E13.6,6H ACCE=,0P,F12.5)
++ 1110 FORMAT (5H OUT(,I3,6H) FLX:,28X,6H FNOR=,1P,E13.6,6H ACCE=,
++     1 0P,F12.5)
++ 1120 FORMAT (38H ++ TOTAL NUMBER OF FLUX CALCULATIONS=,I10)
++ 1180 FORMAT(' SPOFLU: OUTER IEXTF=',I6,' MAXOUT=',I6,
++     1 ' KEFF=',1P,E24.16,' EEXT=',E16.8,' EPSOUT=',E16.8,
++     2 ' EUNK=',E16.8,' EPSUNK=',E16.8,' EUNK-VALID=',0P,I1)
++ 1190 FORMAT(' SPOFLU: INNER ITERF=',I6,' MAXINR=',I6,
++     1 ' EINR=',1P,E16.8,' EPSINR=',E16.8,' IGDEB=',0P,I6,
++     2 ' STATE=',I1,' NGRP=',I6)
++      END
++*
++*DECK SPOACC
++      SUBROUTINE SPOACC(NG,NUN,IG0,FLUX,AKEEP,ZMU)
++*
++*-----------------------------------------------------------------------
++*
++*Purpose:
++* Variational acceleration of the SPOT iterations in double precision
++* (same formula as FLU2AC).
++*
++*Copyright:
++* Copyright (C) 2026 Ecole Polytechnique de Montreal
++* This library is free software; you can redistribute it and/or
++* modify it under the terms of the GNU Lesser General Public
++* License as published by the Free Software Foundation; either
++* version 2.1 of the License, or (at your option) any later version
++*
++*Author(s): B. Cui
++*
++*Parameters: input
++* NG      number of energy groups.
++* NUN     number of unknowns per energy group.
++* IG0     first energy group to accelerate.
++*
++*Parameters: input/output
++* FLUX    old, present and new iterates.
++* AKEEP   old, present and new eigenvalues.
++*
++*Parameters: output
++* ZMU     acceleration factor (=1.0 if not accelerated).
++*
++*-----------------------------------------------------------------------
++*
++      USE, INTRINSIC :: IEEE_ARITHMETIC, ONLY: IEEE_IS_FINITE
++*----
++*  SUBROUTINE ARGUMENTS
++*----
++      INTEGER NG,NUN,IG0
++      DOUBLE PRECISION FLUX(NUN,NG,3),AKEEP(3),ZMU
++*----
++*  LOCAL VARIABLES
++*----
++      DOUBLE PRECISION DENOM,DMU,DNOM,R1,R2
++*
++      ZMU=1.0D0
++      DNOM=0.0D0
++      DENOM=0.0D0
++      DO 20 IG=IG0,NG
++      DO 10 IR=1,NUN
++      R1=FLUX(IR,IG,2)-FLUX(IR,IG,1)
++      R2=FLUX(IR,IG,3)-FLUX(IR,IG,2)
++      DNOM=DNOM+R1*(R2-R1)
++      DENOM=DENOM+(R2-R1)*(R2-R1)
++   10 CONTINUE
++   20 CONTINUE
++      IF((.NOT.IEEE_IS_FINITE(DNOM)).OR.(.NOT.IEEE_IS_FINITE(DENOM)))
++     1 CALL XABORT('SPOACC: NON-FINITE ITERATES.')
++      IF(DENOM.LE.0.0D0) RETURN
++      DMU=-DNOM/DENOM
++      IF(DMU.GT.0.0D0) THEN
++         ZMU=DMU
++         DO 40 IG=IG0,NG
++         DO 30 IR=1,NUN
++         FLUX(IR,IG,3)=FLUX(IR,IG,2)+DMU*(FLUX(IR,IG,3)-FLUX(IR,IG,2))
++         FLUX(IR,IG,2)=FLUX(IR,IG,1)+DMU*(FLUX(IR,IG,2)-FLUX(IR,IG,1))
++   30    CONTINUE
++   40    CONTINUE
++         AKEEP(3)=AKEEP(2)+DMU*(AKEEP(3)-AKEEP(2))
++         AKEEP(2)=AKEEP(1)+DMU*(AKEEP(2)-AKEEP(1))
++      ENDIF
++      RETURN
++      END
+diff --git a/Dragon/src/SPOLIB.f90 b/Dragon/src/SPOLIB.f90
+new file mode 100644
+index 0000000..91e625e
+--- /dev/null
++++ b/Dragon/src/SPOLIB.f90
+@@ -0,0 +1,263 @@
++!DECK SPOLIB
++subroutine SPOLIB(nentry,hentry,ientry,jentry,kentry)
++!
++!-----------------------------------------------------------------------
++!
++!Purpose:
++! Build the multi-snapshot macrolib of the SPOT method. Mixture block
++! k of the output macrolib is copied without modification from
++! snapshot k. No homogenization nor spectrum remapping is performed.
++!
++!Copyright:
++! Copyright (C) 2026 Ecole Polytechnique de Montreal
++! This library is free software; you can redistribute it and/or
++! modify it under the terms of the GNU Lesser General Public
++! License as published by the Free Software Foundation; either
++! version 2.1 of the License, or (at your option) any later version
++!
++!Author(s): B. Cui
++!
++!Parameters: input/output
++! NENTRY  number of LCM objects or files used by the operator.
++! HENTRY  name of each LCM object or file:
++!         HENTRY(1) creation type(L_MACROLIB);
++!         HENTRY(2) read-only type(L_ARCHIVE), or HENTRY(2:NENTRY)
++!         read-only type(L_MACROLIB) or type(L_LIBRARY).
++! IENTRY  type of each LCM object or file:
++!         =1 LCM memory object; =2 XSM file; =3 sequential binary file;
++!         =4 sequential ascii file.
++! JENTRY  access of each LCM object or file:
++!         =0 the LCM object or file is created;
++!         =1 the LCM object or file is open for modifications;
++!         =2 the LCM object or file is open in read-only mode.
++! KENTRY  LCM object address or file unit number.
++!
++!-----------------------------------------------------------------------
++!
++  use GANLIB
++  implicit none
++
++  integer, intent(in) :: nentry
++  integer, intent(in) :: ientry(nentry),jentry(nentry)
++  character(len=12), intent(in) :: hentry(nentry)
++  type(c_ptr), intent(in) :: kentry(nentry)
++
++  integer, parameter :: nstate=40
++  integer :: indic,nitma,isnap,igr,nsnap,nmix2d,nmix,nfis,ngrp
++  integer :: itylcm
++  integer :: istate(nstate),iref(nstate)
++  real :: flott
++  double precision :: dflott
++  character(len=4) :: text4
++  character(len=12) :: hsign
++  type(c_ptr) :: ipout,ipsnap,jarchive,karchive
++  type(c_ptr), allocatable :: src(:),groups(:)
++
++  if (nentry < 2) call XABORT('SPOLIB: INPUT LIBRARIES EXPECTED.')
++  if ((ientry(1) /= 1).and.(ientry(1) /= 2)) &
++    call XABORT('SPOLIB: LCM OUTPUT EXPECTED.')
++  if (jentry(1) /= 0) call XABORT('SPOLIB: NEW OUTPUT EXPECTED.')
++  ipout=kentry(1)
++  call REDGET(indic,nitma,flott,text4,dflott)
++  if ((indic /= 10).and.((indic /= 3).or.(text4 /= ';'))) &
++    call XABORT('SPOLIB: NO INPUT DATA EXPECTED.')
++
++  do isnap=2,nentry
++    if ((ientry(isnap) /= 1).and.(ientry(isnap) /= 2)) &
++      call XABORT('SPOLIB: LCM INPUT EXPECTED.')
++    if (jentry(isnap) /= 2) &
++      call XABORT('SPOLIB: READ-ONLY INPUT EXPECTED.')
++  enddo
++
++  ipsnap=kentry(2)
++  call LCMGTC(ipsnap,'SIGNATURE',12,hsign)
++  if (hsign == 'L_ARCHIVE') then
++    if (nentry /= 2) &
++      call XABORT('SPOLIB: ARCHIVE MUST BE THE ONLY INPUT.')
++    call LCMGET(ipsnap,'LISTDIM',nsnap)
++    if (nsnap <= 0) call XABORT('SPOLIB: EMPTY SNAPSHOT ARCHIVE.')
++    allocate(src(nsnap),groups(nsnap))
++    jarchive=LCMGID(ipsnap,'MICROLIB2')
++    do isnap=1,nsnap
++      karchive=LCMGIL(jarchive,isnap)
++      call LCMGTC(karchive,'SIGNATURE',12,hsign)
++      if (hsign /= 'L_LIBRARY') &
++        call XABORT('SPOLIB: SNAPSHOT MICROLIB EXPECTED.')
++      src(isnap)=LCMGID(karchive,'MACROLIB')
++    enddo
++  else
++    nsnap=nentry-1
++    allocate(src(nsnap),groups(nsnap))
++    do isnap=1,nsnap
++      call LCMGTC(kentry(isnap+1),'SIGNATURE',12,hsign)
++      if (hsign == 'L_MACROLIB') then
++        src(isnap)=kentry(isnap+1)
++      else if (hsign == 'L_LIBRARY') then
++        src(isnap)=LCMGID(kentry(isnap+1),'MACROLIB')
++      else
++        call XABORT('SPOLIB: MACROLIB OR MICROLIB EXPECTED.')
++      endif
++    enddo
++  endif
++
++  nmix2d=0
++  nfis=0
++  ngrp=0
++  do isnap=1,nsnap
++    call LCMGET(src(isnap),'STATE-VECTOR',istate)
++    if (isnap == 1) then
++      iref=istate
++      ngrp=istate(1)
++      nmix2d=istate(2)
++      nfis=istate(4)
++    else
++      if (istate(1) /= ngrp) call XABORT('SPOLIB: GROUP MISMATCH.')
++      if (istate(2) /= nmix2d) call XABORT('SPOLIB: MIXTURE MISMATCH.')
++      if (istate(3) /= iref(3)) call XABORT('SPOLIB: ANISOTROPY MISMATCH.')
++      if (istate(4) /= nfis) call XABORT('SPOLIB: FISSION MISMATCH.')
++    endif
++  enddo
++  if ((ngrp <= 0).or.(nmix2d <= 0)) &
++    call XABORT('SPOLIB: INVALID SOURCE MACROLIB.')
++
++  ! Clone metadata and directory structure from snapshot 1, then expand all
++  ! mixture-indexed records into disjoint snapshot blocks.
++  call LCMEQU(src(1),ipout)
++  call SPOCPD(src,ipout,nsnap,nmix2d,nfis)
++  nmix=nmix2d*nsnap
++  iref(2)=nmix
++  call LCMPUT(ipout,'STATE-VECTOR',nstate,1,iref)
++
++  do isnap=1,nsnap
++    groups(isnap)=LCMGID(src(isnap),'GROUP')
++  enddo
++  do igr=1,ngrp
++    do isnap=1,nsnap
++      groups(isnap)=LCMGIL(LCMGID(src(isnap),'GROUP'),igr)
++    enddo
++    call SPOCPD(groups,LCMGIL(LCMGID(ipout,'GROUP'),igr), &
++                nsnap,nmix2d,nfis)
++  enddo
++
++  call LCMLEN(ipout,'STATE-VECTOR',nitma,itylcm)
++  if (nitma /= nstate) call XABORT('SPOLIB: INVALID OUTPUT STATE.')
++  deallocate(groups,src)
++end subroutine SPOLIB
++
++
++!DECK SPOCPD
++subroutine SPOCPD(src,dst,nsrc,nmix0,nfis)
++  ! Copy one LCM directory while expanding material-indexed records.
++  use GANLIB
++  implicit none
++
++  integer, intent(in) :: nsrc,nmix0,nfis
++  type(c_ptr), intent(in) :: src(nsrc),dst
++
++  integer :: ilong,itype,isrc,i,j,nmix,nout,lscat,offset
++  integer :: ilong2,itype2
++  character(len=12) :: name,first,scatname
++  integer, allocatable :: iold(:),inew(:)
++  real, allocatable :: rold(:),rnew(:)
++
++  nmix=nmix0*nsrc
++  name=' '
++  call LCMNXT(src(1),name)
++  first=name
++  do
++    call LCMLEN(src(1),name,ilong,itype)
++    if ((ilong > 0).and.((itype == 1).or.(itype == 2))) then
++      if ((name(1:4) == 'SCAT').and.(itype == 2)) then
++        nout=0
++        do isrc=1,nsrc
++          call LCMLEN(src(isrc),name,ilong2,itype2)
++          if (itype2 /= 2) call XABORT('SPOCPD: SCAT TYPE MISMATCH.')
++          nout=nout+ilong2
++        enddo
++        allocate(rnew(nout))
++        offset=0
++        do isrc=1,nsrc
++          call LCMLEN(src(isrc),name,ilong2,itype2)
++          if (ilong2 > 0) then
++            allocate(rold(ilong2))
++            call LCMGET(src(isrc),name,rold)
++            rnew(offset+1:offset+ilong2)=rold
++            deallocate(rold)
++          endif
++          offset=offset+ilong2
++        enddo
++        call LCMPUT(dst,name,nout,2,rnew)
++        deallocate(rnew)
++      else if ((name(1:4) == 'IPOS').and.(itype == 1).and. &
++               (ilong == nmix0)) then
++        allocate(inew(nmix),iold(nmix0))
++        scatname='SCAT'//name(5:12)
++        offset=0
++        do isrc=1,nsrc
++          call LCMGET(src(isrc),name,iold)
++          do i=1,nmix0
++            j=(isrc-1)*nmix0+i
++            if (iold(i) > 0) then
++              inew(j)=iold(i)+offset
++            else
++              inew(j)=iold(i)
++            endif
++          enddo
++          call LCMLEN(src(isrc),scatname,lscat,itype2)
++          offset=offset+lscat
++        enddo
++        call LCMPUT(dst,name,nmix,1,inew)
++        deallocate(iold,inew)
++      else if (ilong == nmix0) then
++        if (itype == 1) then
++          allocate(inew(nmix),iold(nmix0))
++          do isrc=1,nsrc
++            call LCMGET(src(isrc),name,iold)
++            inew((isrc-1)*nmix0+1:isrc*nmix0)=iold
++          enddo
++          call LCMPUT(dst,name,nmix,1,inew)
++          deallocate(iold,inew)
++        else
++          allocate(rnew(nmix),rold(nmix0))
++          do isrc=1,nsrc
++            call LCMGET(src(isrc),name,rold)
++            rnew((isrc-1)*nmix0+1:isrc*nmix0)=rold
++          enddo
++          call LCMPUT(dst,name,nmix,2,rnew)
++          deallocate(rold,rnew)
++        endif
++      else if ((nfis > 0).and.(ilong == nmix0*nfis)) then
++        nout=nmix*nfis
++        if (itype == 1) then
++          allocate(inew(nout),iold(ilong))
++          do isrc=1,nsrc
++            call LCMGET(src(isrc),name,iold)
++            do j=1,nfis
++              do i=1,nmix0
++                inew((j-1)*nmix+(isrc-1)*nmix0+i)= &
++                  iold((j-1)*nmix0+i)
++              enddo
++            enddo
++          enddo
++          call LCMPUT(dst,name,nout,1,inew)
++          deallocate(iold,inew)
++        else
++          allocate(rnew(nout),rold(ilong))
++          do isrc=1,nsrc
++            call LCMGET(src(isrc),name,rold)
++            do j=1,nfis
++              do i=1,nmix0
++                rnew((j-1)*nmix+(isrc-1)*nmix0+i)= &
++                  rold((j-1)*nmix0+i)
++              enddo
++            enddo
++          enddo
++          call LCMPUT(dst,name,nout,2,rnew)
++          deallocate(rold,rnew)
++        endif
++      endif
++    endif
++    call LCMNXT(src(1),name)
++    if (name == first) exit
++  enddo
++end subroutine SPOCPD
+diff --git a/Dragon/src/SPOPOD.f90 b/Dragon/src/SPOPOD.f90
+new file mode 100644
+index 0000000..27cb4c1
+--- /dev/null
++++ b/Dragon/src/SPOPOD.f90
+@@ -0,0 +1,146 @@
++!DECK SPOPOD
++!-----------------------------------------------------------------------
++!
++!Purpose:
++!   Build a volume-orthonormal POD basis from normalized 2D scalar-flux
++!   snapshots.  The retained modes are the radial trial functions used
++!   directly by the axial SPOD equations.
++!
++! For w_i=V_i/sum(V), each snapshot is first normalized by
++!
++!        sum_i w_i p_i^k = 1.
++!
++! The thin SVD is applied to X_i^k=sqrt(w_i) p_i^k.  If X=U S Z^T,
++! the physical basis is B_i^a=U_i^a/sqrt(w_i), and therefore
++!
++!        sum_i w_i B_i^a B_i^b = delta_ab.
++!
++! RANK_REQ is the requested number of axial modes.  RANK_REQ=0 keeps
++! the full numerical snapshot rank.
++!
++!Copyright:
++! Copyright (C) 2026 Ecole Polytechnique de Montreal
++! This library is free software; you can redistribute it and/or
++! modify it under the terms of the GNU Lesser General Public
++! License as published by the Free Software Foundation; either
++! version 2.1 of the License, or (at your option) any later version
++!
++!Author(s): B. Cui
++!
++!-----------------------------------------------------------------------
++subroutine SPOPOD(nreg2d,nsnap,phi,vol,rank_req,nmode,basis,coeff, &
++                  sigma,rec_err,ortho_err,impx,igr)
++  implicit none
++  integer, intent(in) :: nreg2d,nsnap,rank_req,impx,igr
++  real, intent(in) :: phi(nreg2d,nsnap),vol(nreg2d)
++  integer, intent(out) :: nmode
++  real, intent(out) :: basis(nreg2d,nsnap),coeff(nsnap,nsnap)
++  double precision, intent(out) :: sigma(nsnap),rec_err,ortho_err
++
++  ! The POD is computed in double precision.
++  call SPOPOD64(nreg2d,nsnap,dble(phi),dble(vol),rank_req,nmode, &
++                basis,coeff,sigma,rec_err,ortho_err,impx,igr)
++end subroutine SPOPOD
++
++
++!DECK SPOPOD64
++! Double precision kernel of SPOPOD. BASIS and COEFF are single precision.
++subroutine SPOPOD64(nreg2d,nsnap,phi,vol,rank_req,nmode,basis,coeff, &
++                    sigma,rec_err,ortho_err,impx,igr)
++  use, intrinsic :: ieee_arithmetic, only : ieee_is_finite
++  implicit none
++  integer, parameter :: dp=kind(1.0d0), iunout=6
++
++  integer, intent(in) :: nreg2d,nsnap,rank_req,impx,igr
++  double precision, intent(in) :: phi(nreg2d,nsnap),vol(nreg2d)
++  integer, intent(out) :: nmode
++  real, intent(out) :: basis(nreg2d,nsnap),coeff(nsnap,nsnap)
++  double precision, intent(out) :: sigma(nsnap),rec_err,ortho_err
++
++  integer :: j,k,a,numerical_rank
++  double precision :: vtot,vsum,s1,tol,norm_full,norm_diff,inner
++  double precision, allocatable :: x(:,:),z(:,:),shape(:,:),recon(:,:)
++  double precision, allocatable :: weight(:)
++  external :: ALSVDF
++
++  if (nreg2d <= 0 .or. nsnap <= 0) &
++    call XABORT('SPOPOD: INVALID SNAPSHOT DIMENSIONS.')
++  if (rank_req < 0) call XABORT('SPOPOD: NEGATIVE RANK REQUEST.')
++  if (nreg2d < nsnap) &
++    call XABORT('SPOPOD: NREG2D MUST BE GREATER THAN OR EQUAL TO NSNAP.')
++  if (any(.not. ieee_is_finite(phi))) &
++    call XABORT('SPOPOD: NONFINITE SNAPSHOT FLUX.')
++  if (any(.not. ieee_is_finite(vol))) &
++    call XABORT('SPOPOD: NONFINITE RADIAL VOLUME.')
++  if (any(vol <= 0.0d0)) call XABORT('SPOPOD: NONPOSITIVE RADIAL VOLUME.')
++
++  allocate(weight(nreg2d),shape(nreg2d,nsnap),x(nreg2d,nsnap))
++  allocate(z(nsnap,nsnap),recon(nreg2d,nsnap))
++  vtot=sum(vol)
++  if (.not. ieee_is_finite(vtot) .or. vtot <= 0.0d0) &
++    call XABORT('SPOPOD: INVALID TOTAL RADIAL VOLUME.')
++  weight=vol/vtot
++  if (any(weight <= 0.0d0)) &
++    call XABORT('SPOPOD: RADIAL WEIGHT UNDERFLOW.')
++
++  do k=1,nsnap
++    vsum=sum(weight*phi(:,k))
++    if (.not. ieee_is_finite(vsum)) &
++      call XABORT('SPOPOD: NONFINITE SNAPSHOT NORMALIZATION.')
++    if (vsum <= 0.0d0) call XABORT('SPOPOD: NONPOSITIVE SNAPSHOT FLUX.')
++    shape(:,k)=phi(:,k)/vsum
++    x(:,k)=sqrt(weight)*shape(:,k)
++    if (any(.not. ieee_is_finite(shape(:,k))) .or. &
++        any(.not. ieee_is_finite(x(:,k)))) &
++      call XABORT('SPOPOD: NONFINITE NORMALIZED SNAPSHOT.')
++  enddo
++
++  call ALSVDF(x,nreg2d,nsnap,nreg2d,nsnap,sigma,z)
++  s1=sigma(1)
++  tol=real(max(nreg2d,nsnap),dp)*epsilon(1.0d0)*s1
++  numerical_rank=count(sigma > tol)
++  if (numerical_rank <= 0) call XABORT('SPOPOD: ZERO SNAPSHOT RANK.')
++  if (rank_req == 0) then
++    nmode=numerical_rank
++  else
++    nmode=min(rank_req,numerical_rank)
++  endif
++
++  basis=0.0
++  coeff=0.0
++  do a=1,nmode
++    basis(:,a)=real(x(:,a)/sqrt(weight))
++    do k=1,nsnap
++      coeff(a,k)=real(sigma(a)*z(k,a))
++    enddo
++  enddo
++
++  recon=0.0d0
++  do k=1,nsnap
++    do a=1,nmode
++      recon(:,k)=recon(:,k)+real(basis(:,a),dp)*real(coeff(a,k),dp)
++    enddo
++  enddo
++  norm_full=sqrt(sum(spread(weight,2,nsnap)*shape*shape))
++  norm_diff=sqrt(sum(spread(weight,2,nsnap)*(recon-shape)*(recon-shape)))
++  rec_err=norm_diff/norm_full
++
++  ortho_err=0.0d0
++  do a=1,nmode
++    do j=1,nmode
++      inner=sum(weight*real(basis(:,a),dp)*real(basis(:,j),dp))
++      if (a == j) inner=inner-1.0d0
++      ortho_err=max(ortho_err,abs(inner))
++    enddo
++  enddo
++
++  if (impx >= 2) write(iunout,100) igr,nmode,numerical_rank, &
++    rec_err,ortho_err
++  if (impx >= 2) write(iunout,110) sigma
++
++  deallocate(weight,recon,z,x,shape)
++  return
++100 format(' SPOPOD: group',I5,' modes=',I3,'/',I3, &
++           ' reconstruction error=',1P,E11.4,' orthogonality error=',E11.4)
++110 format(' SPOPOD: singular values',1P,100E12.4)
++end subroutine SPOPOD64
+diff --git a/Dragon/src/SPOT.f b/Dragon/src/SPOT.f
+new file mode 100644
+index 0000000..415a185
+--- /dev/null
++++ b/Dragon/src/SPOT.f
+@@ -0,0 +1,383 @@
++*DECK SPOT
++      SUBROUTINE SPOT(NENTRY,HENTRY,IENTRY,JENTRY,KENTRY)
++*
++*-----------------------------------------------------------------------
++*
++*Purpose:
++* Synthesis Proper Orthogonal Decomposition (SPOT) operator.
++*
++*Copyright:
++* Copyright (C) 2024 Ecole Polytechnique de Montreal
++* This library is free software; you can redistribute it and/or
++* modify it under the terms of the GNU Lesser General Public
++* License as published by the Free Software Foundation; either
++* version 2.1 of the License, or (at your option) any later version
++*
++*Author(s): A. Hebert and B. Cui
++*
++*Parameters: input/output
++* NENTRY  number of LCM objects or files used by the operator.
++* HENTRY  name of each LCM object or file:
++*         HENTRY(1) create or modification type(L_TRACK);
++*         HENTRY(2) read-only type(L_GEOM);
++*         HENTRY(3) read-only type(L_ARCHIVE) containing the 2D
++*         snapshots.
++* IENTRY  type of each LCM object or file:
++*         =1 LCM memory object; =2 XSM file; =3 sequential binary file;
++*         =4 sequential ascii file.
++* JENTRY  access of each LCM object or file:
++*         =0 the LCM object or file is created;
++*         =1 the LCM object or file is open for modifications;
++*         =2 the LCM object or file is open in read-only mode.
++* KENTRY  LCM object address or file unit number.
++*
++*-----------------------------------------------------------------------
++*
++      USE GANLIB
++      USE, INTRINSIC :: IEEE_ARITHMETIC, ONLY: IEEE_IS_FINITE
++*----
++*  SUBROUTINE ARGUMENTS
++*----
++      INTEGER      NENTRY,IENTRY(NENTRY),JENTRY(NENTRY)
++      TYPE(C_PTR)  KENTRY(NENTRY)
++      CHARACTER    HENTRY(NENTRY)*12
++*----
++*  LOCAL VARIABLES
++*----
++      PARAMETER(NSTATE=40,IOUT=6)
++      TYPE(C_PTR) IPTRK,IPSNAP,JPSNAP,KPSNAP,IPGEOM
++      INTEGER NCODE(6),ICODE(6)
++      REAL ZCODE(6)
++      CHARACTER TEXT4*4,TEXT12*12,TITLE*72,HSIGN*12,HSMG*131
++      DOUBLE PRECISION DFLOTT
++      LOGICAL ILK
++      INTEGER IGP(NSTATE),ISTATE(NSTATE)
++      LOGICAL, PARAMETER :: LSHOOT=.FALSE.
++      INTEGER, PARAMETER :: EELEM=1,IBFP=0,ESCHM=1
++*----
++*  ALLOCATABLE ARRAYS
++*----
++      INTEGER, ALLOCATABLE, DIMENSION(:) :: MAT1D,IDL1D,IDL2D,MAT,IDL,
++     1 ISPLX,ISPLY,ISPLZ,IL,IM
++      INTEGER, ALLOCATABLE, DIMENSION(:) :: AREA_BITS,VOL_BITS
++      INTEGER, ALLOCATABLE, DIMENSION(:,:) :: MAT2D
++      INTEGER, ALLOCATABLE, DIMENSION(:,:,:) :: KEYANI
++      REAL, ALLOCATABLE, DIMENSION(:) :: VOL1D,VOL2D,AREA2D,VOL,XXX,
++     1 YYY,ZZZ,UU,WW,PL,WX,WE,CST,MN,DN
++*----
++*  PARAMETER VALIDATION
++*----
++      IF(NENTRY.LE.2) CALL XABORT('SPOT: THREE PARAMETERS EXPECTED.')
++      IF((IENTRY(1).NE.1).AND.(IENTRY(1).NE.2)) CALL XABORT('SPOT: L'
++     1 //'CM OBJECT EXPECTED AT LHS.')
++      IF((JENTRY(1).NE.0).AND.(JENTRY(1).NE.1)) CALL XABORT('SPOT: E'
++     1 //'NTRY IN CREATE OR MODIFICATION MODE EXPECTED.')
++      IF((JENTRY(2).NE.2).OR.((IENTRY(2).NE.1).AND.(IENTRY(2).NE.2)))
++     1 CALL XABORT('SPOT: ENTRY IN REAL-ONLY MODE EXPECTED AT RHS.')
++      IF((JENTRY(3).NE.2).OR.((IENTRY(3).NE.1).AND.(IENTRY(3).NE.2)))
++     1 CALL XABORT('SPOT: ENTRY IN READ-ONLY MODE EXPECTED AT RHS.')
++      CALL LCMGTC(KENTRY(2),'SIGNATURE',12,HSIGN)
++      IF(HSIGN.NE.'L_GEOM') THEN
++         TEXT12=HENTRY(2)
++         CALL XABORT('SPOT: SIGNATURE OF '//TEXT12//' IS '//HSIGN//
++     1   '. L_GEOM EXPECTED.')
++      ENDIF
++      CALL LCMGTC(KENTRY(3),'SIGNATURE',12,HSIGN)
++      IF(HSIGN.NE.'L_ARCHIVE') THEN
++         TEXT12=HENTRY(3)
++         CALL XABORT('SPOT: SIGNATURE OF '//TEXT12//' IS '//HSIGN//
++     1   '. L_ARCHIVE EXPECTED.')
++      ENDIF
++      IPTRK=KENTRY(1)
++      IPGEOM=KENTRY(2)
++      IPSNAP=KENTRY(3)
++      CALL LCMGET(IPGEOM,'STATE-VECTOR',ISTATE)
++      ITYPE=ISTATE(1)
++      LX=ISTATE(3)
++      MAXPTS=ISTATE(6)
++*
++      CALL LCMLEN(IPGEOM,'BIHET',ILONG,ITYLCM)
++      IF(ILONG.NE.0) CALL XABORT('SPOT: DOUBLE HETEROGENEITY NOT AVAIL'
++     1 //'ABLE.')
++      IMPX=1
++      TITLE=' '
++      IF(JENTRY(1).EQ.0) THEN
++         HSIGN='L_TRACK'
++         CALL LCMPTC(IPTRK,'SIGNATURE',12,HSIGN)
++         HSIGN='SPOT'
++         CALL LCMPTC(IPTRK,'TRACK-TYPE',12,HSIGN)
++         IGP(:NSTATE)=0
++      ELSE IF(JENTRY(1).EQ.1) THEN
++         CALL LCMGTC(IPTRK,'SIGNATURE',12,HSIGN)
++         IF(HSIGN.NE.'L_TRACK') THEN
++            TEXT12=HENTRY(1)
++            CALL XABORT('SPOT: SIGNATURE OF '//TEXT12//' IS '//HSIGN
++     1      //'. L_TRACK EXPECTED.')
++         ENDIF
++         CALL LCMGTC(IPTRK,'TRACK-TYPE',12,HSIGN)
++         IF(HSIGN.NE.'SPOT') THEN
++            TEXT12=HENTRY(1)
++            CALL XABORT('SPOT: TRACK-TYPE OF '//TEXT12//' IS '//HSIGN
++     1      //'. SPOT EXPECTED.')
++         ENDIF
++         CALL LCMGET(IPTRK,'STATE-VECTOR',IGP)
++         NREG2D=IGP(6)
++         NFLOOR=IGP(7)
++         CALL LCMLEN(IPTRK,'TITLE',LENGT,ITYLCM)
++         IF(LENGT.GT.0) CALL LCMGTC(IPTRK,'TITLE',72,TITLE)
++      ENDIF
++*----
++* READ DATA
++*----
++      INSB=0
++      ISCHM=1
++      IELEM=1
++      NLF=0
++      ISCAT=0
++      IGLK=0
++   15 CALL REDGET(INDIC,NITMA,FLOTT,TEXT4,DFLOTT)
++   16 IF(INDIC.EQ.10) GO TO 30
++      IF(INDIC.NE.3) CALL XABORT('SPOT: CHARACTER DATA EXPECTED.')
++      IF(TEXT4.EQ.'EDIT') THEN
++         CALL REDGET(INDIC,IMPX,FLOTT,TEXT4,DFLOTT)
++         IF(INDIC.NE.1) CALL XABORT('SPOT: INTEGER DATA EXPECTED(1).')
++      ELSE IF(TEXT4.EQ.'TITL') THEN
++         CALL REDGET(INDIC,NITMA,FLOTT,TITLE,DFLOTT)
++         IF(INDIC.NE.3) CALL XABORT('SPOT: TITLE EXPECTED.')
++      ELSE IF(TEXT4.EQ.'MAXR') THEN
++         CALL REDGET(INDIC,MAXPTS,FLOTT,TEXT4,DFLOTT)
++         IF(INDIC.NE.1) CALL XABORT('SPOT: INTEGER DATA EXPECTED(2).')
++      ELSE IF(TEXT4.EQ.'SCHM') THEN
++         CALL REDGET(INDIC,ISCHM,FLOTT,TEXT4,DFLOTT)
++         IF(INDIC.NE.1) CALL XABORT('SPOT: INTEGER DATA EXPECTED(3).')
++         IF(ISCHM.NE.1) CALL XABORT('SPOT: ONLY SCHM 1 IS AVAILABLE.')
++      ELSE IF(TEXT4.EQ.'DIAM') THEN
++         CALL REDGET(INDIC,IELEM,FLOTT,TEXT4,DFLOTT)
++         IF(INDIC.NE.1) CALL XABORT('SPOT: INTEGER DATA EXPECTED(4).')
++         IF(IELEM.NE.0) CALL XABORT('SPOT: ONLY DIAM 0 IS AVAILABLE.')
++         IELEM=IELEM+1
++      ELSE IF(TEXT4.EQ.'SN') THEN
++         CALL REDGET(INDIC,NLF,FLOTT,TEXT4,DFLOTT)
++         IF(INDIC.NE.1) CALL XABORT('SPOT: INTEGER DATA EXPECTED(5).')
++         IF(MOD(NLF,2).EQ.1) CALL XABORT('SPOT: EVEN ORDER EXPECTED.')
++         ISCAT=NLF
++         IQUAD=2
++      ELSE IF(TEXT4.EQ.'SCAT') THEN
++         IF(NLF.EQ.0) CALL XABORT('SPOT: DEFINE SN FIRST.')
++         CALL REDGET(INDIC,ISCAT,FLOTT,TEXT4,DFLOTT)
++         IF(INDIC.NE.1) CALL XABORT('SPOT: INTEGER DATA EXPECTED(6).')
++         ISCAT=MIN(ISCAT,NLF)
++      ELSE IF(TEXT4.EQ.'ONEG') THEN
++         INSB=0
++      ELSE IF(TEXT4.EQ.'ALLG') THEN
++         INSB=1
++      ELSE IF(TEXT4.EQ.';') THEN
++         GO TO 30
++      ELSE
++         CALL XABORT('SPOT: '//TEXT4//' IS AN INVALID KEY WORD.')
++      ENDIF
++      GO TO 15
++*----
++* RECOVER AXIAL GEOMETRY INFORMATION
++*----
++   30 IF(ITYPE.NE.2) CALL XABORT('SPOT: CAR1D GEOMETRY EXPECTED.')
++      IF(IMPX.GT.0) WRITE(IOUT,100) TITLE
++      ALLOCATE(MAT1D(MAXPTS),IDL1D(MAXPTS))
++      ALLOCATE(XXX(MAXPTS+1),YYY(MAXPTS+1),ZZZ(MAXPTS+1))
++      ALLOCATE(ISPLX(MAXPTS),ISPLY(MAXPTS),ISPLZ(MAXPTS))
++      CALL READ3D(MAXPTS,MAXPTS,MAXPTS,MAXPTS,IPGEOM,IHEX,IR,ILK,SIDE,
++     1 XXX,YYY,ZZZ,IMPX,LX,LY,LZ,MAT1D,NEL,NCODE,ICODE,ZCODE,ISPLX,
++     2 ISPLY,ISPLZ,ISPLTH,ISPLTL)
++      DEALLOCATE(ISPLZ,ISPLY,ISPLX)
++      DEALLOCATE(ZZZ,YYY)
++      NFLOOR=LX
++*----
++* PERFORM AXIAL 1D TRACKING
++*----
++      ISCAT=MAX(2,ISCAT)
++      NSCT=ISCAT
++      ALLOCATE(VOL1D(NFLOOR),UU(NLF),WW(NLF),PL(ISCAT*NLF))
++      ALLOCATE(WX(IELEM+1),WE(EELEM+1),CST(MAX(IELEM,EELEM)))
++      ALLOCATE(MN(NSCT*NLF),DN(NLF*NSCT),IL(NSCT),IM(NSCT))
++      CALL SNT1DP(IMPX,NFLOOR,IELEM,NCODE,ZCODE,XXX,NLF,ISCAT,UU,WW,
++     1 PL,VOL1D,IDL1D,LL4,NUNK1D,LSHOOT,EELEM,WX,WE,CST,IBFP,ISCHM,
++     2 ESCHM,IGLK,MN,DN,IL,IM,IQUAD)
++      DEALLOCATE(IM,IL,DN,MN)
++      DEALLOCATE(CST,WE,WX)
++      CALL LCMPUT(IPTRK,'U',NLF,2,UU)
++      CALL LCMPUT(IPTRK,'W',NLF,2,WW)
++      CALL LCMPUT(IPTRK,'PL',ISCAT*NLF,2,PL)
++      DEALLOCATE(PL,WW,UU)
++      CALL LCMPUT(IPTRK,'MAT1D',NFLOOR,1,MAT1D)
++      CALL LCMPUT(IPTRK,'VOL1D',NFLOOR,2,VOL1D)
++*----
++*  RECOVER 2D TRACKING INFORMATION FROM IPSNAP
++*----
++      CALL LCMGET(IPSNAP,'LISTDIM',NSNAP)
++      JPSNAP=LCMGID(IPSNAP,'TRACK')
++      NREG2D=0
++      NUNK2D=0
++      NMIX2D=0
++      DO ISNAP=1,NSNAP
++        KPSNAP=LCMGIL(JPSNAP,ISNAP)
++        CALL LCMGET(KPSNAP,'STATE-VECTOR',ISTATE)
++        NMIX2D=MAX(NMIX2D,ISTATE(4))
++        IF(ISNAP.EQ.1) THEN
++          NREG2D=ISTATE(1)
++          NUNK2D=ISTATE(2)
++        ELSE
++          IF(NREG2D.NE.ISTATE(1)) THEN
++            CALL XABORT('SPOT: INVALID VALUE OF NREG2D.')
++          ELSE IF(NUNK2D.NE.ISTATE(2)) THEN
++            CALL XABORT('SPOT: INVALID VALUE OF NUNK2D(1).')
++          ENDIF
++        ENDIF
++      ENDDO
++*     ALL THE SNAPSHOTS MUST HAVE IDENTICAL 2D VOLUMES.
++      ALLOCATE(AREA2D(NREG2D),VOL2D(NREG2D))
++      ALLOCATE(AREA_BITS(NREG2D),VOL_BITS(NREG2D))
++      DO ISNAP=1,NSNAP
++        KPSNAP=LCMGIL(JPSNAP,ISNAP)
++        CALL LCMLEN(KPSNAP,'VOLUME',ILONG,ITYLCM)
++        IF((ILONG.NE.NREG2D).OR.(ITYLCM.NE.2)) CALL XABORT(
++     1    'SPOT: INVALID SNAPSHOT VOLUME RECORD.')
++        CALL LCMGET(KPSNAP,'VOLUME',VOL2D)
++        IF(ISNAP.EQ.1) THEN
++          AREA2D=VOL2D
++          AREA_BITS=TRANSFER(AREA2D,0,NREG2D)
++        ELSE
++          VOL_BITS=TRANSFER(VOL2D,0,NREG2D)
++          IF(ANY(VOL_BITS.NE.AREA_BITS)) CALL XABORT(
++     1      'SPOT: SNAPSHOT AREA2D STORED BITS DIFFER.')
++        ENDIF
++      ENDDO
++      IF(ANY(.NOT.IEEE_IS_FINITE(AREA2D)).OR.
++     1   ANY(AREA2D.LE.0.0)) CALL XABORT(
++     2   'SPOT: NON-FINITE OR NONPOSITIVE AREA2D.')
++*     EACH SNAPSHOT HAS ITS OWN BLOCK OF MIXTURES IN THE MACROLIB.
++      NMIX=NMIX2D*NSNAP
++*----
++*  CONSTRUCT 3D GEOMETRY
++*----
++      NREG=NFLOOR*NREG2D
++      NUNKN=NREG2D*(ISCAT*IELEM*NFLOOR+(NFLOOR+1)+NLF)
++      LL4=NREG2D*ISCAT*IELEM*NFLOOR
++      LL5=NREG2D*(NFLOOR+1)
++      ALLOCATE(MAT2D(NREG,NSNAP),IDL2D(NREG))
++      ALLOCATE(MAT(NREG),IDL(NREG),VOL(NREG))
++      MAT2D(:NREG,:NSNAP)=0
++      JPSNAP=LCMGID(IPSNAP,'TRACK')
++      DO ISNAP=1,NSNAP
++        KPSNAP=LCMGIL(JPSNAP,ISNAP)        
++        CALL LCMGET(KPSNAP,'MATCOD',MAT2D(1,ISNAP))
++      ENDDO
++      DO IFLOOR=1,NFLOOR
++        ISNAP=MAT1D(IFLOOR)
++        IF(ISNAP.GT.NSNAP) THEN
++          WRITE(HSMG,'(14HSPOT: SNAPSHOT,I4,16H IS NOT DEFINED.)') ISNAP
++          CALL XABORT(HSMG)
++        ENDIF
++        KPSNAP=LCMGIL(JPSNAP,ISNAP)        
++        CALL LCMGET(KPSNAP,'KEYFLX',IDL2D)
++        DO J=1,NREG2D
++          IOF=(J-1)*NFLOOR+IFLOOR
++          VOL(IOF)=AREA2D(J)*VOL1D(IFLOOR)
++          IF(MAT2D(J,ISNAP).EQ.0) THEN
++            MAT(IOF)=0
++          ELSE
++            MAT(IOF)=MAT2D(J,ISNAP)+(ISNAP-1)*NMIX2D
++          ENDIF
++          IDL(IOF)=(IOF-1)*ISCAT*IELEM+1
++        ENDDO
++      ENDDO
++      CALL LCMPUT(IPTRK,'MATCOD',NREG,1,MAT)
++      CALL LCMPUT(IPTRK,'KEYFLX',NREG,1,IDL)
++      CALL LCMPUT(IPTRK,'VOLUME',NREG,2,VOL)
++      CALL LCMPUT(IPTRK,'AREA2D',NREG2D,2,AREA2D)
++      CALL LCMPUT(IPTRK,'NCODE',2,1,NCODE)
++      CALL LCMPUT(IPTRK,'ICODE',2,1,ICODE)
++      CALL LCMPUT(IPTRK,'ZCODE',2,2,ZCODE)
++      DEALLOCATE(VOL,MAT)
++      DEALLOCATE(VOL_BITS,AREA_BITS,AREA2D,VOL2D)
++      DEALLOCATE(IDL2D,MAT2D,VOL1D)
++      DEALLOCATE(IDL1D,MAT1D,XXX)
++*----
++*  SAVE STATE-VECTOR INFORMATION.
++*----
++      IF(TITLE.NE.' ') CALL LCMPTC(IPTRK,'TITLE',72,TITLE)
++      TEXT12=HENTRY(2)
++      IGP(1)=NREG
++      IGP(2)=NUNKN
++      IF(ILK) THEN
++         IGP(3)=0
++      ELSE
++         IGP(3)=1
++      ENDIF
++      IGP(4)=NMIX
++      IGP(6)=NREG2D
++      IGP(7)=NFLOOR
++      IGP(8)=NSNAP
++      IGP(9)=IELEM
++      IGP(10)=ISCHM
++      IGP(11)=LL4
++      IGP(12)=LL5
++      IGP(15)=NLF
++      IGP(16)=ISCAT
++      IGP(27)=INSB
++      CALL LCMPUT(IPTRK,'STATE-VECTOR',NSTATE,1,IGP)
++      CALL LCMPTC(IPTRK,'LINK.GEOM',12,TEXT12)
++      IF(IMPX.GT.1) THEN
++         CALL LCMGET(IPTRK,'STATE-VECTOR',IGP)
++         WRITE(IOUT,110) IGP(:12),IGP(15:16),IGP(27)
++         CALL LCMLIB(IPSNAP)
++      ENDIF
++*----
++*  SET KEYFLX$ANIS
++*----
++      ALLOCATE(KEYANI(NREG,IELEM,ISCAT))
++*     SAME REGION ORDERING (J-1)*NFLOOR+IFLOOR AS IN MATCOD AND KEYFLX.
++      DO IFLOOR=1,NFLOOR
++        DO J=1,NREG2D
++          IOF=(J-1)*NFLOOR+IFLOOR
++          IND=IDL(IOF)
++          DO IE=1,IELEM
++            DO L=1,ISCAT
++              IF(IND.EQ.0) THEN
++                KEYANI(IOF,IE,L)=0
++              ELSE
++                KEYANI(IOF,IE,L)=IND+(L-1)*IELEM+IE-1
++              ENDIF
++            ENDDO
++          ENDDO
++        ENDDO
++      ENDDO
++      CALL LCMPUT(IPTRK,'KEYFLX$ANIS',NREG*IELEM*ISCAT,1,KEYANI)
++      DEALLOCATE(KEYANI,IDL)
++      RETURN
++*
++  100  FORMAT(/1H1,33H SSSSS  PPPPPP   OOOOO  TTTTTTTT ,95(1H*)/
++     1 34H SSSSSSS PPPPPPP OOOOOOO TTTTTTTT ,57(1H*),
++     2 38H MULTIGROUP VERSION.  A. HEBERT (2024)/
++     3 30H SS   SS PP   PP OO   OO    TT/
++     4 30H  SS     PPPPPP  OO   OO    TT/
++     5 30H    SS   PP      OO   OO    TT/
++     6 30H SS   SS PP      OO   OO    TT/
++     7 30H SSSSSSS PP      OOOOOOO    TT/
++     8 30H  SSSSS  PP       OOOOO     TT//1X,A72/)
++  110 FORMAT(' TRACKING STATE VECTOR:'/
++     1 ' NREG  ',I8,'   (NUMBER OF 3D REGIONS)'/
++     2 ' NUNKN ',I8,'   (NUMBER OF 3D FLUX VALUES)'/
++     3 ' ILK   ',I8,'   (0=LEAKAGE PRESENT/1=LEAKAGE ABSENT)'/
++     4 ' NMIX  ',I8,'   (NUMBER OF MATERIAL MIXTURES)'/
++     5 ' NSURF ',I8,'   (NUMBER OF OUTER SURFACES)'/
++     6 ' NREG2D',I8,'   (NUMBER OF 2D REGIONS)'/
++     7 ' NFLOOR',I8,'   (NUMBER OF AXIAL FLOORS)'/
++     8 ' NSNAP ',I8,'   (NUMBER OF SNAPSHOTS)'/
++     9 ' IELEM ',I8,'   (1=DIAMOND SCHEME/>1=HIGH SPATIAL ORDER)'/
++     1 ' ISCHM ',I8,'   (METHOD OF SPATIAL DISC: 1=HODD, 2=DG)'/
++     3 ' LL4   ',I8,'   (NUMBER OF FLUX UNKNOWNS PER GROUP)'/
++     4 ' LL5   ',I8,'   (NUMBER OF INTERFACE CURRENTS PER GROUP)'/
++     5 ' NLF   ',I8,'   (SN ORDER)'/
++     6 ' ISCAT ',I8,'   (1=ISOTROPIC, 2=LINEAR ANISO SOURCE)'/
++     9 ' INSB  ',I8,'   (0/1: GROUP VECTORIZATION OFF/ON)')
++      END
+diff --git a/Dragon/src/SPOT1P.f90 b/Dragon/src/SPOT1P.f90
+new file mode 100644
+index 0000000..f9584c0
+--- /dev/null
++++ b/Dragon/src/SPOT1P.f90
+@@ -0,0 +1,536 @@
++!DECK SPOT1P
++!-----------------------------------------------------------------------
++!
++!Purpose:
++! Solve the coupled one-dimensional axial SN equations of one energy
++! group in a radial POD trial space and reconstruct the regional flux
++! of the 2D/1D SPOT method.
++!
++! The radial expansion of the angular flux is
++!
++!        psi_i(z,mu) = sum_a B_i^a A_a(z,mu),
++!
++! where B is a full-rank radial basis. The material operators, the
++! sources and the streaming mass matrix are projected with the volume
++! inner product, so that NMODE is the number of axial modal unknowns.
++! Each axial cell carries a diamond-difference relation; the block
++! tridiagonal two-point boundary-value problem is solved directly.
++!
++! The radial leakage of the axial equation is represented by either
++! (a) the local radial coefficients of the 2D snapshots (RADIAL2D), or
++! (b) a directional radial action projected on the basis (RACT,
++!     optional, one block per snapshot zone).
++! An optional white-wall P1 closure removes the first axial angular
++! moment of the incident flux on radial region IWALL of perimeter WPER
++! and returns it as P1; it can be weighted per positive axial cosine
++! node and per zone by the factors WFAC.
++!
++!Copyright:
++! Copyright (C) 2026 Ecole Polytechnique de Montreal
++! This library is free software; you can redistribute it and/or
++! modify it under the terms of the GNU Lesser General Public
++! License as published by the Free Software Foundation; either
++! version 2.1 of the License, or (at your option) any later version
++!
++!Author(s): B. Cui
++!
++!Parameters: input
++! NREG2D  number of radial regions.
++! NFLOOR  number of axial cells.
++! IELEM   axial polynomial order (=1 only).
++! NMAT    number of mixtures.
++! NSNAP   number of snapshots (radial zones).
++! NMODE   number of radial modes.
++! ISCHM   spatial scheme (=1 diamond differencing only).
++! NPQ     number of axial directions.
++! NSCT    number of Legendre moments of the flux.
++! LFIXUP  negative flux fixup flag (not available).
++! MAT1D   snapshot index of each axial cell.
++! VOL1D   height of each axial cell.
++! MAT     mixture of each (axial cell, radial region).
++! TOTAL   total macroscopic cross sections.
++! SGAS    within-group scattering cross sections (Legendre moments).
++! BASIS   radial POD basis.
++! VOL2D   radial region volumes.
++! RADIAL2D local radial leakage coefficients of each snapshot.
++! NCODE   axial boundary condition types.
++! ZCODE   axial albedos.
++! QEXT    regional source moments.
++! DU      axial direction cosines.
++! W       quadrature weights.
++! PL      Legendre polynomials at the directions.
++! LRACT   radial action flag (=.true. to use RACT).
++! RACT    projected radial action (NPQ,NMODE,NPQ,NMODE,NSNAP).
++! IWALL   radial region index of the white-wall P1 closure (=0: none).
++! WPER    perimeter of the closure wall.
++! LWFAC   closure wall factor flag.
++! WFAC    closure wall factors (NPQ/2,NSNAP).
++!
++!Parameters: output
++! FLUX    regional flux moments.
++! COUR    regional axial currents on the cell faces.
++! XNEI    regional angular fluxes on the lower axial face.
++!
++!-----------------------------------------------------------------------
++!
++subroutine SPOT1P(nreg2d,nfloor,ielem,nmat,nsnap,nmode,ischm,npq,nsct, &
++                  lfixup,mat1d,vol1d,mat,total,sgas,basis,vol2d, &
++                  radial2d,ncode,zcode,qext,du,w,pl,lract,ract,iwall, &
++                  wper,lwfac,wfac,flux,cour,xnei)
++  use, intrinsic :: ieee_arithmetic, only : ieee_is_finite
++  implicit none
++  integer, parameter :: dp=kind(1.0d0)
++  !----
++  !  subroutine arguments
++  !----
++  integer, intent(in) :: nreg2d,nfloor,ielem,nmat,nsnap,nmode
++  integer, intent(in) :: ischm,npq,nsct,iwall
++  integer, intent(in) :: mat1d(nfloor),mat(nfloor,nreg2d),ncode(2)
++  real, intent(in) :: vol1d(nfloor),total(0:nmat),sgas(0:nmat,nsct)
++  real, intent(in) :: basis(nreg2d,nmode),vol2d(nreg2d),zcode(2)
++  double precision, intent(in) :: radial2d(nreg2d,nsnap)
++  double precision, intent(in) :: qext(ielem,nsct,nfloor,nreg2d)
++  real, intent(in) :: du(npq),w(npq),pl(nsct,npq)
++  logical, intent(in) :: lfixup,lract,lwfac
++  double precision, intent(in) :: ract(npq,nmode,npq,nmode,nsnap)
++  double precision, intent(in) :: wper,wfac(npq/2,nsnap)
++  double precision, intent(out) :: flux(ielem,nsct,nfloor,nreg2d)
++  double precision, intent(out) :: cour(nfloor+1,nreg2d),xnei(npq,nreg2d)
++  !----
++  !  local variables
++  !----
++  integer :: i,a,b,n,m,l,ifloor,iface,ibm,isnap,half,nmu
++  integer :: npositive,nnegative,npair
++  double precision :: vtot,wi,albedo_left,albedo_right,mu2_norm
++  double precision, allocatable :: weight(:),mass_m(:,:),total_m(:,:,:)
++  double precision, allocatable :: radial_m(:,:,:)
++  double precision, allocatable :: scat_m(:,:,:,:),source_m(:,:,:)
++  double precision, allocatable :: mn(:,:),dn(:,:)
++  double precision, allocatable :: face(:,:,:),cell(:,:,:)
++  double precision, allocatable :: modal_flux(:,:,:),modal_cour(:,:)
++  double precision, allocatable :: wall_modes(:,:),wall_angles(:,:)
++  double precision, allocatable :: wall_mu_nodes(:)
++  integer, allocatable :: opposite(:),wall_node(:)
++  logical :: mode_separable
++  !----
++  !  check the input data
++  !----
++  if (ielem /= 1 .or. ischm /= 1) &
++    call XABORT('SPOT1P: ONLY CONSTANT DIAMOND SPATIAL APPROXIMATION IS SUPPORTED.')
++  if (lfixup) &
++    call XABORT('SPOT1P: NEGATIVE-FLUX FIXUP IS NOT IMPLEMENTED.')
++  if (nmode <= 0 .or. nmode > nreg2d) &
++    call XABORT('SPOT1P: INVALID POD MODE COUNT.')
++  if (mod(npq,2) /= 0 .or. npq <= 0) &
++    call XABORT('SPOT1P: AN EVEN SN ORDER IS REQUIRED.')
++  if (any(vol1d <= 0.0) .or. any(vol2d <= 0.0) .or. &
++      any(.not.ieee_is_finite(vol1d)) .or. &
++      any(.not.ieee_is_finite(vol2d)) .or. &
++      any(.not.ieee_is_finite(basis))) &
++    call XABORT('SPOT1P: INVALID VOLUME OR BASIS.')
++  if (any(.not.ieee_is_finite(total)) .or. &
++      any(.not.ieee_is_finite(sgas)) .or. &
++      any(.not.ieee_is_finite(radial2d)) .or. &
++      any(.not.ieee_is_finite(qext)) .or. &
++      any(.not.ieee_is_finite(pl)) .or. &
++      any(.not.ieee_is_finite(zcode))) &
++    call XABORT('SPOT1P: NON-FINITE OPERATOR OR SOURCE DATA.')
++  if (any(.not.ieee_is_finite(du)) .or. &
++      any(.not.ieee_is_finite(w)) .or. any(w <= 0.0)) &
++    call XABORT('SPOT1P: INVALID SN QUADRATURE DATA.')
++  if (iwall < 0 .or. iwall > nreg2d) &
++    call XABORT('SPOT1P: INVALID CLOSURE WALL REGION.')
++  if (iwall > 0) then
++    if (.not.ieee_is_finite(wper) .or. wper <= 0.0d0) &
++      call XABORT('SPOT1P: INVALID CLOSURE WALL PERIMETER.')
++  endif
++  !----
++  !  pair each direction with its exact opposite
++  !----
++  half=npq/2
++  npositive=count(du > 0.0)
++  nnegative=count(du < 0.0)
++  if (npositive /= half .or. nnegative /= half) &
++    call XABORT('SPOT1P: INVALID SYMMETRIC SN DIRECTIONS.')
++  allocate(opposite(npq))
++  opposite=0
++  do n=1,npq
++    npair=0
++    do m=1,npq
++      ! Unary negation is exact for a finite stored IEEE real.  Compare
++      ! representations so the pairing contains no numerical tolerance.
++      if (transfer(du(m),0) == transfer(-du(n),0)) then
++        npair=npair+1
++        opposite(n)=m
++      endif
++    enddo
++    if (npair /= 1) &
++      call XABORT('SPOT1P: SN DIRECTION HAS NO UNIQUE EXACT OPPOSITE.')
++  enddo
++  do n=1,npq
++    if (opposite(opposite(n)) /= n) &
++      call XABORT('SPOT1P: SN OPPOSITE MAP IS NOT AN INVOLUTION.')
++    if (count(opposite == n) /= 1) &
++      call XABORT('SPOT1P: SN OPPOSITE MAP IS NOT ONE-TO-ONE.')
++    if (transfer(w(opposite(n)),0) /= transfer(w(n),0)) &
++      call XABORT('SPOT1P: OPPOSITE SN WEIGHTS DIFFER.')
++  enddo
++  if (ncode(1) == 4 .or. ncode(2) == 4) &
++    call XABORT('SPOT1P: TRANSLATION BOUNDARY CONDITIONS ARE NOT AVAILABLE.')
++  if (.not.(ncode(1) == 1 .or. ncode(1) == 2 .or. ncode(1) == 7)) &
++    call XABORT('SPOT1P: UNSUPPORTED LEFT BOUNDARY CONDITION.')
++  if (.not.(ncode(2) == 1 .or. ncode(2) == 2 .or. ncode(2) == 7)) &
++    call XABORT('SPOT1P: UNSUPPORTED RIGHT BOUNDARY CONDITION.')
++  !----
++  !  white-wall P1 closure operator
++  !----
++  allocate(weight(nreg2d),mass_m(nmode,nmode))
++  allocate(total_m(nmode,nmode,nfloor))
++  allocate(radial_m(nmode,nmode,nfloor))
++  allocate(scat_m(nmode,nmode,nsct,nfloor))
++  allocate(source_m(nsct,nfloor,nmode),mn(npq,nsct),dn(nsct,npq))
++  vtot=sum(real(vol2d,dp))
++  if ((.not.ieee_is_finite(vtot)) .or. vtot <= 0.0d0) &
++    call XABORT('SPOT1P: INVALID RADIAL VOLUME SUM.')
++  weight=real(vol2d,dp)/vtot
++  nmu=half
++  allocate(wall_modes(nmode,nmode),wall_angles(npq,npq))
++  allocate(wall_mu_nodes(nmu),wall_node(npq))
++  wall_modes=0.0d0
++  wall_angles=0.0d0
++  wall_node=1
++  if (iwall /= 0) then
++    do a=1,nmode
++      do b=1,nmode
++        wall_modes(a,b)=dble(basis(iwall,a))*dble(basis(iwall,b))*wper/vtot
++      enddo
++    enddo
++    ! Inward white reflection has zero mean axial cosine. The lost incident
++    ! first moment uses the positive radial direction cosine integrated over
++    ! azimuth: sqrt(1-mu**2)/pi. Return only P1, conserving the scalar balance.
++    mu2_norm=sum(dble(w)*dble(du)**2)
++    do m=1,npq
++      do n=1,npq
++        wall_angles(n,m)=(dble(du(n))/mu2_norm)*dble(w(m))*dble(du(m))* &
++          sqrt(1.0d0-dble(du(m))**2)/acos(-1.0d0)
++      enddo
++    enddo
++    if (lwfac) then
++      ! wall factor node of each direction: rank of |mu| among the
++      ! positive cosines, in ascending order.
++      wall_mu_nodes=0.0d0
++      do m=1,npq
++        if (du(m) > 0.0) then
++          n=count(du(1:npq) > 0.0 .and. du(1:npq) < du(m))+1
++          wall_mu_nodes(n)=dble(du(m))
++        endif
++      enddo
++      do m=1,npq
++        wall_node(m)=minloc(abs(wall_mu_nodes-abs(dble(du(m)))),1)
++      enddo
++      if (any(.not.ieee_is_finite(wfac)) .or. any(wfac <= 0.0d0)) &
++        call XABORT('SPOT1P: INVALID CLOSURE WALL FACTORS.')
++    endif
++  endif
++  if (lract) then
++    if (any(.not.ieee_is_finite(ract))) &
++      call XABORT('SPOT1P: NON-FINITE RADIAL ACTION.')
++  endif
++  !----
++  !  project the material operators and sources on the basis
++  !----
++  mass_m=0.0d0
++  total_m=0.0d0
++  radial_m=0.0d0
++  scat_m=0.0d0
++  source_m=0.0d0
++  do i=1,nreg2d
++    wi=weight(i)
++    do b=1,nmode
++      do a=1,nmode
++        mass_m(a,b)=mass_m(a,b)+wi*real(basis(i,a),dp)* &
++          real(basis(i,b),dp)
++      enddo
++    enddo
++  enddo
++  do ifloor=1,nfloor
++    isnap=mat1d(ifloor)
++    if (isnap < 1 .or. isnap > nsnap) &
++      call XABORT('SPOT1P: INVALID SNAPSHOT INDEX.')
++    do i=1,nreg2d
++      ibm=mat(ifloor,i)
++      if (ibm == 0) cycle
++      if (ibm < 0 .or. ibm > nmat) &
++        call XABORT('SPOT1P: MATERIAL INDEX OVERFLOW.')
++      wi=weight(i)
++      do a=1,nmode
++        do b=1,nmode
++          total_m(a,b,ifloor)=total_m(a,b,ifloor)+wi* &
++            real(basis(i,a),dp)*real(total(ibm),dp)*real(basis(i,b),dp)
++          radial_m(a,b,ifloor)=radial_m(a,b,ifloor)+wi* &
++            real(basis(i,a),dp)*radial2d(i,isnap)* &
++            real(basis(i,b),dp)
++          do l=1,nsct
++            scat_m(a,b,l,ifloor)=scat_m(a,b,l,ifloor)+wi* &
++              real(basis(i,a),dp)*real(sgas(ibm,l),dp)* &
++              real(basis(i,b),dp)
++          enddo
++        enddo
++        do l=1,nsct
++          source_m(l,ifloor,a)=source_m(l,ifloor,a)+wi* &
++            real(basis(i,a),dp)*qext(1,l,ifloor,i)
++        enddo
++      enddo
++    enddo
++  enddo
++  !----
++  !  the boundary and local systems split by radial mode exactly whenever
++  !  every stored off-diagonal projected coefficient is zero.
++  !----
++  mode_separable=.not.lract
++  separability: do a=1,nmode
++    do b=1,nmode
++      if (a == b) cycle
++      if (mass_m(a,b) /= 0.0d0 .or. &
++          any(total_m(a,b,:) /= 0.0d0) .or. &
++          any(radial_m(a,b,:) /= 0.0d0) .or. &
++          any(scat_m(a,b,:,:) /= 0.0d0) .or. &
++          wall_modes(a,b) /= 0.0d0) then
++        mode_separable=.false.
++        exit separability
++      endif
++    enddo
++  enddo separability
++
++  do n=1,npq
++    do l=1,nsct
++      mn(n,l)=0.5d0*real(2*l-1,dp)*real(pl(l,n),dp)
++      dn(l,n)=real(w(n),dp)*real(pl(l,n),dp)
++    enddo
++  enddo
++
++  allocate(face(npq,nmode,nfloor+1),cell(npq,nmode,nfloor))
++  allocate(modal_flux(nsct,nfloor,nmode),modal_cour(nfloor+1,nmode))
++  face=0.0d0
++  cell=0.0d0
++
++  albedo_left=merge(1.0d0,real(zcode(1),dp),ncode(1) == 2)
++  albedo_right=merge(1.0d0,real(zcode(2),dp),ncode(2) == 2)
++  if (ncode(1) == 7) albedo_left=0.0d0
++  if (ncode(2) == 7) albedo_right=0.0d0
++  !----
++  !  solve the two-point boundary-value problem directly.  The block
++  !  tridiagonal system is algebraically identical to diamond differencing
++  !  but remains stable when the axial mesh is refined.
++  !----
++  if (mode_separable) then
++    do a=1,nmode
++      call boundary_solve(a,a,face,cell,albedo_left,albedo_right)
++    enddo
++  else
++    call boundary_solve(1,nmode,face,cell,albedo_left,albedo_right)
++  endif
++  !----
++  !  modal moments and reconstruction of the regional solution
++  !----
++  modal_flux=0.0d0
++  do a=1,nmode
++    do ifloor=1,nfloor
++      do l=1,nsct
++        do n=1,npq
++          modal_flux(l,ifloor,a)=modal_flux(l,ifloor,a)+dn(l,n)*cell(n,a,ifloor)
++        enddo
++      enddo
++    enddo
++  enddo
++  modal_cour=0.0d0
++  do a=1,nmode
++    do iface=1,nfloor+1
++      do n=1,npq
++        modal_cour(iface,a)=modal_cour(iface,a)+real(w(n),dp)* &
++          real(du(n),dp)*face(n,a,iface)
++      enddo
++    enddo
++  enddo
++
++  flux=0.0
++  cour=0.0
++  xnei=0.0
++  do i=1,nreg2d
++    do a=1,nmode
++      do ifloor=1,nfloor
++        do l=1,nsct
++          flux(1,l,ifloor,i)=flux(1,l,ifloor,i)+ &
++            basis(i,a)*modal_flux(l,ifloor,a)
++        enddo
++      enddo
++      do iface=1,nfloor+1
++        cour(iface,i)=cour(iface,i)+basis(i,a)*modal_cour(iface,a)
++      enddo
++      do n=1,npq
++        xnei(n,i)=xnei(n,i)+basis(i,a)*face(n,a,1)
++      enddo
++    enddo
++  enddo
++  if (any(.not.ieee_is_finite(flux)) .or. &
++      any(.not.ieee_is_finite(cour)) .or. &
++      any(.not.ieee_is_finite(xnei))) &
++    call XABORT('SPOT1P: NON-FINITE RECONSTRUCTED SOLUTION.')
++
++  deallocate(wall_node,wall_mu_nodes,wall_angles,wall_modes)
++  deallocate(opposite,modal_cour,modal_flux,cell,face)
++  deallocate(dn,mn,source_m,scat_m,radial_m,total_m,mass_m,weight)
++  return
++
++contains
++
++  subroutine boundary_solve(first_mode,last_mode,face_flux,cell_flux, &
++                            left_albedo,right_albedo)
++    !----
++    ! block tridiagonal solution of the modal diamond-difference system
++    ! between first_mode and last_mode (block Thomas algorithm).
++    !----
++    integer, intent(in) :: first_mode,last_mode
++    double precision, intent(inout) :: face_flux(npq,nmode,nfloor+1)
++    double precision, intent(inout) :: cell_flux(npq,nmode,nfloor)
++    double precision, intent(in) :: left_albedo,right_albedo
++    double precision, allocatable :: lower(:,:,:),diagonal(:,:,:)
++    double precision, allocatable :: upper(:,:,:),right_hand(:,:)
++    double precision, allocatable :: cprime(:,:,:),dprime(:,:)
++    double precision, allocatable :: solution(:,:),augmented(:,:)
++    double precision :: h,kvalue,svalue
++    integer :: block,iz,ia,ib,in,jn,il,ir,ic,info,local_state
++
++    local_state=(last_mode-first_mode+1)*npq
++    allocate(lower(local_state,local_state,nfloor+1))
++    allocate(diagonal(local_state,local_state,nfloor+1))
++    allocate(upper(local_state,local_state,nfloor+1))
++    allocate(right_hand(local_state,nfloor+1))
++    allocate(dprime(local_state,nfloor+1),solution(local_state,nfloor+1))
++    allocate(cprime(local_state,local_state,nfloor+1))
++    allocate(augmented(local_state,2*local_state+1))
++    lower=0.0d0
++    diagonal=0.0d0
++    upper=0.0d0
++    right_hand=0.0d0
++
++    do block=0,nfloor
++      do ia=first_mode,last_mode
++        do in=1,npq
++          ir=(ia-first_mode)*npq+in
++          if (du(in) > 0.0) then
++            if (block == 0) then
++              diagonal(ir,ir,1)=1.0d0
++              diagonal(ir,(ia-first_mode)*npq+opposite(in),1)= &
++                -left_albedo
++              cycle
++            endif
++            iz=block
++          else
++            if (block == nfloor) then
++              diagonal(ir,ir,nfloor+1)=1.0d0
++              diagonal(ir,(ia-first_mode)*npq+opposite(in),nfloor+1)= &
++                -right_albedo
++              cycle
++            endif
++            iz=block+1
++          endif
++
++          h=real(vol1d(iz),dp)
++          svalue=0.0d0
++          do il=1,nsct
++            svalue=svalue+mn(in,il)*source_m(il,iz,ia)
++          enddo
++          right_hand(ir,block+1)=h*svalue
++
++          do ib=first_mode,last_mode
++            do jn=1,npq
++              ic=(ib-first_mode)*npq+jn
++              kvalue=0.0d0
++              if (in == jn) kvalue=kvalue+total_m(ia,ib,iz)
++              do il=1,nsct
++                kvalue=kvalue-mn(in,il)*scat_m(ia,ib,il,iz)*dn(il,jn)
++              enddo
++              if (lract) then
++                kvalue=kvalue+ract(in,ia,jn,ib,mat1d(iz))
++              else
++                kvalue=kvalue+mn(in,1)*radial_m(ia,ib,iz)*dn(1,jn)
++              endif
++              if (iwall /= 0) then
++                if (lwfac) then
++                  kvalue=kvalue+wall_modes(ia,ib)*wall_angles(in,jn)*wfac(wall_node(jn),mat1d(iz))
++                else
++                  kvalue=kvalue+wall_modes(ia,ib)*wall_angles(in,jn)
++                endif
++              endif
++              if (du(in) > 0.0) then
++                lower(ir,ic,block+1)=0.5d0*h*kvalue
++                diagonal(ir,ic,block+1)=0.5d0*h*kvalue
++              else
++                diagonal(ir,ic,block+1)=0.5d0*h*kvalue
++                upper(ir,ic,block+1)=0.5d0*h*kvalue
++              endif
++            enddo
++            ic=(ib-first_mode)*npq+in
++            if (du(in) > 0.0) then
++              lower(ir,ic,block+1)=lower(ir,ic,block+1)- &
++                real(du(in),dp)*mass_m(ia,ib)
++              diagonal(ir,ic,block+1)=diagonal(ir,ic,block+1)+ &
++                real(du(in),dp)*mass_m(ia,ib)
++            else
++              diagonal(ir,ic,block+1)=diagonal(ir,ic,block+1)- &
++                real(du(in),dp)*mass_m(ia,ib)
++              upper(ir,ic,block+1)=upper(ir,ic,block+1)+ &
++                real(du(in),dp)*mass_m(ia,ib)
++            endif
++          enddo
++        enddo
++      enddo
++    enddo
++
++    augmented=0.0d0
++    augmented(:,:local_state)=diagonal(:,:,1)
++    augmented(:,local_state+1:2*local_state)=upper(:,:,1)
++    augmented(:,2*local_state+1)=right_hand(:,1)
++    call ALSBD(local_state,local_state+1,augmented,info,local_state)
++    if (info /= 0) call XABORT('SPOT1P: SINGULAR FIRST AXIAL BLOCK.')
++    cprime(:,:,1)=augmented(:,local_state+1:2*local_state)
++    dprime(:,1)=augmented(:,2*local_state+1)
++
++    do block=2,nfloor+1
++      augmented=0.0d0
++      augmented(:,:local_state)=diagonal(:,:,block)- &
++        matmul(lower(:,:,block),cprime(:,:,block-1))
++      augmented(:,local_state+1:2*local_state)=upper(:,:,block)
++      augmented(:,2*local_state+1)=right_hand(:,block)- &
++        matmul(lower(:,:,block),dprime(:,block-1))
++      call ALSBD(local_state,local_state+1,augmented,info,local_state)
++      if (info /= 0) call XABORT('SPOT1P: SINGULAR AXIAL SCHUR BLOCK.')
++      cprime(:,:,block)=augmented(:,local_state+1:2*local_state)
++      dprime(:,block)=augmented(:,2*local_state+1)
++    enddo
++
++    solution(:,nfloor+1)=dprime(:,nfloor+1)
++    do block=nfloor,1,-1
++      solution(:,block)=dprime(:,block)- &
++        matmul(cprime(:,:,block),solution(:,block+1))
++    enddo
++    do block=1,nfloor+1
++      do ia=first_mode,last_mode
++        do in=1,npq
++          face_flux(in,ia,block)= &
++            solution((ia-first_mode)*npq+in,block)
++        enddo
++      enddo
++    enddo
++    do iz=1,nfloor
++      cell_flux(:,first_mode:last_mode,iz)=0.5d0* &
++        (face_flux(:,first_mode:last_mode,iz)+ &
++         face_flux(:,first_mode:last_mode,iz+1))
++    enddo
++
++    deallocate(augmented,cprime,solution,dprime,right_hand)
++    deallocate(upper,diagonal,lower)
++  end subroutine boundary_solve
++
++end subroutine SPOT1P
+diff --git a/Dragon/src/SPOT_LEAKAGE.f90 b/Dragon/src/SPOT_LEAKAGE.f90
+new file mode 100644
+index 0000000..e35e722
+--- /dev/null
++++ b/Dragon/src/SPOT_LEAKAGE.f90
+@@ -0,0 +1,148 @@
++!DECK SPOT_LEAKAGE
++!
++!-----------------------------------------------------------------------
++!
++!Purpose:
++! Utilities of the SPOT method used to compute the local radial leakage
++! coefficients of the 2D snapshots: local fission production, physical
++! source and radial leakage coefficient.
++!
++!Copyright:
++! Copyright (C) 2026 Ecole Polytechnique de Montreal
++! This library is free software; you can redistribute it and/or
++! modify it under the terms of the GNU Lesser General Public
++! License as published by the Free Software Foundation; either
++! version 2.1 of the License, or (at your option) any later version
++!
++!Author(s): B. Cui
++!
++!-----------------------------------------------------------------------
++!
++module SPOT_LEAKAGE
++  use, intrinsic :: ieee_arithmetic, only : ieee_is_finite
++  implicit none
++  private
++  public :: SPOLE2, SPOF00, SPOQ00
++
++contains
++
++  ! Local radial current-divergence coefficient obtained from the converged
++  ! 2D scalar balance.  LEAK1D is positive for axial loss and is therefore
++  ! subtracted from the right-hand-side balance.
++  elemental real function SPOLE2(total,scatter0,qfixed,phi,leak1d)
++    real, intent(in) :: total,scatter0,qfixed,phi,leak1d
++
++    SPOLE2=-total+scatter0+qfixed/phi-leak1d
++  end function SPOLE2
++
++  ! Precompute sum_h(nu*Sigma_f)_h*phi_h for every active cell and fission
++  ! component.  Keeping this intermediate in double precision preserves
++  ! SPOQ00's original multiply-then-divide operation order for every target
++  ! group.  This is an exact loop hoist, not an approximation or new model.
++  subroutine SPOF00(nreg,ngrp,nmix,nfis,mat,phi,nusigf,fission_prod)
++    integer, intent(in) :: nreg,ngrp,nmix,nfis
++    integer, intent(in) :: mat(nreg)
++    real, intent(in) :: phi(nreg,ngrp)
++    real, intent(in) :: nusigf(nmix,nfis,ngrp)
++    double precision, intent(out) :: fission_prod(nreg,nfis)
++
++    integer :: i,ibm,ifis,jg
++    double precision :: production
++
++    if ((nreg <= 0).or.(ngrp <= 0).or.(nmix <= 0).or.(nfis < 0)) &
++      call XABORT('SPOF00: INVALID DIMENSION.')
++    if (any((mat < 0).or.(mat > nmix))) &
++      call XABORT('SPOF00: MATERIAL INDEX OVERFLOW.')
++    if (any(.not.ieee_is_finite(phi)).or. &
++        any(.not.ieee_is_finite(nusigf))) &
++      call XABORT('SPOF00: NON-FINITE PHYSICAL INPUT.')
++
++    fission_prod=0.0d0
++    do i=1,nreg
++      ibm=mat(i)
++      if (ibm == 0) cycle
++      do ifis=1,nfis
++        production=0.0d0
++        do jg=1,ngrp
++          production=production+dble(nusigf(ibm,ifis,jg))* &
++            dble(phi(i,jg))
++        enddo
++        fission_prod(i,ifis)=production
++      enddo
++    enddo
++    if (any(.not.ieee_is_finite(fission_prod))) &
++      call XABORT('SPOF00: NON-FINITE FISSION PRODUCTION.')
++  end subroutine SPOF00
++
++  ! Evaluate the physical P0 right-hand side on one final multigroup
++  ! state.  The optional FISSION_PROD is the exact SPOF00 result and avoids
++  ! repeating the source-group reduction for every target group.  If it is
++  ! absent, this routine evaluates the same reduction itself.
++  !
++  ! The compressed scattering map follows FLU2DR exactly: IJJS is the
++  ! first source group and the following NJJS entries descend one group at
++  ! a time.  Self scattering is excluded because it remains on the left-
++  ! hand side.  No saved iteration work source enters.
++  subroutine SPOQ00(nreg,ngrp,nmix,nfis,igr,mat,phi,keff,njjs,ijjs, &
++                    ipos,scat,chi,nusigf,qtotal,fission_prod)
++    integer, intent(in) :: nreg,ngrp,nmix,nfis,igr
++    integer, intent(in) :: mat(nreg),njjs(nmix),ijjs(nmix),ipos(nmix)
++    real, intent(in) :: phi(nreg,ngrp),keff,scat(:)
++    real, intent(in) :: chi(nmix,nfis),nusigf(nmix,nfis,ngrp)
++    real, intent(out) :: qtotal(nreg)
++    double precision, intent(in), optional :: fission_prod(nreg,nfis)
++
++    integer :: i,ibm,ifis,jg,jnd,index0
++    double precision :: source
++    double precision, allocatable :: fission_work(:,:)
++
++    if ((nreg <= 0).or.(ngrp <= 0).or.(nmix <= 0).or.(nfis < 0)) &
++      call XABORT('SPOQ00: INVALID DIMENSION.')
++    if ((igr < 1).or.(igr > ngrp)) &
++      call XABORT('SPOQ00: INVALID TARGET GROUP.')
++    if ((.not.ieee_is_finite(keff)).or.(keff <= 0.0)) &
++      call XABORT('SPOQ00: INVALID SNAPSHOT EIGENVALUE.')
++    if (any((mat < 0).or.(mat > nmix))) &
++      call XABORT('SPOQ00: MATERIAL INDEX OVERFLOW.')
++    if (any(.not.ieee_is_finite(phi)).or. &
++        any(.not.ieee_is_finite(chi)).or. &
++        any(.not.ieee_is_finite(scat))) &
++      call XABORT('SPOQ00: NON-FINITE PHYSICAL INPUT.')
++
++    allocate(fission_work(nreg,nfis))
++    if (present(fission_prod)) then
++      if (any(.not.ieee_is_finite(fission_prod))) &
++        call XABORT('SPOQ00: NON-FINITE FISSION PRODUCTION.')
++      fission_work=fission_prod
++    else
++      call SPOF00(nreg,ngrp,nmix,nfis,mat,phi,nusigf,fission_work)
++    endif
++
++    qtotal=0.0
++    do i=1,nreg
++      ibm=mat(i)
++      if (ibm == 0) cycle
++      source=0.0d0
++      do ifis=1,nfis
++        source=source+dble(chi(ibm,ifis))*fission_work(i,ifis)/ &
++          dble(keff)
++      enddo
++
++      if (njjs(ibm) < 0) call XABORT('SPOQ00: NEGATIVE NJJS00.')
++      jg=ijjs(ibm)
++      do jnd=1,njjs(ibm)
++        index0=ipos(ibm)+jnd-1
++        if ((jg < 1).or.(jg > ngrp).or.(index0 < 1).or. &
++            (index0 > size(scat))) &
++          call XABORT('SPOQ00: COMPRESSED SCATTER MAP OVERFLOW.')
++        if (jg /= igr) source=source+dble(scat(index0))*dble(phi(i,jg))
++        jg=jg-1
++      enddo
++      qtotal(i)=real(source)
++    enddo
++    if (any(.not.ieee_is_finite(qtotal))) &
++      call XABORT('SPOQ00: NON-FINITE RECONSTRUCTED SOURCE.')
++    deallocate(fission_work)
++  end subroutine SPOQ00
++
++end module SPOT_LEAKAGE
